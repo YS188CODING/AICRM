@@ -1,0 +1,135 @@
+# =============================================================================
+# 租户配置文件 —— 一家公司一份，换客户只改这个文件，不改代码
+#
+# 用法：环境变量 ETIA_CONFIG=config/tenants/acme.yaml 指向具体文件；
+#      不设置则用 config/tenant.yaml（ETIA 自己）。
+#
+# 设计原则：
+#   1. 只放"会因公司而变"的东西：品牌、业务线、阶段措辞、币种、地区
+#   2. 不放"产品内核"：阶段机的四则铁律、导入引擎、权限模型都是代码，不在这里
+#   3. 阶段用 code 做键（30/60/90 不变），只在 label 上做业务化的措辞
+# =============================================================================
+
+tenant:
+  code: etia                      # 租户标识，进库时会带在数据上（多租户预留）
+  name: ETIA
+  name_full: 益天科技
+  founded: 2005
+
+brand:
+  primary: "#083090"              # 深蓝，主色
+  secondary: "#48A820"            # 绿，辅助色
+  logo: /static/logo-dark.svg
+  logo_mark: /static/logo-mark-dark.svg
+  tagline: 材料遇见应用
+
+# ---------------------------------------------------------------- 业务线
+# 一条业务线 = 一套销售方法。阶段 code 相同，但"生意话"的措辞不同，
+# KPI 口径也可能不同（这里用 stage30_label 描述 30 阶段是什么动作）
+business_units:
+  - code: LABEL
+    name: 标签材料
+    name_en: Label Materials
+    currency: CNY
+    stage30: 选型送样            # 30 阶段在本业务线的具体含义
+    stage30_en: sample sent
+    color: "#48A820"
+  - code: UV_SYSTEM
+    name: 设备
+    name_en: Equipment
+    currency: CNY
+    stage30: 选型咨询 / 设备测试
+    stage30_en: selection consult / equipment test
+    color: "#083090"
+
+# ---------------------------------------------------------------- 阶段
+# code 是系统内部键，永远不改；label 是可以随行业改的措辞。
+# 换到另一家公司时，通常只需要改 30/60/90 的 label。
+stages:
+  - code: START
+    label: 线索
+    label_en: Lead
+  - code: "30"
+    label: 验证中
+    label_en: Validating
+    meaning: 实质性验证开始（送样/试机/测试）
+  - code: "60"
+    label: 测试通过
+    label_en: Passed
+    meaning: 客户确认性能达标
+  - code: "90"
+    label: 商务推进
+    label_en: Commercial
+    meaning: 进入价格/交期/订单条款
+  - code: "100"
+    label: 已下单
+    label_en: Won
+  - code: CLOSE
+    label: 关闭
+    label_en: Closed
+
+close_reasons:
+  - code: NO_PRODUCT
+    label: 无匹配产品
+  - code: TEST_FAILED
+    label: 测试不通过
+  - code: PRICE
+    label: 价格
+  - code: LEAD_TIME
+    label: 交期
+  - code: MOQ
+    label: 起订量
+  - code: CANCELLED
+    label: 客户取消
+
+# ---------------------------------------------------------------- 市场
+# 决定币种符号、日期格式、默认语言
+markets:
+  - code: CN
+    name: 中国
+    currency: CNY
+    lang: zh
+  - code: TH
+    name: 泰国
+    currency: THB
+    lang: th
+  - code: VN
+    name: 越南
+    currency: VND
+    lang: vi
+  - code: MY
+    name: 马来西亚
+    currency: MYR
+    lang: en
+  - code: US
+    name: 美国
+    currency: USD
+    lang: en
+  - code: CA
+    name: 加拿大
+    currency: CAD
+    lang: en
+
+# 界面支持的语种（顺序即切换按钮顺序）
+locales: [zh, en, th, vi]
+default_locale: zh
+
+# ---------------------------------------------------------------- 客户分层
+customer_types:
+  - code: CONVERTER
+    label: 加工商
+    note: 按平米/件报价，看材料性能与稳定性
+  - code: END_USER
+    label: 终端
+    note: 看应用工况与产能，决策链长
+  - code: CHANNEL
+    label: 渠道
+    note: 看价差与起订量
+  - code: INTEGRATOR
+    label: 集成商
+    note: 看整体方案与交付能力
+
+# ---------------------------------------------------------------- 定价
+# 只放"用哪套算法"的开关，具体算法在 app/pricing/ 里，是可替换的纯函数
+pricing:
+  key: label_area                 # 标签按平米计价；换行业可换 key

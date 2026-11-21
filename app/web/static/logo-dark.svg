@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 531 96" width="531" height="96" role="img" aria-label="ETIA TECH">
+  <title>ETIA · TECH</title>
+  <!--
+    ETIA 矢量 logo（深色底反白版 · 顶栏用：绿提亮、TECH 转白，保证深蓝底上可读）
+    ─────────────────────────────────────────────
+    1) 改字：下面两个 <text> 里的 ETIA / TECH 直接改（改字数后 textLength 也要跟着调，
+       否则会挤或空；不想算就打开 etia-logo-studio.html 调好导出覆盖本文件）
+    2) 改色：绿 #6FBF3F（动作·前进）、白 #ffffff（结构·信任）
+    3) 只要箭头：删掉两个 <text> 和中间 <rect>，viewBox 宽度改 96
+    ─────────────────────────────────────────────
+  -->
+  <!-- 折角箭头 mark -->
+  <path d="M4 48 L90 2 L90 94 Z" fill="#6FBF3F"/>
+  <path d="M46 50 L90 34 L90 50 Z" fill="#ffffff"/>
+  <rect x="60" y="50" width="30" height="24" fill="#6FBF3F"/>
+
+  <!-- 字标：ETIA + 方点 + TECH。textLength 锁宽，换字体不跑版 -->
+  <text x="104" y="77" textLength="177" lengthAdjust="spacingAndGlyphs"
+        font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="82" font-weight="900"
+        letter-spacing="-3" fill="#6FBF3F" stroke="#6FBF3F" stroke-width="4" stroke-linejoin="round">ETIA</text>
+  <rect x="289" y="46" width="10" height="10" fill="#ffffff"/>
+  <text x="307" y="77" textLength="218" lengthAdjust="spacingAndGlyphs"
+        font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="82" font-weight="900"
+        letter-spacing="-3" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">TECH</text>
+</svg>

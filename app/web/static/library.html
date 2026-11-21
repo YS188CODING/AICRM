@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>选品 · 竞品库 · ETIA</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+header{padding-bottom:12px}
+.searchrow{display:flex;gap:8px;margin-top:12px}
+.searchrow input{flex:1;border:none;border-radius:11px;padding:11px 14px;font-size:14px;
+  font-family:inherit;background:rgba(255,255,255,.95);color:var(--ink)}
+.searchrow button{flex:none;border:none;border-radius:11px;padding:0 18px;font-size:14px;
+  font-weight:800;color:#fff;background:linear-gradient(180deg,#4fae26,#3d8a18);cursor:pointer;
+  font-family:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;
+  border-radius:14px;padding:3px 10px;font-size:11px;cursor:pointer;font-family:var(--mono)}
+.result{margin-top:6px}
+/* 页尾（模板下载）：留出 tabbar 高度，别被压住 */
+.foot{padding:18px 14px 76px;font-size:11px;color:var(--ink3);line-height:1.6;text-align:center}
+/* 初始指引：左对齐的说明段 */
+.guide{font-size:12.5px;color:var(--ink3);line-height:1.75;padding:16px 16px;
+  text-align:left;background:#f7f9fa;border-radius:10px;margin:12px 0}
+.foot a{color:var(--brand2);text-decoration:none}
+
+/* 竞品对位卡 */
+.rival{background:#fff;border:1px solid var(--line);border-radius:13px;margin:12px;overflow:hidden}
+.rival .rh{padding:11px 13px 9px;border-left:4px solid var(--red);display:flex;align-items:baseline;gap:8px}
+.rival .rh .bm{font-size:15px;font-weight:800}
+.rival .rh .arrow{color:var(--brand2);font-weight:800}
+.rival .rh .ours{font-family:var(--mono);font-size:14px;color:var(--brand)}
+.rival .rw{padding:0 13px 11px 16px}
+.rival .row{display:flex;gap:7px;font-size:12px;line-height:1.55;padding:4px 0}
+.rival .row .k{flex:none;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:6px;height:fit-content}
+.rival .row .k.adv{background:#e7f0fb;color:var(--brand)}
+.rival .row .k.wk{background:#fde8e6;color:var(--red)}
+.rival .row .k.tp{background:var(--brand-soft);color:#2c6010}
+
+/* 产品卡 */
+.pcard{background:#fff;border:1px solid var(--line);border-radius:13px;margin:12px;overflow:hidden}
+.pcard .ph2{padding:11px 13px 9px;border-left:4px solid var(--brand2);display:flex;gap:8px;align-items:baseline}
+.pcard .sku{font-family:var(--mono);font-size:16px;font-weight:800;color:var(--brand)}
+.pcard .nm{font-size:13px;color:var(--ink2)}
+/* 品牌徽章：自有=深蓝、Polyonics=绿、代理设备=橙 */
+.mb{font-size:9.5px;padding:1.5px 6px;border-radius:5px;font-weight:700;letter-spacing:.2px;
+  white-space:nowrap;flex:none}
+.mb.b-self{background:#e8eefb;color:#083090}
+.mb.b-poly{background:#e9f6e2;color:#2c6010}
+.mb.b-agent{background:#fdf0e3;color:#a55a12}
+/* 多结果候选列表 */
+.mlist{margin:12px;background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.mlist .mh{padding:10px 13px;font-size:12px;color:var(--ink3);border-bottom:1px solid var(--line);
+  background:#f7f9fa}
+.mlist .mrow{display:flex;align-items:center;gap:8px;padding:10px 13px;
+  border-bottom:1px solid var(--line);cursor:pointer}
+.mlist .mrow:last-child{border-bottom:none}
+.mlist .mrow:active{background:var(--brand-soft)}
+.mlist .ms{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--brand);flex:none}
+.mlist .mn{font-size:12px;color:var(--ink2);min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;flex:1}
+.mlist .ma{color:var(--ink3);font-size:15px;flex:none}
+.pcard .tags{display:flex;gap:5px;flex-wrap:wrap;padding:0 13px 9px 16px}
+.pcard .tags span{font-size:10px;background:var(--brand-soft);color:#2c6010;border-radius:6px;padding:2px 7px}
+.pcard .body{padding:0 13px 11px 16px;font-size:12.5px;line-height:1.6}
+.pcard .body .lbl{font-size:10.5px;color:var(--ink3);margin-top:7px}
+.pcard .body p{white-space:pre-wrap}
+
+/* 实战统计 */
+.usage{background:#f7f9fa;border-top:1px solid var(--line);padding:10px 13px 12px 16px}
+.usage .u{font-size:12px;margin:3px 0;line-height:1.5}
+.usage .u b{font-family:var(--mono)}
+.usage .stages{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.usage .stages span{font-size:10px;padding:2px 7px;border-radius:6px;background:#fff;
+  border:1px solid var(--line);color:var(--ink2)}
+
+.empty{margin:12px}
+/* 去报价：选完型号到算价是连续动作，入口必须就在卡片底部，别让人回去找菜单 */
+.goq{display:block;padding:10px 16px;font-size:12.5px;font-weight:750;color:var(--brand);
+  text-decoration:none;border-top:1px solid var(--line);background:#fbfcfd;text-align:right}
+.goq:active{background:var(--brand-soft)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
+    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
+    <div class="bt"><h1 data-i18n="lib_title_short">选品库</h1>
+      <div class="sub" data-i18n="lib_sub">输竞品型号，给对位产品</div></div>
+    <div class="right"><div data-lang-sw></div></div>
+  </div>
+  <div class="searchrow">
+    <input id="q" data-i18n="placeholder|lib_ph" placeholder="竞品型号 / 品牌 / 我方编码"
+           onkeydown="if(event.key==='Enter')doSearch()">
+    <button onclick="doSearch()" data-i18n="lib_go">查询</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="result" id="result">
+  <div class="empty" data-i18n="lib_hint">输入竞品品牌或型号（如「蓝泰」「B-500」），或直接输我方编码（如「E-4812」）。
+  结果包含：对手强项/弱点、切入话术、我方产品性能特性、以及它在 281 个真实项目里的实战记录。</div>
+</div>
+<nav data-tabbar="me"></nav>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = ETIA.esc;
+/* 快捷词：真实高频编码 + 一个工况词示例（让销售知道能搜"液氮"这种使用场景） */
+const QUICK = ['E-4812','E-2813','XF-583','HP-901','S2000','液氮'];
+
+const STAGE_C = {START:'#8794a3','30':'#c2410c','60':'#a16207','90':'#1d4ed8','100':'#48a820',CLOSE:'#b42318'};
+
+function fmt(v, cur){
+  if(v === null || v === undefined) return '—';
+  const sym = {CNY:'¥',THB:'฿',VND:'₫',MYR:'RM',USD:'$',CAD:'C$'}[cur] || '';
+  return sym + Math.round(v).toLocaleString();
+}
+function stageChips(dist){
+  /* 带阶段号：销售口语里就是"30/60/90"，只写"选型送样"看不出走到哪一档 */
+  return Object.entries(dist || {}).sort((a,b) => b[1]-a[1]).map(([s,n]) =>
+    `<span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${STAGE_C[s]||'#999'};margin-right:4px"></i>${['START','CLOSE'].includes(s) ? '' : s + ' · '}${ETIA.stageLabel(s)} ×${n}</span>`).join('');
+}
+
+async function doSearch(){
+  const q = $('#q').value.trim();
+  if(!q) return;
+  $('#result').innerHTML = '<div class="empty">' + ETIA.T.t('loading') + '</div>';
+  const d = await fetch('/api/library/lookup?q=' + encodeURIComponent(q))
+    .then(r => r.json()).catch(() => null);
+  if(!d){ $('#result').innerHTML = '<div class="empty">' + ETIA.T.t('nodata') + '</div>'; return; }
+  let html = '';
+
+  /* 竞品对位 */
+  (d.competitor || []).forEach(c => {
+    html += `<div class="rival">
+      <div class="rh">
+        <span class="bm">${esc(c.brand)} ${esc(c.model || '')}</span>
+        <span class="arrow">→</span>
+        <span class="ours">${esc(c.our_sku || '—')}</span>
+      </div>
+      <div class="rw">
+        ${c.advantage ? `<div class="row"><span class="k adv">${ETIA.T.t('lib_adv')}</span><span>${esc(c.advantage)}</span></div>` : ''}
+        ${c.weakness ? `<div class="row"><span class="k wk">${ETIA.T.t('lib_weak')}</span><span>${esc(c.weakness)}</span></div>` : ''}
+        ${c.talk_point ? `<div class="row"><span class="k tp">${ETIA.T.t('lib_talk')}</span><span>${esc(c.talk_point)}</span></div>` : ''}
+      </div>
+      ${c.our ? ourBlock(c.our, true) : ''}
+    </div>`;
+  });
+
+  /* 我方产品：精确命中给完整卡；否则列候选（输"液氮""耐300"这类工况词时走这里） */
+  if(d.sku && d.sku.name && !d.competitor) {
+    html += ourBlock(d.sku, false);
+  } else if((d.matches || []).length) {
+    const ms = d.matches;
+    html += `<div class="mlist">
+      <div class="mh">${ETIA.T.t('lib_matched').replace('{n}', ms.length)}</div>
+      ${ms.map(m => `<div class="mrow" onclick="$('#q').value='${esc(m.sku)}';doSearch()">
+        <span class="ms">${esc(m.sku)}</span>
+        <span class="mb ${brandClass(m.brand)}">${esc(m.brand || 'ETIA')}</span>
+        <span class="mn">${esc(m.name || '')}</span>
+        <span class="ma">›</span>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  /* 对峙档案：竞品库里还没建映射时，用项目数据兜底 */
+  if(d.rival){
+    const r = d.rival;
+    html += `<div class="pcard">
+      <div class="ph2"><span class="sku" style="font-size:14px">${esc(r.keyword)}</span>
+        <span class="nm">${ETIA.T.t('lib_rival_head').replace('{n}', r.project_count)}</span></div>
+      <div class="body">
+        <div class="lbl">${ETIA.T.t('lib_oursku')}</div>
+        <p>${r.our_skus_used.map(x => `<b>${esc(x.sku)}</b> ×${x.n}`).join(' · ') || '—'}</p>
+        <div class="lbl">${ETIA.T.t('lib_apps')}</div>
+        <p>${r.top_applications.map(esc).join(' · ') || '—'}</p>
+      </div>
+      <div class="usage"><div class="stages">${stageChips(r.stage_dist)}</div></div>
+    </div>`;
+  }
+
+  $('#result').innerHTML = html || `<div class="empty">${ETIA.T.t('lib_notfound').replace('{q}', esc(q))}</div>`;
+}
+
+/* 品牌徽章：自有/代理一眼区分，销售知道能不能自己定价 */
+function brandClass(b){
+  if(!b || b === 'ETIA') return 'b-self';
+  if(b === 'POLYONICS') return 'b-poly';
+  return 'b-agent';
+}
+
+function ourBlock(u, compact){
+  const cur = u.currency || 'CNY';
+  return `<div class="pcard">
+    <div class="ph2">
+      <span class="sku">${esc(u.sku)}</span>
+      ${u.brand ? `<span class="mb ${brandClass(u.brand)}">${esc(u.brand)}</span>` : ''}
+      <span class="nm">${esc(u.name || '')}</span>
+      ${u.sample_days ? `<span class="nm">· ${ETIA.T.t('lib_sample')} ${u.sample_days}${ETIA.T.t('day_unit')}</span>` : ''}
+    </div>
+    ${u.tags ? `<div class="tags">${u.tags.split(',').filter(Boolean).map(t => `<span>${esc(t.trim())}</span>`).join('')}</div>` : ''}
+    <div class="body">
+      ${u.spec ? `<div class="lbl">${ETIA.T.t('lib_spec')}</div><p>${esc(u.spec)}</p>` : ''}
+      ${u.features ? `<div class="lbl">${ETIA.T.t('lib_features')}</div><p>${esc(u.features)}</p>` : ''}
+      ${u.match_note ? `<div class="lbl">${ETIA.T.t('lib_match')}</div><p>${esc(u.match_note)}</p>` : ''}
+      ${u.price_note ? `<div class="lbl">${ETIA.T.t('lib_price')}</div><p>${esc(u.price_note)}</p>` : ''}
+    </div>
+    ${u.usage_count ? `<div class="usage">
+      <div class="u"><b>${u.usage_count}</b> ${ETIA.T.t('lib_used_in')}</div>
+      <div class="stages">${stageChips(u.stage_dist)}</div>
+      ${u.top_applications && u.top_applications.length ? `<div class="u" style="margin-top:7px">${ETIA.T.t('lib_apps')}: ${u.top_applications.map(esc).join(' · ')}</div>` : ''}
+      ${u.competitors_seen && u.competitors_seen.length ? `<div class="u">${ETIA.T.t('lib_seen')}: ${u.competitors_seen.map(esc).join(' · ')}</div>` : ''}
+      ${u.value_sum ? `<div class="u">${ETIA.T.t('lib_val_seen')}: <b>${fmt(u.value_sum, cur)}</b></div>` : ''}
+    </div>` : ''}
+    ${compact ? '' : `<a class="goq" href="/quote">去报价 ›</a>`}
+  </div>`;
+}
+
+/* 初始指引：切语言后要能重画（首次渲染会把 data-i18n 属性冲掉，用函数生成） */
+function showHint(){
+  /* 长段落不用 .empty（那是居中短句用的），左对齐更好读 */
+  $('#result').innerHTML = `<div class="guide">${esc(ETIA.T.t('lib_hint'))}</div>`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('#chips').innerHTML = QUICK.map(q => `<button onclick="$('#q').value='${q}';doSearch()">${esc(q)}</button>`).join('');
+  showHint();
+});
+window.addEventListener('etia:lang', () => { if (!$('#q').value.trim()) showHint(); });
+
+/* 页尾常驻入口：产品经理要导主数据，销售不用看到这条（导出链接对销售也无害） */
+document.body.insertAdjacentHTML('beforeend',
+  `<div class="foot">${esc(ETIA.T.t('lib_import_note'))}
+   <a href="/static/ETIA-选品库-产品主数据.xlsx" download>${esc(ETIA.T.t('lib_import_dl'))}</a></div>`);
+</script>
+</body>
+</html>

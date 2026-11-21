@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>客户档案 · ETIA</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+header{padding-bottom:12px}
+.acc-head{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.avatar{flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#48a820,#6fbf3f);
+  color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+.acc-name{font-size:17px;font-weight:800;line-height:1.3}
+.acc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.tag{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.18);color:#fff}
+.tag.gold{background:#b58900}
+.tag.green{background:var(--brand2)}
+.cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.14);
+  border-radius:10px;margin-top:12px;overflow:hidden}
+.cstats div{background:rgba(8,48,144,.28);padding:7px 4px;text-align:center}
+.cstats .v{font-family:var(--mono);font-size:14px;font-weight:800}
+.cstats .l{font-size:9.5px;opacity:.8;margin-top:1px}
+
+.sec h2{display:flex;justify-content:space-between;align-items:center}
+.progress{height:5px;background:#eef1f5;border-radius:3px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#48a820,#7fc04a)}
+.pinfo{font-size:10.5px;color:var(--ink3);margin-top:5px}
+
+.kv{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;font-size:12.5px}
+.kv dt{color:var(--ink3);font-size:11.5px}
+.kv dd{color:var(--ink)}
+
+/* 项目卡：阶段条 + 关键字段 */
+.pj{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px;margin-top:8px;background:#fff;position:relative;overflow:hidden}
+.pj:first-of-type{margin-top:0}
+.pj::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#8794a3)}
+.pj .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pj .ap{font-size:13px;font-weight:700;line-height:1.4;flex:1}
+.pj .st{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;color:#fff;white-space:nowrap}
+.pj .mt{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:10.5px;color:var(--ink3);margin-top:5px}
+.pj .mt b{color:var(--ink2);font-family:var(--mono);font-weight:700}
+.pj .step{display:flex;gap:3px;margin-top:8px}
+.pj .step i{flex:1;height:3px;border-radius:2px;background:#eef1f5}
+.pj .step i.on{background:var(--c)}
+.od{color:var(--red);font-weight:700}
+
+.tabs{display:flex;gap:2px;background:#eef1f5;border-radius:9px;padding:3px;margin-bottom:10px}
+.tabs button{flex:1;border:none;background:none;padding:6px;font-size:12px;border-radius:7px;
+  color:var(--ink2);cursor:pointer;font-family:inherit}
+.tabs button.on{background:#fff;color:var(--brand);font-weight:750;box-shadow:0 1px 3px rgba(16,24,40,.1)}
+
+.tl{position:relative;padding-left:18px}
+.tl::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:1.5px;background:var(--line)}
+.tli{position:relative;padding:0 0 12px}
+.tli::before{content:"";position:absolute;left:-17px;top:4px;width:7px;height:7px;border-radius:50%;
+  background:#fff;border:2px solid var(--brand2)}
+.tli.stage::before{border-color:var(--brand)}
+.tli .when{font-size:10px;color:var(--ink3)}
+.tli .txt{font-size:12.5px;line-height:1.5;margin-top:1px}
+.tli .raw{font-size:10.5px;color:var(--ink3);margin-top:2px;border-left:2px solid var(--line);padding-left:6px}
+.tli .pjtag{font-size:9.5px;color:var(--brand);background:var(--brand-blue-soft);padding:1px 5px;
+  border-radius:5px;margin-left:4px;white-space:nowrap}
+
+.contact{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.contact:last-child{border-bottom:none}
+.contact .av{width:30px;height:30px;border-radius:50%;background:var(--brand-blue-soft);color:var(--brand);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.contact .info{flex:1;min-width:0}
+.contact .nm{font-size:12.5px;font-weight:700}
+.contact .ro{font-size:10.5px;color:var(--ink3)}
+.contact a{font-size:11px;color:var(--brand2);font-weight:700;text-decoration:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="ph-top" style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+      <img class="logo" src="/static/logo-mark-dark.svg" alt="ETIA" style="height:20px;width:20px;flex:none;display:block">
+      <a class="back" href="/accounts" style="color:#bfd4f7;font-size:12.5px;text-decoration:none" data-i18n="acc_back">← 客户状态</a>
+    </div>
+    <div data-lang-sw></div>
+  </div>
+  <div class="acc-head">
+    <div class="avatar" id="avatar">—</div>
+    <div style="min-width:0;flex:1">
+      <div class="acc-name" id="aname">加载中…</div>
+      <div class="acc-tags" id="atags"></div>
+    </div>
+  </div>
+  <div class="cstats" id="cstats"></div>
+</header>
+
+<div class="sec" id="profsec">
+  <h2><span data-i18n="acc_profile">客户档案</span><span class="more" id="comp"></span></h2>
+  <dl class="kv" id="kv"></dl>
+  <div class="progress"><i id="pbar" style="width:0"></i></div>
+  <div class="pinfo" id="pinfo"></div>
+</div>
+
+<div class="sec">
+  <h2><span data-i18n="acc_projects">项目（点击进项目页）</span><span class="more" id="pjc"></span></h2>
+  <div id="projects"></div>
+</div>
+
+<div class="sec">
+  <h2><span data-i18n="acc_contacts">联系人</span></h2>
+  <div id="contacts"></div>
+</div>
+
+<div class="sec">
+  <h2><span data-i18n="acc_timeline">跟进时间线</span></h2>
+  <div class="tabs" id="tabs">
+    <button class="on" onclick="filterTl('all',this)" data-i18n="acc_tl_all">全部</button>
+    <button onclick="filterTl('interaction',this)" data-i18n="acc_tl_visit">拜访记录</button>
+    <button onclick="filterTl('stage',this)" data-i18n="acc_tl_stage">阶段变更</button>
+  </div>
+  <div class="tl" id="tl"></div>
+</div>
+
+<nav data-tabbar="accounts"></nav>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = ETIA.esc;
+const STAGE_C = {START:'#8794a3','30':'#c2410c','60':'#a16207','90':'#1d4ed8','100':'#48a820',CLOSE:'#b42318'};
+const STEPS = ['START','30','60','90','100'];
+let D = null, TL = [];
+
+function money(v, cur){
+  if(v === null || v === undefined) return ETIA.T.t('missing');
+  if(!v) return '—';
+  const sym = {CNY:'¥',THB:'฿',VND:'₫',MYR:'RM',USD:'$',CAD:'C$'}[cur] || '';
+  if(v >= 1e8) return sym + (v/1e8).toFixed(2) + '亿';
+  if(v >= 1e4) return sym + Math.round(v/1e4) + '万';
+  return sym + Math.round(v).toLocaleString();
+}
+
+async function load(){
+  const id = new URLSearchParams(location.search).get('id');
+  D = await fetch('/api/accounts/' + id).then(r => r.json()).catch(() => null);
+  if(!D || !D.account){ $('#aname').textContent = ETIA.T.t('nodata'); return; }
+  const a = D.account, st = D.stats, cs = a.currency || 'CNY';
+
+  $('#avatar').textContent = (a.name || '?').slice(0, 1);
+  $('#aname').textContent = a.name;
+  $('#atags').innerHTML = [
+    a.customer_type && a.customer_type !== 'UNKNOWN' ? ETIA.T.t('ct_' + a.customer_type.toLowerCase()) : '',
+    a.lifecycle, a.region || a.region_raw, a.country,
+  ].filter(Boolean).map(x => `<span class="tag">${esc(String(x))}</span>`).join('')
+   + (st.won > 0 ? `<span class="tag green">${ETIA.T.t('acc_has_order')}</span>` : '');
+
+  $('#cstats').innerHTML = `
+    <div><div class="v">${st.project_count}</div><div class="l" data-i18n="acc_proj_unit">个项目</div></div>
+    <div><div class="v">${st.active}</div><div class="l" data-i18n="acc_active">在跟</div></div>
+    <div><div class="v">${st.won}</div><div class="l" data-i18n="acc_won">已稳定</div></div>
+    <div><div class="v" style="font-size:12px">${money(st.value, cs)}</div><div class="l" data-i18n="pipeline">管线金额</div></div>`;
+  ETIA.T.apply();
+
+  $('#kv').innerHTML = [
+    [ETIA.T.t('acc_f_owner'), a.owner || '—'],
+    [ETIA.T.t('acc_f_team'), a.team || '—'],
+    [ETIA.T.t('business_unit'), [...new Set(D.projects.map(p => ETIA.buLabel(p.business_unit)))].join(' / ') || '—'],
+    [ETIA.T.t('acc_f_currency'), a.currency || '—'],
+    [ETIA.T.t('acc_f_terms'), a.payment_terms || '—'],
+    [ETIA.T.t('acc_f_created'), (a.created_at || '').slice(0, 10) || '—'],
+  ].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>`).join('');
+
+  const pct = Math.round(st.completeness * 100);
+  $('#comp').textContent = pct + '%';
+  $('#pbar').style.width = pct + '%';
+  $('#pinfo').textContent = ETIA.T.t('acc_comp_note');
+
+  $('#pjc').textContent = st.project_count + ' ' + ETIA.T.t('acc_proj_unit');
+  $('#projects').innerHTML = D.projects.map(p => {
+    const c = STAGE_C[p.stage] || '#8794a3';
+    const idx = STEPS.indexOf(p.stage);
+    const od = p.days_in_stage > 45 && p.stage !== '100' && p.stage !== 'CLOSE';
+    return `<a class="pj" href="/project.html?id=${p.project_id}" style="--c:${c}">
+      <div class="hd">
+        <div class="ap">${esc(p.application_point || '—')}</div>
+        <span class="st" style="background:${c}">${ETIA.stageLabel(p.stage)}</span>
+      </div>
+      <div class="mt">
+        <span>${ETIA.buLabel(p.business_unit)}</span>
+        <span>${ETIA.T.t('acc_days')} <b class="${od ? 'od' : ''}">${p.days_in_stage}</b>${ETIA.T.t('day_unit')}</span>
+        <span>${ETIA.T.t('acc_value')} <b>${money(p.value, p.currency)}</b></span>
+        ${p.competitor ? `<span>${ETIA.T.t('acc_comp')} ${esc(p.competitor)}</span>` : ''}
+      </div>
+      <div class="step">${STEPS.map((s, i) => `<i class="${i <= idx && p.stage !== 'CLOSE' ? 'on' : ''}"></i>`).join('')}</div>
+      ${p.next_action ? `<div class="mt"><span>→ ${esc(p.next_action)}</span></div>` : ''}
+    </a>`;
+  }).join('') || `<div class="empty">${ETIA.T.t('nodata')}</div>`;
+
+  $('#contacts').innerHTML = D.contacts.map(c => `
+    <div class="contact">
+      <div class="av">${esc((c.name || '?').slice(0, 1))}</div>
+      <div class="info"><div class="nm">${esc(c.name)}${c.is_primary ? ' ★' : ''}</div>
+        <div class="ro">${esc(c.role || '')}${c.phone ? ' · ' + esc(c.phone) : ''}</div></div>
+      ${c.phone ? `<a href="tel:${esc(c.phone)}">${ETIA.T.t('acc_call')}</a>` : ''}
+    </div>`).join('') || `<div class="empty">${ETIA.T.t('acc_nocontact2')}</div>`;
+
+  TL = D.timeline;
+  renderTl('all');
+}
+
+function renderTl(kind){
+  const list = kind === 'all' ? TL : TL.filter(t => t.kind === kind);
+  $('#tl').innerHTML = list.slice(0, 40).map(t => {
+    if(t.kind === 'stage'){
+      return `<div class="tli stage">
+        <div class="when">${(t.at || '').slice(0, 10)}</div>
+        <div class="txt">${ETIA.T.t('acc_stage_chg')} <b>${esc(t.text)}</b>${t.close_reason ? ' · ' + esc(t.close_reason) : ''}</div>
+      </div>`;
+    }
+    return `<div class="tli">
+      <div class="when">${(t.at || '').slice(0, 10) || ETIA.T.t('acc_nodate')}${t.stage ? ` <span class="pjtag">${ETIA.stageLabel(t.stage)}</span>` : ''}</div>
+      <div class="txt">${esc(t.text || '')}</div>
+      ${t.raw && t.lang && t.lang !== 'zh' ? `<div class="raw">${esc(String(t.raw).slice(0, 90))}</div>` : ''}
+    </div>`;
+  }).join('') || `<div class="empty">${ETIA.T.t('nodata')}</div>`;
+}
+
+function filterTl(kind, btn){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on'); renderTl(kind);
+}
+
+document.addEventListener('DOMContentLoaded', () => setTimeout(load, 0));
+</script>
+</body>
+</html>

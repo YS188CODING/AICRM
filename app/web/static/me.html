@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>我的 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+.hero{background:linear-gradient(135deg,#083090,#0b3fa8);color:#fff;padding:18px 16px 22px;
+  position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;
+  border-radius:50%;background:rgba(72,168,32,.25)}
+.hero .nm{font-size:19px;font-weight:800;position:relative}
+.hero .meta{font-size:11.5px;opacity:.8;margin-top:3px;position:relative}
+.hero .badges{display:flex;gap:6px;margin-top:10px;position:relative;flex-wrap:wrap}
+.hero .badges span{background:rgba(255,255,255,.16);border-radius:12px;padding:2px 9px;font-size:10.5px}
+
+.opt{display:flex;align-items:center;justify-content:space-between;padding:12px 0;
+  border-bottom:1px solid var(--line);gap:10px}
+.opt:last-child{border-bottom:none}
+.opt .lb{font-size:13.5px}
+.opt .ds{font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.45}
+.opt select{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;
+  background:#fff;color:var(--ink);flex:none;max-width:130px}
+
+.mylist{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;
+  cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.mylist:active{background:var(--brand-soft)}
+.mylist .nm{font-weight:700;font-size:13px;grid-column:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mylist .m{font-size:11px;color:var(--ink3);margin-top:2px;grid-column:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mylist .st{grid-column:2;grid-row:1/span 2;align-self:center;font-family:var(--mono);
+  font-size:11px;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:2px 7px}
+/* 最多展示 5 条，避免「我的」页面被项目列表淹没 */
+#mylist{max-height:none}
+.more-link{display:block;text-align:center;font-size:12px;color:var(--brand2);padding:6px 0}
+.sysrow{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;
+  border-bottom:1px dashed var(--line);color:var(--ink2)}
+.sysrow:last-child{border-bottom:none}
+.sysrow b{font-family:var(--mono);color:var(--ink)}
+.ok{color:#2c6010}.bad{color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
+    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
+    <div class="bt"><h1 data-i18n="me">我的</h1><div class="sub" data-i18n="me_sub">个人信息 · 语言 · 系统状态</div></div>
+    <div class="right"><div data-lang-sw></div></div>
+  </div>
+</header>
+
+<div class="hero" id="hero"></div>
+
+<!-- 语言 -->
+<div class="sec">
+  <h2><span data-i18n="me_lang_title">语言设置</span></h2>
+  <div class="opt">
+    <div><div class="lb" data-i18n="me_ui_lang">界面语言</div>
+      <div class="ds" data-i18n="me_ui_lang_note">只影响你自己看到的界面，别人不受影响。老板看所有人的数据统一显示中文。</div></div>
+    <select id="ui-lang"></select>
+  </div>
+  <div class="opt">
+    <div><div class="lb" data-i18n="me_input_lang">语音录入默认语言</div>
+      <div class="ds" data-i18n="me_input_lang_note">泰国团队选「ไทย」后，录音直接按泰语识别；录入内容原样保存，同时自动生成中文摘要。</div></div>
+    <select id="input-lang"></select>
+  </div>
+</div>
+
+<!-- 工具入口 -->
+<div class="sec">
+  <h2><span data-i18n="me_tools">工具</span></h2>
+  <a class="opt" href="/library" style="text-decoration:none;color:inherit">
+    <div><div class="lb" data-i18n="lib_title">选品 · 竞品库</div>
+      <div class="ds" data-i18n="lib_sub">输竞品型号 → 给你对位的我方产品</div></div>
+    <div style="font-size:16px;color:var(--ink3);flex:none">→</div>
+  </a>
+</div>
+
+<!-- 我的客户 -->
+<div class="sec">
+  <h2><span id="mytitle" data-i18n="me_my_projects">我名下的项目</span><span class="more" id="mycount"></span></h2>
+  <div id="mylist"><div class="skeleton" style="height:100px"></div></div>
+</div>
+
+<!-- 系统状态 -->
+<div class="sec">
+  <h2><span data-i18n="me_sys">系统状态</span></h2>
+  <div id="sysstat"></div>
+</div>
+
+<!-- 关于 -->
+<div class="sec">
+  <h2><span data-i18n="me_privacy">数据与权限</span></h2>
+  <div class="hint" style="margin:0">
+    <span data-i18n="me_privacy_body">本系统仅限公司内部使用：所有接口要求企业微信登录，未登录一律拒绝；
+    销售只能看到自己名下的项目；排行榜中他人仅显示指数，不显示精确金额；
+    所有 AI 产出都是草稿，需人工确认后入库；AI 不会修改阶段，也不会对外发送任何文件。</span>
+  </div>
+</div>
+
+<nav data-tabbar="me"></nav>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* 语言名一律用该语言的自称（中文/English/ไทย/Tiếng Việt）：
+   泰国同事在中文界面里也要认得出哪个是泰语 */
+const LANGS = [['zh', '中文'], ['en', 'English'], ['th', 'ไทย'], ['vi', 'Tiếng Việt']];
+
+async function load() {
+  const [me, lb, mp, st] = await Promise.all([
+    fetch('/api/me').then(r => r.json()).catch(() => ({})),
+    fetch('/api/leaderboard?dim=sales&period=quarter&lang=' + ETIA.T.lang).then(r => r.json()).catch(() => ({})),
+    fetch('/api/me/projects?limit=8').then(r => r.json()).catch(() => ({ items: [] })),
+    fetch('/api/ai/status').then(r => r.json()).catch(() => ({}))
+  ]);
+  const my = (lb.me || {});
+  $('#hero').innerHTML = `
+    <div class="nm">${ETIA.esc(my.name || me.name || '—')}</div>
+    <div class="meta">${ETIA.esc(my.team || me.team || '')} · ${ETIA.esc(my.role || me.role || '')}</div>
+    <div class="badges">
+      <span>${ETIA.T.t('me_top')} #${my.rank || '—'}</span>
+      <span>${my.can_see_all ? ETIA.T.t('me_see_all') : ETIA.T.t('me_see_self')}</span>
+    </div>`;
+
+  /* 语言下拉 */
+  $('#ui-lang').innerHTML = LANGS.map(([c, l]) =>
+    `<option value="${c}" ${c === ETIA.T.lang ? 'selected' : ''}>${l}</option>`).join('');
+  $('#input-lang').innerHTML = LANGS.map(([c, l]) =>
+    `<option value="${c}">${l}</option>`).join('');
+  const saved = localStorage.getItem('etia_input_lang');
+  if (saved) $('#input-lang').value = saved === 'auto' ? 'zh' : saved;
+
+  $('#ui-lang').onchange = async e => {
+    ETIA.T.set(e.target.value);
+    await fetch('/api/me/lang', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ui_lang: e.target.value }) }).catch(() => {});
+  };
+  $('#input-lang').onchange = async e => {
+    localStorage.setItem('etia_input_lang', e.target.value);
+    await fetch('/api/me/lang', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input_lang: e.target.value }) }).catch(() => {});
+  };
+
+  /* 我名下的项目：走项目接口，不是拜访计划（没排计划不代表没项目） */
+  const items = (mp.items || []).slice(0, 5);
+  const scopeZh = ETIA.T.t({ ALL: 'rank_scope_all', TEAM: 'rank_scope_team', SELF: 'rank_scope_self' }[mp.scope] || 'rank_scope_self');
+  /* 管理员看到的是全公司，标题得说清楚，否则会误以为自己有 281 个客户 */
+  $('#mytitle').textContent = ETIA.T.t(mp.scope === 'ALL' ? 'me_all_projects'
+    : (mp.scope === 'TEAM' ? 'me_team_projects' : 'me_my_projects'));
+  $('#mycount').textContent = mp.total ? `${mp.total} ${ETIA.T.t('items')} · ${scopeZh}` : scopeZh;
+  if (!items.length) {
+    $('#mylist').innerHTML = `<div class="empty">名下暂无在跟项目<br>
+      <a href="/voice" style="color:var(--brand2)">${ETIA.T.t('voice')} →</a></div>`;
+  } else {
+    $('#mylist').innerHTML = items.map(i => `
+      <div class="mylist" onclick="location='/project.html?id=${i.id}'">
+        <span class="st">${ETIA.esc(i.stage)}</span>
+        <div class="nm">${ETIA.esc(i.account)}</div>
+        <div class="m">${ETIA.esc(ETIA.buLabel(i.business_unit))}
+          · ${ETIA.esc(i.country || '')}${i.owner ? ' · ' + ETIA.esc(i.owner) : ''}</div>
+      </div>`).join('');
+    if (mp.total > items.length) {
+      $('#mylist').insertAdjacentHTML('beforeend',
+        `<a class="more-link" href="/">${ETIA.T.t('board')} ${mp.total} ${ETIA.T.t('items')} →</a>`);
+    }
+  }
+
+  /* 系统状态：全部来自后端 /api/ai/status，不写死 */
+  const on = (v) => v ? `<b class="ok">${ETIA.T.t('me_configured')}</b>`
+                     : `<b class="bad">${ETIA.T.t('me_notconf')}</b>`;
+  $('#sysstat').innerHTML = `
+    <div class="sysrow"><span>${ETIA.T.t('me_sys_wecom')}</span>
+      <b class="${me.demo ? 'bad' : 'ok'}">${me.demo ? ETIA.T.t('me_demo') : ETIA.T.t('me_logged')}</b></div>
+    <div class="sysrow"><span>${ETIA.T.t('me_sys_asr')}</span>${on(st.asr)}</div>
+    <div class="sysrow"><span>${ETIA.T.t('me_sys_llm')}</span>
+      <b class="${st.llm ? 'ok' : 'bad'}">${st.llm ? ETIA.esc(st.model || '') : ETIA.T.t('voice_rule_mode')}</b></div>
+    <div class="sysrow"><span>${ETIA.T.t('me_sys_amt')}</span><b>${my.can_see_all ? ETIA.T.t('me_all_visible') : ETIA.T.t('me_self_only')}</b></div>`;
+  $('#sysstat').insertAdjacentHTML('beforeend', `
+    <div class="hint">${ETIA.T.t('me_sys_note')}</div>`);
+}
+
+window.addEventListener('etia:lang', load);
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="400" height="100" role="img" aria-label="HENGDA 恒达">
+  <!-- 示例租户 logo：证明品牌标识可替换（真实项目换成客户自己的 VI 文件） -->
+  <path d="M4 50 L52 6 L52 94 Z" fill="#c8752a"/>
+  <path d="M28 50 L52 36 L52 50 Z" fill="#ffffff"/>
+  <text x="64" y="66" font-family="Helvetica,Arial,sans-serif" font-size="38" font-weight="800"
+        fill="#ffffff" letter-spacing="1.5">HENGDA</text>
+  <rect x="236" y="42" width="7" height="7" fill="#c8752a"/>
+  <text x="250" y="66" font-family="Helvetica,Arial,sans-serif" font-size="30" font-weight="700"
+        fill="#c8752a" letter-spacing="1">STEEL</text>
+</svg>

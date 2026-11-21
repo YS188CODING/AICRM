@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ETIA CRM · 项目看板</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+/* 顶栏筛选器（深色底上的下拉） */
+.filters{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;
+  scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters select{appearance:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+  color:#fff;border-radius:9px;padding:6px 26px 6px 10px;font-size:12.5px;flex:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' fill='none' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center}
+.filters select option{color:#12161c}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 12px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.kpi .v{font-family:var(--mono);font-size:clamp(14px,4.6vw,19px);font-weight:750;
+  letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .l{font-size:10.5px;color:var(--ink3);margin-top:1px}
+/* 副标题可能含多条业务线的 30 阶段定义，允许两行，别硬截成"模具钢：30=试模…" */
+.kpi .s{font-size:9px;color:var(--ink3);margin-top:2px;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;word-break:break-word}
+.kpi.good .v{color:var(--brand-deep)}
+.kpi.warn .v{color:var(--red)}
+
+/* 柱状图 */
+.chart{display:flex;align-items:flex-end;gap:6px;height:112px;
+  border-bottom:1.5px solid var(--line);padding:0 4px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;
+  justify-content:flex-end;cursor:pointer}
+.col .bars{display:flex;gap:3px;align-items:flex-end;width:70%;max-width:40px;height:100%}
+.col .bar{flex:1;border-radius:4px 4px 0 0;min-height:2px;transition:height .3s}
+.col .bar.b1{background:var(--brand2)}
+.col .bar.b2{background:var(--brand)}
+.col .n{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+.col .amt{font-family:var(--mono);font-size:8.5px;color:var(--ink3);white-space:nowrap}
+.col .lb{font-size:10.5px;color:var(--ink2);padding:5px 0 2px}
+.legend{display:flex;gap:14px;font-size:10.5px;color:var(--ink3);padding:8px 4px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;
+  background:var(--brand2)}
+
+/* 泳道 */
+.board{display:flex;gap:10px;padding:0 12px;overflow-x:auto;scroll-snap-type:x mandatory;
+  scrollbar-width:none;align-items:flex-start}
+.board::-webkit-scrollbar{display:none}
+.lane{min-width:74vw;max-width:360px;flex:1;scroll-snap-align:start;background:var(--panel);
+  border:1px solid var(--line);border-radius:13px;padding:11px}
+.lane .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.lane .hd .t{font-weight:750;font-size:13.5px}
+.lane .hd .t::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  margin-right:6px;background:var(--dot,#999)}
+.lane .hd .c{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 11px;
+  margin-bottom:8px;cursor:pointer}
+.card:active{background:var(--brand-soft)}
+.card .nm{font-weight:700;font-size:13.2px;display:flex;justify-content:space-between;gap:6px}
+.card .nm span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .nm .bu{font-size:9.5px;color:#fff;background:var(--brand2);border-radius:4px;
+  padding:1px 5px;flex-shrink:0}
+.card .meta{font-size:11px;color:var(--ink3);margin-top:3px;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.card .foot{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px}
+.card .days{font-family:var(--mono);color:var(--ink3)}
+.card .days.warn{color:var(--warn);font-weight:700}
+.card .days.overdue{color:var(--red);font-weight:700}
+.card .val{font-family:var(--mono);color:var(--brand);font-weight:700}
+.card .val.todo{color:var(--gold);background:#fdf6e3;border-radius:4px;padding:0 5px;font-size:9.5px}
+
+/* 我的排名 + 排行榜 */
+.merank{display:flex;align-items:center;gap:14px}
+.merank .rk{font-family:var(--mono);font-size:34px;font-weight:800;color:var(--brand);
+  line-height:1;letter-spacing:-2px}
+.merank .rk small{font-size:12px;font-weight:600;color:var(--ink3);letter-spacing:0;margin-left:2px}
+.merank .info{flex:1;min-width:0}
+.merank .info .t{font-size:13px;font-weight:750}
+.merank .info .s{font-size:11px;color:var(--ink3);margin-top:2px;font-family:var(--mono)}
+.merank .go{font-size:11.5px;color:var(--brand2);font-weight:700;flex:none}
+
+.rkrow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.rkrow:last-child{border-bottom:none}
+.rkrow .no{width:19px;font-family:var(--mono);font-size:11.5px;color:var(--ink3);
+  font-weight:750;flex:none;text-align:center}
+.rkrow.top1 .no{color:#c98600}.rkrow.top2 .no{color:#7b8794}.rkrow.top3 .no{color:#a4632a}
+.rkrow .nm{font-size:12.5px;flex:none;max-width:88px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.rkrow .bar{flex:1;height:6px;background:#eef1f5;border-radius:3px;overflow:hidden;min-width:24px}
+.rkrow .bar i{display:block;height:100%;background:var(--brand2);border-radius:3px}
+.rkrow .am{font-family:var(--mono);font-size:11.5px;color:var(--ink);flex:none;
+  min-width:62px;text-align:right}
+.rkrow .am.idx{color:var(--ink3)}
+
+/* 漏斗 */
+.fstep{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11.5px}
+.fstep .s{width:52px;flex:none;font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+.fstep .b{flex:1;height:16px;background:#eef1f5;border-radius:3px;overflow:hidden;position:relative}
+.fstep .b i{display:block;height:100%;background:linear-gradient(90deg,#0b3fa8,#48a820);
+  border-radius:3px;min-width:2px}
+.fstep .b em{position:absolute;right:5px;top:0;line-height:16px;font-size:9.5px;
+  color:var(--ink2);font-style:normal;background:rgba(255,255,255,.86);
+  border-radius:3px;padding:0 3px}
+.fstep .c{width:34px;text-align:right;font-family:var(--mono);font-size:11px;flex:none}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mcard{background:#f7f9fa;border:1px solid var(--line);border-radius:9px;padding:8px 9px}
+.mcard .v{font-family:var(--mono);font-size:14px;font-weight:750;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.mcard .l{font-size:10px;color:var(--ink3);margin-top:1px}
+.mcard.red .v{color:var(--red)}
+@media(min-width:700px){ .lane{min-width:250px} .kpis{grid-template-columns:repeat(6,1fr);max-width:820px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
+    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
+    <div class="bt">
+      <h1 data-i18n="board">项目看板</h1>
+      <div class="sub" id="who">未登录 · 请在企业微信内打开</div>
+    </div>
+    <div class="right"><div data-lang-sw></div></div>
+  </div>
+  <div class="filters">
+    <select id="f-bu" onchange="load()">
+      <option value="" data-i18n="business_unit">业务单元：全部</option>
+    </select>
+    <select id="f-team" onchange="load()">
+      <option value="" data-i18n="team">团队</option>
+    </select>
+    <select id="f-country" onchange="load()">
+      <option value="" data-i18n="country">国家</option>
+      <option value="CN">中国</option>
+      <option value="TH">泰国</option>
+      <option value="VN">越南</option>
+      <option value="MY">马来西亚</option>
+      <option value="US">美国</option>
+      <option value="CA">加拿大</option>
+    </select>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="v" id="k-total">–</div><div class="l" data-i18n="idx_total">项目总数</div></div>
+  <div class="kpi"><div class="v" id="k-val">–</div><div class="l" data-i18n="pipeline">管线金额</div></div>
+  <div class="kpi warn"><div class="v" id="k-miss">–</div><div class="l" data-i18n="missing">金额待补</div></div>
+  <div class="kpi"><div class="v" id="k-over">–</div><div class="l" data-i18n="idx_stuck">停留超期</div></div>
+  <div class="kpi good"><div class="v" id="k-win">–</div><div class="l" data-i18n="k_winrate">赢单率</div><div class="s" id="k-win-sub"></div></div>
+  <div class="kpi"><div class="v" id="k-cycle">–</div><div class="l" data-i18n="k_cycle">30→90 周期</div><div class="s" id="k-cycle-sub"></div></div>
+</div>
+<div class="hint" id="kpi-note" style="margin:8px 12px 0;font-size:10.5px">赢单率 = 90 客户数 ÷ 30 客户数（客户去重）；30→90 周期取阶段转移日志中位数，样本不足显示 N/A</div>
+
+<!-- 我的排名 + 排行榜 Top3 -->
+<div class="sec" id="rank-sec">
+  <h2><span data-i18n="my_rank">我的排名</span>
+      <a class="more" href="/rank" style="color:var(--brand2);font-weight:700"><span data-i18n="idx_fullrank">完整排行榜</span> →</a></h2>
+  <div class="merank" id="merank"><div class="skeleton" style="height:52px;width:100%"></div></div>
+  <div id="top3" style="margin-top:10px;border-top:1px solid var(--line);padding-top:4px"></div>
+</div>
+
+<!-- 管线分析 -->
+<div class="sec" id="pipe-sec">
+  <h2><span data-i18n="analyze">管线分析</span><span class="more" id="pipe-asof"></span></h2>
+  <div id="funnel"></div>
+  <div class="mgrid" id="metrics"></div>
+  <div class="hint" id="pipe-note"></div>
+</div>
+
+<div class="sec" style="padding-bottom:6px">
+  <h2><span data-i18n="idx_funnel_dist">各阶段项目数</span><span class="more" data-i18n="idx_click_col">点列跳到泳道</span></h2>
+  <div class="chart" id="chart"></div>
+  <div class="legend"><span><i></i><span data-i18n="idx_count">项目数</span></span><span id="lg-val" style="display:none"><i style="background:var(--brand)"></i><span data-i18n="pipeline">管线金额</span></span><span id="lg-miss"></span></div>
+</div>
+
+<div class="board" id="board"><div class="empty" style="width:100%" data-i18n="loading">加载中…</div></div>
+
+<nav data-tabbar="board"></nav>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = ETIA.esc;
+/* 阶段色只在这里定义一次；阶段名走 ETIA.stageLabel()，随界面语言变化 */
+const LANES = [["START","#7b8794"],["30","#c2410c"],["60","#a16207"],
+               ["90","#1d4ed8"],["100","#48a820"],["CLOSE","#b42318"]];
+
+/* 30 阶段的业务口径随业务单元不同，口径本身由租户配置提供
+   （ETIA：LABEL=选型送样，UV SYSTEM=选型咨询/设备测试；
+     换一家公司时改 config/tenant.yaml 的 stage30，这里自动跟着变） */
+function stage30Def(){
+  const sel = document.getElementById('f-bu');
+  const bu = sel ? sel.value : '';
+  const cfg = ETIA.TENANT.data;
+  if (!cfg) return ETIA.T.t('sd30_all');
+  const en = ETIA.T.lang === 'en';
+  /* 选了具体业务线只说明这一条；选"全部"就把每条都列出来，
+     否则老板看到"标签材料：30=选型送样"会以为设备线也按这个口径算 */
+  const list = bu ? (cfg.business_units || []).filter(b => b.code === bu)
+                  : (cfg.business_units || []);
+  if (!list.length) return ETIA.T.t('sd30_all');
+  return list.map(b => {
+    const nm = en ? (b.name_en || b.name) : b.name;
+    const s30 = en ? (b.stage30_en || b.stage30) : b.stage30;
+    return `${nm}：30=${s30}`;
+  }).join(' · ');
+}
+
+function fmtW(v){
+  if(!v) return '0';
+  if(v >= 1e8) return (v/1e8).toFixed(2)+'亿';
+  if(v >= 1e4) return Math.round(v/1e4).toLocaleString()+'万';
+  return Math.round(v).toLocaleString();
+}
+
+/* ---------------- 看板主体 ---------------- */
+async function load(){
+  const bu = $('#f-bu').value, team = $('#f-team').value, country = $('#f-country').value;
+  const q = new URLSearchParams();
+  if(bu) q.set('business_unit', bu);
+  if(country) q.set('country', country);
+  if(team) q.set('team', team);
+  const d = await fetch('/api/dashboard?'+q).then(r => r.json());
+  const lanes = d.lanes;
+
+  const total = lanes.reduce((s,l) => s+l.count, 0);
+  const val = lanes.reduce((s,l) => s+l.pipeline_value, 0);
+  const over = lanes.reduce((s,l) => s + l.cards.filter(c =>
+    c.days_in_stage > 45 && c.stage !== '100' && c.stage !== 'CLOSE').length, 0);
+  $('#k-total').textContent = total;
+  $('#k-val').textContent = val > 0 ? fmtW(val) : '—';   // 全表没填金额时别显示 ¥0，那是误导
+  $('#k-miss').textContent = Math.round(d.amount_missing_ratio*100)+'%';
+  $('#k-over').textContent = over;
+  $('#lg-miss').textContent = ETIA.T.t('missing') + ' ' + Math.round(d.amount_missing_ratio*100) + '%';
+  $('#lg-miss').style.color = 'var(--accent)';
+
+  /* PIPELINE 健康度：WIN RATE = 90÷30 客户数；CYCLE TIME = 30→90 天数（阶段转移日志） */
+  const k = d.kpis || {}, wr = k.win_rate || {}, ct = k.cycle_time || {};
+  $('#k-win').textContent = wr.rate != null ? Math.round(wr.rate * 100) + '%' : '—';
+  $('#k-win-sub').textContent = stage30Def() + ' · ' + (wr.n90 || 0) + '/' + (wr.n30 || 0);
+  $('#k-cycle').textContent = ct.median_days != null ? ct.median_days + ETIA.T.t('day_unit') : 'N/A';
+  $('#k-cycle-sub').textContent = ct.samples
+    ? ETIA.T.t('k_cycle_med') + ' · n=' + ct.samples
+    : ETIA.T.t('k_cycle_needlog');
+
+  /* 页面底部口径说明 = 通用口径（词典）+ 本租户各业务线的 30 阶段定义（配置） */
+  const note = document.getElementById('kpi-note');
+  if (note) note.textContent = ETIA.T.t('kpi_note') + ' ' + stage30Def() + '。';
+
+  const max = Math.max(...lanes.map(l => l.count), 1);
+  const maxV = Math.max(...lanes.map(l => l.pipeline_value), 1);
+  const hasVal = val > 0;                                  // 一条金额都没有时，别画一排空蓝柱
+  $('#lg-val').style.display = hasVal ? '' : 'none';
+  $('#chart').innerHTML = lanes.map((l,i) => {
+    const hC = Math.max(l.count / max * 88, 2);
+    const hV = Math.max((l.pipeline_value || 0) / maxV * 88, 2);
+    return `<div class="col" onclick="document.getElementById('lane-${i}').scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})">
+       <div class="n">${l.count}</div>
+       <div class="bars">
+         <div class="bar b1" style="height:${hC}%"></div>
+         ${hasVal ? `<div class="bar b2" style="height:${hV}%"></div>` : ''}
+       </div>
+       <div class="amt">${l.pipeline_value > 0 ? fmtW(l.pipeline_value) : '—'}</div>
+       <div class="lb">${ETIA.stageLabel(l.stage)}</div></div>`;
+  }).join('');
+
+  $('#board').innerHTML = lanes.map((l,i) => {
+    const [stg, dot] = LANES[i];
+    const cards = l.cards.slice(0,20).map(c => {
+      const cls = c.days_in_stage > 60 ? 'overdue' : (c.days_in_stage > 42 ? 'warn' : '');
+      return `<div class="card" onclick="location='/project.html?id=${c.project_id}'">
+        <div class="nm"><span>${esc(c.account)}</span>
+          <span class="bu">${c.business_unit === 'UV_SYSTEM' ? 'UV' : 'LB'}</span></div>
+        <div class="meta">${[c.region, c.owner].filter(Boolean).map(esc).join(' · ') || '—'}</div>
+        <div class="foot"><span class="days ${cls}">${c.days_in_stage}${ETIA.T.t('days')}</span>
+          <span class="val ${c.value_missing?'todo':''}">${c.value_missing ? ETIA.T.t('missing') : '¥'+fmtW(c.value)}</span></div></div>`;
+    }).join('') || '<div class="empty">' + ETIA.T.t('nodata') + '</div>';
+    return `<div class="lane" id="lane-${i}"><div class="hd" style="--dot:${dot}">
+      <span class="t">${ETIA.stageLabel(stg)}</span><span class="c">${l.count}</span></div>${cards}</div>`;
+  }).join('');
+}
+
+/* ---------------- 我的排名 + Top3 ---------------- */
+async function loadRank(){
+  const d = await fetch('/api/leaderboard?dim=sales&period=quarter').then(r => r.json()).catch(() => ({}));
+  const me = d.me || {};
+  const rows = d.rows || [];
+  const totalPeople = rows.length;
+  $('#merank').innerHTML = `
+    <div class="rk">${me.rank || '—'}<small>/${totalPeople}</small></div>
+    <div class="info">
+      <div class="t">${esc(me.name || '')}</div>
+      <div class="s">${esc(me.team || '')} · ${ETIA.T.t('period_quarter')}
+        ${me.can_see_all && me.weighted > 0 ? '· ¥'+fmtW(me.weighted) : ''}</div>
+    </div>
+    <div class="go">${ETIA.T.t('more')} →</div>`;
+  $('#merank').onclick = () => location = '/rank';
+
+  /* 他人金额：有权限显示数字，无权限只显示指数——不泄露金额是排行榜的底线 */
+  const top = rows.slice(0, 3);
+  const mx = Math.max(...top.map(r => r.score || 0), 1);
+  $('#top3').innerHTML = top.map(r => `
+    <div class="rkrow top${r.rank}">
+      <span class="no">${r.rank}</span>
+      <span class="nm">${esc(r.label)}</span>
+      <span class="bar"><i style="width:${Math.max((r.score||0)/mx*100,3)}%"></i></span>
+      <span class="am ${r.visible_amount ? '' : 'idx'}">${
+        r.visible_amount
+          ? (r.weighted > 0 ? '¥' + fmtW(r.weighted) : '—')
+          : '指数 ' + Math.round(r.score || 0)}</span>
+    </div>`).join('') || '<div class="empty">' + ETIA.T.t('nodata') + '</div>';
+}
+
+/* ---------------- 管线分析 ---------------- */
+async function loadPipeline(){
+  const d = await fetch('/api/analytics/pipeline?lang=' + ETIA.T.lang).then(r => r.json()).catch(() => null);
+  if(!d || !d.funnel) { $('#pipe-sec').style.display = 'none'; return; }
+  $('#pipe-asof').textContent = ETIA.T.t('idx_asof') + ' ' + d.as_of;
+  $('#funnel').innerHTML = d.funnel.map(f => `
+    <div class="fstep">
+      <span class="s">${esc(f.stage)}</span>
+      <span class="b"><i style="width:${Math.max(f.share*100,1)}%"></i>
+        <em>${(f.reached_ratio*100).toFixed(1)}%</em></span>
+      <span class="c">${f.count}</span>
+    </div>`).join('');
+  const st = d.stagnation || {}, fc = d.forecast || {};
+  $('#metrics').innerHTML = `
+    <div class="mcard red"><div class="v">${st.overdue ?? '–'}</div>
+      <div class="l">${ETIA.T.t('m_overdue')} ${st.overdue_ratio != null ? Math.round(st.overdue_ratio*100)+'%' : ''}</div></div>
+    <div class="mcard"><div class="v">${st.median_days_in_stage ?? '–'}</div>
+      <div class="l">${ETIA.T.t('m_median')}</div></div>
+    <div class="mcard red"><div class="v">${st.stagnant_over_90d ?? '–'}</div>
+      <div class="l">${ETIA.T.t('m_stagnant')}</div></div>
+    <div class="mcard"><div class="v">${fc.pipeline_cny > 0 ? '¥'+fmtW(fc.pipeline_cny) : '—'}</div>
+      <div class="l" data-i18n="pipeline">管线金额</div></div>
+    <div class="mcard"><div class="v">${fc.weighted_cny > 0 ? '¥'+fmtW(fc.weighted_cny) : '—'}</div>
+      <div class="l" data-i18n="forecast">加权预测</div></div>
+    <div class="mcard"><div class="v">${fc.missing_ratio != null ? Math.round(fc.missing_ratio*100)+'%' : '–'}</div>
+      <div class="l" data-i18n="missing">金额待补</div></div>`;
+  /* 口径要说清楚，否则加权预测会被当成业绩承诺 */
+  $('#pipe-note').textContent = (fc.disclaimer || '') +
+    '　' + ETIA.T.t('idx_reached_note');
+  ETIA.T.apply($('#pipe-sec'));
+}
+
+/* ---------------- 初始化 ---------------- */
+fetch('/api/meta/teams').then(r => r.json()).then(t => {
+  $('#f-team').innerHTML = `<option value="">${ETIA.T.t('team')}: ${ETIA.T.t('all')}</option>`
+    + t.teams.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+}).catch(() => {});
+
+(async () => {
+  const r = await fetch('/api/me').then(r => r.json()).catch(() => ({}));
+  $('#who').textContent = r.name ? (r.name + ' · ' + (r.team || '')) : '未登录 · 请在企业微信内打开';
+})();
+
+/* 业务线下拉由租户配置生成：换一家公司不用改 HTML */
+function fillBU(){
+  const cfg = ETIA.TENANT.data;
+  if (!cfg) return;
+  const sel = document.getElementById('f-bu');
+  const cur = sel.value;
+  const en = ETIA.T.lang === 'en';
+  sel.innerHTML = `<option value="">${ETIA.T.t('business_unit')}</option>` +
+    (cfg.business_units || []).map(b => {
+      const nm = en ? (b.name_en || b.name) : b.name;
+      return `<option value="${b.code}">${ETIA.esc(nm)}</option>`;
+    }).join('');
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+
+window.addEventListener('etia:lang', () => { fillBU(); loadPipeline(); });
+ETIA.tenantReady.then(() => { fillBU(); load(); });
+loadRank(); loadPipeline();
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>报价 · ETIA</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+/* 报价页的特殊之处：表单是"根据算法生成的"，所以样式要能容纳任意字段数量。
+   一套 CSS 同时服务按面积、按重量、按目录价三种算法，换行业不改样式。 */
+header{padding-bottom:12px}
+.who{font-size:11.5px;opacity:.8;margin-top:2px}
+/* 算法徽章：让人一眼看出这次报价用的是哪套公式 */
+.algo{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);
+  border-radius:8px;padding:3px 9px;font-size:10.5px;margin-top:9px;font-family:var(--mono)}
+.algo b{font-weight:800}
+
+.sec{margin:12px}
+.sec h2{font-size:13px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fgrid .full{grid-column:1/-1}
+.f label{display:block;font-size:11px;color:var(--ink3);margin-bottom:4px}
+.f label .req{color:var(--red);margin-left:2px}
+.f input{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+  font-size:14px;font-family:var(--mono);color:var(--ink);background:#fff;
+  -webkit-appearance:none}
+.f input:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(72,168,32,.14)}
+.f input.bad{border-color:var(--red);background:#fff8f7}
+.f .unit{font-size:10px;color:var(--ink3);margin-top:3px}
+
+/* 报价单：像真的单据，不是卡片堆 */
+.sheet{margin:12px;background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.sheet .hd{padding:13px 15px 11px;border-bottom:1px dashed var(--line);background:#fbfcfd}
+.sheet .hd .t1{font-size:14.5px;font-weight:800;color:var(--brand)}
+.sheet .hd .t2{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.sheet .ctx{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:var(--brand-blue-soft);
+  font-size:11px;color:#083090}
+.sheet .ctx span{background:#fff;border-radius:6px;padding:2px 7px}
+.lines{padding:6px 15px 10px}
+.ln{padding:9px 0;border-bottom:1px solid #f0f2f5}
+.ln:last-child{border-bottom:none}
+.ln .lr{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ln .lk{font-size:13px;font-weight:650}
+.ln .lv{font-family:var(--mono);font-size:13.5px;font-weight:700;white-space:nowrap}
+.ln .lv.neg{color:var(--red)}
+.ln .lf{font-size:10.5px;color:var(--ink3);margin-top:3px;font-family:var(--mono);
+  line-height:1.5;word-break:break-all}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 15px;
+  background:linear-gradient(180deg,#f7fbf4,#eef7e7);border-top:1px solid var(--line)}
+.tot .tk{font-size:12px;color:var(--ink2);font-weight:700}
+.tot .tv{font-family:var(--mono);font-size:20px;font-weight:800;color:#2c6010}
+
+/* 警告：报价里最容易出事的是"漏了损耗/门幅不对/低于起订量"，必须显眼 */
+.warns{margin:0 12px 12px;background:#fffaf0;border:1px solid #f5e0b3;border-radius:11px;
+  padding:10px 13px}
+.warns .w{display:flex;gap:7px;font-size:12px;color:#8a5a06;line-height:1.55;padding:3px 0}
+.warns .w::before{content:"!";flex:none;width:14px;height:14px;border-radius:50%;
+  background:#e0a30a;color:#fff;font-size:10px;font-weight:800;text-align:center;
+  line-height:14px;margin-top:1px}
+
+/* 从项目详情跳进来时的上下文条：让人确认"我在给谁报价" */
+.pctx{display:flex;align-items:center;gap:8px;margin:12px 12px 0;padding:10px 13px;
+  background:var(--brand-blue-soft);border-radius:11px;font-size:12px;color:#083090}
+.pctx b{font-weight:800}
+.pctx a{margin-left:auto;color:#083090;font-size:11.5px;text-decoration:none;flex:none}
+.savebar{display:flex;gap:9px;margin:12px}
+.savebar .btn{margin-top:0}
+.foot{padding:4px 16px 82px;font-size:10.5px;color:var(--ink3);line-height:1.6;text-align:center}
+.empty{color:var(--ink3);font-size:12.5px;text-align:center;padding:34px 20px;line-height:1.8}
+.tips{margin:12px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.tips .th{font-size:12px;font-weight:750;color:var(--ink2);margin-bottom:7px}
+.tips ul{list-style:none;font-size:12px;color:var(--ink2);line-height:1.75}
+.tips li{padding-left:14px;position:relative}
+.tips li::before{content:"·";position:absolute;left:3px;color:var(--brand2);font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
+    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
+    <div class="bt"><h1 id="h1">报价</h1>
+      <div class="who" id="who"></div></div>
+    <div class="right"><div data-lang-sw></div></div>
+  </div>
+  <div class="algo" id="algo" hidden></div>
+</header>
+
+<div class="pctx" id="pctx" hidden></div>
+
+<section class="sec">
+  <h2>参数</h2>
+  <div class="fgrid" id="form"></div>
+  <button class="btn primary" id="btn">算一下</button>
+  <div class="hint" id="hint"></div>
+</section>
+
+<div id="out"></div>
+
+<div class="savebar" id="savebar" hidden>
+  <button class="btn ghost" id="btnSave" style="flex:1">存到本项目</button>
+</div>
+
+<div class="tips">
+  <div class="th">报价纪律</div>
+  <ul>
+    <li>报价由确定性公式计算，AI 不参与算价——算错一分钱客户都会问。</li>
+    <li>算式逐行给到销售，方便在客户面前当场核对。</li>
+    <li>低于起订量、门幅非标、损耗异常一律提示，不静默吞掉。</li>
+    <li>正式价格以报价单签核为准，本页结论是内部估算。</li>
+  </ul>
+</div>
+
+<div class="foot" id="foot"></div>
+<nav data-tabbar="me"></nav>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = ETIA.esc;
+let CATALOG = null, ACTIVE = null, PROJECT = null, LAST = null;
+const PID = new URLSearchParams(location.search).get('project');
+
+/* 金额按币种符号；报价里金额必须精确到分，不能像看板那样折"万" */
+const SYM = { CNY: '¥', THB: '฿', VND: '₫', MYR: 'RM', USD: '$', CAD: 'C$' };
+function money(v, cur){
+  const n = Number(v);
+  if(!isFinite(n)) return esc(v);
+  return (SYM[cur] || '') + n.toLocaleString('zh-CN',
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/* 算法名：不翻译成人话而是给中文业务名，销售看得懂"按平米"比"label_area"有用 */
+const ALGO_NAME = { label_area: '按面积计价', steel_weight: '按重量计价', list_price: '按目录价' };
+
+function renderForm(){
+  const f = ACTIVE;
+  $('#form').innerHTML = f.params.map(p => {
+    const isFull = p.name === 'unit_price' || p.name === 'list_price';
+    const ph = p.default !== undefined ? p.default : '';
+    return `<div class="f ${isFull ? 'full' : ''}">
+      <label for="p_${p.name}">${esc(p.label)}${p.required ? '<span class="req">*</span>' : ''}</label>
+      <input id="p_${p.name}" name="${p.name}" type="number" step="any"
+             inputmode="decimal" placeholder="${esc(ph)}"
+             value="${p.default !== undefined ? esc(p.default) : ''}">
+    </div>`;
+  }).join('');
+  $('#algo').hidden = false;
+  $('#algo').innerHTML = `算法 <b>${esc(ALGO_NAME[f.key] || f.key)}</b>${f.tenant_default ? ' · 租户配置' : ''}`;
+}
+
+async function boot(){
+  await ETIA.tenantReady;
+  const d = await fetch('/api/pricing/catalog').then(r => r.json()).catch(() => null);
+  if(!d){ $('#form').innerHTML = '<div class="empty">接口未就绪</div>'; return; }
+  CATALOG = d;
+  /* 只用租户配置指定的算法，其他算法不在界面上出现——避免"选错算法"这类人为错误 */
+  ACTIVE = { key: d.tenant_key, params: [], tenant_default: true };
+  const hit = (d.algorithms || []).find(a => a.key === d.tenant_key);
+  ACTIVE.params = (hit && hit.params) || [];
+  if(!hit) ACTIVE.params = (d.algorithms[0] || {}).params || [];
+  renderForm();
+  $('#who').textContent = (ETIA.TENANT.data || {}).name_full || (ETIA.TENANT.data || {}).name || '';
+  $('#hint').textContent = '改完参数点"算一下"。带 * 的必填，空着会直接告诉你缺什么。';
+
+  if (PID) await loadProject();
+}
+
+/* 从项目详情进来：把客户/应用点/币种带进报价，
+   否则销售得自己回忆"刚才是给哪个项目报价" */
+async function loadProject(){
+  const d = await fetch('/api/projects/' + PID).then(r => r.json()).catch(() => null);
+  if (!d || !d.project) return;
+  PROJECT = d;
+  const acc = (d.account || {}).name || ('项目 #' + PID);
+  const cur = (d.project.currency || 'CNY');
+  $('#pctx').hidden = false;
+  $('#pctx').innerHTML = `给 <b>${esc(acc)}</b> 报价
+    <span style="opacity:.7">· ${esc(d.project.application_point || '未填应用点')}</span>
+    <a href="/project.html?id=${PID}">返回项目</a>`;
+  $('#savebar').hidden = false;
+  // 已有报价则提示版本号，避免销售以为自己在改第一版
+  const n = (d.quotes || []).length;
+  if (n) $('#hint').textContent = `该项目已有 ${n} 张报价，保存会生成 v${n + 1}，历史版本保留。`;
+  // 币种：默认用项目的，避免同一客户出现两种币种
+  if (cur) ACTIVE.currency = cur;
+}
+
+async function calc(){
+  const params = {};
+  let bad = false;
+  ACTIVE.params.forEach(p => {
+    const el = $('#p_' + p.name);
+    if(!el) return;
+    const v = el.value.trim();
+    el.classList.toggle('bad', !!p.required && v === '');
+    if(p.required && v === '') bad = true;
+    if(v !== '') params[p.name] = v;
+  });
+  if(bad){ $('#out').innerHTML = '<div class="empty">必填项还空着，填完再算。</div>'; return; }
+
+  const btn = $('#btn');
+  btn.disabled = true; btn.textContent = '计算中…';
+  const r = await fetch('/api/pricing/quote', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: ACTIVE.key, params: params })
+  }).then(async x => ({ ok: x.ok, d: await x.json() })).catch(() => ({ ok: false, d: {} }));
+  btn.disabled = false; btn.textContent = '算一下';
+
+  if(!r.ok){
+    $('#out').innerHTML = `<div class="empty">${esc(r.d.detail || '算不出来，检查参数')}</div>`;
+    return;
+  }
+  draw(r.d);
+}
+
+function draw(d){
+  LAST = d;
+  const rows = (d.lines || []).map(l => `
+    <div class="ln">
+      <div class="lr">
+        <span class="lk">${esc(l.label)}</span>
+        <span class="lv ${Number(l.amount) < 0 ? 'neg' : ''}">${money(l.amount, d.currency)}</span>
+      </div>
+      <div class="lf">${esc(l.formula)}</div>
+    </div>`).join('');
+
+  const warnings = (d.warnings || []).length ? `<div class="warns">
+    ${d.warnings.map(w => `<div class="w">${esc(w)}</div>`).join('')}</div>` : '';
+
+  $('#out').innerHTML = `<div class="sheet">
+    <div class="hd">
+      <div class="t1">${esc(d.title)}</div>
+      <div class="t2">${esc(ALGO_NAME[d.key] || d.key)} · ${esc(d.currency)}</div>
+    </div>
+    <div class="lines" style="padding-top:0">${rows}</div>
+    <div class="tot"><span class="tk">合计</span><span class="tv">${money(d.total, d.currency)}</span></div>
+  </div>${warnings}
+  <div class="foot" style="padding-bottom:16px">${esc(d.note || '')}</div>`;
+  window.scrollTo({ top: $('#out').offsetTop - 70, behavior: 'smooth' });
+}
+
+/* 存到项目：只有从项目进来的路径才出现，避免"存到哪"这种含糊操作 */
+async function saveToProject(){
+  if (!LAST || !PID) return;
+  const params = {};
+  ACTIVE.params.forEach(p => {
+    const el = $('#p-' + p.name) || $('#p_' + p.name);
+    if (el && el.value.trim() !== '') params[p.name] = el.value.trim();
+  });
+  const btn = $('#btnSave');
+  btn.disabled = true; btn.textContent = '保存中…';
+  const r = await fetch(`/api/projects/${PID}/quotes`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: ACTIVE.key, params: params, actor_id: 1 })
+  }).then(async x => ({ ok: x.ok, d: await x.json() })).catch(() => ({ ok: false, d: {} }));
+  btn.disabled = false;
+  if (!r.ok) {
+    btn.textContent = '存到本项目';
+    $('#out').insertAdjacentHTML('beforeend',
+      `<div class="warns"><div class="w">保存失败：${esc(r.d.detail || '未知错误')}</div></div>`);
+    return;
+  }
+  btn.textContent = `已存为 v${r.d.quote.version}`;
+  btn.className = 'btn primary';
+  setTimeout(() => { location.href = `/project.html?id=${PID}`; }, 900);
+}
+
+$('#btn').addEventListener('click', calc);
+$('#btnSave').addEventListener('click', saveToProject);
+/* 回车即算：手机键盘上"完成"就是最常见的操作 */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); calc(); }
+});
+window.addEventListener('etia:lang', () => {
+  if(CATALOG) renderForm();
+});
+boot();
+</script>
+</body>
+</html>

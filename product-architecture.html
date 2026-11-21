@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品架构 · 可复用 2B 工业品销售系统</title>
+<style>
+:root{
+  --brand:#083090; --brand2:#48A820; --ink:#12161c; --ink2:#4a5568; --ink3:#7b8794;
+  --line:#e3e7ed; --bg:#f6f8fa; --panel:#fff; --accent:#c2410c; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.7;padding:0 0 80px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 页头 */
+.hero{background:linear-gradient(135deg,#083090,#0b3fa8);color:#fff;padding:44px 0 40px;margin-bottom:28px;
+  position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;
+  border-radius:50%;background:rgba(72,168,32,.18)}
+.hero h1{font-size:26px;letter-spacing:.5px;position:relative}
+.hero .sub{opacity:.82;font-size:14px;margin-top:8px;position:relative;max-width:720px}
+.hero .badges{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;position:relative}
+.hero .badges span{background:rgba(255,255,255,.15);border-radius:14px;padding:4px 12px;font-size:12px}
+
+/* 章节 */
+section{margin:34px 0}
+h2{font-size:18px;color:var(--brand);display:flex;align-items:center;gap:9px;margin-bottom:6px}
+h2 .n{background:var(--brand);color:#fff;width:24px;height:24px;border-radius:7px;display:grid;
+  place-items:center;font-size:13px;font-family:var(--mono);flex:none}
+.lead{color:var(--ink2);font-size:13.5px;margin-bottom:16px}
+h3{font-size:14.5px;margin:22px 0 10px;color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+
+/* 三层架构图 */
+.layers{display:grid;gap:12px}
+.layer{border-radius:14px;padding:16px 18px;position:relative;border:1px solid var(--line);background:#fff}
+.layer .tag{font-size:11px;font-weight:800;letter-spacing:.6px;padding:2px 9px;border-radius:6px;
+  display:inline-block;margin-bottom:8px}
+.layer h4{font-size:15px;margin-bottom:4px}
+.layer p{font-size:12.5px;color:var(--ink2)}
+.layer .items{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.layer .items span{background:#f2f5f9;border-radius:7px;padding:3px 9px;font-size:11.5px;
+  font-family:var(--mono);color:var(--ink2)}
+.l1{border-left:4px solid #48A820}.l1 .tag{background:#e9f6e2;color:#2c6010}
+.l2{border-left:4px solid #083090}.l2 .tag{background:#e8eefb;color:#083090}
+.l3{border-left:4px solid #c2410c}.l3 .tag{background:#fdf0e3;color:#a55a12}
+.arrow{text-align:center;color:var(--ink3);font-size:18px;line-height:1;margin:-2px 0}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;
+  font-size:13px;margin:12px 0}
+th{background:#eef2f8;color:var(--brand);text-align:left;padding:10px 12px;font-weight:700;
+  font-size:12.5px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td code,th code{font-family:var(--mono);font-size:12px;background:#f2f5f9;padding:1px 5px;border-radius:4px}
+
+/* 阶段流 */
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:14px 0}
+.step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:12.5px;
+  font-weight:700;color:var(--ink2);position:relative}
+.step.on{border-color:var(--brand);color:var(--brand);background:#eef2f8}
+.step.close{border-color:#f0c0bb;color:#b42318;background:#fdf1f0}
+.sep{color:var(--ink3);padding:0 8px;font-size:14px}
+.flow-note{font-size:12px;color:var(--ink3);margin-top:4px}
+
+/* 对照：两个租户 */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.vs{grid-template-columns:1fr}}
+.vsbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.vsbox .head{padding:13px 16px;color:#fff;font-weight:800;font-size:14px;display:flex;
+  align-items:center;justify-content:space-between}
+.vsbox.a .head{background:#083090}
+.vsbox.b .head{background:#1f3a5f}
+.vsbox .head small{font-weight:400;opacity:.8;font-size:11px;font-family:var(--mono)}
+.vsbox dl{padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:12.5px}
+.vsbox dt{color:var(--ink3);white-space:nowrap}
+.vsbox dd{color:var(--ink);font-weight:600}
+
+/* 铁律 */
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:760px){.rules{grid-template-columns:1fr}}
+.rule{background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand2);
+  border-radius:12px;padding:14px 16px}
+.rule b{display:block;font-size:13.5px;margin-bottom:3px}
+.rule span{font-size:12.5px;color:var(--ink2)}
+
+/* 能做/不做 */
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.scope{grid-template-columns:1fr}}
+.scope .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.scope .yes{border-top:3px solid var(--brand2)}
+.scope .no{border-top:3px solid #b42318}
+.scope ul{margin:8px 0 0 18px;font-size:13px;color:var(--ink2)}
+.scope li{margin:5px 0}
+
+/* 状态徽章 */
+.st{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.st.done{background:#e9f6e2;color:#2c6010}
+.st.part{background:#fdf0e3;color:#a55a12}
+.st.todo{background:#f2f5f9;color:#7b8794}
+
+.foot{text-align:center;color:var(--ink3);font-size:12px;margin-top:40px;padding-top:20px;
+  border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>可复用的 2B 工业品销售系统</h1>
+    <div class="sub">把「靠人的经验卖工业品」变成「靠系统的方法卖工业品」。
+      现在跑在 ETIA（136 亿级标签材料 + UV 设备、六国、四语言），但这套东西的价值不在任何一家公司。</div>
+    <div class="badges">
+      <span>一个内核 · 多个外壳</span>
+      <span>配置驱动，不改代码</span>
+      <span>已用第二家公司实测</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- 1 核心问题 -->
+<section>
+  <h2><span class="n">1</span>它解决什么问题</h2>
+  <div class="lead">产业带里绝大多数工业品公司的病，是同一个病。</div>
+  <div class="card">
+    <table>
+      <tr><th style="width:22%">困境</th><th>具体表现</th><th style="width:26%">后果</th></tr>
+      <tr><td><b>选型靠人</b></td><td>客户说「要能耐 300 度的标签」，只有做了十年的老销售知道推 XF-583</td><td>新人出单 6-12 个月；老销售离职带走客户</td></tr>
+      <tr><td><b>过程看不见</b></td><td>老板月底只看到「签了两个单」，不知道多少卡在 30 阶段、卡了多久</td><td>无法预测、无法干预</td></tr>
+      <tr><td><b>数据在表里</b></td><td>每人一张 Excel，同一客户写成「苏州 XX」和「苏州 XX 科技」</td><td>一个客户变两个，换人接手等于从零</td></tr>
+    </table>
+    <p style="font-size:13px;color:var(--ink2);margin-top:12px">
+      通用 CRM 不管用，因为<strong>它不懂产品选型、不懂行业阶段、还假设销售愿意填表</strong>。</p>
+  </div>
+</section>
+
+<!-- 2 三层架构 -->
+<section>
+  <h2><span class="n">2</span>解法：三层知识沉淀</h2>
+  <div class="lead">每往下一层，都是上一层被真正用起来之后的产出。</div>
+  <div class="layers">
+    <div class="layer l1">
+      <span class="tag">第一层 · 公司资产底座</span>
+      <h4>产品知识</h4>
+      <p>客户工况词 → 我方型号 → 参数/特性/话术。销售输入任意一种都能得到可行动的信息。</p>
+      <div class="items"><span>选品库</span><span>竞品映射</span><span>工况标签</span><span>项目实战聚合</span><span>编码观察</span></div>
+    </div>
+    <div class="arrow">↓ 被引用</div>
+    <div class="layer l2">
+      <span class="tag">第二层 · 可度量可预测</span>
+      <h4>销售过程</h4>
+      <p>六阶段机器 + 门禁校验。每次推进必须有证据，AI 只能建议不能改。</p>
+      <div class="items"><span>阶段机</span><span>门禁</span><span>阶段审计</span><span>KPI 口径</span></div>
+    </div>
+    <div class="arrow">↓ 产出</div>
+    <div class="layer l3">
+      <span class="tag">第三层 · 人走了资产留下</span>
+      <h4>客户资产</h4>
+      <p>一个客户一个落地页：档案 + 全部项目 + 时间线 + 完善度检查。</p>
+      <div class="items"><span>客户档案</span><span>项目列表</span><span>时间线</span><span>完善度</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 阶段机 -->
+<section>
+  <h2><span class="n">3</span>阶段机：全系统唯一真相源</h2>
+  <div class="lead">code 是硬契约，措辞可配。<b>抽象的是语义，具体的是说法。</b></div>
+  <div class="flow">
+    <div class="step">START</div><span class="sep">→</span>
+    <div class="step on">30</div><span class="sep">→</span>
+    <div class="step">60</div><span class="sep">→</span>
+    <div class="step">90</div><span class="sep">→</span>
+    <div class="step">100</div><span class="sep">→</span>
+    <div class="step on">成交</div>
+  </div>
+  <div class="flow">
+    <div class="step close">CLOSE（必须填枚举原因）</div>
+  </div>
+  <div class="flow-note">任意阶段都可直接关闭，但关闭原因不填，就永远不知道输在哪。</div>
+
+  <div class="rules" style="margin-top:18px">
+    <div class="rule"><b>① 阶段只前进，不后退</b><span>旧表覆盖不会把 90 打回 30，冲突只记录待人工处理。</span></div>
+    <div class="rule"><b>② 每次推进必须有证据</b><span>谁、什么时候、基于什么推进，全部落审计。</span></div>
+    <div class="rule"><b>③ AI 无权改阶段</b><span>只产出「建议推进到 60」，由人点确认。</span></div>
+    <div class="rule"><b>④ CLOSE 必须有原因</b><span>无匹配产品 / 测试不通过 / 价格 / 交期 / 起订量。</span></div>
+  </div>
+</section>
+
+<!-- 4 数据持续流 -->
+<section>
+  <h2><span class="n">4</span>数据是持续流入的，不是一次性导入</h2>
+  <div class="lead">这是运营假设：数据永远在进来，且质量参差不齐。所以处处防错。</div>
+  <table>
+    <tr><th style="width:34%">风险</th><th>机制</th></tr>
+    <tr><td>同一文件重复上传</td><td>sha256 指纹识别，提示「已导入过」，只补差异不重复插</td></tr>
+    <tr><td>每次导出表行序会变</td><td>按<b>业务键</b>匹配（客户 + 应用点），不用行号当唯一键</td></tr>
+    <tr><td>同一客户写成两个名字</td><td>公司名归一化，匹配到就挂靠，不新建</td></tr>
+    <tr><td>旧表把进展写低了</td><td>阶段只升不降，冲突记录待人工看</td></tr>
+    <tr><td>预览说新增 3 个、实际进 1 个</td><td>预览结果暂存，确认时用同一份解析，不重新解析</td></tr>
+    <tr><td>产品库永远录不全</td><td><b>编码观察</b>：每次导入自动记一笔，产品库没有的进「待补清单」并自动猜近似型号</td></tr>
+    <tr><td>录错了要撤回</td><td>批次台账可追溯每一批，但任何路径都不物理删除</td></tr>
+  </table>
+</section>
+
+<!-- 5 配置驱动 -->
+<section>
+  <h2><span class="n">5</span>怎么做到「任何公司可用」：同一套代码，换配置</h2>
+  <div class="lead">已经实测过：第二家公司只改一个 yaml，不改一行代码。</div>
+
+  <div class="vs">
+    <div class="vsbox a">
+      <div class="head">ETIA <small>config/tenant.yaml</small></div>
+      <dl>
+        <dt>业务线</dt><dd>标签材料 / 设备</dd>
+        <dt>30 阶段</dt><dd>选型送样 / 选型咨询·设备测试</dd>
+        <dt>阶段标签</dt><dd>线索→验证中→测试通过→商务推进</dd>
+        <dt>客户类型</dt><dd>加工商/终端/渠道/集成商</dd>
+        <dt>市场</dt><dd>CN TH VN MY US CA</dd>
+        <dt>定价</dt><dd>按平米（label_area）</dd>
+        <dt>品牌色</dt><dd>#083090 深蓝</dd>
+      </dl>
+    </div>
+    <div class="vsbox b">
+      <div class="head">恒达模具钢 <small>demo-mold.yaml</small></div>
+      <dl>
+        <dt>业务线</dt><dd>模具钢 / 注塑加工</dd>
+        <dt>30 阶段</dt><dd>试模料送出 / 打样试模</dd>
+        <dt>阶段标签</dt><dd>询价→试模阶段→理化合格→议价与账期</dd>
+        <dt>客户类型</dt><dd>模具厂/注塑厂/钢材代理/模架厂</dd>
+        <dt>市场</dt><dd>CN VN TH</dd>
+        <dt>定价</dt><dd>按公斤（steel_weight）</dd>
+        <dt>品牌色</dt><dd>#1f3a5f 深蓝灰</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h3>配置边界：哪里能改，哪里不能</h3>
+  <table>
+    <tr><th style="width:50%">能改（yaml 配置）</th><th>不能改（代码契约）</th></tr>
+    <tr><td>业务线名称、数量</td><td>阶段 code（START/30/60/90/100/CLOSE）</td></tr>
+    <tr><td>阶段显示措辞</td><td>阶段只能前进的规则</td></tr>
+    <tr><td>品牌色、logo、公司名</td><td>门禁校验逻辑</td></tr>
+    <tr><td>市场、币种、语种顺序</td><td>权限模型（销售只看自己）</td></tr>
+    <tr><td>客户类型、关闭原因</td><td>AI 只产草稿的纪律</td></tr>
+    <tr><td>用哪套定价算法</td><td>导入幂等与「不删数据」</td></tr>
+  </table>
+  <p style="font-size:12.5px;color:var(--ink3);margin-top:8px">
+    阶段 code 一旦漂移，历史数据和阶段机就对不上了 —— 所以配置文件写了契约外的 code 会被忽略并告警，不会静默生效。</p>
+</section>
+
+<!-- 6 移植清单 -->
+<section>
+  <h2><span class="n">6</span>给下一个客户的移植清单</h2>
+  <div class="lead">五步，前四步不需要改代码。若发现必须改代码，说明抽象漏了维度，应该补配置项而不是做定制分支。</div>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:22%">步骤</th><th>做什么</th><th style="width:20%">验收</th></tr>
+    <tr><td>1</td><td><b>填配置</b></td><td>复制 tenant.yaml，改公司名/品牌/业务线/阶段措辞/市场/客户类型</td><td>看板显示新公司</td></tr>
+    <tr><td>2</td><td><b>导产品</b></td><td>产品目录整理成选品库模板，导入</td><td>输工况词能查到型号</td></tr>
+    <tr><td>3</td><td><b>导客户</b></td><td>现有跟进表整理后预览 → 确认入库</td><td>客户数与项目数对得上</td></tr>
+    <tr><td>4</td><td><b>核对口径</b></td><td>PIPELINE/赢单率/周期 是否与客户认知一致</td><td>老板认可数字</td></tr>
+    <tr><td>5</td><td><b>补编码</b></td><td>按「待补清单」把高频编码补进产品库</td><td>覆盖率持续上升</td></tr>
+  </table>
+  <p style="font-size:13px;color:var(--accent);margin-top:10px;font-weight:600">
+    第 4 步不能跳过：口径不一致，比没有看板更危险。</p>
+</section>
+
+<!-- 7 状态 -->
+<section>
+  <h2><span class="n">7</span>当前实现状态（诚实版）</h2>
+  <table>
+    <tr><th style="width:30%">模块</th><th style="width:12%">状态</th><th>说明</th></tr>
+    <tr><td>阶段机 + 门禁</td><td><span class="st done">可用</span></td><td>六阶段 + 四则铁律；业务线不再硬编码，举证方式可配</td></tr>
+    <tr><td>客户档案 / 落地页</td><td><span class="st done">可用</span></td><td>完善度检查、时间线、项目列表</td></tr>
+    <tr><td>项目看板 + KPI</td><td><span class="st done">可用</span></td><td>六指标 + 双柱图；周期因历史缺日志显「样本不足」</td></tr>
+    <tr><td>客户状态板</td><td><span class="st done">可用</span></td><td>横向泳道 + 阶段列跳转</td></tr>
+    <tr><td>选品库 / 竞品库</td><td><span class="st done">可用</span></td><td>133 条真实产品，四种查法，三层数据源</td></tr>
+    <tr><td>数据导入引擎</td><td><span class="st done">可用</span></td><td>预览/确认、幂等、增量、阶段不降、编码学习</td></tr>
+    <tr><td>语音录入 + AI 草稿</td><td><span class="st done">可用</span></td><td>未配置 ASR/LLM 时降级为文字 + 规则抽取</td></tr>
+    <tr><td>四语言</td><td><span class="st done">可用</span></td><td>zh/en/th/vi，八页零溢出</td></tr>
+    <tr><td><b>配置外置</b></td><td><span class="st done">已做</span></td><td>业务线/阶段/品牌/币种可配，已双租户实测</td></tr>
+    <tr><td>多租户隔离</td><td><span class="st todo">未做</span></td><td>当前一家公司一个部署；第二个真实客户出现前不做</td></tr>
+    <tr><td><b>报价单</b></td><td><span class="st done">可用</span></td><td>三套算法注册表（面积/重量/目录价），版本只增不改，已与 90 阶段门禁打通</td></tr>
+  </table>
+</section>
+
+<!-- 8 边界 -->
+<section>
+  <h2><span class="n">8</span>不做什么</h2>
+  <div class="lead">不写清边界，产品会被需求拖成四不像。</div>
+  <div class="scope">
+    <div class="box yes">
+      <b style="color:#2c6010">我们赢在</b>
+      <ul>
+        <li>懂产品选型（工况 → 型号 → 话术）</li>
+        <li>懂行业阶段（送样/试模/验证，不是「商务谈判」）</li>
+        <li>不给销售加负担（语音说、系统整理）</li>
+        <li>客户资产留在公司，不留在个人</li>
+      </ul>
+    </div>
+    <div class="box no">
+      <b style="color:#b42318">我们不做</b>
+      <ul>
+        <li>通用 CRM 全功能（审批流/合同/发票）</li>
+        <li>ERP 集成（逐个适配是无底洞）</li>
+        <li>AI 自动决策（阶段/报价/对外沟通必须人确认）</li>
+        <li>独立 App（企业微信 + H5 已覆盖）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 成功标准 -->
+<section>
+  <h2><span class="n">9</span>怎么算成功</h2>
+  <div class="lead">不数功能，数客户能自己感知的三件事。</div>
+  <div class="rules" style="grid-template-columns:repeat(3,1fr)">
+    <div class="rule"><b>新人出单周期</b><span>从 6-12 个月缩到 3 个月内。<br>靠选品库，不靠老带新。</span></div>
+    <div class="rule"><b>预测准确度</b><span>月初 PIPELINE 预测与月末实际偏差 &lt; 20%。<br>靠阶段机，不靠拍脑袋。</span></div>
+    <div class="rule"><b>客户资产留存</b><span>销售离职后，接手人半天内看懂全部历史。<br>这条是最硬的差异化。</span></div>
+  </div>
+</section>
+
+<div class="foot">
+  详细文档见 <code>PRODUCT-ARCHITECTURE.md</code> · 租户配置见 <code>config/tenant.yaml</code> ·
+  第二家示例 <code>config/tenants/demo-mold.yaml</code>
+</div>
+
+</div>
+</body>
+</html>

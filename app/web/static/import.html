@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel 导入 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+:root{--ink:#12161c;--ink2:#4a5568;--ink3:#7b8794;--line:#e3e7ed;--bg:#f4f6f8;--panel:#fff;--brand:#083090;--brand-deep:#3d8a18;--brand2:#48a820;--brand-soft:#edf6e4;--accent:#c2410c;--red:#b42318}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC",sans-serif;font-size:14px;padding-bottom:60px}
+header{position:relative;background:linear-gradient(135deg,#083090,#0b3fa8);color:#fff;padding:14px 16px}
+header h1{font-size:17px}.sub{font-size:11.5px;opacity:.75;margin-top:2px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:12px;padding:16px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--ink3);font-size:13px;cursor:pointer}
+.drop.on{border-color:var(--brand2);background:var(--brand-soft)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#f7f9fa;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.stat .v{font-family:var(--mono);font-size:17px;font-weight:750}.stat .l{font-size:10px;color:var(--ink3)}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:10px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px}
+.tag{display:inline-block;font-size:9.5px;border-radius:4px;padding:1px 6px}
+.ti{background:#edf6e4;color:#083090}.tm{background:#fef8e7;color:#a16207}.tr{background:#fdeceb;color:#b42318}
+button{background:var(--brand-deep);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:12px;width:100%}
+button:disabled{background:#c3cbd3}
+/* 增量摘要：上传后第一眼要看到"这次带来了什么" */
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.sum .s{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.sum .s b{display:block;font-size:19px;font-family:var(--mono);color:var(--brand)}
+.sum .s span{font-size:10.5px;color:var(--ink3)}
+.sumline{font-size:11.5px;color:var(--ink2);margin-top:8px;line-height:1.5}
+.h{font-size:12px;font-weight:700;color:var(--ink2);margin:16px 0 6px}
+.warnbox{background:#fff8e6;border:1px solid #f0d089;border-radius:9px;padding:10px 12px;
+  font-size:12px;color:#7a5200;margin-top:12px;line-height:1.55}
+.donebox{background:var(--brand-soft);border:1px solid #b9e39a;border-radius:9px;padding:10px 12px;
+  font-size:12.5px;color:#2c6010;margin-top:12px}
+.donebox a{color:var(--brand2);font-weight:700;text-decoration:none}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 span{background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 8px;
+  font-size:11px;font-family:var(--mono);display:inline-flex;align-items:center;gap:5px}
+.chips2 span i{font-style:normal;background:#eef1f5;border-radius:4px;padding:0 4px;font-size:10px;color:var(--ink3)}
+.chips2 span em{font-style:normal;color:var(--brand2);font-size:10px}
+.tip{font-size:10.5px;color:var(--ink3);margin-top:6px}
+.qa{margin-top:16px;font-size:12px}
+.qa summary{cursor:pointer;color:var(--ink3);font-size:12px;padding:6px 0}
+button.ok{background:var(--brand2);margin-top:12px}
+/* ETIA 品牌色：TECH 深蓝 #083090 + ETIA 绿 #48A820 */
+.brand-row{display:flex;align-items:center;gap:9px}
+.brand-row .logo{height:26px;width:auto;display:block;flex:none}
+.brand-row .bt{min-width:0}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,#48a820,#7fc04a,#083090);opacity:.9}
+
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.step .no{flex:none;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step b{font-size:13px;color:var(--ink)}
+.step .d{font-size:11.5px;color:var(--ink3);margin-top:1px;line-height:1.5}
+.sec h2{font-size:13.5px;color:var(--ink2);margin-bottom:10px}
+.dl{display:block;margin-top:14px;text-align:center;padding:11px;border-radius:10px;
+  border:1px solid var(--brand2);color:#3d8a18;font-size:13px;font-weight:700;text-decoration:none;background:#f4faef}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
+    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
+    <div class="bt">
+      <h1 data-i18n="imp_title">Excel 批量导入</h1>
+      <div class="sub" data-i18n="imp_sub">跟进反馈表 → 客户 + 项目，先出质量报告再入库</div>
+    </div>
+    <div class="right"><div data-lang-sw></div></div>
+  </div>
+</header>
+<div class="sec">
+  <div class="drop" id="drop"><span data-i18n="imp_drop">点击或拖入 .xlsx 跟进反馈表</span><br><span style="font-size:11px" data-i18n="imp_drop_sub">支持多文件 · 字段映射自动适配「韩训彪/李达」两版表头</span></div>
+  <input type="file" id="file" accept=".xlsx" multiple hidden>
+  <button id="btn" onclick="run()" disabled data-i18n="imp_run">下一步：预览变更</button>
+  <div id="out"></div>
+</div>
+
+<div class="sec">
+  <h2 data-i18n="imp_how">导入怎么走</h2>
+  <div class="steps">
+    <div class="step"><span class="no">1</span><div><b data-i18n="imp_s1">上传</b><div class="d" data-i18n="imp_s1d">支持你们现有的跟进表，也支持标准模板；多个文件可一次拖入</div></div></div>
+    <div class="step"><span class="no">2</span><div><b data-i18n="imp_s2">看质量报告</b><div class="d" data-i18n="imp_s2d">每行给出「新建客户 / 合并为项目 / 待人工确认」三种决策，缺字段标黄</div></div></div>
+    <div class="step"><span class="no">3</span><div><b data-i18n="imp_s3">确认入库</b><div class="d" data-i18n="imp_s3d">客户建一次档，同一客户的多行自动挂成多个项目，跟进去重后进时间线</div></div></div>
+  </div>
+  <a class="dl" href="/static/导入模板.xlsx" download data-i18n="imp_tpl">↓ 下载标准导入模板（含填写说明）</a>
+</div>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const drop=document.getElementById('drop'),file=document.getElementById('file');let files=[];
+drop.onclick=()=>file.click();
+file.onchange=e=>{files=[...e.target.files];drop.innerHTML=`已选 ${files.length} 个文件：<br>${files.map(f=>f.name).join('<br>')}`;
+  document.getElementById('btn').disabled=!files.length;
+  document.getElementById('out').innerHTML='';};
+
+/* 第一步固定是预览：先让人看清"会新增什么"，再决定要不要落库。
+   数据会长期不断上传，误入库比多点击一次代价高得多。 */
+async function run(dry=true){
+  const btn=document.getElementById('btn');
+  btn.disabled=true;
+  const fd=new FormData();files.forEach(f=>fd.append('files',f));
+  let d;
+  try{
+    d=await fetch('/api/import?dry_run='+dry,{method:'POST',body:fd}).then(r=>r.json());
+  }catch(e){
+    document.getElementById('out').innerHTML=`<div class="stats"><div class="stat"><div class="v">!</div><div class="l">请求失败</div></div></div>`;
+    btn.disabled=false; return;
+  }
+  if(d.detail&&typeof d.detail==='string'){   // FastAPI HTTPException
+    document.getElementById('out').innerHTML=`<div class="warnbox">${d.detail}</div>`;
+    btn.disabled=false; return;
+  }
+  const c=d.combined||{}, ch=d.changes||{};
+  const isDry=d.dry_run;
+
+  /* 增量摘要：这是"又传了一次"时用户最想看的四个数 */
+  let html=`<div class="sum">
+    <div class="s"><b>${ch.projects_new||0}</b><span>新增项目</span></div>
+    <div class="s"><b>${ch.projects_updated||0}</b><span>更新项目</span></div>
+    <div class="s"><b>${ch.accounts_new||0}</b><span>新客户</span></div>
+    <div class="s"><b>${ch.interactions_new||0}</b><span>跟进记录</span></div>
+  </div>
+  <div class="sumline">${d.summary||''}${ch.accounts_matched?` · 命中已有客户 ${ch.accounts_matched}`:''}${ch.projects_skipped?` · 无变化跳过 ${ch.projects_skipped}`:''}</div>`;
+
+  if(d.duplicate_upload){
+    html+=`<div class="warnbox">这份文件之前已经导入过，内容没有新变化。重复上传不会产生重复数据。</div>`;
+  }
+
+  /* 预览态给明确的确认按钮；入库后按钮消失，避免重复点 */
+  if(isDry){
+    html+=`<button id="btn2" class="ok" onclick="run(false)">确认入库（写入 ${ch.projects_new||0} 个项目）</button>`;
+  }else{
+    html+=`<div class="donebox">已入库 · 批次 #${d.batch_id||'-'}　<a href="/">回看板</a></div>`;
+  }
+
+  /* 阶段冲突：旧表把进展写低了，系统没降级，得让人知道 */
+  if((d.stage_conflicts||[]).length){
+    html+=`<div class="h">阶段冲突（已保留库内较高阶段）</div><table>
+      <tr><th>项目</th><th>库内</th><th>表内</th></tr>
+      ${d.stage_conflicts.map(x=>`<tr><td>${ETIA.esc(x['项目'])}</td><td>${x['库内']}</td><td>${x['表内']}</td></tr>`).join('')}
+    </table>`;
+  }
+
+  /* 未知编码：项目在用但产品库没有 → 下一轮补产品的依据 */
+  if((d.unknown_skus||[]).length){
+    html+=`<div class="h">产品库里还没有的编码（共 ${d.unknown_skus.length} 个，按使用频次）</div>
+    <div class="chips2">${d.unknown_skus.slice(0,12).map(u=>
+      `<span>${ETIA.esc(u.sku)}<i>${u.count}</i>${u.suggest?`<em>→${ETIA.esc(u.suggest)}</em>`:''}</span>`).join('')}</div>
+    <div class="tip">带 → 的是系统猜的近似型号，确认后可在选品库模板里补录。</div>`;
+  }
+
+  /* 待人工确认的行 */
+  if((d.review_rows||[]).length){
+    html+=`<div class="h">待人工确认（${d.review_rows.length} 行，已入库但需核对）</div><table>
+      <tr><th>行</th><th>客户</th><th>原因</th></tr>
+      ${d.review_rows.slice(0,8).map(x=>`<tr><td>${x['行']}</td><td>${ETIA.esc(x['客户']||'')}</td><td>${ETIA.esc(x['原因']||'')}</td></tr>`).join('')}
+    </table>`;
+  }
+
+  /* 原始质量报告折叠，默认不干扰 */
+  if(c['总行数']){
+    html+=`<details class="qa"><summary>质量报告</summary>
+      <div class="stats">
+        <div class="stat"><div class="v">${c['总行数']}</div><div class="l">总行数</div></div>
+        <div class="stat"><div class="v">${c['唯一客户数']}</div><div class="l">唯一客户</div></div>
+        <div class="stat"><div class="v">${c['跟进记录']['抽取条数']}</div><div class="l">跟进记录</div></div>
+        <div class="stat"><div class="v">${c['导入决策'].import}</div><div class="l">新建</div></div>
+        <div class="stat"><div class="v">${c['导入决策'].merge}</div><div class="l">合并</div></div>
+        <div class="stat"><div class="v">${c['导入决策'].review}</div><div class="l">待确认</div></div>
+      </div>
+      <table><tr><th>缺失项</th><th>比例</th></tr>${Object.entries(c['缺失情况']).map(([k,v])=>
+        `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+    </details>`;
+  }
+  document.getElementById('out').innerHTML=html;
+  btn.disabled=false;
+}
+</script>
+</body>
+</html>

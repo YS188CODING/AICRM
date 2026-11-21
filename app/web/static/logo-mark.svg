@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="ETIA">
+  <title>ETIA</title>
+  <!-- 纯箭头 mark（窄屏顶栏用）。改色：替换 #48A820 -->
+  <path d="M4 48 L90 2 L90 94 Z" fill="#48A820"/>
+  <path d="M46 50 L90 34 L90 50 Z" fill="#ffffff"/>
+  <rect x="60" y="50" width="30" height="24" fill="#48A820"/>
+</svg>

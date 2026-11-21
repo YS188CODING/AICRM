@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>语音录入 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+/* 场景切换 */
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 12px 0}
+.scene{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 8px;
+  text-align:center;cursor:pointer}
+.scene.on{border-color:var(--brand2);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(72,168,32,.12)}
+.scene .ic{line-height:1;display:flex;justify-content:center}
+.scene .ic svg{width:21px;height:21px;stroke:var(--ink2);fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.scene.on .ic svg{stroke:#2c6010}
+.scene .nm{font-size:11.5px;font-weight:700;margin-top:5px;color:var(--ink2)}
+.scene.on .nm{color:#2c6010}
+
+/* 录音区 */
+.recwrap{background:#fff;border:1px solid var(--line);border-radius:13px;margin:12px;padding:18px 16px;
+  text-align:center}
+.mic{width:82px;height:82px;border-radius:50%;margin:0 auto;display:flex;align-items:center;
+  justify-content:center;background:linear-gradient(180deg,#4fae26,#3d8a18);cursor:pointer;
+  box-shadow:0 6px 18px rgba(72,168,32,.32);position:relative;transition:transform .15s}
+.mic:active{transform:scale(.96)}
+.mic svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.mic.rec{background:linear-gradient(180deg,#d0342c,#b42318);box-shadow:0 6px 18px rgba(180,35,24,.3)}
+.mic.rec::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(180,35,24,.35);
+  animation:pulse 1.6s infinite}
+@keyframes pulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+.rectip{font-size:12.5px;color:var(--ink2);margin-top:12px}
+.rectip b{color:var(--brand)}
+.recstatus{font-size:11px;color:var(--ink3);margin-top:4px;min-height:16px}
+.timer{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:700}
+
+/* 语言选择 */
+.langpick{display:flex;gap:5px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+/* 语言名不能被截断——认不出"Tự nh…"是哪个语言，这个按钮就没用了。
+   auto 单独占一档，四种语言等分第二行，任何语言都不换行 */
+.langpick button{flex:0 0 auto;white-space:nowrap;
+  border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;
+  font-size:11.5px;color:var(--ink2);cursor:pointer}
+.langpick button.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700}
+
+/* 文本输入 */
+textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font-size:13.5px;line-height:1.6;font-family:inherit;resize:vertical;color:var(--ink)}
+textarea:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(72,168,32,.1)}
+
+/* AI 结果 */
+.aihead{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);margin-bottom:9px;
+  flex-wrap:wrap}
+.aibadge{font-size:10px;border-radius:4px;padding:1px 6px;background:var(--brand-blue-soft);
+  color:var(--brand);font-weight:700}
+.aibadge.rule{background:#fef8e7;color:var(--warn)}
+.field{margin:9px 0;padding:9px 11px;background:#f8fafb;border:1px solid var(--line);border-radius:9px}
+.field.null{opacity:.55;background:#fbfcfd}
+.field .k{font-size:10.5px;color:var(--ink3);display:flex;justify-content:space-between;gap:6px}
+.field .v{font-size:13.5px;margin-top:2px;word-break:break-word}
+.field .ev{font-size:10.5px;color:#2c6010;background:var(--brand-soft);border-radius:4px;
+  padding:3px 6px;margin-top:5px;line-height:1.45}
+.field .ev::before{content:"依据：";opacity:.7}
+.field input{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 8px;
+  font-size:13px;font-family:inherit;margin-top:3px}
+.field input:focus{outline:none;border-color:var(--brand2)}
+
+/* 阶段建议条 */
+.sigbox{display:flex;align-items:center;gap:9px;background:var(--brand-blue-soft);
+  border-radius:10px;padding:11px 13px;margin:10px 0}
+.sigbox .n{font-family:var(--mono);font-size:20px;font-weight:800;color:var(--brand)}
+.sigbox .txt{font-size:11.5px;color:var(--ink2);line-height:1.45}
+
+.warnbox{background:#fef8e7;border-left:3px solid #a16207;border-radius:0 8px 8px 0;
+  padding:9px 11px;font-size:11.5px;color:#7a4f06;margin-top:9px;line-height:1.5}
+
+/* 计划卡片 */
+.planitem{border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:9px;
+  background:#fff}
+.planitem .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.planitem .nm{font-weight:750;font-size:13.5px}
+.planitem .why{font-size:11px;color:var(--ink3);margin-top:3px}
+.planitem .goal{font-size:12.5px;margin-top:6px;color:var(--ink)}
+.planitem .qs{margin:7px 0 0 15px;font-size:11.5px;color:var(--ink2);line-height:1.6}
+.planitem .qs li{margin:2px 0}
+.planitem .risk{font-size:11px;color:var(--warn);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
+    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
+    <div class="bt">
+      <h1 data-i18n="voice">语音录入</h1>
+      <div class="sub" data-i18n="voice_sub">说一句话 → AI 整理 → 你确认</div>
+    </div>
+    <div class="right"><div data-lang-sw></div></div>
+  </div>
+</header>
+
+<!-- 场景 -->
+<div class="scenes">
+  <div class="scene on" data-scene="visit">
+    <div class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+    <div class="nm" data-i18n="scene_note">拜访记录</div>
+  </div>
+  <div class="scene" data-scene="plan">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div>
+    <div class="nm" data-i18n="scene_plan">拜访计划</div>
+  </div>
+  <div class="scene" data-scene="lead">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></div>
+    <div class="nm" data-i18n="scene_lead">新客户</div>
+  </div>
+</div>
+
+<!-- 录音 -->
+<div class="recwrap">
+  <div class="mic" id="mic">
+    <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+  </div>
+  <div class="rectip" id="rectip" data-i18n="voice_tap">点击开始说话</div>
+  <div class="recstatus" id="recstatus"></div>
+  <div class="langpick" id="langpick"></div>
+</div>
+
+<!-- 文本（录音不可用时的主要入口，也是录音后的可编辑结果） -->
+<div class="sec">
+  <h2><span data-i18n="voice_text_label">文字（可直接输入或纠正转写结果）</span></h2>
+  <textarea id="text" data-i18n="placeholder|voice_ph_sample"></textarea>
+  <div class="hint" id="asrhint"></div>
+  <button class="btn primary" id="run" onclick="runAgent()" data-i18n="voice_run">AI 整理</button>
+</div>
+
+<!-- 项目选择（拜访记录需要） -->
+<div class="sec" id="projsec">
+  <h2><span data-i18n="voice_project">归属项目</span><span class="more" id="projname"></span></h2>
+  <select id="proj" style="width:100%;padding:9px 11px;border:1px solid var(--line);
+    border-radius:9px;font-size:13.5px;background:#fff"></select>
+  <div class="hint" data-i18n="voice_stage_note">AI 会根据内容判断阶段信号，但推进阶段必须你在项目页手动确认</div>
+</div>
+
+<!-- 结果 -->
+<div id="out"></div>
+
+<nav data-tabbar="voice"></nav>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const state = { scene: 'visit', lang: localStorage.getItem('etia_input_lang') || 'zh', files: [], timer: null, sec: 0 };
+
+/* ---------- 语言选择 ---------- */
+/* 语言下拉：中文一律写「中文」不写「Chinese」——这是语言自称，切换时才认得出来。
+   auto 也做成同款按钮，走 state.lang='auto' 由后端自动识别。 */
+const LANGS = [['auto', 'voice_auto'], ['zh', '中文'], ['en', 'English'],
+               ['th', 'ไทย'], ['vi', 'Tiếng Việt']];
+$('#langpick').innerHTML = LANGS.map(([c, l]) =>
+  `<button data-lang="${c}" class="${c === state.lang ? 'on' : ''}">${
+    c === 'auto' ? ETIA.T.t('voice_auto') : l}</button>`).join('');
+$('#langpick').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.lang = b.dataset.lang;
+  localStorage.setItem('etia_input_lang', state.lang);
+  document.querySelectorAll('#langpick button').forEach(x => x.classList.toggle('on', x === b));
+};
+
+/* ---------- 场景切换 ---------- */
+document.querySelectorAll('.scene').forEach(sc => {
+  sc.onclick = () => {
+    document.querySelectorAll('.scene').forEach(x => x.classList.remove('on'));
+    sc.classList.add('on');
+    state.scene = sc.dataset.scene;
+    $('#projsec').style.display = state.scene === 'visit' ? '' : 'none';
+    $('#out').innerHTML = '';
+    $('#text').placeholder = state.scene === 'plan'
+      ? '（拜访计划不需要说话，直接点下面的按钮，AI 按规则+历史生成 5 家）'
+      : state.scene === 'lead'
+        ? '例：展会拿的名片，泰国曼谷一家做食品包装的，联系人 Nok，电话 08x-xxx-xxxx，做低温标签'
+        : '例：今天去了苏州客户，见采购李经理，现在用蓝泰的料，-80度冷链，想先要300平样品试车间';
+    $('#text').disabled = state.scene === 'plan';
+    $('#run').textContent = state.scene === 'plan' ? '生成本周拜访计划' : 'AI 整理';
+    $('#rectip').innerHTML = state.scene === 'plan'
+      ? '拜访计划由规则排序 + AI 补话术，无需录音'
+      : '点击开始说话';
+  };
+});
+
+/* ---------- 录音 ---------- */
+let mediaRec = null, chunks = [], stream = null;
+
+$('#mic').onclick = async () => {
+  if (state.scene === 'plan') { alert('拜访计划不需要录音，点下面的按钮生成'); return; }
+  const mic = $('#mic');
+  if (mediaRec && mediaRec.state === 'recording') {
+    mediaRec.stop(); return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    /* 无麦克风权限（企微外/PC 浏览器）→ 自动退回文字，不阻塞 */
+    $('#recstatus').textContent = '无法访问麦克风，请改用下方文字输入（同样能 AI 结构化）';
+    $('#text').focus();
+    return;
+  }
+  chunks = [];
+  mediaRec = new MediaRecorder(stream);
+  mediaRec.ondataavailable = e => chunks.push(e.data);
+  mediaRec.onstop = async () => {
+    clearInterval(state.timer);
+    mic.classList.remove('rec');
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(chunks, { type: 'audio/webm' });
+    $('#recstatus').innerHTML = `已录制 ${state.sec}s，正在转写…`;
+    await uploadAudio(blob);
+  };
+  mediaRec.start();
+  mic.classList.add('rec');
+  state.sec = 0;
+  $('#rectip').innerHTML = '<span class="timer">00:00</span> 录音中，再点一下结束';
+  state.timer = setInterval(() => {
+    state.sec++;
+    const m = String(Math.floor(state.sec / 60)).padStart(2, '0');
+    const s = String(state.sec % 60).padStart(2, '0');
+    $('#rectip').innerHTML = `<span class="timer">${m}:${s}</span> 录音中，再点一下结束`;
+  }, 1000);
+};
+
+async function uploadAudio(blob) {
+  const fd = new FormData();
+  fd.append('file', blob, 'voice.webm');
+  const q = state.lang === 'auto' ? '' : '?lang_hint=' + state.lang;
+  try {
+    const r = await fetch('/api/ai/asr' + q, { method: 'POST', body: fd });
+    const d = await r.json();
+    if (d.degraded || !d.text) {
+      /* ASR 未配置：明确告诉用户，并聚焦文字框，不假扮成功 */
+      $('#recstatus').innerHTML = `<span style="color:#a16207">${(d.notes || ['转写不可用'])[0]}</span>`;
+      $('#text').focus();
+      return;
+    }
+    $('#text').value = d.text;
+    $('#recstatus').innerHTML = `<span style="color:#2c6010">转写完成（${d.provider}），可直接修改后点 AI 整理</span>`;
+  } catch (e) {
+    $('#recstatus').textContent = '上传失败：' + e.message;
+  }
+}
+
+/* ---------- 项目下拉 ---------- */
+async function loadProjects() {
+  try {
+    const d = await fetch('/api/visits/plan?week_size=10').then(r => r.json());
+    const list = (d.candidates || []).slice(0, 60);
+    $('#proj').innerHTML = list.map(c =>
+      `<option value="${c.project_id}">${ETIA.esc(c.account)} · ${ETIA.stageLabel(c.stage)}</option>`).join('')
+      || `<option value="">${ETIA.T.t('voice_noproj')}</option>`;
+    const qp = new URLSearchParams(location.search).get('project_id');
+    if (qp) $('#proj').value = qp;
+    $('#proj').onchange = () => {
+      const o = $('#proj').selectedOptions[0];
+      $('#projname').textContent = o ? o.textContent : '';
+    };
+    $('#proj').onchange();
+  } catch (e) { /* 忽略：下拉失败不阻塞录入 */ }
+}
+loadProjects();
+
+/* ---------- 调 AI ---------- */
+async function runAgent() {
+  $('#out').innerHTML = '<div class="sec"><div class="skeleton" style="height:120px"></div></div>';
+  if (state.scene === 'plan') return runPlan();
+  const text = $('#text').value.trim();
+  if (!text) { $('#out').innerHTML = `<div class="sec"><div class="empty">${ETIA.T.t('voice_empty')}</div></div>`; return; }
+  if (state.scene === 'visit') return runVisit(text);
+  return runLead(text);
+}
+
+async function runVisit(text) {
+  const pid = $('#proj').value;
+  const body = { text, project_id: pid ? Number(pid) : null,
+                 lang_hint: state.lang === 'auto' ? null : state.lang };
+  const d = await fetch('/api/ai/visit-note', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+  if (d.detail) { $('#out').innerHTML = `<div class="sec"><div class="empty">${ETIA.esc(d.detail)}</div></div>`; return; }
+  renderVisit(d, text, pid);
+}
+
+const FIELD_LABELS = {
+  contact_role: '对方角色', application_point: '应用工况', competitor: '客户现用品牌',
+  volume: '用量', price: '价格', sample: '送样', next_action: '下一步动作', next_date: '下次跟进'
+};
+
+function fmtVal(k, v) {
+  if (v === null || v === undefined || v === '') return `<span class="t-gray tag">${ETIA.T.t('voice_noextract')}</span>`;
+  if (k === 'price') return ETIA.money(v.amount, v.currency, { plain: true });
+  if (k === 'volume') return `${v.quantity} ${v.unit}（${v.period === 'MONTH' ? '每月' : v.period === 'YEAR' ? '每年' : '周期未提'}）`;
+  if (k === 'sample') return [v.product, v.quantity ? v.quantity + (v.unit || '') : '', v.sent_at || '']
+    .filter(Boolean).join(' · ') || '有送样意向';
+  return ETIA.esc(v);
+}
+
+function renderVisit(d, rawText, pid) {
+  const dr = d.draft || {}, ev = d.evidence || {};
+  const ruleMode = d.degraded;
+  const fields = Object.keys(FIELD_LABELS).map(k => {
+    const has = dr[k] !== null && dr[k] !== undefined && dr[k] !== '';
+    return `<div class="field ${has ? '' : 'null'}">
+      <div class="k"><span>${FIELD_LABELS[k]}</span></div>
+      <div class="v" data-k="${k}">${fmtVal(k, dr[k])}</div>
+      ${ev[k] ? `<div class="ev">${ETIA.esc(ev[k])}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const sig = dr.stage_signal;
+  const sigHtml = sig ? `<div class="sigbox">
+      <div class="n">${sig}</div>
+      <div class="txt">数据支持推进到 <b>${sig}</b> 阶段<br>
+      ${ev.stage_signal ? '依据：' + ETIA.esc(ev.stage_signal) : ''}<br>
+      推进需到项目页点「确认推进」并把本条记录选为证据</div>
+    </div>` : '';
+
+  $('#out').innerHTML = `
+  <div class="sec">
+    <div class="aihead">
+      <span class="aibadge ${ruleMode ? 'rule' : ''}">${ruleMode ? ETIA.T.t('voice_rule_mode') : d.model}</span>
+      <span>${ETIA.T.t('voice_lang')}: <b>${d.lang}</b> (${(d.lang_confidence * 100).toFixed(0)}%)</span>
+      <span style="margin-left:auto">${ETIA.T.t('voice_confidence')} ${(d.confidence * 100).toFixed(0)}%</span>
+    </div>
+    ${sigHtml}
+    <div class="field">
+      <div class="k"><span>${ETIA.T.t('voice_summary_zh')}</span></div>
+      <div class="v">${ETIA.esc(dr.summary || rawText)}</div>
+    </div>
+    ${fields}
+    ${(d.warnings || []).map(w => `<div class="warnbox">${ETIA.esc(w)}</div>`).join('')}
+    ${(d.notes || []).map(n => `<div class="hint">· ${ETIA.esc(n)}</div>`).join('')}
+    <button class="btn primary" onclick='commitNote(${JSON.stringify(JSON.stringify(dr))}, ${JSON.stringify(rawText)}, ${pid || 'null'})'>
+      确认写入跟进
+    </button>
+    <button class="btn ghost" onclick="location='/project.html?id=${pid || ''}'" data-i18n="voice_gotoproj">去项目页看时间线</button>
+    <div class="hint" data-i18n="voice_written_note">写入后原文与中文摘要都会保留；AI 不改阶段，只给建议</div>
+  </div>`;
+  window._lastNote = { d, rawText, pid };
+}
+
+async function commitNote(draftJson, rawText, pid) {
+  const draft = JSON.parse(draftJson);
+  if (!pid) { alert('请先在上方选择归属项目'); return; }
+  const r = await fetch('/api/ai/visit-note', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: rawText, project_id: pid, commit: true,
+                           confirmed_fields: draft }) }).then(r => r.json());
+  if (r.detail) { alert(r.detail); return; }
+  $('#out').innerHTML = `<div class="sec" style="text-align:center;padding:26px">
+    <div style="font-size:38px">✓</div>
+    <div style="font-weight:750;margin-top:6px" data-i18n="voice_saved">跟进已写入</div>
+    <div class="hint">跟进 #${r.committed.interaction_id}${r.committed.stage_signal ?
+      ' · AI 判断可推进到 ' + r.committed.stage_signal + ' 阶段，请到项目页确认' : ''}</div>
+    <button class="btn primary" onclick="location.reload()" data-i18n="voice_continue">继续录入</button>
+    <button class="btn ghost" onclick="location='/project.html?id=${pid}'" data-i18n="voice_viewproj">查看项目</button>
+  </div>`;
+}
+
+async function runLead(text) {
+  const d = await fetch('/api/ai/lead', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }).then(r => r.json());
+  const dr = d.draft || {};
+  const items = [['account_name', '公司名称'], ['country', '国家'], ['business_unit', '业务单元'],
+                 ['contact_phone', '电话'], ['application_point', '应用工况'],
+                 ['source', '来源'], ['value_amount', '预估金额']];
+  const dup = d.duplicate_check || {};
+  $('#out').innerHTML = `<div class="sec">
+    <div class="aihead">
+      <span class="aibadge ${d.degraded ? 'rule' : ''}">${d.degraded ? ETIA.T.t('voice_rule_mode') : d.model}</span>
+      <span>语言：<b>${d.lang}</b></span>
+      <span style="margin-left:auto">${ETIA.T.t('voice_confidence')} ${(d.confidence * 100).toFixed(0)}%</span>
+    </div>
+    <div class="field"><div class="k"><span>${ETIA.T.t('voice_summary_zh')}</span></div>
+      <div class="v">${ETIA.esc(dr.summary_zh || text)}</div></div>
+    ${items.map(([k, label]) => `<div class="field ${dr[k] ? '' : 'null'}">
+      <div class="k"><span>${label}</span></div>
+      <div class="v">${dr[k] ? ETIA.esc(dr[k]) : `<span class="t-gray tag">${ETIA.T.t('voice_noextract')}</span>`}</div>
+    </div>`).join('')}
+    ${dup.checked && dup.candidates && dup.candidates.length ?
+      `<div class="warnbox">查重命中 ${dup.candidates.length} 个相似客户：${
+        dup.candidates.map(c => ETIA.esc(c.name)).join('、')}<br>${ETIA.esc(dup.reason)}</div>` : ''}
+    ${(d.notes || []).map(n => `<div class="hint">· ${ETIA.esc(n)}</div>`).join('')}
+    <div class="hint" style="margin-top:10px" data-i18n="voice_lead_note">建档前请确认公司名称完整、无重复</div>
+    <button class="btn primary" onclick='commitLead(${JSON.stringify(JSON.stringify(dr))}, ${JSON.stringify(text)})'>
+      确认建档（进入 START）
+    </button>
+  </div>`;
+}
+
+async function commitLead(draftJson, text) {
+  const r = await fetch('/api/ai/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, commit: true, confirmed_fields: JSON.parse(draftJson) }) }).then(r => r.json());
+  if (r.detail) { alert(r.detail); return; }
+  $('#out').innerHTML = `<div class="sec" style="text-align:center;padding:26px">
+    <div style="font-size:38px">✓</div>
+    <div style="font-weight:750;margin-top:6px" data-i18n="voice_created">已建档</div>
+    <div class="hint">客户 #${r.committed.account_id} · 项目 #${r.committed.project_id} · START 阶段</div>
+    <button class="btn primary" onclick="location.reload()" data-i18n="voice_continue">继续录入</button>
+    <button class="btn ghost" onclick="location='/project.html?id=${r.committed.project_id}'" data-i18n="voice_openproj">打开项目</button>
+  </div>`;
+}
+
+async function runPlan() {
+  const d = await fetch('/api/ai/visit-plan', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ week_size: 5, work_lang: ETIA.T.lang }) }).then(r => r.json());
+  const items = d.items || [];
+  $('#out').innerHTML = `<div class="sec">
+    <div class="aihead">
+      <span class="aibadge ${d.degraded ? 'rule' : ''}">${d.degraded ? ETIA.T.t('voice_rule_mode') : d.model}</span>
+      <span>${ETIA.T.t('voice_lang')}: <b>${d.lang}</b></span>
+    </div>
+    ${items.map((it, i) => `<div class="planitem">
+      <div class="hd"><div class="nm">${i + 1}. ${ETIA.esc(it.account || '')}</div>
+        <span class="tag t-blue">${ETIA.esc(it.stage || '')}</span></div>
+      <div class="why">${ETIA.esc(it.why || '')}</div>
+      <div class="goal"><b>${ETIA.T.t('voice_plan_goal')}: </b>${ETIA.esc(it.goal || '')}</div>
+      ${(it.questions || []).length ? `<ul class="qs">${
+        it.questions.map(q => `<li>${ETIA.esc(q)}</li>`).join('')}</ul>` : ''}
+      ${it.risk ? `<div class="risk">⚠ ${ETIA.esc(it.risk)}</div>` : ''}
+    </div>`).join('')}
+    ${d.route_note ? `<div class="hint">路线建议：${ETIA.esc(d.route_note)}</div>` : ''}
+    <button class="btn primary" onclick='savePlan(${JSON.stringify(JSON.stringify(items))})'>保存本周计划</button>
+  </div>`;
+}
+
+async function savePlan(json) {
+  const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const r = await fetch('/api/ai/visit-plan/save', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ week_start: monday.toISOString().slice(0, 10), items: JSON.parse(json) })
+  }).then(r => r.json());
+  alert('已保存 ' + (r.saved || 0) + ' 条计划');
+  location = '/visits';
+}
+</script>
+</body>
+</html>

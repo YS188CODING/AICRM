@@ -1,0 +1,40 @@
+# ===== 永不进仓库 =====
+# 密钥与配置：企微 Secret、数据库密码、会话密钥
+.env
+*.env
+!.env.example
+
+# ===== 真实业务数据：只留本地/服务器 =====
+# 注意：gitignore 不支持行尾注释，注释必须单独成行，
+# 否则整行会被当成 pattern，规则静默失效（曾经因此漏掉 *.db）。
+*.db
+*.sqlite3
+*.db-journal
+*.db-wal
+
+# 真实跟进表按目录屏蔽；公开的产品目录与演示样例单独放行
+真实跟进表*/
+data/*.csv
+!data/sample/*.xlsx
+!data/ETIA-选品库-产品主数据.xlsx
+!data/ETIA-模板包-四件套.xlsx
+
+# 导入质量报告（含客户名）
+out/
+export/
+
+# ===== Python 运行产物 =====
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# ===== 编辑器与系统 =====
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.log

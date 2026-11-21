@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>拜访计划 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+.plan{border-left:3px solid var(--brand2);padding:9px 12px;margin-bottom:9px;
+  background:var(--brand-soft);border-radius:0 9px 9px 0;cursor:pointer}
+.plan:active{filter:brightness(.97)}
+.plan .nm{font-weight:750;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.plan .idx{display:inline-flex;width:17px;height:17px;border-radius:50%;
+  background:var(--brand2);color:#fff;font-size:10.5px;align-items:center;
+  justify-content:center;font-weight:800;flex:none}
+.plan .why{font-size:11.5px;color:#2e6a0e;margin-top:3px}
+.plan .goal{font-size:12px;margin-top:4px;color:var(--ink)}
+.badge{display:inline-block;font-size:9.5px;border-radius:4px;padding:1px 6px;
+  margin-left:6px;font-weight:600}
+.b-over{background:#fdeceb;color:var(--red)}
+.b-warn{background:#fef8e7;color:var(--warn)}
+.pool{border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  margin-bottom:8px;cursor:pointer;display:grid;grid-template-columns:1fr auto;
+  gap:2px 10px;align-items:baseline}
+.pool:active{background:var(--brand-soft)}
+.pool .nm{font-weight:700;font-size:13px;grid-column:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pool .m{font-size:11px;color:var(--ink3);grid-column:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pool .score{grid-column:2;grid-row:1/span 2;align-self:center;
+  font-family:var(--mono);font-size:11px;color:var(--accent);flex:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
+    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
+    <div class="bt">
+      <h1 data-i18n="visits_title">本周拜访计划</h1>
+      <div class="sub" data-i18n="visits_sub">规则排序出候选池 · AI 只生成目标与提问清单，由你确认</div>
+    </div>
+    <div class="right"><div data-lang-sw></div></div>
+  </div>
+</header>
+
+<div class="sec">
+  <h2><span data-i18n="visits_rec">推荐拜访</span><span class="more" id="recn"></span></h2>
+  <div id="rec"><div class="skeleton" style="height:120px"></div></div>
+  <div class="hint" data-i18n="visits_order">排序依据：阶段停留超期 &gt; 阶段越靠后 &gt; 金额越大 &gt; 越久未联系</div>
+</div>
+
+<div class="sec">
+  <h2><span data-i18n="visits_pool">候选池</span><span class="more" data-i18n="visits_pool_hint">点卡片进项目页</span></h2>
+  <div id="pool"><div class="skeleton" style="height:120px"></div></div>
+</div>
+
+<nav data-tabbar="visits"></nav>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const esc = ETIA.esc, T = ETIA.T;
+
+function money(v, c) {
+  if (v == null) return `<span class="tag t-warn">${T.t('missing')}</span>`;
+  return ETIA.money(v, c);
+}
+
+/* 建议目标：
+   - 中文界面直接用销售自己写的 next_action（原话最准）
+   - 非中文界面不用它——那是中文自由文本，泰国同事看不懂，
+     改按阶段给本地化的兜底目标，宁可笼统也不要给人看不懂的句子 */
+function goal(p) {
+  if (T.lang === 'zh' && p.next_action) return esc(p.next_action);
+  if (p.sla.level === 'overdue') return T.t('visits_goal_overdue');
+  return T.t({ '30': 'visits_goal_30', '60': 'visits_goal_60', '90': 'visits_goal_90' }[p.stage] || 'visits_goal_30');
+}
+
+function slaBadge(p) {
+  const cls = p.sla.level === 'overdue' ? 'b-over' : 'b-warn';
+  return `<span class="badge ${cls}">${p.sla.days}${T.t('days')}</span>`;
+}
+
+async function load() {
+  const d = await fetch('/api/visits/plan?week_size=5').then(r => r.json()).catch(() => ({ recommended: [], candidates: [] }));
+  const rec = d.recommended || [], pool = d.candidates || [];
+  $('#recn').textContent = rec.length + ' ' + T.t('items');
+  $('#rec').innerHTML = rec.map((p, i) => `
+    <div class="plan" onclick="location='/project.html?id=${p.project_id}'">
+      <div class="nm"><span class="idx">${i + 1}</span>${esc(p.account)}${slaBadge(p)}</div>
+      <div class="why">${[p.region, ETIA.stageLabel(p.stage), ETIA.buLabel(p.business_unit)].filter(Boolean).map(esc).join(' · ')}
+        · ${money(p.value_amount, p.currency)}</div>
+      <div class="goal"><b>${T.t('visits_goal')}: </b>${goal(p)}</div>
+    </div>`).join('') || `<div class="empty">${T.t('nodata')}</div>`;
+
+  $('#pool').innerHTML = pool.slice(5, 25).map(p => `
+    <div class="pool" onclick="location='/project.html?id=${p.project_id}'">
+      <div class="nm">${esc(p.account)}</div>
+      <span class="score">${money(p.value_amount, p.currency)}</span>
+      <div class="m">${[p.region, ETIA.stageLabel(p.stage)].filter(Boolean).map(esc).join(' · ')}
+        · ${esc(p.application_point || T.t('visits_app_missing'))}</div>
+    </div>`).join('') || `<div class="empty">${T.t('nodata')}</div>`;
+}
+function $(s) { return document.querySelector(s); }
+window.addEventListener('etia:lang', load);
+load();
+</script>
+</body>
+</html>

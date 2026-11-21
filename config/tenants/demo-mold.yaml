@@ -1,0 +1,116 @@
+# =============================================================================
+# 示例租户 #2：一家做注塑模具钢的贸易/加工公司
+#
+# 存在意义：验证"配置文件外置"是否真的能让另一家公司用起来，
+#          而不是只有 ETIA 能用、配置项都是摆设。
+#
+# 相比 ETIA 的变化：
+#   - 业务线完全换掉（LABEL/UV_SYSTEM → MOLD_STEEL/INJECTION）
+#   - 阶段措辞按模具钢行业的实际动作改（试模/理化报告/议价）
+#   - 市场换成内销为主 + 东南亚
+#   - 客户类型换了（钢厂代理/模具厂/终端注塑厂）
+# 不变的部分：六阶段骨架、选品库、导入引擎、权限模型、四语言框架
+# =============================================================================
+
+tenant:
+  code: demo-mold
+  name: 恒达模具钢
+  name_full: 苏州恒达模具钢材有限公司
+
+brand:
+  primary: "#1f3a5f"
+  secondary: "#c8752a"
+  logo: /static/tenant-demo-logo.svg   # 示例 logo，证明品牌可替换
+  logo_mark: /static/tenant-demo-logo.svg
+  tagline: 模具钢，选得对才用得久
+
+business_units:
+  - code: MOLD_STEEL
+    name: 模具钢
+    name_en: Mold Steel
+    currency: CNY
+    stage30: 试模料送出          # 他们的 30 阶段是"送试模料"
+    stage30_en: trial block shipped
+    color: "#c8752a"
+    sample_mode: SAMPLE          # 模具钢确实要送试模料，走送样举证
+  - code: INJECTION
+    name: 注塑加工
+    name_en: Injection Molding
+    currency: CNY
+    stage30: 打样试模
+    stage30_en: trial mold run
+    color: "#1f3a5f"
+    sample_mode: CONSULT         # 注塑加工没有"样品"，靠打样试模结论举证
+
+# 阶段 code 完全复用（30 永远是"实质性验证"），只改措辞
+stages:
+  - code: START
+    label: 询价
+    label_en: Inquiry
+  - code: "30"
+    label: 试模阶段
+    label_en: Trial
+    meaning: 试模料已送出/试模已排产
+  - code: "60"
+    label: 理化合格
+    label_en: Certified
+    meaning: 硬度/抛光性/蚀纹测试通过
+  - code: "90"
+    label: 议价与账期
+    label_en: Terms
+    meaning: 谈价格、账期、首批量
+  - code: "100"
+    label: 首单落地
+    label_en: First order
+  - code: CLOSE
+    label: 关闭
+    label_en: Closed
+
+close_reasons:
+  - code: NO_PRODUCT
+    label: 无对应钢种
+  - code: TEST_FAILED
+    label: 试模不通过
+  - code: PRICE
+    label: 价格高于国产替代
+  - code: LEAD_TIME
+    label: 交期太长
+  - code: MOQ
+    label: 起订量
+  - code: CANCELLED
+    label: 客户项目取消
+
+markets:
+  - code: CN
+    name: 中国
+    currency: CNY
+    lang: zh
+  - code: VN
+    name: 越南
+    currency: VND
+    lang: vi
+  - code: TH
+    name: 泰国
+    currency: THB
+    lang: th
+
+locales: [zh, en, vi, th]
+default_locale: zh
+
+# 客户类型：这行的分层和标签行业不同
+customer_types:
+  - code: CONVERTER
+    label: 模具厂
+    note: 直接做模，看钢种与交期
+  - code: END_USER
+    label: 注塑厂
+    note: 自己开模自用，看寿命与抛光性
+  - code: CHANNEL
+    label: 钢材代理
+    note: 看价差与库存
+  - code: INTEGRATOR
+    label: 模架厂
+    note: 配套供应，看稳定性
+
+pricing:
+  key: steel_weight               # 按公斤计价，另一套纯函数

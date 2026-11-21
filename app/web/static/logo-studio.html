@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETIA Logo 编辑器 · 自己改</title>
+<style>
+:root{
+  --brand:#083090; --brand2:#48A820; --brand-deep:#3d8a18; --soft:#edf6e4;
+  --ink:#12161c; --ink2:#4a5568; --ink3:#7b8794; --line:#e3e7ed; --bg:#f4f6f8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:22px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:20px;font-weight:800;color:var(--brand);letter-spacing:.3px}
+.sub{color:var(--ink2);font-size:12.5px;margin:4px 0 18px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}
+.panel h2{font-size:12.5px;color:var(--ink2);font-weight:750;margin-bottom:11px;letter-spacing:.4px}
+label{display:block;font-size:12px;color:var(--ink3);margin:10px 0 4px}
+input[type=text],input[type=number],select{width:100%;border:1px solid var(--line);border-radius:8px;
+  padding:8px 9px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff}
+input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preview{border-radius:13px;padding:26px 22px;display:flex;align-items:center;justify-content:center;min-height:110px}
+.white{background:#fff;border:1px solid var(--line)}
+.navy{background:linear-gradient(135deg,#083090,#0b3fa8);margin-top:12px}
+.tagline{font-size:11px;color:var(--ink3);text-align:center;margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button{border:none;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.b1{background:linear-gradient(180deg,#4fae26,#3d8a18);color:#fff}
+.b2{background:linear-gradient(180deg,#0d47b8,#083090);color:#fff}
+.b3{background:#fff;color:var(--brand);border:1px solid var(--line)}
+.hint{background:var(--soft);border-left:3px solid var(--brand2);border-radius:0 8px 8px 0;
+  padding:9px 11px;font-size:12px;color:#3a5222;margin-top:14px;line-height:1.65}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(18,22,28,.9);
+  color:#fff;font-size:12.5px;padding:9px 16px;border-radius:20px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ETIA Logo 编辑器</h1>
+  <div class="sub">改字、改色、改比例，实时看效果。改好点「下载」，覆盖到 <code>app/web/static/</code> 下同名文件即可，页面不用动。</div>
+
+  <div class="grid">
+    <!-- 控件 -->
+    <div class="panel">
+      <h2>1. 文字</h2>
+      <label>箭头后面的字</label>
+      <input type="text" id="tLeft" value="ETIA" maxlength="12">
+      <label>后半段字（前缀 · 会自动补）</label>
+      <input type="text" id="tRight" value="TECH" maxlength="16">
+      <label>字号</label>
+      <input type="number" id="size" value="82" min="40" max="120" step="1">
+
+      <h2 style="margin-top:16px">2. 颜色</h2>
+      <div class="row2">
+        <div><label>箭头</label><input type="color" id="cArrow" value="#48A820"></div>
+        <div><label>前半段</label><input type="color" id="cLeft" value="#48A820"></div>
+      </div>
+      <label style="margin-top:8px">后半段</label>
+      <input type="color" id="cRight" value="#083090">
+
+      <h2 style="margin-top:16px">3. 结构</h2>
+      <label>箭头与文字间距</label>
+      <input type="number" id="gap" value="14" min="0" max="60">
+      <label>箭头高度占比（%）</label>
+      <input type="number" id="markRatio" value="100" min="60" max="140">
+    </div>
+
+    <!-- 预览 -->
+    <div>
+      <div class="panel">
+        <h2>预览 · 白底（文档 / 邮件 / 导出）</h2>
+        <div class="preview white" id="pvWhite"></div>
+        <div class="tagline">深蓝字标在白底上 = 主用法</div>
+
+        <h2 style="margin-top:16px">预览 · 深蓝底（系统顶栏）</h2>
+        <div class="preview navy" id="pvNavy"></div>
+        <div class="tagline">深色底自动反白：绿提亮、后半段转白</div>
+
+        <div class="acts">
+          <button class="b1" onclick="dl('light')">下载 logo.svg（白底）</button>
+          <button class="b2" onclick="dl('dark')">下载 logo-dark.svg（反白）</button>
+          <button class="b3" onclick="copySvg()">复制 SVG 代码</button>
+          <button class="b3" onclick="dlPng()">下载 PNG（透明底）</button>
+        </div>
+        <div class="hint">
+          <b>替换方法（任选其一）</b><br>
+          ① 直接改文件：<code>app/web/static/logo.svg</code> 里两个 <code>&lt;text&gt;</code> 改字、改 <code>fill</code> 改色；<br>
+          ② 用本页调好 → 下载 → 覆盖 <code>logo.svg</code> 和 <code>logo-dark.svg</code> → 刷新页面即生效；<br>
+          ③ 只要纯箭头：把 <code>viewBox</code> 宽度改成 96，删掉两个 <code>&lt;text&gt;</code>。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const FONT = "Inter, 'Helvetica Neue', Arial, sans-serif";
+
+/* 折角箭头：96×96 坐标系，与生产文件完全一致 */
+const MARK = (c) => `<path d="M4 48 L90 2 L90 94 Z" fill="${c}"/>
+  <path d="M46 50 L90 34 L90 50 Z" fill="#ffffff"/>
+  <rect x="60" y="50" width="30" height="24" fill="${c}"/>`;
+
+/* 生成 SVG 元素：所有位置用真实字形宽度量出来，中英混排都不重叠 */
+function makeSVG(mode){
+  const NS = 'http://www.w3.org/2000/svg';
+  const leftTx = $('#tLeft').value.trim() || 'ETIA';
+  const rightTx = $('#tRight').value.trim();
+  const size  = +$('#size').value || 82;
+  const gap   = +$('#gap').value || 0;
+  const ratio = (+$('#markRatio').value || 100) / 100;
+
+  const arrowC = mode === 'dark' ? lighten($('#cArrow').value) : $('#cArrow').value;
+  const leftC  = mode === 'dark' ? lighten($('#cLeft').value) : $('#cLeft').value;
+  const rightC = mode === 'dark' ? '#ffffff' : $('#cRight').value;
+
+  const markH = 96 * ratio;
+  const markW = markH;
+  const baseY = (96 - size * 0.72) / 2 + size * 0.72;
+  const x0 = markW + gap;
+
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('xmlns', NS);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'ETIA');
+  const title = document.createElementNS(NS, 'title');
+  title.textContent = 'ETIA' + (rightTx ? ' · ' + rightTx : '');
+  svg.appendChild(title);
+
+  // 箭头（整体按比例缩放，保持 96 基准）
+  const mark = document.createElementNS(NS, 'g');
+  mark.setAttribute('transform', `scale(${ratio})`);
+  mark.innerHTML = MARK(arrowC);
+  svg.appendChild(mark);
+
+  const mkText = (x, txt, color) => {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', baseY);
+    t.setAttribute('font-family', FONT); t.setAttribute('font-size', size);
+    t.setAttribute('font-weight', '900'); t.setAttribute('letter-spacing', '-3');
+    t.setAttribute('fill', color); t.setAttribute('stroke', color);
+    t.setAttribute('stroke-width', 4); t.setAttribute('stroke-linejoin', 'round');
+    t.textContent = txt;
+    return t;
+  };
+
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden';
+  host.appendChild(svg);
+  document.body.appendChild(host);
+
+  const tLeft = mkText(x0, leftTx, leftC);
+  svg.appendChild(tLeft);
+  const leftW = tLeft.getBBox().width;
+
+  // 间隔点：方块，不依赖字体，各设备高低一致（官方也是方点）
+  const dot = size * 0.12;
+  let cursor = x0 + leftW + size * 0.10;
+  if (rightTx) {
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', cursor.toFixed(1));
+    r.setAttribute('y', (baseY - size * 0.32 - dot / 2).toFixed(1));
+    r.setAttribute('width', dot.toFixed(1)); r.setAttribute('height', dot.toFixed(1));
+    r.setAttribute('fill', rightC);
+    svg.appendChild(r);
+    cursor += dot + size * 0.10;
+    svg.appendChild(mkText(cursor.toFixed(1), rightTx, rightC));
+  }
+
+  const bb = svg.getBBox();
+  const w = Math.ceil(Math.max(bb.x + bb.width, x0) + 6);
+  const h = Math.max(96, Math.ceil(bb.y + bb.height + 4));
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', w); svg.setAttribute('height', h);
+  host.remove();
+  return svg;
+}
+
+function fitted(mode){
+  return new XMLSerializer().serializeToString(makeSVG(mode));
+}
+
+/* 深色底提亮：保证 #48A820 之类的绿在深蓝上看得清 */
+function lighten(hex){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = Math.min(255, Math.round(r * 1.25 + 25));
+  g = Math.min(255, Math.round(g * 1.18 + 40));
+  b = Math.min(255, Math.round(b * 1.1 + 10));
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function render(){
+  ['#pvWhite', '#pvNavy'].forEach((sel, i) => {
+    const box = $(sel); box.innerHTML = '';
+    box.appendChild(makeSVG(i === 0 ? 'light' : 'dark'));
+  });
+  // 预览里给 svg 限个高，别把卡片撑爆
+  document.querySelectorAll('.preview svg').forEach(s => { s.style.height = '52px'; s.style.width = 'auto'; });
+}
+
+function dl(mode){
+  const svg = fitted(mode);
+  const blob = new Blob([svg], {type: 'image/svg+xml;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = mode === 'dark' ? 'logo-dark.svg' : 'logo.svg';
+  a.click(); URL.revokeObjectURL(a.href);
+  tip(mode === 'dark' ? '已下载 logo-dark.svg，覆盖到 static/ 同名文件' : '已下载 logo.svg，覆盖到 static/ 同名文件');
+}
+
+function copySvg(){
+  navigator.clipboard.writeText(fitted('light')).then(() => tip('SVG 代码已复制'), () => tip('复制失败，请用下载'));
+}
+
+function dlPng(){
+  const svg = fitted('light');
+  const img = new Image();
+  const url = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  img.onload = () => {
+    const W = 1600, H = Math.round(W * 96 / img.width);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    cv.getContext('2d').drawImage(img, 0, 0, W, H);
+    cv.toBlob(b => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'etia-logo.png'; a.click();
+      URL.revokeObjectURL(a.href); tip('已下载 etia-logo.png（1600px 透明底）');
+    });
+  };
+  img.src = url;
+}
+
+function tip(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+['tLeft','tRight','size','cArrow','cLeft','cRight','gap','markRatio'].forEach(id => {
+  $('#' + id).addEventListener('input', render);
+});
+render();
+</script>
+</body>
+</html>

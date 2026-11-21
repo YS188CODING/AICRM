@@ -1,0 +1,1321 @@
+# -*- coding: utf-8 -*-
+"""FastAPI 入口。首版只暴露驱动首页所需的最小接口，便于前端先动起来。
+
+运行：uvicorn app.main:app --reload
+"""
+from __future__ import annotations
+
+import json as _json
+import re
+import uuid
+from datetime import datetime, timezone
+from decimal import Decimal
+
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from sqlmodel import Session, SQLModel, create_engine, select
+
+from fastapi import Cookie, Depends, Response
+
+from app.auth import AUTH, require_login, require_login_write, make_session, verify_session
+
+async def require_login_read(request: Request) -> str:
+    """读接口：演示模式放行只读；真实环境一律要登录"""
+    if AUTH.demo_mode:
+        return "demo"
+    return await require_login(request)
+from app.core.config import settings
+from app.domain import stage_machine as sm
+from app.domain.models import (Account, CompetitorProduct, Contact, ImportBatch, Interaction,
+                               Product, Project, Quote, SKUObservation, StageTransitionLog, User)
+from app.importer.parser import parse_file
+from app.wecom import wecom
+
+def _engine():
+    url = settings.DATABASE_URL
+    if url.startswith("sqlite"):
+        return create_engine(url, connect_args={"check_same_thread": False})
+    return create_engine(url)
+
+engine = _engine()
+app = FastAPI(title="ETIA CRM API", version="0.2.0")
+app.mount("/static", StaticFiles(directory="app/web/static"), name="static")
+
+# ---- 页面路由（企微 H5 自建应用的菜单指向这里）----
+@app.get("/")
+def page_index():
+    return FileResponse("app/web/static/index.html")
+
+@app.get("/visits")
+def page_visits():
+    return FileResponse("app/web/static/visits.html")
+
+@app.get("/import")
+def page_import():
+    return FileResponse("app/web/static/import.html")
+
+@app.get("/project.html")
+def page_project():
+    return FileResponse("app/web/static/project.html")
+
+
+@app.get("/quote")
+def page_quote():
+    """报价页：算法由租户配置决定，所以一个页面服务所有行业。"""
+    return FileResponse("app/web/static/quote.html")
+
+
+@app.get("/accounts")
+def page_accounts():
+    return FileResponse("app/web/static/accounts.html")
+
+
+@app.get("/library")
+def page_library():
+    return FileResponse("app/web/static/library.html")
+
+
+@app.get("/account.html")
+def page_account():
+    return FileResponse("app/web/static/account.html")
+
+
+# ---- 排行榜 / 分析 / AI Agent 路由 ----
+from app.api.routes_ai import router as ai_router      # noqa: E402
+from app.services.authz import current_actor, AuthzContext  # noqa: E402
+app.include_router(ai_router)
+
+
+@app.get("/rank")
+def page_rank():
+    return FileResponse("app/web/static/rank.html")
+
+
+@app.get("/voice")
+def page_voice():
+    return FileResponse("app/web/static/voice.html")
+
+
+@app.get("/me")
+def page_me():
+    return FileResponse("app/web/static/me.html")
+
+
+@app.on_event("startup")
+def _init_db() -> None:
+    from app.core.db import ensure_schema
+    ensure_schema(engine)
+    _autoload_catalog()
+    if AUTH.demo_mode:
+        _seed_library_demo()
+
+
+def _autoload_catalog() -> None:
+    """首次启动装载产品主数据；实现已移到 app/core/catalog.py，脚本与启动共用。"""
+    from app.core.catalog import load_catalog
+    load_catalog(engine)
+
+
+def _seed_library_demo() -> None:
+    """演示模式预置竞品映射（真实环境请用 /api/library/import 导入主数据）。"""
+    from sqlmodel import Session
+    with Session(engine) as s:
+        if s.exec(select(CompetitorProduct)).first():
+            return
+        demo = [
+            CompetitorProduct(brand="蓝泰", model="LT-4802", country="CN",
+                our_sku="E-4802", advantage="渠道铺货广，交期快",
+                weakness="哑面一致性一般，低温场景会翘标",
+                talk_point="用哑银同规格打样对比低温工况，现场看附着力", note="演示映射，上线前用 /api/library/import 替换"),
+            CompetitorProduct(brand="贝迪", model="B-500", country="CN",
+                our_sku="E-4812", advantage="实验室标签品牌认知度高",
+                weakness="液氮场景起订量大、单价高",
+                talk_point="小批量打样 + 液氮实测报告切入", note="演示映射"),
+            CompetitorProduct(brand="หลานไท", model="LT-100", country="TH",
+                our_sku="E-4802", advantage="本地价格低",
+                weakness="防水耐晒差，海运 45 天场景不稳",
+                talk_point="防水耐晒实测对比，报价按 THB 含税到港", note="演示映射"),
+        ]
+        for c in demo:
+            s.add(c)
+        s.commit()
+
+
+def _sqlite_add_missing_columns() -> None:
+    """兼容旧调用点：迁移实现已移到 app/core/db.py，与脚本/测试共用。"""
+    from app.core.db import add_missing_columns
+    add_missing_columns(engine)
+
+
+class TransitionIn(BaseModel):
+    """阶段转移入参。evidence 必填，对应 UI 上的『确认』弹窗。"""
+    to_stage: sm.Stage
+    actor_id: int
+    evidence: dict = {}
+    close_reason: sm.CloseReason | None = None
+    note: str | None = None
+
+
+@app.get("/api/dashboard")
+def dashboard(actor_id: str = Depends(require_login_read),
+              business_unit: str | None = None, country: str | None = None,
+              team: str | None = None) -> dict:
+    """首页数据：三级下拉筛选 → 柱状图（客户数/潜在销售额）+ 阶段泳道卡片"""
+    with Session(engine) as s:
+        q = select(Project)
+        if business_unit:
+            q = q.where(Project.business_unit == business_unit)
+        projects = s.exec(q).all()
+        accounts = {a.id: a for a in s.exec(select(Account)).all()}
+        users = {u.id: u for u in s.exec(select(User)).all()}
+        if country:
+            projects = [p for p in projects if accounts[p.account_id].country == country]
+        if team:
+            projects = [p for p in projects if accounts[p.account_id].team == team]
+
+    lanes: dict[str, dict] = {}
+    for st in sm.Stage:
+        lanes[st.value] = {"stage": st.value, "count": 0, "pipeline_value": 0.0, "cards": []}
+    for p in projects:
+        lane = lanes[p.stage]
+        lane["count"] += 1
+        lane["pipeline_value"] += float(p.value_amount or 0)
+        acc = accounts[p.account_id]
+        owner = users.get(p.owner_id) if p.owner_id else None
+        # 未填金额的显式标记，不用 0 冒充（这是原表 100% 空缺带来的坑）
+        value = float(p.value_amount) if p.value_amount is not None else None
+        lane["cards"].append({
+            "project_id": p.id,
+            "account": acc.name,
+            "business_unit": p.business_unit,
+            "stage": p.stage,
+            "country": acc.country,
+            "region": acc.region_bucket,
+            "owner": owner.name if owner else None,     # 卡片第二行要显示，别在前端拼空串
+            "next_action": p.next_action,
+            "value": value,
+            "value_missing": value is None,
+            "days_in_stage": (sm.date.today() - p.stage_entered_at).days,
+        })
+    for lane in lanes.values():
+        lane["cards"].sort(key=lambda c: (c["value_missing"], -(c["value"] or 0)))
+
+    # ---- PIPELINE 健康度 ----
+    # WIN RATE = 90 客户数 ÷ 30 客户数（按客户去重：一个客户多个项目只算一次）
+    # 口径随 BU：LABEL 30=送样；UV_SYSTEM 30=客户选型咨询/设备测试
+    n30 = len({p.account_id for p in projects if p.stage == "30"})
+    n90 = len({p.account_id for p in projects if p.stage == "90"})
+    # CYCLE TIME = 30 → 90 的天数，以阶段转移日志为准（每项目取首次进入 30 / 首次进入 90）
+    from statistics import median
+    cycle_samples: list[int] = []
+    if projects:
+        with Session(engine) as s2:
+            rows = s2.exec(select(StageTransitionLog).where(
+                StageTransitionLog.project_id.in_([p.id for p in projects]))).all()
+        t_first: dict[int, dict[str, datetime]] = {}
+        for r in rows:
+            if r.to_stage not in ("30", "90"):
+                continue
+            d = t_first.setdefault(r.project_id, {})
+            k = r.to_stage
+            if k not in d or r.occurred_at < d[k]:
+                d[k] = r.occurred_at
+        for p in projects:
+            d = t_first.get(p.id) or {}
+            if d.get("30") and d.get("90"):
+                cycle_samples.append(max((d["90"] - d["30"]).days, 0))
+    kpis = {
+        "win_rate": {
+            "n30": n30, "n90": n90,
+            "rate": round(n90 / n30, 3) if n30 else None,
+        },
+        "cycle_time": {
+            "median_days": int(median(cycle_samples)) if cycle_samples else None,
+            "avg_days": round(sum(cycle_samples) / len(cycle_samples), 1) if cycle_samples else None,
+            "samples": len(cycle_samples),
+        },
+    }
+    return {
+        "filters": {"business_unit": business_unit, "country": country, "team": team},
+        "lanes": list(lanes.values()),
+        "kpis": kpis,
+        "amount_missing_ratio": round(
+            sum(1 for p in projects if p.value_amount is None) / len(projects), 3) if projects else 0,
+    }
+
+
+@app.get("/api/accounts")
+def accounts_board(business_unit: str | None = None, country: str | None = None,
+                   team: str | None = None, q: str | None = None,
+                   actor_id: str = Depends(require_login_read)) -> dict:
+    """客户状态板：按客户聚合（不是按项目），每个客户带上自己的项目条。
+
+    客户停在哪个阶段 = 它名下推进得最远的那个项目的阶段（活跃），
+    没有活跃项目的客户按最近一次成交/关闭的阶段归入 100 或 CLOSE。
+    """
+    with Session(engine) as s:
+        projs = s.exec(select(Project)).all()
+        accs = s.exec(select(Account)).all()
+        users = {u.id: u for u in s.exec(select(User)).all()}
+        contacts = s.exec(select(Contact)).all()
+        inters = s.exec(select(Interaction)).all()
+
+    p_by_acc: dict[int, list[Project]] = {}
+    for p in projs:
+        if business_unit and p.business_unit != business_unit:
+            continue
+        p_by_acc.setdefault(p.account_id, []).append(p)
+
+    last_touch: dict[int, datetime] = {}
+    for it in inters:
+        if it.occurred_at and (it.project_id and it.project_id in {p.id for lst in p_by_acc.values() for p in lst}):
+            cur = last_touch.get(it.project_id)
+            if not cur or it.occurred_at > cur:
+                last_touch[it.project_id] = it.occurred_at
+    primary_contact = {}
+    for c in contacts:
+        if c.is_primary or c.account_id not in primary_contact:
+            primary_contact[c.account_id] = c
+
+    ORDER = {"CLOSE": 0, "START": 1, "30": 2, "60": 3, "90": 4, "100": 5}
+    out = []
+    for acc in accs:
+        if country and acc.country != country:
+            continue
+        if team and acc.team != team:
+            continue
+        if q and q.lower() not in acc.name.lower():
+            continue
+        plist = p_by_acc.get(acc.id) or []
+        if not plist and (business_unit or q):
+            continue                                    # 有筛选时不显示空客户，避免噪音
+        active = [p for p in plist if p.stage not in ("CLOSE",)]
+        won = [p for p in plist if p.stage == "100"]
+        # 客户阶段：活跃项目里最靠后的一个；全部关闭则按关闭
+        if active:
+            top_p = max(active, key=lambda p: (ORDER.get(p.stage, 0), -p.id))
+            stage = top_p.stage
+        elif won:
+            stage = "100"
+        elif plist:
+            stage = "CLOSE"
+        else:
+            stage = "START"
+        val = sum(float(p.value_amount or 0) for p in plist)
+        miss = sum(1 for p in plist if p.value_amount is None)
+        newest = max((p.stage_entered_at for p in plist), default=None)
+        last = max((last_touch.get(p.id) for p in plist if last_touch.get(p.id)), default=None)
+        owner = users.get(acc.owner_id) if acc.owner_id else None
+        cn = primary_contact.get(acc.id)
+        out.append({
+            "account_id": acc.id,
+            "name": acc.name,
+            "country": acc.country,
+            "region": acc.region_bucket,
+            "team": acc.team,
+            "customer_type": acc.customer_type,
+            "lifecycle": acc.lifecycle,
+            "owner": owner.name if owner else None,
+            "currency": acc.currency,
+            "stage": stage,
+            "project_count": len(plist),
+            "value": val if plist else None,
+            "value_missing": miss,
+            "days_in_stage": (sm.date.today() - newest).days if newest else None,
+            "last_contact": last.isoformat() if last else None,
+            "contact": ({"name": cn.name, "role": cn.role, "phone": cn.phone} if cn else None),
+            "projects": [{
+                "project_id": p.id,
+                "stage": p.stage,
+                "business_unit": p.business_unit,
+                "application_point": p.application_point,
+                "products": p.products,          # 应用点为空时卡片用产品名兜底
+                "competitor": p.competitor,
+                "next_action": p.next_action,
+                "value": float(p.value_amount) if p.value_amount is not None else None,
+                "currency": p.currency,
+                "days_in_stage": (sm.date.today() - p.stage_entered_at).days,
+                "overdue": (sm.date.today() - p.stage_entered_at).days > 45
+                           and p.stage not in ("100", "CLOSE"),
+            } for p in sorted(plist, key=lambda x: (ORDER.get(x.stage, 0), -(x.value_amount or 0)))],
+        })
+    # 阶段列（前端画横向泳道用），与项目看板同一套颜色语义
+    cols = []
+    for k in ("START", "30", "60", "90", "100", "CLOSE"):
+        items = [a for a in out if a["stage"] == k]
+        cols.append({"stage": k, "count": len(items),
+                     "value": sum(a["value"] or 0 for a in items)})
+    return {"columns": cols, "accounts": out,
+            "total": len(out),
+            "filters": {"business_unit": business_unit, "country": country, "team": team}}
+
+
+@app.get("/api/library/lookup")
+def library_lookup(q: str, actor_id: str = Depends(require_login_read)) -> dict:
+    """对位查询：销售输竞品型号/品牌 → 我方对应产品的性能、特性、实战数据。
+
+    三层来源，都不需要手工维护就能用：
+    1. 选品库 Product 主数据（产品经理 Excel 导入后生效）
+    2. 竞品库 CompetitorProduct 映射（品牌+型号 → our_sku）
+    3. 项目实战聚合：281 个真实项目里的产品编码使用次数、应用工况、对手、阶段分布
+    """
+    qn = (q or "").strip()
+    if not qn:
+        return {"sku": None, "competitor": None, "q": qn}
+    qu = qn.upper()
+    with Session(engine) as s:
+        projs = s.exec(select(Project)).all()
+        curated = s.exec(select(Product).where(Product.sku == qu)).first()
+        cmaps = s.exec(select(CompetitorProduct)).all()
+        # 选品库主数据整表读出来（量在几百条级，够用且省一次连接）
+        prod_map = {p.sku.upper(): p for p in s.exec(select(Product)).all()}
+
+    def _prod_into(blk: dict, sku: str) -> dict:
+        cur = prod_map.get(sku.upper())
+        if cur:
+            blk.update({
+                "name": cur.name, "brand": cur.brand,
+                "business_unit": cur.business_unit,
+                "category": cur.category, "spec": cur.spec,
+                "features": cur.features, "tags": cur.tags,
+                "sample_days": cur.sample_days, "price_note": cur.price_note,
+                "match_note": cur.match_note,
+            })
+        return blk
+
+    def agg(sku: str) -> dict | None:
+        rows = [p for p in projs if p.products and sku in p.products.upper()]
+        if not rows:
+            return None
+        from collections import Counter
+        apps = Counter()
+        comps = Counter()
+        for p in rows:
+            if p.application_point:
+                apps[p.application_point.strip()] += 1
+            if p.competitor and p.competitor.strip() not in ("", "-"):
+                comps[p.competitor.strip()] += 1
+        vals = [float(p.value_amount) for p in rows if p.value_amount]
+        stage_d = {}
+        for p in rows:
+            stage_d[p.stage] = stage_d.get(p.stage, 0) + 1
+        return {
+            "sku": sku,
+            "name": (curated.name if curated and curated.sku == sku else None),
+            "business_units": sorted({p.business_unit for p in rows}),
+            "usage_count": len(rows),
+            "stage_dist": stage_d,
+            "top_applications": [a for a, _ in apps.most_common(5)],
+            "competitors_seen": [c for c, _ in comps.most_common(5)],
+            "value_sum": sum(vals) if vals else None,
+            "value_median": sorted(vals)[len(vals)//2] if vals else None,
+            "currency": rows[0].currency if rows else "CNY",
+            "sample_next_actions": [p.next_action for p in rows[:3] if p.next_action],
+        }
+
+    # ① 竞品映射命中：输的是对手型号/品牌
+    cmatch = []
+    for c in cmaps:
+        hay = f"{c.brand or ''} {c.model or ''}".upper()
+        if qu in hay or (c.model or "").upper() in qu:
+            cmatch.append(c)
+    comp_block = None
+    if cmatch:
+        def _merge(our_sku: str) -> dict | None:
+            """竞品卡里的我方块：实战统计 + 主数据（规格/特性/价格带）合并，
+            只维护了映射、没录主数据时也能用（只有实战数据）。"""
+            if not our_sku:
+                return None
+            return _prod_into(agg(our_sku) or {"sku": our_sku.upper(), "usage_count": 0}, our_sku)
+
+        comp_block = [{
+            "brand": c.brand, "model": c.model, "country": c.country,
+            "our_sku": c.our_sku,
+            "our": _merge(c.our_sku) if c.our_sku else None,
+            "advantage": c.advantage, "weakness": c.weakness,
+            "talk_point": c.talk_point, "note": c.note,
+        } for c in cmatch]
+
+    # ② 我方产品：精确编码 → 模糊编码 → 关键词（名称/特性/工况标签/规格）
+    #    只有"像型号"的输入（纯 ASCII）才去项目实战做字符串匹配，
+    #    否则「液氮」「耐300」这类中文工况词会被当成 SKU 误命中项目
+    looks_like_sku = bool(re.match(r"^[A-Za-z0-9][A-Za-z0-9\-\.\s/+]*$", qn))
+    sku_block = agg(qu) if looks_like_sku else None
+    if curated:
+        sku_block = _prod_into(sku_block or {"sku": qu, "usage_count": 0}, qu)
+
+    # 关键词搜索：中文按字块、英文数字按词块切，要求全部命中（"耐300" = 含"耐"且含"300"）
+    ql = qn.lower()
+    toks = [t.lower() for t in re.findall(r"[\u4e00-\u9fa5]+|[A-Za-z0-9][A-Za-z0-9\-\.]*", qn)]
+    matches = []
+    for p in prod_map.values():
+        hay = " ".join(filter(None, [
+            p.sku, p.name, p.brand, p.category, p.spec, p.features, p.tags
+        ])).lower()
+        if toks and all(t in hay for t in toks):
+            # 排序权重：编码命中 > 编码前缀 > 名称命中 > 其余
+            sku_l = p.sku.lower()
+            w = 0 if sku_l == ql else (1 if sku_l.startswith(ql) else (2 if ql in sku_l else 3))
+            matches.append((w, p.business_unit != "LABEL", p.sku,
+                            {"sku": p.sku, "name": p.name, "brand": p.brand,
+                             "business_unit": p.business_unit, "category": p.category,
+                             "spec": p.spec, "tags": p.tags}))
+    matches.sort(key=lambda x: (x[0], x[1], x[2]))
+    match_list = [m[3] for m in matches[:30]]
+
+    # ③ 输的是竞品品牌（竞品库没建映射时）：给"对峙档案"——我们在哪些项目撞上它、用的什么型号
+    rival_block = None
+    rows = [p for p in projs if p.competitor and qn.upper() in p.competitor.upper()]
+    if rows and not cmatch:
+        from collections import Counter
+        skus = Counter()
+        for p in rows:
+            if p.products:
+                for x in p.products.split(","):
+                    x = x.strip().upper()
+                    if x:
+                        skus[x] += 1
+        rival_block = {
+            "keyword": qn,
+            "project_count": len(rows),
+            "our_skus_used": [{"sku": k, "n": v} for k, v in skus.most_common(5)],
+            "stage_dist": _stage_dist(rows),
+            "top_applications": [a for a, _ in Counter(
+                p.application_point.strip() for p in rows
+                if p.application_point and p.application_point.strip()).most_common(5)],
+        }
+    return {"sku": sku_block, "competitor": comp_block, "rival": rival_block,
+            "matches": match_list, "q": qn}
+
+
+@app.post("/api/library/import")
+async def library_import(file: UploadFile = File(...), _: str = Depends(require_login_write)) -> dict:
+    """选品库 / 竞品库主数据导入。
+
+    模板：ETIA-选品库竞品库-导入模板.xlsx，两张 sheet：
+    - 我方产品：sku 必填（唯一键，重复即覆盖更新），其余列选填
+    - 竞品映射：brand+model 必填（唯一键，重复即覆盖更新），our_sku 建议必填
+    产品经理维护好 Excel 直接上传，导入后 /api/library/lookup 立即生效。
+    """
+    import io
+
+    from openpyxl import load_workbook
+
+    def _cells(ws: "object") -> list[dict]:
+        rows = list(ws.iter_rows(values_only=True))
+        if not rows:
+            return []
+        header = [str(h).strip() if h else "" for h in rows[0]]
+        out = []
+        for r in rows[1:]:
+            if all(v is None or str(v).strip() == "" for v in r):
+                continue
+            out.append({header[i]: ("" if v is None else str(v).strip())
+                        for i, v in enumerate(r) if i < len(header) and header[i]})
+        return out
+
+    wb = load_workbook(io.BytesIO(await file.read()), data_only=True)
+    stats = {"products_upserted": 0, "competitors_upserted": 0}
+    with Session(engine) as s:
+        if "我方产品" in wb.sheetnames:
+            for d in _cells(wb["我方产品"]):
+                sku = (d.get("产品编码") or d.get("sku") or "").strip().upper()
+                if not sku:
+                    continue
+                row = s.exec(select(Product).where(Product.sku == sku)).first() or Product(sku=sku)
+                row.sku = sku
+                row.name = d.get("产品名称") or row.name
+                row.brand = d.get("品牌") or row.brand
+                row.business_unit = d.get("业务线") or row.business_unit
+                row.category = d.get("品类") or row.category
+                row.spec = d.get("规格/参数") or row.spec
+                row.features = d.get("性能/特性") or row.features
+                row.tags = d.get("工况标签") or row.tags
+                row.sample_days = d.get("送样周期(天)") or row.sample_days
+                row.price_note = d.get("价格带") or row.price_note
+                row.match_note = d.get("对位说明") or row.match_note
+                s.add(row)
+                stats["products_upserted"] += 1
+        if "竞品映射" in wb.sheetnames:
+            for d in _cells(wb["竞品映射"]):
+                brand = (d.get("竞品品牌") or d.get("brand") or "").strip()
+                model = (d.get("竞品型号") or d.get("model") or "").strip()
+                if not brand and not model:
+                    continue
+                # 模板里的示例行（以"示例"开头或备注含"示例行"）不导入，避免污染真实竞品库
+                if brand.startswith("示例") or "示例行" in (d.get("备注") or ""):
+                    continue
+                row = s.exec(select(CompetitorProduct).where(
+                    CompetitorProduct.brand == brand,
+                    CompetitorProduct.model == model)).first() \
+                    or CompetitorProduct(brand=brand, model=model)
+                row.brand, row.model = brand, model
+                row.country = d.get("国家") or row.country
+                row.our_sku = (d.get("我方对应型号") or row.our_sku or "").strip().upper() or row.our_sku
+                row.advantage = d.get("对手强项") or row.advantage
+                row.weakness = d.get("对手弱点") or row.weakness
+                row.talk_point = d.get("切入话术") or row.talk_point
+                row.note = d.get("备注") or row.note
+                s.add(row)
+                stats["competitors_upserted"] += 1
+        s.commit()
+    if stats["products_upserted"] == 0 and stats["competitors_upserted"] == 0:
+        raise HTTPException(400, "未识别到「我方产品」或「竞品映射」sheet，请使用官方模板")
+    return {"ok": True, **stats}
+
+
+def _stage_dist(rows) -> dict:
+    d = {}
+    for p in rows:
+        d[p.stage] = d.get(p.stage, 0) + 1
+    return d
+
+
+@app.get("/api/accounts/{account_id}")
+def account_detail(account_id: int, actor_id: str = Depends(require_login_read)) -> dict:
+    """一个客户一个落地页：基本信息 + 全部项目 + 时间线 + 下一步。"""
+    with Session(engine) as s:
+        acc = s.get(Account, account_id)
+        if not acc:
+            raise HTTPException(404, "account not found")
+        plist = s.exec(select(Project).where(Project.account_id == account_id)).all()
+        contacts = s.exec(select(Contact).where(Contact.account_id == account_id)).all()
+        users = {u.id: u for u in s.exec(select(User)).all()}
+        owner = users.get(acc.owner_id) if acc.owner_id else None
+        ids = [p.id for p in plist]
+        inters = (s.exec(select(Interaction).where(Interaction.project_id.in_(ids))
+                         .order_by(Interaction.occurred_at.desc())).all() if ids else [])
+        trans = (s.exec(select(StageTransitionLog).where(StageTransitionLog.project_id.in_(ids))
+                        .order_by(StageTransitionLog.occurred_at.desc())).all() if ids else [])
+        pmap = {p.id: p for p in plist}
+
+    timeline = []
+    for it in inters[:40]:
+        timeline.append({
+            "kind": "interaction",
+            "at": it.occurred_at.isoformat() if it.occurred_at else None,
+            "project_id": it.project_id,
+            "stage": pmap[it.project_id].stage if it.project_id in pmap else None,
+            "text": it.content_zh or it.content_summary or (it.content_raw or "")[:120],
+            "raw": it.content_raw,
+            "lang": it.content_lang,
+            "type": it.type,
+        })
+    for tr in trans[:40]:
+        timeline.append({
+            "kind": "stage",
+            "at": tr.occurred_at.isoformat() if tr.occurred_at else None,
+            "project_id": tr.project_id,
+            "text": f"{tr.from_stage} → {tr.to_stage}",
+            "note": tr.note, "close_reason": tr.close_reason,
+        })
+    timeline.sort(key=lambda x: x["at"] or "", reverse=True)
+
+    val = sum(float(p.value_amount or 0) for p in plist)
+    # 资料完善度：客户档案关键 6 项 + 项目金额是否齐
+    checks = [bool(acc.name), bool(acc.credit_code), bool(acc.team or acc.region_bucket),
+              bool(contacts), acc.customer_type != "UNKNOWN",
+              all(p.value_amount is not None for p in plist) if plist else False]
+    return {
+        "account": {
+            "id": acc.id, "name": acc.name, "country": acc.country,
+            "region": acc.region_bucket, "region_raw": acc.region_raw,
+            "team": acc.team, "customer_type": acc.customer_type,
+            "lifecycle": acc.lifecycle, "currency": acc.currency,
+            "credit_code": acc.credit_code, "payment_terms": acc.payment_terms,
+            "owner": owner.name if owner else None,
+            "created_at": acc.created_at.isoformat() if acc.created_at else None,
+        },
+        "contacts": [{"name": c.name, "role": c.role, "phone": c.phone,
+                      "email": c.email, "is_primary": c.is_primary} for c in contacts],
+        "projects": [{
+            "project_id": p.id, "stage": p.stage, "business_unit": p.business_unit,
+            "application_point": p.application_point, "competitor": p.competitor,
+            "products": p.products, "next_action": p.next_action,
+            "value": float(p.value_amount) if p.value_amount is not None else None,
+            "currency": p.currency,
+            "days_in_stage": (sm.date.today() - p.stage_entered_at).days,
+            "stage_entered_at": p.stage_entered_at.isoformat(),
+        } for p in plist],
+        "timeline": timeline,
+        "stats": {"project_count": len(plist), "value": val,
+                  "active": sum(1 for p in plist if p.stage not in ("100", "CLOSE")),
+                  "won": sum(1 for p in plist if p.stage == "100"),
+                  "completeness": round(sum(checks) / len(checks), 2)},
+    }
+
+
+# =====================================================================
+# 报价单：算法纯函数 → 存版本 → 确认 → 门禁认这张单
+# 60→90 的硬条件是「已确认的报价单」，所以报价必须落库、必须有版本，
+# 否则门禁只是个装饰品。
+# =====================================================================
+QUOTE_LIVE = ("CONFIRMED", "SENT", "WON")
+
+
+def _quote_out(q: Quote) -> dict:
+    """报价单出参：breakdown 是 JSON 字符串，前端需要的是结构"""
+    try:
+        bd = _json.loads(q.breakdown) if q.breakdown else {}
+    except (ValueError, TypeError):
+        bd = {}
+    return {
+        "id": q.id, "project_id": q.project_id, "version": q.version,
+        "status": q.status, "currency": q.currency,
+        "amount": float(q.amount or 0),
+        "lines": bd.get("lines", []), "warnings": bd.get("warnings", []),
+        "algo": bd.get("algo"), "title": bd.get("title"),
+        "created_at": str(q.created_at)[:19] if q.created_at else None,
+        "is_live": q.status in QUOTE_LIVE,
+    }
+
+
+def _has_confirmed_quote(s: Session, project_id: int) -> bool:
+    return s.exec(select(Quote).where(Quote.project_id == project_id,
+                                      Quote.status == "CONFIRMED")).first() is not None
+
+
+def _build_state(p: Project, s: Session) -> sm.ProjectState:
+    """从库里拼出门禁需要的状态。所有入口共用，避免各处手写导致口径不一。
+
+    关键：门禁要的每一项都必须在库里有落点，否则门禁永远红着、逼人绕过。
+      - 送样记录 → Interaction(type="SAMPLE")，不是让前端传数组
+      - 测试结论 → Project.test_result
+      - 报价单   → Quote 表最新有效版本
+      - 试单/回款 → Interaction(type="ORDER") 计数
+    """
+    q = s.exec(select(Quote).where(Quote.project_id == p.id,
+                                   Quote.status.in_(QUOTE_LIVE))
+               .order_by(Quote.version.desc())).first()
+    terms = {}
+    if p.delivery_terms:
+        try:
+            terms = _json.loads(p.delivery_terms)
+        except (ValueError, TypeError):
+            terms = {}
+
+    its = s.exec(select(Interaction).where(Interaction.project_id == p.id)).all()
+    samples = [{"product": i.content_summary or i.content_raw,
+                "sent_at": str(i.occurred_at)[:10] if i.occurred_at else None}
+               for i in its if i.type == "SAMPLE"]
+    orders = [i for i in its if i.type == "ORDER"]
+    # tags 为空的老数据按试单计（导入时没有这个字段，不能因此把它们漏掉）
+    trials = sum(1 for i in orders
+                 if "TRIAL" in (i.tags or "TRIAL").upper()
+                 or "试单" in (i.content_summary or ""))
+    paid = sum(1 for i in orders
+               if "PAID" in (i.tags or "").upper() or "回款" in (i.content_summary or ""))
+
+    return sm.ProjectState(
+        stage=sm.Stage(p.stage),
+        business_unit=p.business_unit,
+        stage_entered_at=p.stage_entered_at,
+        sample_mode=sm.sample_mode_of(p.business_unit),
+        application_point=p.application_point,
+        source=p.source,
+        value_amount=float(p.value_amount) if p.value_amount else None,
+        annual_volume=p.annual_volume,
+        delivery_terms=terms or None,
+        test_result=p.test_result,
+        sample_records=samples,
+        trial_orders=trials,
+        paid_orders=paid,
+        quote_id=q.id if q else None,
+        quote_confirmed=bool(q and q.status == "CONFIRMED"),
+    )
+
+
+class QuoteSaveIn(BaseModel):
+    params: dict = {}
+    key: str | None = None
+    actor_id: int = 0
+
+
+@app.post("/api/projects/{project_id}/quotes")
+def save_quote(project_id: int, body: QuoteSaveIn,
+               actor: str = Depends(require_login_write)) -> dict:
+    """算价并存成新版本（历史版本不覆盖，报价必须可追溯）"""
+    from app.core.tenant import TENANT
+    from app.pricing.registry import PriceError, quote as do_quote
+
+    with Session(engine) as s:
+        p = s.get(Project, project_id)
+        if not p:
+            raise HTTPException(404, "project not found")
+        try:
+            res = do_quote(body.key or TENANT.pricing_key, **body.params)
+        except PriceError as e:
+            raise HTTPException(400, str(e))
+
+        last = s.exec(select(Quote).where(Quote.project_id == project_id)
+                      .order_by(Quote.version.desc())).first()
+        ver = (last.version + 1) if last else 1
+        q = Quote(
+            project_id=project_id, version=ver, status="DRAFT",
+            currency=res.currency, amount=res.total,
+            breakdown=_json.dumps({
+                "algo": res.key, "title": res.title,
+                "lines": [{"label": l.label, "formula": l.formula, "amount": str(l.amount)}
+                          for l in res.lines],
+                "warnings": res.warnings, "meta": res.meta,
+            }, ensure_ascii=False),
+            created_by=body.actor_id or None,
+        )
+        s.add(q)
+        s.commit()
+        s.refresh(q)
+        return {"ok": True, "quote": _quote_out(q)}
+
+
+class QuoteConfirmIn(BaseModel):
+    actor_id: int = 0
+    note: str | None = None
+
+
+@app.post("/api/quotes/{quote_id}/confirm")
+def confirm_quote(quote_id: int, body: QuoteConfirmIn,
+                  actor: str = Depends(require_login_write)) -> dict:
+    """确认报价：确认后这张单才算「有效报价」，90 阶段门禁才认。
+    同一项目只允许一张 CONFIRMED，旧版本自动作废（标记 SUPERSEDED，不删除）。"""
+    with Session(engine) as s:
+        q = s.get(Quote, quote_id)
+        if not q:
+            raise HTTPException(404, "quote not found")
+        if q.status == "CONFIRMED":
+            return {"ok": True, "quote": _quote_out(q), "note": "已是确认状态"}
+        if q.status in ("LOST",):
+            raise HTTPException(409, "已丢单的报价不能确认，请新建版本")
+
+        for old in s.exec(select(Quote).where(Quote.project_id == q.project_id,
+                                              Quote.status == "CONFIRMED")).all():
+            old.status = "SUPERSEDED"
+            s.add(old)
+        q.status = "CONFIRMED"
+        q.confirmed_by = body.actor_id or None
+        s.add(q)
+        # 确认报价 = 一次商务动作，进时间线；否则客户档案里看不到"哪天报的价"
+        s.add(Interaction(
+            project_id=q.project_id, type="QUOTE", source="MANUAL",
+            content_summary=f"报价单 v{q.version} 确认：{q.currency} {float(q.amount):,.2f}",
+            content_raw=body.note, occurred_at=datetime.now(timezone.utc), confirmed=True,
+        ))
+        s.commit()
+        s.refresh(q)
+        return {"ok": True, "quote": _quote_out(q)}
+
+
+@app.get("/api/projects/{project_id}/quotes")
+def list_quotes(project_id: int, actor_id: str = Depends(require_login_read)) -> dict:
+    with Session(engine) as s:
+        qs = s.exec(select(Quote).where(Quote.project_id == project_id)
+                    .order_by(Quote.version.desc())).all()
+        return {"quotes": [_quote_out(q) for q in qs],
+                "has_confirmed": any(q.status == "CONFIRMED" for q in qs)}
+
+
+class TermsIn(BaseModel):
+    """商务条款 + 测试结论：60→90 门禁要的每一项都必须有录入入口。
+
+    只把字段加进模型、不给入口，等于门禁永远红着——
+    销售会去别处口头报数，系统就失去了意义。
+    """
+    annual_volume: str | None = None
+    delivery_place: str | None = None
+    payment_terms: str | None = None
+    currency: str | None = None
+    value_amount: float | None = None
+    test_result: str | None = None       # PASS / FAIL / PENDING
+    actor_id: int = 0
+
+
+@app.post("/api/projects/{project_id}/terms")
+def save_terms(project_id: int, body: TermsIn,
+               actor: str = Depends(require_login_write)) -> dict:
+    with Session(engine) as s:
+        p = s.get(Project, project_id)
+        if not p:
+            raise HTTPException(404, "project not found")
+        terms = {}
+        if p.delivery_terms:
+            try:
+                terms = _json.loads(p.delivery_terms)
+            except (ValueError, TypeError):
+                terms = {}
+        for k in ("delivery_place", "payment_terms", "currency"):
+            v = getattr(body, k)
+            if v is not None:
+                terms[k] = v.strip()
+        if body.annual_volume is not None:
+            p.annual_volume = body.annual_volume.strip() or None
+        if body.test_result is not None:
+            if body.test_result not in ("PASS", "FAIL", "PENDING", ""):
+                raise HTTPException(400, "test_result 只能是 PASS / FAIL / PENDING")
+            p.test_result = body.test_result or None
+            # 测试结论变化是阶段信号，进时间线，方便回溯"哪天通过的"
+            if body.test_result:
+                s.add(Interaction(
+                    project_id=p.id, type="TEST", source="MANUAL",
+                    content_summary=f"测试结论：{body.test_result}",
+                    occurred_at=datetime.now(timezone.utc), confirmed=True,
+                ))
+        if body.value_amount is not None:
+            p.value_amount = Decimal(str(body.value_amount))
+            p.value_basis = p.value_basis or "销售填写"
+        if terms:
+            p.delivery_terms = _json.dumps(terms, ensure_ascii=False)
+            if terms.get("currency"):
+                p.currency = terms["currency"]
+        s.add(p)
+        s.commit()
+        s.refresh(p)
+        return {"ok": True, "annual_volume": p.annual_volume,
+                "test_result": p.test_result,
+                "delivery_terms": terms, "gate": sm.check_gate(_build_state(p, s)).missing}
+
+
+class OrderIn(BaseModel):
+    kind: str                     # TRIAL / PAID / FORMAL
+    amount: float | None = None
+    note: str | None = None
+    actor_id: int = 0
+
+
+@app.post("/api/projects/{project_id}/orders")
+def add_order(project_id: int, body: OrderIn,
+              actor: str = Depends(require_login_write)) -> dict:
+    """登记订单：90→100 要「试单 ≥2 张、回款 ≥1 张」，必须有地方录。
+
+    不建独立的 order 表——订单在本系统里只承担「阶段举证」这一个作用，
+    真正的订单/发货/开票在 ERP。这里记成一条 Interaction，避免造一个半吊子订单中心。
+    """
+    if body.kind not in ("TRIAL", "PAID", "FORMAL"):
+        raise HTTPException(400, "kind 只能是 TRIAL / PAID / FORMAL")
+    with Session(engine) as s:
+        p = s.get(Project, project_id)
+        if not p:
+            raise HTTPException(404, "project not found")
+        label = {"TRIAL": "试单", "PAID": "回款", "FORMAL": "正式订单"}[body.kind]
+        amt = f" {p.currency} {body.amount:,.2f}" if body.amount else ""
+        s.add(Interaction(
+            project_id=project_id, type="ORDER", source="MANUAL",
+            content_summary=f"{label}{amt}",
+            content_raw=body.note, tags=body.kind,
+            occurred_at=datetime.now(timezone.utc), confirmed=True,
+        ))
+        s.commit()
+        st = _build_state(p, s)
+        return {"ok": True, "gate": sm.check_gate(st).missing,
+                "trial_orders": st.trial_orders, "paid_orders": st.paid_orders}
+
+
+@app.get("/api/projects/{project_id}")
+def project_detail(project_id: int, actor_id: str = Depends(require_login_read)) -> dict:
+    with Session(engine) as s:
+        p = s.get(Project, project_id)
+        if not p:
+            raise HTTPException(404, "project not found")
+        acc = s.get(Account, p.account_id)
+        history = s.exec(select(StageTransitionLog)
+                         .where(StageTransitionLog.project_id == project_id)).all()
+        state = _build_state(p, s)
+        gate = sm.check_gate(state)
+        pj = p.model_dump()
+        if pj.get("value_amount") is not None:
+            pj["value_amount"] = round(float(pj["value_amount"]), 2)
+        quotes = s.exec(select(Quote).where(Quote.project_id == project_id)
+                        .order_by(Quote.version.desc())).all()
+        return {
+            "project": pj,
+            "account": acc.model_dump() if acc else None,
+            "gate": {"ok": gate.ok, "missing": gate.missing, "hints": gate.hints},
+            "sla": sm.sla_status(state),
+            "history": [h.model_dump() for h in history],
+            "quotes": [_quote_out(q) for q in quotes],
+            "quote_ready": _has_confirmed_quote(s, project_id),
+        }
+
+
+@app.post("/api/projects/{project_id}/stage")
+def change_stage(project_id: int, body: TransitionIn,
+                 actor: str = Depends(require_login_write)) -> dict:
+    """唯一的阶段入口：校验门禁 → 写审计 → 返回可高亮的缺失字段"""
+    with Session(engine) as s:
+        p = s.get(Project, project_id)
+        if not p:
+            raise HTTPException(404, "project not found")
+        state = _build_state(p, s)
+        try:
+            tr = sm.transition(state, actor_id=body.actor_id, to=body.to_stage,
+                               evidence=body.evidence, close_reason=body.close_reason,
+                               note=body.note)
+        except sm.GateError as e:
+            # 409：前端据此弹「还缺这几项」而不是泛化报错
+            raise HTTPException(409, detail={"message": e.result.message(),
+                                            "missing": e.result.missing,
+                                            "hints": e.result.hints})
+        p.stage = state.stage.value
+        p.stage_entered_at = state.stage_entered_at
+        if body.close_reason:
+            p.close_reason = body.close_reason.value
+        s.add(p)
+        s.add(StageTransitionLog(project_id=project_id, from_stage=tr.from_stage.value,
+                                 to_stage=tr.to_stage.value, actor_id=body.actor_id,
+                                 evidence=str(body.evidence),
+                                 close_reason=body.close_reason.value if body.close_reason else None,
+                                 note=body.note))
+        s.commit()
+        return {"ok": True, "stage": p.stage}
+
+
+@app.get("/api/visits/plan")
+def visit_plan(actor_id: str = Depends(require_login_read),
+               owner_id: int | None = None, week_size: int = Query(5, ge=1, le=10)) -> dict:
+    """AI 拜访计划的『候选池』：规则排序在前（可解释），AI 只做话术与目标生成。
+    排序依据：阶段停留超期 > 阶段越靠后 > 金额越大 > 越久未联系。"""
+    with Session(engine) as s:
+        q = select(Project).where(Project.stage.in_(["30", "60", "90"]))
+        if owner_id:
+            q = q.where(Project.owner_id == owner_id)
+        ranked = []
+        acc_map = {a.id: a for a in s.exec(select(Account)).all()}
+        last_touch: dict[int, str] = {}
+        for it in s.exec(select(Interaction).order_by(Interaction.id.desc())).all():
+            last_touch.setdefault(it.project_id, str(it.occurred_at)[:10] if it.occurred_at else "")
+        for p in s.exec(q).all():
+            state = _build_state(p, s)
+            sla = sm.sla_status(state)
+            overdue = 1 if sla["level"] == "overdue" else 0
+            score = (overdue * 1000 + {"30": 1, "60": 2, "90": 3}.get(p.stage, 0) * 100
+                     + (float(p.value_amount or 0) / 10000) + sla["days"] * 0.5)
+            acc = acc_map.get(p.account_id)
+            ranked.append({
+                "project_id": p.id,
+                "account": acc.name if acc else f"项目 #{p.id}",
+                "customer_type": acc.customer_type if acc else None,
+                "country": acc.country if acc else None,
+                "region": (acc.region_raw or acc.region_bucket) if acc else None,
+                "business_unit": p.business_unit,
+                "application_point": p.application_point,
+                "next_action": p.next_action,
+                "value_amount": float(p.value_amount) if p.value_amount else None,
+                "currency": p.currency,
+                "last_touch": last_touch.get(p.id),
+                "score": round(score, 1), "sla": sla, "stage": p.stage,
+                "reason": f"停在 {p.stage} 阶段 {sla['days']} 天",
+            })
+        ranked.sort(key=lambda x: -x["score"])
+        return {"candidates": ranked[:40], "recommended": ranked[:week_size],
+                "note": "AI 在此池内生成拜访目标与提问清单，销售可增删"}
+
+
+# =====================================================================
+# 企业微信集成：OAuth 静默授权 + JS-SDK 签名
+# =====================================================================
+class MinutesIn(BaseModel):
+    project_id: int
+    voice_id: str | None = None          # 企微 JS-SDK 上传的语音 localId
+    text: str | None = None              # 兜底：直接文字输入
+
+
+@app.get("/api/me")
+def me(response: Response, code: str | None = None,
+       actor=Depends(current_actor)) -> dict:
+    """两条路径，别混：
+
+    1) 带 code → 登录入口：OAUTH code 换 userid → 白名单 → 种签名 cookie，只返回身份。
+    2) 不带 code → 当前登录人资料：直接读 cookie 里的身份（与排行榜同一个 authz 上下文），
+       返回已登录者自己的姓名/团队/角色，供「我的」页面展示。
+    企微外首次打开且未登录 → 401 指引，不带任何数据。
+    """
+    if AUTH.demo_mode and not code:
+        return {"userid": actor.userid, "name": actor.name, "team": actor.team,
+                "role": actor.role, "demo": True, "oauth_url": None}
+    if not code:
+        raise HTTPException(401, {"message": "请在企业微信中打开本应用",
+                                  "oauth_url": wecom.oauth_url() if not wecom.cfg.missing() else None})
+    info = wecom.code_to_userid(code)
+    userid = info.get("userid") or ""
+    from app.auth import AUTH as A, is_allowed
+    if not is_allowed(userid):
+        raise HTTPException(403, "你的企业微信账号不在本系统授权名单内，请联系管理员")
+    # 首次登录自动建档；已存在则关联 userid
+    with Session(engine) as s:
+        u = s.exec(select(User).where(User.name == info.get("name") or "")).first() \
+            if info.get("name") else None
+        if not u:
+            u = User(name=info.get("name") or userid)
+            s.add(u)
+        u.team = u.team or "企微"
+        s.add(u); s.commit(); s.refresh(u)
+    # 签名 cookie，HttpOnly：前端 JS 拿不到，无法伪造
+    response.set_cookie("etia_session", make_session(userid),
+                        httponly=True, samesite="none", secure=True, max_age=12*3600)
+    return {"userid": userid, "name": info.get("name"), "id": u.id}
+
+
+@app.get("/wecom/done")
+def wecom_done(code: str):
+    """OAuth 回调：种下身份 cookie 后回看板（演示版简化处理）"""
+    return FileResponse("app/web/static/index.html")
+
+
+@app.get("/api/wecom/jsconfig")
+def wecom_jsconfig(url: str) -> dict:
+    return wecom.jsapi_config(url, uuid.uuid4().hex[:8], int(__import__("time").time()))
+
+
+@app.post("/api/ai/minutes")
+def ai_minutes(body: MinutesIn,
+               actor: str = Depends(require_login_write)) -> dict:
+    """AI 纪要：语音→文字（企微 translateVoice 或 ASR）→ 结构化草稿。
+    MVP 阶段：先落 NOTE 原文，标注 AI 整理、待人工确认。接入 LLM 后补 content_summary。"""
+    if not (body.voice_id or body.text):
+        raise HTTPException(400, "voice_id 或 text 至少一项")
+    with Session(engine) as s:
+        p = s.get(Project, body.project_id)
+        if not p:
+            raise HTTPException(404, "project not found")
+        it = Interaction(project_id=body.project_id, type="NOTE", source="VOICE",
+                         content_raw=body.text or f"[语音纪要 voice_id={body.voice_id} 待转写]",
+                         confirmed=False)
+        s.add(it)
+        s.commit()
+        s.refresh(it)
+        return {"ok": True, "interaction_id": it.id,
+                "summary": it.content_raw,
+                "note": "AI 整理草稿，需在时间线中人工确认后生效"}
+
+
+@app.get("/api/projects/{project_id}/interactions")
+def project_interactions(project_id: int, actor_id: str = Depends(require_login_read)) -> dict:
+    with Session(engine) as s:
+        its = s.exec(select(Interaction).where(
+            Interaction.project_id == project_id).order_by(Interaction.id)).all()
+        return {"interactions": [i.model_dump() for i in its]}
+
+
+@app.get("/api/tenant")
+def tenant_config() -> dict:
+    """租户配置：前端据此渲染业务线、阶段措辞、品牌色、币种。
+
+    这一层是"任何公司可用"的关键——换客户只换 config/tenant.yaml，
+    前端不用改一行代码就知道新的业务线叫什么、30 阶段该显示什么话。
+    """
+    from app.core.tenant import STAGE_CODES, TENANT
+
+    return {
+        "code": TENANT.code,
+        "name": TENANT.name,
+        "name_full": TENANT.name_full,
+        "brand": TENANT.brand,
+        "business_units": [{
+            "code": b.code, "name": b.name, "name_en": b.name_en,
+            "currency": b.currency, "stage30": b.stage30,
+            "stage30_en": b.stage30_en, "color": b.color,
+            "sample_mode": b.sample_mode,
+        } for b in TENANT.business_units],
+        "stages": [{
+            "code": c,
+            "label": TENANT.stage_label(c, "zh"),
+            "label_en": TENANT.stage_label(c, "en"),
+        } for c in STAGE_CODES],
+        "close_reasons": [{"code": c, "label": l} for c, l in TENANT.close_reasons],
+        "markets": [{"code": m.code, "name": m.name,
+                     "currency": m.currency, "lang": m.lang} for m in TENANT.markets],
+        "locales": TENANT.locales,
+        "default_locale": TENANT.default_locale,
+        "customer_types": [{"code": c, "label": l, "note": n}
+                           for c, l, n in TENANT.customer_types],
+        "pricing_key": TENANT.pricing_key,
+        "warnings": TENANT.warnings,
+    }
+
+
+# =====================================================================
+# 报价：确定性纯函数，绝不经 LLM
+# 算法按租户配置 pricing.key 切换（label_area / steel_weight / list_price），
+# 界面只认 PriceResult 这个结构，所以换行业不用换前端。
+# =====================================================================
+class QuoteBody(BaseModel):
+    key: str | None = None           # 不传则用租户配置的 pricing.key
+    params: dict = {}
+    project_id: int | None = None    # 传了就带出项目上下文（客户/应用点），便于落报价单
+
+
+@app.get("/api/pricing/catalog")
+def pricing_catalog() -> dict:
+    from app.core.tenant import TENANT
+    from app.pricing.registry import catalog
+    return {"tenant_key": TENANT.pricing_key, "algorithms": catalog()}
+
+
+@app.post("/api/pricing/quote")
+def pricing_quote(body: QuoteBody, actor_id: str = Depends(require_login_read)) -> dict:
+    from app.core.tenant import TENANT
+    from app.pricing.registry import PriceError, quote
+
+    key = body.key or TENANT.pricing_key
+    ctx: dict = {}
+    if body.project_id:
+        with Session(engine) as s:
+            p = s.get(Project, body.project_id)
+            if p:
+                acc = s.get(Account, p.account_id) if p.account_id else None
+                ctx = {"project": p.name, "account": acc.name if acc else None,
+                       "application_point": p.application_point,
+                       "currency": TENANT.currency_of(acc.country if acc else None)}
+    try:
+        res = quote(key, **body.params)
+    except PriceError as e:
+        raise HTTPException(400, str(e))
+    return {
+        "key": res.key, "title": res.title, "currency": ctx.get("currency") or res.currency,
+        "lines": [{"label": l.label, "formula": l.formula, "amount": str(l.amount)}
+                  for l in res.lines],
+        "total": str(res.total), "warnings": res.warnings, "meta": res.meta,
+        "text": res.render(), "context": ctx,
+        "note": "报价由确定性公式计算，AI 不参与算价；价格条款以正式报价单为准",
+    }
+
+
+@app.get("/api/meta/teams")
+def meta_teams() -> dict:
+    with Session(engine) as s:
+        return {"teams": [u.team for u in s.exec(select(User)).all() if u.team]}
+
+
+# =====================================================================
+# Excel 导入：上传 → 解析 → （预演）→ 落库
+# 数据是持续进来的，所以默认 dry_run=true，人先看清楚"会新增什么、会更新什么"再提交；
+# 同一份文件按 sha256 识别，重复上传不会造重复数据。
+# =====================================================================
+@app.post("/api/import")
+async def import_excel(files: list[UploadFile] = File(...),
+                       dry_run: bool = Query(True, description="true=只预演不入库"),
+                       actor: str = Depends(require_login_write)) -> dict:
+    import tempfile
+    from pathlib import Path as _P
+
+    from app.importer.parser import decide, quality_report
+    from app.services.importer_service import (
+        STAGING, commit_import, file_sha, stage_upload,
+    )
+
+    tmpdir = _P(tempfile.mkdtemp())
+    paths = []
+    for f in files:
+        p = tmpdir / (f.filename or "upload.xlsx")
+        p.write_bytes(await f.read())
+        paths.append(p)
+
+    projs = []
+    for p in paths:
+        projs.extend(parse_file(p))
+    decisions = decide(projs)
+    report = quality_report(projs, decisions)
+    report["detail"] = [{"行": pr.row_no, "客户": pr.customer_name, "决策": d.disposition,
+                         "原因": d.reason}
+                        for pr, d in zip(projs, decisions)][:50]
+
+    sha = file_sha(paths[0]) if len(paths) == 1 else "multi:" + ",".join(
+        file_sha(p) for p in paths)[:32]
+    # 预演时把解析结果暂存：用户点「确认入库」时直接用它，
+    # 不能重新上传重解析——否则两次解析之间老客户已经入库，数字会对不上
+    token = None
+    if dry_run:
+        token = stage_upload(projs, decisions, actor)
+
+    with Session(engine) as s:
+        prev = s.exec(select(ImportBatch).where(
+            ImportBatch.sha256 == sha,
+            ImportBatch.status == "COMMITTED")).first()
+        batch = ImportBatch(filename=", ".join(p.name for p in paths), sha256=sha)
+        try:
+            res = commit_import(s, projs, decisions, batch=batch, actor=actor, dry_run=dry_run)
+        except Exception as e:                 # 落库失败必须回滚，不能留半截数据
+            s.rollback()
+            raise HTTPException(500, f"导入失败，已回滚，库内数据未变：{type(e).__name__}: {e}")
+
+    report.update({
+        "imported": not dry_run,
+        "dry_run": dry_run,
+        "stage_token": token,
+        "batch_id": res.batch_id,
+        "summary": res.message,
+        "changes": {
+            "accounts_new": res.accounts_new,
+            "accounts_matched": res.accounts_matched,
+            "projects_new": res.projects_new,
+            "projects_updated": res.projects_updated,
+            "projects_skipped": res.projects_skipped,
+            "interactions_new": res.interactions_new,
+        },
+        "stage_conflicts": res.stage_conflicts,
+        "review_rows": res.review_rows,
+        "unknown_skus": res.unknown_skus,
+        "duplicate_upload": bool(prev) and dry_run,
+    })
+    if prev and not dry_run:
+        report["summary"] += "（注意：该文件此前已导入过，本次只补差异，未产生重复数据）"
+    return report
+
+
+@app.post("/api/import/commit")
+def import_commit(token: str = Query(..., description="预演时返回的 stage_token"),
+                  actor: str = Depends(require_login_write)) -> dict:
+    """用预演结果直接入库，不重新上传、不重新解析。
+
+    这是"预览 → 确认"的正确做法：预览里看到新增 3 个项目，入库就必须真的是 3 个。
+    重新上传会让中间状态漂移（客户已建、项目已插），数字永远对不上。
+    """
+    from app.services.importer_service import STAGING, commit_import, take_upload
+
+    item = take_upload(token, actor)
+    if item is None:
+        raise HTTPException(410, "预览已过期或已被使用，请重新上传文件预览")
+    projs, decisions, sha = item
+    with Session(engine) as s:
+        batch = ImportBatch(filename=sha[1] or "-", sha256=sha[0])
+        try:
+            res = commit_import(s, projs, decisions, batch=batch, actor=actor, dry_run=False)
+        except Exception as e:
+            s.rollback()
+            raise HTTPException(500, f"导入失败，已回滚：{type(e).__name__}: {e}")
+    return {
+        "ok": True, "batch_id": res.batch_id, "summary": res.message,
+        "changes": {
+            "accounts_new": res.accounts_new, "accounts_matched": res.accounts_matched,
+            "projects_new": res.projects_new, "projects_updated": res.projects_updated,
+            "projects_skipped": res.projects_skipped,
+            "interactions_new": res.interactions_new,
+        },
+        "stage_conflicts": res.stage_conflicts,
+        "review_rows": res.review_rows,
+        "unknown_skus": res.unknown_skus,
+    }
+
+
+@app.get("/api/import/batches")
+def import_batches(limit: int = 20, actor: str = Depends(require_login_read)) -> dict:
+    """导入台账：谁在什么时候传了什么、带来多少增量。"""
+    with Session(engine) as s:
+        rows = s.exec(select(ImportBatch).order_by(ImportBatch.id.desc()).limit(limit)).all()
+        return {"items": [{
+            "id": b.id, "filename": b.filename, "sha256": b.sha256, "actor": b.actor,
+            "status": b.status, "rows_total": b.rows_total,
+            "accounts_new": b.accounts_new, "accounts_matched": b.accounts_matched,
+            "projects_new": b.projects_new, "projects_updated": b.projects_updated,
+            "interactions_new": b.interactions_new,
+            "created_at": b.created_at.isoformat() if b.created_at else None,
+        } for b in rows]}
+
+
+@app.get("/api/import/unknown-skus")
+def import_unknown_skus(limit: int = 100, actor: str = Depends(require_login_read)) -> dict:
+    """产品编码待补清单：项目里在用、产品库还没有的编码，按使用频次排序。"""
+    from app.services.importer_service import _unknown_skus
+    with Session(engine) as s:
+        items = _unknown_skus(s)
+    return {"total": len(items), "items": items[:limit]}

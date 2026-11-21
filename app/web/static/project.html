@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>项目详情 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+:root{--ink:#12161c;--ink2:#4a5568;--ink3:#7b8794;--line:#e3e7ed;--bg:#f4f6f8;--panel:#fff;
+--brand:#083090;--brand-deep:#3d8a18;--brand2:#48a820;--brand-soft:#edf6e4;--accent:#c2410c;--warn:#a16207;--red:#b42318;
+--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC",sans-serif;font-size:14px;line-height:1.6;padding-bottom:72px}
+header{position:relative;background:linear-gradient(135deg,#083090,#0b3fa8);color:#fff;padding:16px}
+header .back{color:#bfd4f7;font-size:12.5px;text-decoration:none;display:block;min-width:0}
+/* 详情页顶栏：左边返回、右边语言+logo，三段式，logo 不能被 flex 挤出去 */
+.ph-top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.ph-right{display:flex;align-items:center;gap:8px;flex:none}
+.ph-left{display:flex;align-items:center;gap:8px;min-width:0}
+.ph-left .logo{height:20px;width:20px;display:block;flex:none}
+header h1{font-size:18px;font-weight:750}
+header .meta{font-size:12px;opacity:.8;margin-top:3px}
+.stagebar{display:flex;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 12px;gap:4px;overflow-x:auto}
+.stagebar .st{flex:1;text-align:center;min-width:44px;position:relative}
+.stagebar .st::after{content:"";position:absolute;top:9px;left:0;right:0;height:2px;background:var(--line)}
+.stagebar .st:first-child::after{left:50%}.stagebar .st:last-child::after{right:50%}
+.stagebar .dot{position:relative;z-index:1;width:20px;height:20px;border-radius:50%;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+margin:0 auto;font-size:9.5px;line-height:1;color:var(--ink3);font-weight:800}
+.stagebar .st.done .dot{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.stagebar .st.cur .dot{background:#fff;border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px rgba(194,65,12,.15)}
+.stagebar .lbl{font-size:10px;color:var(--ink3);margin-top:4px}
+.stagebar .st.cur .lbl{color:var(--accent);font-weight:700}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:12px;padding:14px}
+.sec h2{font-size:13.5px;font-weight:750;color:var(--ink2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:6px 10px;font-size:13px}
+.kv .k{color:var(--ink3)}
+.kv .v{word-break:break-all}
+.gate{border-radius:10px;padding:12px 14px;font-size:13px}
+.gate.ok{background:var(--brand-soft);color:#2c6010}
+.gate.no{background:#fdf0e8;color:#8a3a10}
+.gate .h{font-weight:750;display:block;margin-bottom:4px}
+.gate ul{margin:6px 0 0 18px}
+/* 商务条款：两列紧凑表单，手机上不占太多屏 */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fgrid .full{grid-column:1/-1}
+.f label{display:block;font-size:11px;color:var(--ink3);margin-bottom:4px}
+.f input,.f select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+  font-size:13.5px;font-family:inherit;color:var(--ink);background:#fff;-webkit-appearance:none}
+.f input:focus,.f select:focus{outline:none;border-color:var(--brand2);
+  box-shadow:0 0 0 3px rgba(72,168,32,.14)}
+/* 报价单行：金额右对齐，状态用徽章，版本号等宽 */
+.qrow{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #f0f2f5}
+.qrow:last-child{border-bottom:none}
+.qrow .qv{font-family:var(--mono);font-size:11px;color:var(--ink3);flex:none;width:26px}
+.qrow .qa{font-family:var(--mono);font-size:14px;font-weight:750;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qrow .qs{flex:none}
+.qrow .qb{border:1px solid var(--brand2);background:#fff;color:#2c6010;border-radius:7px;
+  padding:4px 9px;font-size:11.5px;font-weight:750;cursor:pointer;font-family:inherit}
+.qrow .qb.sup{color:var(--ink3);border-color:var(--line);cursor:default}
+.st-DRAFT{background:#eef1f5;color:var(--ink3)}
+.st-CONFIRMED{background:var(--brand-soft);color:#2c6010}
+.st-SUPERSEDED{background:#f4f5f7;color:#9aa4af}
+.st-SENT{background:var(--brand-blue-soft);color:#083090}
+.st-WON{background:var(--brand-soft);color:#2c6010}
+.st-LOST{background:#fdeceb;color:var(--red)}
+/* 订单登记：两个等宽按钮，别做成大按钮抢走"推进阶段"的视觉焦点 */
+.orderbar{display:flex;gap:9px}
+.orderbar .ob{flex:1;border:1px solid var(--line);background:#fff;color:var(--brand);
+  border-radius:10px;padding:11px;font-size:13px;font-weight:750;cursor:pointer;font-family:inherit}
+.orderbar .ob:active{background:var(--brand-soft)}
+.btn{display:block;width:100%;border:none;border-radius:11px;padding:13px;font-size:14.5px;font-weight:700;color:#fff;cursor:pointer;margin-top:10px}
+.btn.primary{background:linear-gradient(180deg,#4fae26,#3d8a18);box-shadow:0 2px 8px rgba(72,168,32,.28)}
+.btn.danger{background:var(--red)}
+.btn:disabled{background:#c3cbd3;cursor:not-allowed}
+.timeline{position:relative;padding-left:20px}
+/* 左侧留 14px：圆点在 -6px 处、直径 10px，不留 padding 会把日期首字盖住 */
+.tl{position:relative;padding:0 0 14px 14px;border-left:2px solid var(--line);margin-left:6px}
+.tl:last-child{border-left-color:transparent}
+.tl::before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--brand2)}
+.tl .when{font-size:10.5px;color:var(--ink3);font-family:var(--mono)}
+.tl .txt{font-size:12.8px;color:var(--ink2);margin-top:2px;white-space:pre-wrap}
+.tl .tags{margin-top:4px}
+.tl .tag{display:inline-block;font-size:9.5px;background:var(--brand-soft);color:var(--brand);border-radius:4px;padding:1px 6px;margin-right:4px}
+.tl .tag.quote{background:#fdf0e8;color:var(--accent)}
+.tl .tag.order{background:#eaf0fd;color:var(--blue)}
+.hint{font-size:11px;color:var(--ink3);margin-top:8px}
+#recStatus{font-size:11.5px;color:var(--ink3);margin-top:6px;min-height:16px}
+.audio-on .btn.primary{background:var(--accent)}
+dialog{border:none;border-radius:14px;padding:0;width:88vw;max-width:420px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:18px}
+.dlg h3{font-size:15px;margin-bottom:10px}
+.dlg select,.dlg textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;font-size:13px;margin-bottom:10px;font-family:inherit}
+.dlg .row{display:flex;gap:10px}
+.dlg .row .btn{margin-top:0}
+.btn.ghost{background:#eef1f5;color:var(--ink2)}
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:rgba(18,22,28,.88);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:20px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+/* ETIA 品牌色：TECH 深蓝 #083090 + ETIA 绿 #48A820 */
+.brand-row{display:flex;align-items:center;gap:9px}
+.brand-row .logo{height:26px;width:auto;display:block;flex:none}
+.brand-row .bt{min-width:0}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,#48a820,#7fc04a,#083090);opacity:.9}
+</style>
+</head>
+<body>
+<header>
+  <div class="ph-top">
+    <div class="ph-left">
+      <img class="logo" src="/static/logo-mark-dark.svg" alt="ETIA">
+      <a class="back" href="/" style="margin:0" data-i18n="proj_back">← 返回看板</a>
+    </div>
+    <div class="ph-right">
+      <div data-lang-sw></div>
+    </div>
+  </div>
+  <h1 id="acc" style="margin-top:8px">加载中…</h1>
+  <div class="meta" id="meta"></div>
+</header>
+
+<div class="stagebar" id="stagebar"></div>
+
+<div class="sec">
+  <h2><span data-i18n="proj_gate">推进门禁</span> <span id="sla" style="font-weight:400;font-size:11px"></span></h2>
+  <div id="gate" class="gate no" data-i18n="loading">加载中…</div>
+  <button class="btn primary" id="btnNext" onclick="openAdvance()" data-i18n="proj_advance">确认推进 →</button>
+  <button class="btn danger" id="btnClose" onclick="openClose()" data-i18n="proj_close_btn">关闭项目（写明原因）</button>
+</div>
+
+<div class="sec">
+  <h2 data-i18n="proj_background">项目背景与应用点</h2>
+  <div class="kv" id="detail"></div>
+</div>
+
+<!-- 商务条款：60→90 门禁要的三项必须在这里填，否则销售过不去也找不到地方 -->
+<div class="sec" id="secTerms">
+  <h2><span data-i18n="proj_terms">商务条款</span>
+    <span class="more" id="termsHint"></span></h2>
+  <div class="fgrid">
+    <div class="f full"><label data-i18n="proj_test_result">测试结论</label>
+      <select id="t_test">
+        <option value="" data-i18n="proj_test_none">— 未测试 / 待定 —</option>
+        <option value="PASS" data-i18n="proj_test_pass">通过（性能达标）</option>
+        <option value="FAIL" data-i18n="proj_test_fail">不通过</option>
+        <option value="PENDING" data-i18n="proj_test_pending">测试中</option>
+      </select></div>
+    <div class="f"><label data-i18n="proj_volume">现在用量/年用量</label>
+      <input id="t_volume" placeholder="1200㎡/年"></div>
+    <div class="f"><label data-i18n="proj_value">目标年金额</label>
+      <input id="t_value" type="number" step="any" inputmode="decimal" placeholder="0"></div>
+    <div class="f"><label data-i18n="proj_place">交付地</label>
+      <input id="t_place" placeholder="苏州 / 曼谷"></div>
+    <div class="f"><label data-i18n="proj_pay">付款条件</label>
+      <input id="t_pay" placeholder="月结30 / 预付30%"></div>
+    <div class="f full"><label data-i18n="proj_curr">币种</label>
+      <select id="t_cur"></select></div>
+  </div>
+  <button class="btn ghost" id="btnTerms" onclick="saveTerms()" data-i18n="save">保存</button>
+</div>
+
+<!-- 报价单：有它才能过 90 阶段；版本只增不改，历史可追溯 -->
+<div class="sec" id="secQuote">
+  <h2><span data-i18n="proj_quotes">报价单</span>
+    <a class="more" id="qLink" href="#" data-i18n="proj_new_quote">+ 新建报价</a></h2>
+  <div id="quotes"></div>
+</div>
+
+<!-- 订单登记：90→100 门禁要「试单≥2、回款≥1」，没有入口就永远过不去 -->
+<div class="sec" id="secOrder">
+  <h2><span data-i18n="proj_orders">订单登记</span>
+    <span class="more" id="orderCount"></span></h2>
+  <div class="orderbar">
+    <button class="ob" onclick="addOrder('TRIAL')" data-i18n="proj_order_trial">+ 试单</button>
+    <button class="ob" onclick="addOrder('PAID')" data-i18n="proj_order_paid">+ 回款</button>
+  </div>
+  <div class="hint" data-i18n="proj_order_hint">这里只登记「推进阶段需要的订单证据」；正式订单、发货、开票走 ERP。</div>
+</div>
+
+<div class="sec" id="secTimeline">
+  <h2><span data-i18n="proj_timeline">跟进时间线</span>
+    <button class="btn primary" style="width:auto;padding:7px 14px;font-size:12.5px;margin:0" id="btnRec" onclick="toggleRec()" data-i18n="proj_voice_note">🎙 语音纪要</button>
+  </h2>
+  <div class="timeline" id="timeline"></div>
+  <div id="recStatus"></div>
+  <div class="hint" data-i18n="proj_voice_hint">语音输入使用企业微信 JS-SDK 录音 → AI 转写整理 → 人工确认后入库</div>
+</div>
+
+<dialog id="dlgAdv"><div class="dlg">
+  <h3><span data-i18n="proj_dlg_advance">确认推进到</span> <span id="advTarget"></span></h3>
+  <div id="advMissing" style="font-size:12px;color:#8a3a10;background:#fdf0e8;border-radius:8px;padding:8px 10px;margin-bottom:10px"></div>
+  <label style="font-size:12px;color:var(--ink3)" data-i18n="proj_evidence">触发证据（必填）</label>
+  <select id="advEvidence"></select>
+  <textarea id="advNote" rows="2" data-i18n="placeholder|proj_advance_note"></textarea>
+  <div class="row"><button class="btn ghost" style="flex:1" onclick="dlgAdv.close()" data-i18n="cancel">取消</button>
+  <button class="btn primary" style="flex:2" onclick="doAdvance()" data-i18n="proj_advance">确认推进</button></div>
+</div></dialog>
+
+<dialog id="dlgClose"><div class="dlg">
+  <h3 data-i18n="proj_close_btn">关闭项目</h3>
+  <select id="closeReason">
+    <option value="" data-i18n="proj_pick_reason">— 选择原因（必填）—</option>
+    <option value="NO_PRODUCT" data-i18n="cr_noprod">无匹配产品</option>
+    <option value="TEST_FAILED" data-i18n="cr_test">测试/咨询不通过</option>
+    <option value="PRICE" data-i18n="cr_price">价格</option>
+    <option value="LEAD_TIME" data-i18n="cr_lead">交期</option>
+    <option value="MOQ" data-i18n="cr_moq">起订量 MOQ</option>
+    <option value="COMPETITOR" data-i18n="cr_comp">竞品已锁定</option>
+    <option value="PROJECT_CANCELLED" data-i18n="cr_cancel">项目取消</option>
+    <option value="NO_RESPONSE" data-i18n="cr_lost">客户失联</option>
+    <option value="OTHER" data-i18n="cr_other">其他（需说明）</option>
+  </select>
+  <textarea id="closeNote" rows="2" data-i18n="placeholder|proj_close_note"></textarea>
+  <div class="row"><button class="btn ghost" style="flex:1" onclick="dlgClose.close()" data-i18n="cancel">取消</button>
+  <button class="btn danger" style="flex:2" onclick="doClose()" data-i18n="proj_confirm_close">确认关闭</button></div>
+</div></dialog>
+
+<div class="toast" id="toast"></div>
+<script src="https://res.wx.qq.com/open/js/jweixin-1.2.0.js"></script>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const id=new URLSearchParams(location.search).get('id');
+const $=s=>document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+const SYM={CNY:'¥',THB:'฿',VND:'₫',MYR:'RM',USD:'$'};
+function fmtMoney(v,c){
+  if(v==null||v==='') return '⚠ 待补';
+  const n=Number(v), sym=SYM[c]||'';
+  if(!isFinite(n)) return String(v);
+  return sym+(n>=10000?(n/10000).toFixed(1)+' 万':n.toLocaleString('zh-CN',{maximumFractionDigits:0}));
+}
+/* 阶段名统一取自 ETIA.stageLabel()，切语言时整条进度条跟着变 */
+const STAGES=[["START"],["30"],["60"],["90"],["100"],["CLOSE"]];
+let D=null;
+function esc(s){return String(s??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+
+async function load(){
+  D=await fetch('/api/projects/'+id).then(r=>r.json());
+  $('#acc').textContent=D.account?.name||'项目 '+id;
+  $('#meta').textContent=`${D.project.business_unit} · ${D.account?.region_bucket||''} · 销售员 #${D.project.owner_id??'-'}`;
+  // 阶段条
+  const cur=D.project.stage, idx=STAGES.findIndex(s=>s[0]===cur);
+  const ICON={START:'起',CLOSE:'✕'};
+  const icon=sr=>ICON[sr]||sr;
+  $('#stagebar').innerHTML=STAGES.map((s,i)=>
+    `<div class="st ${i<idx?'done':i===idx?'cur':''}" title="${ETIA.stageLabel(s[0])}"><div class="dot">${i<idx?'✓':icon(s[0])}</div><div class="lbl">${s[0]==='START'?ETIA.stageLabel('START'):s[0]}</div></div>`).join('');
+  $('#sla').textContent=`${ETIA.T.t('proj_stay')} ${D.sla.days}${ETIA.T.t('days')} / ${ETIA.T.t('proj_limit')} ${D.sla.limit??'∞'} · ${
+    D.sla.level==='overdue'?'⚠ '+ETIA.T.t('overdue'):D.sla.level==='warn'?ETIA.T.t('proj_near'):ETIA.T.t('proj_normal')}`;
+  // 门禁
+  const g=D.gate;
+  $('#gate').className='gate '+(g.ok?'ok':'no');
+  $('#gate').innerHTML=g.ok?`<span class="h">✓ ${ETIA.T.t('proj_gate_ok')}</span>${ETIA.T.t('proj_gate_oksub')}`
+    :`<span class="h">${ETIA.T.t('proj_gate_no')}</span>${esc(g.missing.join(ETIA.T.t('proj_sep')))}`
+      +(g.hints.length?`<ul>${g.hints.map(h=>'<li>'+esc(h)+'</li>').join('')}</ul>`:'');
+  /* 门禁没过时，按钮不能只是灰着——告诉用户点哪里去补，否则他就卡在这页了。
+     注意：不能让 disabled 生效，否则引导按钮点不动，所以这里始终可点。 */
+  const btn = $('#btnNext');
+  btn.disabled = false;
+  if (g.ok) {
+    btn.className = 'btn primary';
+    btn.textContent = ETIA.T.t('proj_advance') + ' →';
+    btn.onclick = openAdvance;
+  } else {
+    btn.className = 'btn ghost';
+    btn.textContent = ETIA.T.t('proj_fix') + ' →';
+    btn.onclick = () => fixGate(g.missing);
+  }
+  // 详情
+  const p=D.project;
+  $('#detail').innerHTML=[
+    [ETIA.T.t('business_unit'),p.business_unit==='UV_SYSTEM'?ETIA.buLabel(p.business_unit):'LABEL '+ETIA.buLabel(p.business_unit)],
+    [ETIA.T.t('proj_application'),p.application_point||'—'],
+    [ETIA.T.t('proj_products'),p.products||'—'],[ETIA.T.t('proj_competitor'),p.competitor||'—'],
+    [ETIA.T.t('proj_source'),p.source],[ETIA.T.t('proj_volume'),p.annual_volume||'—'],
+    [ETIA.T.t('proj_value'),fmtMoney(p.value_amount,p.currency)],
+    [ETIA.T.t('proj_close_reason'),p.close_reason||'—'],
+  ].map(([k,v])=>`<div class="k">${k}</div><div class="v">${esc(v)}</div>`).join('');
+  // 时间线（interaction 接口同页返回）
+  const its=await fetch('/api/projects/'+id+'/interactions').then(r=>r.json());
+  $('#timeline').innerHTML=its.interactions.map(t=>{
+    const tags=(t.tags||'').split(',').filter(Boolean).map(x=>
+      `<span class="tag ${x.includes('QUOTED')?'quote':x.includes('ORDERED')?'order':''}">${x}</span>`).join('');
+    return `<div class="tl"><div class="when">${t.occurred_at?new Date(t.occurred_at).toLocaleString('zh-CN',{dateStyle:'short',timeStyle:'short'}):ETIA.T.t('proj_date_missing')}</div>
+      <div class="txt">${esc(t.content_summary||t.content_raw)}</div><div class="tags">${tags}</div></div>`;
+  }).join('')||`<div class="hint">${ETIA.T.t('proj_no_interaction')}</div>`;
+  // 证据下拉
+  $('#advEvidence').innerHTML=its.interactions.map(t=>
+    `<option value="interaction:${t.id}">#${t.id} ${(t.content_raw||'').slice(0,18)}…</option>`).join('')
+    ||`<option value="">${ETIA.T.t('proj_no_evidence')}</option>`;
+
+  renderTerms(p);
+  renderQuotes(D.quotes || [], D.quote_ready);
+  renderOrders(its);
+}
+
+/* 订单计数：直接数时间线里的 ORDER，跟门禁口径同源 */
+function renderOrders(its){
+  const os = (its.interactions || []).filter(t => t.type === 'ORDER');
+  const trial = os.filter(t => (t.tags || 'TRIAL').includes('TRIAL') ||
+                               (t.content_summary || '').includes('试单')).length;
+  const paid = os.filter(t => (t.tags || '').includes('PAID') ||
+                              (t.content_summary || '').includes('回款')).length;
+  $('#orderCount').textContent = `${ETIA.T.t('proj_order_trial_short')} ${trial} · ${ETIA.T.t('proj_order_paid_short')} ${paid}`;
+}
+
+async function addOrder(kind){
+  const r = await fetch(`/api/projects/${id}/orders`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ kind, actor_id: 1 })
+  }).then(x => x.ok ? x.json() : x.json().then(e => ({ error: e.detail })));
+  if (r.error) return toast(typeof r.error === 'string' ? r.error : 'error');
+  toast(ETIA.T.t('saved'));
+  load();
+}
+
+/* 缺什么就跳到哪：让「去补缺失信息」真的能补，而不是滚到一个无关的卡片。
+   顺序有讲究——先商务条款（销售自己能填），再报价单，最后才是需要仓库/财务配合的送样与订单。 */
+function fixGate(missing){
+  const m = (missing || []).join('|');
+  let sel = '#detail', tip = ETIA.T.t('proj_fix_tip');
+  if (/年用量|交付地|付款|币种|用量/.test(m)) {
+    sel = '#secTerms'; tip = ETIA.T.t('proj_fix_terms');
+  } else if (/报价单/.test(m)) {
+    sel = '#secQuote'; tip = ETIA.T.t('proj_fix_quote');
+  } else if (/送样|测试结论|试单|回款/.test(m)) {
+    sel = '#secTimeline'; tip = ETIA.T.t('proj_fix_record');
+  }
+  const el = $(sel);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  toast(tip);
+}
+
+/* ---------- 商务条款 ---------- */
+function renderTerms(p){
+  let terms = {};
+  try { terms = p.delivery_terms ? JSON.parse(p.delivery_terms) : {}; } catch(e) {}
+  $('#t_test').value = p.test_result || '';
+  $('#t_volume').value = p.annual_volume || '';
+  $('#t_value').value = p.value_amount ?? '';
+  $('#t_place').value = terms.delivery_place || '';
+  $('#t_pay').value = terms.payment_terms || '';
+  // 币种选项来自租户配置的市场表，不写死六国
+  const t = ETIA.TENANT.data || {};
+  const curs = [...new Set((t.markets || []).map(m => m.currency))];
+  if (!curs.includes('CNY')) curs.unshift('CNY');
+  $('#t_cur').innerHTML = curs.map(c =>
+    `<option value="${esc(c)}" ${c === (terms.currency || p.currency) ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  // 只在该阶段提示"这是门禁项"，避免 30 阶段也红一片
+  const need = ['60','90'].includes(p.stage);
+  $('#termsHint').textContent = need && D.gate && !D.gate.ok
+    ? ETIA.T.t('proj_terms_need') : '';
+}
+
+async function saveTerms(){
+  const r = await fetch(`/api/projects/${id}/terms`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      annual_volume: $('#t_volume').value,
+      value_amount: $('#t_value').value === '' ? null : Number($('#t_value').value),
+      delivery_place: $('#t_place').value,
+      payment_terms: $('#t_pay').value,
+      currency: $('#t_cur').value,
+      test_result: $('#t_test').value,
+      actor_id: ETIA.TENANT.data?.me_id || 1,
+    })
+  }).then(x => x.ok ? x.json() : x.json().then(e => ({ error: e.detail })));
+  if (r.error) return toast(r.error);
+  toast(ETIA.T.t('saved'));
+  load();
+}
+
+/* ---------- 报价单 ---------- */
+/* 报价金额必须精确到分：看板可以折"万"，给客户的单据不行 */
+const QSYM = { CNY:'¥', USD:'$', THB:'฿', VND:'₫', MYR:'RM', CAD:'C$' };
+function qMoney(v, cur){
+  const n = Number(v);
+  if (!isFinite(n)) return '—';
+  return (QSYM[cur] || '') + n.toLocaleString('zh-CN',
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+const QST = { DRAFT:'proj_q_draft', CONFIRMED:'proj_q_confirmed',
+              SUPERSEDED:'proj_q_superseded', SENT:'proj_q_sent',
+              WON:'proj_q_won', LOST:'proj_q_lost' };
+
+function renderQuotes(qs, ready){
+  // 新建报价带上项目号，报价页可回填上下文
+  $('#qLink').href = `/quote?project=${id}`;
+  if (!qs.length){
+    $('#quotes').innerHTML = `<div class="hint">${ETIA.T.t('proj_no_quote')}</div>`;
+    return;
+  }
+  $('#quotes').innerHTML = qs.map(q => {
+    const confirmed = q.status === 'CONFIRMED';
+    // 状态徽章已经说明一切，右侧只在"可以操作"时才放按钮；
+    // 已确认的再放一个"已确认"按钮等于什么都没说。
+    const btn = (confirmed || q.status === 'SUPERSEDED')
+      ? ''
+      : `<button class="qb" onclick="confirmQuote(${q.id})">${ETIA.T.t('proj_q_confirm')}</button>`;
+    return `<div class="qrow">
+      <span class="qv">v${q.version}</span>
+      <span class="qa">${qMoney(q.amount, q.currency)}</span>
+      <span class="qs"><span class="tag st-${esc(q.status)}">${ETIA.T.t(QST[q.status] || 'proj_q_draft')}</span></span>
+      ${btn}
+    </div>`;
+  }).join('');
+}
+
+async function confirmQuote(qid){
+  if (!confirm(ETIA.T.t('proj_q_confirm_ask'))) return;
+  const r = await fetch(`/api/quotes/${qid}/confirm`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ actor_id: 1 })
+  }).then(x => x.ok ? x.json() : x.json().then(e => ({ error: e.detail })));
+  if (r.error) return toast(typeof r.error === 'string' ? r.error : 'error');
+  toast(ETIA.T.t('proj_q_done'));
+  load();
+}
+function openAdvance(){
+  const target=D.gate?{START:'30','30':'60','60':'90','90':'100'}[D.project.stage]:null;
+  if(!target)return toast(ETIA.T.t('proj_no_target'));
+  $('#advTarget').textContent=target;
+  $('#advMissing').textContent=D.gate.ok?ETIA.T.t('proj_gate_pass'):D.gate.missing.join(ETIA.T.t('proj_sep'));
+  dlgAdv.showModal();
+}
+async function doAdvance(){
+  const target={START:'30','30':'60','60':'90','90':'100'}[D.project.stage];
+  const r=await fetch('/api/projects/'+id+'/stage',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({to_stage:target,actor_id:1,evidence:{ref:$('#advEvidence').value},note:$('#advNote').value})});
+  if(r.ok){dlgAdv.close();toast(ETIA.T.t('proj_advanced'));load()}
+  else{const e=await r.json();toast(e.detail?.message||'推进失败')}
+}
+function openClose(){dlgClose.showModal()}
+async function doClose(){
+  const reason=$('#closeReason').value;
+  if(!reason)return toast(ETIA.T.t('proj_need_reason'));
+  const r=await fetch('/api/projects/'+id+'/stage',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({to_stage:'CLOSE',actor_id:1,evidence:{},close_reason:reason,note:$('#closeNote').value})});
+  if(r.ok){dlgClose.close();toast(ETIA.T.t('proj_closed'));load()}
+  else{const e=await r.json();toast(e.detail?.message||'关闭失败')}
+}
+// 企微语音：录音 → 后端转写（无配置时给出提示）
+let recOn=false;
+function toggleRec(){
+  recOn=!recOn;
+  if(recOn){
+    document.body.classList.add('audio-on');$('#btnRec').textContent='⏹ 结束并转写';
+    if(window.wx){
+      wx.startRecord();
+      $('#recStatus').textContent='录音中… 说话结束后点「结束并转写」';
+    }else{
+      $('#recStatus').textContent='（当前浏览器不支持企微 JS-SDK，请在企业微信内使用；或直接文字输入）';
+    }
+  }else{
+    document.body.classList.remove('audio-on');$('#btnRec').textContent='🎙 语音纪要';
+    if(window.wx){
+      wx.stopRecord({success:async res=>{
+        $('#recStatus').textContent='上传转写中…';
+        const r=await fetch('/api/ai/minutes',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({project_id:+id,voice_id:res.localId})});
+        const d=await r.json();
+        $('#recStatus').textContent='✓ AI 草稿已生成：'+(d.summary||d.detail||'');
+        load();
+      }});
+    }
+  }
+}
+load();
+</script>
+</body>
+</html>
