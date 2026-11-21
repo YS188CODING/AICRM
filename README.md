@@ -1,5 +1,7 @@
 # ETIA CRM · 自建 2B 销售系统
 
+`v0.1.0` · 2026-11-21
+
 企业微信内部使用。两个业务单元（**LABEL 标签材料** / **UV SYSTEM 设备**）、六国团队（CN / TH / VN / MY / US / CA）、
 四种界面语言（中文 / English / ไทย / Tiếng Việt）。
 
