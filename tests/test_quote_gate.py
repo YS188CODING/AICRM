@@ -21,7 +21,10 @@ os.environ["DEMO_MODE"] = "false"
 os.environ["DATABASE_URL"] = f"sqlite:///{BASE}/_test_quote.db"
 
 if Path("_test_quote.db").exists():
-    Path("_test_quote.db").unlink()
+    try:
+        Path("_test_quote.db").unlink()
+    except PermissionError:
+        print("  [WARN] 上次的测试库仍被占用，将直接复用：_test_quote.db")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -149,5 +152,9 @@ ck("确认报价写入时间线", any(i["type"] == "QUOTE" for i in its),
    [i["type"] for i in its])
 
 print(f"\n结果：{'全部通过' if FAIL == 0 else f'{FAIL} 项失败'}（{PASS} 通过）")
-Path("_test_quote.db").unlink(missing_ok=True)
+try:
+    engine.dispose()
+    Path("_test_quote.db").unlink(missing_ok=True)
+except PermissionError:
+    print("  [WARN] 测试库仍被占用，未删除：_test_quote.db（Windows 上属正常，下次运行会重建）")
 sys.exit(1 if FAIL else 0)

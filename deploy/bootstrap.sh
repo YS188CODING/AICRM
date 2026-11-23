@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+# ETIA CRM 一键部署（Ubuntu 22.04 / 腾讯云轻量）
+#
+# 用法（在服务器上、仓库根目录执行）：
+#   sudo bash deploy/bootstrap.sh              # 先看效果：用 IP + 8000 端口访问，不管域名
+#   sudo bash deploy/bootstrap.sh crm.etia.cn  # 正式：域名 + 自动 HTTPS，8000 不对外
+#
+# 做的事：装 Docker → 生成 .env（密码自动随机）→ 构建启动 → 等健康检查 →（可选）装 Caddy 签证书 → 装每日备份
+set -euo pipefail
+
+DOMAIN="${1:-}"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_DIR"
+
+blue() { printf "\n\033[1;34m==> %s\033[0m\n" "$*"; }
+warn() { printf "\033[1;33m[!] %s\033[0m\n" "$*"; }
+die()  { printf "\033[1;31m[x] %s\033[0m\n" "$*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || die "请用 root 执行：sudo bash deploy/bootstrap.sh"
+
+# ---------- 0. 基础环境 ----------
+blue "安装基础工具"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq curl ca-certificates gnupg git openssl >/dev/null
+
+blue "设置时区 Asia/Shanghai"
+timedatectl set-timezone Asia/Shanghai 2>/dev/null || true
+
+# ---------- 0.5 swap ----------
+# 4G 机器在「构建镜像 + MySQL 初始化」同时进行时容易顶到内存上限，
+# 加 2G swap 兜底，避免 OOM kill 让服务莫名其妙退出
+if swapon --show 2>/dev/null | grep -q .; then
+  blue "swap 已存在，跳过"
+else
+  blue "创建 2G swap"
+  fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+  chmod 600 /swapfile
+  mkswap /swapfile >/dev/null
+  swapon /swapfile
+  grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# ---------- 1. Docker ----------
+if ! command -v docker >/dev/null 2>&1; then
+  blue "安装 Docker（首次约 1-2 分钟）"
+  curl -fsSL https://get.docker.com | sh
+else
+  blue "Docker 已安装，跳过"
+fi
+systemctl enable docker >/dev/null 2>&1 || true
+systemctl start docker
+
+if ! docker compose version >/dev/null 2>&1; then
+  blue "安装 docker compose 插件"
+  apt-get install -y -qq docker-compose-plugin >/dev/null
+fi
+
+# ---------- 2. .env ----------
+if [ -f .env ]; then
+  blue ".env 已存在，保留原值（如需重置请先备份后删除）"
+else
+  blue "生成 .env（密码随机，无需手填）"
+  cat > .env <<EOF
+# 由 deploy/bootstrap.sh 自动生成于 $(date '+%F %T')
+SESSION_SECRET=$(openssl rand -hex 32)
+MYSQL_ROOT_PASSWORD=$(openssl rand -hex 16)
+MYSQL_PASSWORD=$(openssl rand -hex 16)
+
+# 试用期：免登录演示。正式启用企微登录后改为 false
+DEMO_MODE=true
+DEMO_READONLY=false
+
+WECOM_CORP_ID=
+WECOM_AGENT_ID=
+WECOM_SECRET=
+WECOM_ALLOWED_USERIDS=
+WECOM_BASE_URL=${DOMAIN:+https://$DOMAIN}${DOMAIN:-http://localhost:8000}
+
+COS_SECRET_ID=
+COS_SECRET_KEY=
+COS_BUCKET=
+COS_REGION=ap-guangzhou
+EOF
+  chmod 600 .env
+fi
+
+# ---------- 3. 端口暴露策略 ----------
+if [ -z "$DOMAIN" ]; then
+  # 无域名：临时把 8000 绑到 0.0.0.0，便于直接用 IP 看效果
+  if [ ! -f docker-compose.override.yml ]; then
+    blue "无域名模式：临时开放 8000 端口（仅用于自己先看效果）"
+    cat > docker-compose.override.yml <<'EOF'
+# 由 bootstrap.sh 生成：无 HTTPS 的临时预览用，正式上线后删掉本文件
+services:
+  app:
+    ports:
+      - "8000:8000"
+EOF
+  fi
+else
+  rm -f docker-compose.override.yml
+fi
+
+# ---------- 4. 构建并启动 ----------
+blue "构建并启动（首次约 3-5 分钟，会看到 pip 安装日志）"
+docker compose up -d --build
+
+blue "等待服务就绪"
+ok=0
+for i in $(seq 1 90); do
+  if curl -fsS -o /dev/null http://127.0.0.1:8000/ 2>/dev/null; then ok=1; break; fi
+  sleep 2
+done
+[ "$ok" -eq 1 ] || {
+  docker compose ps
+  docker compose logs --tail=60 app
+  die "服务 180 秒内没起来，日志见上（常见原因：数据库没初始化完，或 requirements 缺包）"
+}
+
+blue "服务已就绪，本机自检通过"
+curl -fsS http://127.0.0.1:8000/api/tenant >/dev/null 2>&1 && echo "  /api/tenant  OK" || warn "/api/tenant 返回异常（不影响页面打开）"
+
+# ---------- 5. 域名 + HTTPS（可选）----------
+if [ -n "$DOMAIN" ]; then
+  blue "安装 Caddy 并配置 $DOMAIN"
+  if ! command -v caddy >/dev/null 2>&1; then
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' \
+      | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' \
+      > /etc/apt/sources.list.d/caddy-stable.list
+    apt-get update -qq
+    apt-get install -y -qq caddy >/dev/null
+  fi
+
+  mkdir -p /etc/caddy
+  cat > /etc/caddy/Caddyfile <<EOF
+{
+	email admin@${DOMAIN}
+}
+
+${DOMAIN} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8000
+	request_body {
+		max_size 50MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 20mb
+			roll_keep 5
+		}
+	}
+}
+EOF
+  systemctl enable caddy >/dev/null 2>&1 || true
+  systemctl restart caddy
+  sleep 3
+  systemctl is-active --quiet caddy || die "Caddy 启动失败：journalctl -u caddy -n 40"
+  blue "HTTPS 访问：https://$DOMAIN"
+  warn "证书签发依赖两件事：域名 A 记录已指向本机 IP；80/443 已在腾讯云控制台防火墙放行。"
+fi
+
+# ---------- 6. 每日备份 ----------
+blue "安装每日备份（凌晨 3:17，保留 14 天）"
+if [ -f deploy/backup.sh ]; then
+  chmod +x deploy/backup.sh
+  CRON_LINE="17 3 * * * cd $REPO_DIR && REPO_DIR=$REPO_DIR /bin/bash $REPO_DIR/deploy/backup.sh >> /var/log/etia-backup.log 2>&1"
+  ( crontab -l 2>/dev/null | grep -v 'deploy/backup.sh' ; echo "$CRON_LINE" ) | crontab -
+  echo "  crontab 已写入"
+else
+  warn "deploy/backup.sh 不存在，跳过备份配置"
+fi
+
+# ---------- 7. 收尾信息 ----------
+IP="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
+blue "完成"
+if [ -z "$DOMAIN" ]; then
+  echo "  访问地址：http://$IP:8000"
+  warn "如果打不开，去腾讯云控制台 → 防火墙 → 放行 8000 端口（这一步脚本改不了）"
+  echo
+  echo "  这是临时预览模式，没有 HTTPS，别发给同事当正式入口。"
+  echo "  拿到域名后重新执行：sudo bash deploy/bootstrap.sh crm.你的域名"
+else
+  echo "  访问地址：https://$DOMAIN"
+fi
+echo
+echo "  查看日志：cd $REPO_DIR && docker compose logs -f app"
+echo "  重启服务：cd $REPO_DIR && docker compose restart app"
+echo "  更新代码：cd $REPO_DIR && git pull && docker compose up -d --build"
+echo
+echo "  数据库密码等配置在 $REPO_DIR/.env（权限 600，勿外传）"

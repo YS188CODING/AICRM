@@ -17,7 +17,10 @@ os.environ["DATABASE_URL"] = f"sqlite:///{BASE}/_test_import.db"
 
 # 用一份空库起跑（不污染正式数据）
 if Path("_test_import.db").exists():
-    Path("_test_import.db").unlink()
+    try:
+        Path("_test_import.db").unlink()
+    except PermissionError:
+        print("  [WARN] 上次的测试库仍被占用，将直接复用：_test_import.db")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -119,7 +122,10 @@ def main():
     check("台账含增量字段", "projects_new" in b[0], str(list(b[0].keys())[:6]))
 
     print("\n结果：" + ("全部通过" if ok else "存在失败项"))
-    Path("_test_import.db").unlink(missing_ok=True)
+    try:
+        Path("_test_import.db").unlink(missing_ok=True)
+    except PermissionError:
+        print("  [WARN] 测试库仍被占用，未删除：_test_import.db（Windows 上属正常）")
     return 0 if ok else 1
 
 
