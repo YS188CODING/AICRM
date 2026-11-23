@@ -179,6 +179,15 @@ else
 fi
 
 # ---------- 7. 收尾信息 ----------
+# 把仓库归属还给登录用户，之后 git pull 不用 sudo；同时加入 docker 组，
+# 日常 docker compose 命令也不用手动提权（当前会话需重新登录或 newgrp 才生效）
+OWNER="${SUDO_USER:-root}"
+if [ "$OWNER" != "root" ]; then
+  chown -R "$OWNER":"$OWNER" "$REPO_DIR" 2>/dev/null || true
+  usermod -aG docker "$OWNER" 2>/dev/null || true
+  blue "仓库归属已移交给 $OWNER，并加入 docker 组（重新登录 SSH 后生效）"
+fi
+
 IP="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
 blue "完成"
 if [ -z "$DOMAIN" ]; then
