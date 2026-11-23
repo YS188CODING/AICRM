@@ -1,0 +1,8 @@
+# 部署脚本必须在 Linux 上以 LF 换行执行，
+# Windows 上 core.autocrlf=true 时 checkout 会转成 CRLF，
+# 导致服务器上报 "bash: /usr/bin/env: 'bash\r': No such file or directory"
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf

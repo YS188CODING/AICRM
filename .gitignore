@@ -32,6 +32,11 @@ __pycache__/
 venv/
 *.egg-info/
 
+# ===== uvicorn 临时日志 =====
+_uv.out
+_uv.err
+_uv.log
+
 # ===== 编辑器与系统 =====
 .DS_Store
 .idea/
