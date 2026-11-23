@@ -103,6 +103,10 @@ MYSQL_PASSWORD=$(openssl rand -hex 16)
 DEMO_MODE=true
 DEMO_READONLY=false
 
+# 端口绑定：0.0.0.0 = 允许外部用 IP 直连（临时预览）；127.0.0.1 = 只给 Caddy
+BIND_ADDR=0.0.0.0
+APP_PORT=8000
+
 WECOM_CORP_ID=
 WECOM_AGENT_ID=
 WECOM_SECRET=
@@ -118,21 +122,26 @@ EOF
 fi
 
 # ---------- 3. 端口暴露策略 ----------
+# 一律通过 .env 的 BIND_ADDR 控制，不再生成 docker-compose.override.yml。
+# 原因：compose 的 override 对 ports 是「追加」不是「替换」，会变成同一端口
+# 绑两次，直接报 failed to bind host port ... address already in use。
+rm -f docker-compose.override.yml
 if [ -z "$DOMAIN" ]; then
-  # 无域名：临时把 8000 绑到 0.0.0.0，便于直接用 IP 看效果
-  if [ ! -f docker-compose.override.yml ]; then
-    blue "无域名模式：临时开放 8000 端口（仅用于自己先看效果）"
-    cat > docker-compose.override.yml <<'EOF'
-# 由 bootstrap.sh 生成：无 HTTPS 的临时预览用，正式上线后删掉本文件
-services:
-  app:
-    ports:
-      - "8000:8000"
-EOF
+  blue "无域名模式：8000 绑到 0.0.0.0，可直接用 IP:8000 预览"
+  if grep -q '^BIND_ADDR=' .env; then
+    sed -i 's/^BIND_ADDR=.*/BIND_ADDR=0.0.0.0/' .env
+  else
+    echo 'BIND_ADDR=0.0.0.0' >> .env
   fi
 else
-  rm -f docker-compose.override.yml
+  blue "域名模式：8000 只绑 127.0.0.1，外部统一走 Caddy 的 443"
+  if grep -q '^BIND_ADDR=' .env; then
+    sed -i 's/^BIND_ADDR=.*/BIND_ADDR=127.0.0.1/' .env
+  else
+    echo 'BIND_ADDR=127.0.0.1' >> .env
+  fi
 fi
+grep -q '^APP_PORT=' .env || echo 'APP_PORT=8000' >> .env
 
 # ---------- 4. 构建并启动 ----------
 blue "构建并启动（首次约 3-5 分钟，会看到 pip 安装日志）"

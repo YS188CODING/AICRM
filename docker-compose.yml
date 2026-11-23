@@ -32,9 +32,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # 只绑本机回环：外部统一经 Caddy 的 443 进来，8000 不对公网暴露
+    # 绑定地址由 .env 控制：
+    #   BIND_ADDR=127.0.0.1（正式，只走 Caddy 的 443）
+    #   BIND_ADDR=0.0.0.0  （临时预览，直接用 IP:端口看效果）
+    # 注意：不要用 docker-compose.override.yml 改端口——override 的 ports 是
+    # 叠加而不是替换，会变成同一端口绑两次，报 "address already in use"
     ports:
-      - "127.0.0.1:8000:8000"
+      - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-8000}:8000"
     environment:
       # 数据库（换 TencentDB 时改这一行即可）
       DATABASE_URL: mysql+pymysql://etia:${MYSQL_PASSWORD}@db:3306/etia_crm?charset=utf8mb4
