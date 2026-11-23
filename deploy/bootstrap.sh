@@ -42,9 +42,26 @@ else
 fi
 
 # ---------- 1. Docker ----------
+# 国内直连 get.docker.com 常被 reset，优先走腾讯云自己的 docker-ce 镜像源
 if ! command -v docker >/dev/null 2>&1; then
-  blue "安装 Docker（首次约 1-2 分钟）"
-  curl -fsSL https://get.docker.com | sh
+  blue "安装 Docker（腾讯云镜像源）"
+  install -m 0755 -d /etc/apt/keyrings
+  CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME:-jammy}")"
+  if curl -fsSL --max-time 25 https://mirrors.cloud.tencent.com/docker-ce/linux/ubuntu/gpg \
+       | gpg --dearmor -o /etc/apt/keyrings/docker.gpg 2>/dev/null; then
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://mirrors.cloud.tencent.com/docker-ce/linux/ubuntu $CODENAME stable" \
+      > /etc/apt/sources.list.d/docker.list
+    apt-get update -qq
+    apt-get install -y -qq \
+      docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin >/dev/null \
+      || warn "镜像源安装未完成，继续尝试官方脚本"
+  else
+    warn "腾讯云镜像源不可用"
+  fi
+  if ! command -v docker >/dev/null 2>&1; then
+    warn "回退到官方脚本 get.docker.com"
+    curl -fsSL --max-time 60 https://get.docker.com | sh || die "Docker 安装失败：网络不通，稍后重试本脚本"
+  fi
 else
   blue "Docker 已安装，跳过"
 fi
@@ -52,8 +69,23 @@ systemctl enable docker >/dev/null 2>&1 || true
 systemctl start docker
 
 if ! docker compose version >/dev/null 2>&1; then
-  blue "安装 docker compose 插件"
-  apt-get install -y -qq docker-compose-plugin >/dev/null
+  blue "补装 docker compose 插件"
+  apt-get install -y -qq docker-compose-plugin >/dev/null || warn "compose 插件安装失败"
+fi
+
+# 镜像加速：不配这个，拉 mysql:8.0 / python:3.11-slim 会非常慢甚至超时
+if [ ! -f /etc/docker/daemon.json ]; then
+  blue "配置 Docker 镜像加速（腾讯云内网）"
+  mkdir -p /etc/docker
+  cat > /etc/docker/daemon.json <<'EOF'
+{
+  "registry-mirrors": ["https://mirror.ccs.tencentyun.com"],
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "20m", "max-file": "3" }
+}
+EOF
+  systemctl restart docker
+  sleep 3
 fi
 
 # ---------- 2. .env ----------
