@@ -46,7 +46,10 @@ class Project(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     account_id: int = Field(foreign_key="account.id", index=True)
     owner_id: int | None = Field(default=None, foreign_key="user.id")
-    business_unit: str = "LABEL"           # LABEL / UV_SYSTEM
+    code: str | None = Field(default=None, index=True, description="商机编码 OPP-U-2611-0001，服务端生成后不可改")
+    name: str | None = Field(default=None, description="商机名称（客户项目名），销售填写")
+    business_unit: str = "LABEL"           # LABEL / UV_SYSTEM（一条商机只属一条业务线）
+    country: str | None = Field(default=None, description="项目落地国：CN/TH/VN/OVERSEAS，空则继承客户")
     stage: str = Field(default="START", index=True)
     stage_entered_at: date = Field(default_factory=date.today)
     application_point: str | None = None   # 工况描述，原样保留销售口述
@@ -166,7 +169,35 @@ class Product(SQLModel, table=True):
     tags: str | None = None                             # 工况标签，逗号分隔：耐高温,防水,抗静电
     sample_days: int | None = None                      # 打样周期（天）
     price_note: str | None = None                       # 价格带说明（区间，不写死单价）
+    list_price: Decimal | None = Field(default=None, description="LIST PRICE 单价，元；外币看 price_currency")
+    price_currency: str = "CNY"
     match_note: str | None = None                       # 对位说明：替代谁、什么时候用它
+
+
+class ProjectItem(SQLModel, table=True):
+    """商机产品行：一条商机多行产品，行金额 = 数量 × 单价（LIST PRICE），商机金额 = 各行合计。
+
+    不把产品塞进 project.products 字符串，否则金额算不准、也无法按型号统计。
+    """
+    __tablename__ = "project_item"
+    id: int | None = Field(default=None, primary_key=True)
+    project_id: int = Field(foreign_key="project.id", index=True)
+    seq: int = 0                                        # 行号，界面按此排序
+    model: str = Field(index=True)                      # 型号 / SKU
+    brand: str | None = None
+    business_unit: str | None = None
+    qty: Decimal = Field(default=Decimal(1))
+    unit_price: Decimal = Field(default=Decimal(0))     # 下单时的 LIST PRICE 快照
+    amount: Decimal = Field(default=Decimal(0))         # qty × unit_price
+    currency: str = "CNY"
+    expected_month: str | None = Field(default=None, description="预计成交月 YYYY-MM，只到月")
+
+
+class CodeSeq(SQLModel, table=True):
+    """商机编码序列：按 业务线+年月 分段递增，避免「查最大号+1」的并发撞号。"""
+    __tablename__ = "code_seq"
+    key: str = Field(primary_key=True, description="如 OPP-U-2611")
+    value: int = 0
 
 
 class CompetitorProduct(SQLModel, table=True):

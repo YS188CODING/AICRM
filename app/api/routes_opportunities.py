@@ -1,0 +1,341 @@
+# -*- coding: utf-8 -*-
+"""商机（Opportunity = project）接口：手机竖屏「商机」页所需的最小闭环。
+
+设计口径（与前端原型一致，改动请同步前端）：
+- 一条商机只属一条业务线：LABEL 材料线 / UV_SYSTEM 设备线。设备与材料同时卖 → 建两条商机。
+- 商机金额不手填 = Σ(行数量 × 行单价 LIST PRICE)。
+- 商机编码服务端生成，格式 OPP-{U|L}-{YYMM}-{0001}，生成后不可改（序列表 code_seq 递增）。
+- 市场（country）记在商机上，默认继承客户；筛选值 CN/TH/VN/OVERSEAS。
+- 潜在销售额 = 30/60/90/100 阶段金额合计，原值不打折；START 不计。
+- WINRATE = 90 阶段客户数 ÷ 起点项目数；LOST RATE = CLOSE 个数 ÷ 起点项目数。
+- 30→90 平均天数取自 stage_transition 实测；无历史的项目不参与，返回 null 让前端标注估算。
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlmodel import Session, create_engine, select
+
+from app.core.config import settings
+from app.domain.models import (Account, CodeSeq, Product, Project, ProjectItem,
+                               StageTransitionLog, User)
+
+def _engine():
+    url = settings.DATABASE_URL
+    if url.startswith("sqlite"):
+        return create_engine(url, connect_args={"check_same_thread": False})
+    return create_engine(url)
+
+engine = _engine()
+
+router = APIRouter(prefix="/api", tags=["opportunities"])
+
+STAGE_ORDER = ["START", "30", "60", "90", "100", "CLOSE"]
+AMT_STAGES = ["30", "60", "90", "100"]
+BU_DB = {"UV": "UV_SYSTEM", "UV_SYSTEM": "UV_SYSTEM", "LABEL": "LABEL"}
+BU_API = {"UV_SYSTEM": "UV", "LABEL": "LABEL"}
+MARKET_API = {"CN": "中国", "TH": "泰国", "VN": "越南", "OVERSEAS": "海外"}
+MARKET_DB = {v: k for k, v in MARKET_API.items()}
+MARKET_ALIAS = {"中国": "CN", "泰国": "TH", "越南": "VN", "海外": "OVERSEAS"}   # 也接受中文直接传
+
+
+def _bu_api(v: str | None) -> str:
+    return BU_API.get(v or "", v or "")
+
+
+def _bu_db(v: str | None) -> str:
+    if not v or v.upper() == "ALL":
+        return ""
+    x = BU_DB.get(v) or BU_DB.get(v.upper())
+    if not x:
+        raise HTTPException(400, f"未知业务线：{v}（应为 UV / LABEL）")
+    return x
+
+
+def _market_db(v: str | None) -> str:
+    if not v or v.upper() == "ALL":
+        return ""
+    return MARKET_ALIAS.get(v) or MARKET_ALIAS.get(MARKET_API.get(v, ""), v)
+
+
+def _market_api(v: str | None, country_fallback: str | None) -> str:
+    c = v or country_fallback or "CN"
+    return MARKET_API.get(c, c)
+
+
+def _dec(v: Any) -> Decimal:
+    return v if isinstance(v, Decimal) else Decimal(str(v or 0))
+
+
+def gen_code(s: Session, bu_db: str) -> str:
+    """服务端序列生成编码：OPP-U-2611-0007。并发安全靠「单行 + 唯一键」，不用查最大号。"""
+    now = datetime.now()
+    key = f"OPP-{'U' if bu_db == 'UV_SYSTEM' else 'L'}-{now.strftime('%y%m')}"
+    row = s.get(CodeSeq, key)
+    if row is None:
+        row = CodeSeq(key=key, value=0)
+        s.add(row)
+        s.flush()
+    row.value = (row.value or 0) + 1
+    s.add(row)
+    return f"{key}-{row.value:04d}"
+
+
+def _items_of(s: Session, pid: int) -> list[ProjectItem]:
+    return list(s.exec(select(ProjectItem).where(ProjectItem.project_id == pid)
+                       .order_by(ProjectItem.seq, ProjectItem.id)).all())
+
+
+def _amount(s: Session, pid: int, fallback: Decimal | None) -> Decimal:
+    rows = _items_of(s, pid)
+    if rows:
+        return sum((_dec(r.amount) for r in rows), Decimal(0))
+    return _dec(fallback)
+
+
+def opp_json(s: Session, p: Project, acct: Account | None = None,
+             items: list[ProjectItem] | None = None, owner: User | None = None) -> dict:
+    acct = acct or s.get(Account, p.account_id)
+    items = items if items is not None else _items_of(s, p.id)
+    owner = owner or (s.get(User, p.owner_id) if p.owner_id else None)
+    amount = sum((_dec(r.amount) for r in items), Decimal(0)) if items else _dec(p.value_amount)
+    earliest = min((r.expected_month for r in items if r.expected_month), default=None)
+    return {
+        "id": p.id,
+        "code": p.code,
+        "name": p.name or p.application_point,
+        "account_id": p.account_id,
+        "account_name": acct.name if acct else None,
+        "business_unit": _bu_api(p.business_unit),
+        "country": _market_api(p.country, acct.country if acct else None),
+        "country_code": p.country or (acct.country if acct else "CN"),
+        "stage": p.stage,
+        "amount": float(amount),
+        "currency": p.currency or "CNY",
+        "expected_month": earliest or (p.expected_close_date.strftime("%Y-%m") if p.expected_close_date else None),
+        "days_in_stage": (date.today() - p.stage_entered_at).days if p.stage_entered_at else None,
+        "owner_id": p.owner_id,
+        "owner_name": owner.name if owner else None,
+        "next_action": p.next_action,
+        "close_reason": p.close_reason,
+        "items": [{
+            "id": r.id, "seq": r.seq, "model": r.model, "brand": r.brand,
+            "business_unit": _bu_api(r.business_unit),
+            "qty": float(_dec(r.qty)), "unit_price": float(_dec(r.unit_price)),
+            "amount": float(_dec(r.amount)), "currency": r.currency,
+            "expected_month": r.expected_month,
+        } for r in items],
+    }
+
+
+def _filtered(s: Session, bu: str | None, market: str | None, owner_id: int | None,
+              stage: str | None, q: str | None) -> list[Project]:
+    rows = list(s.exec(select(Project)).all())
+    bu_db = _bu_db(bu)
+    mk = _market_db(market)
+    out: list[Project] = []
+    acct_cache: dict[int, Account] = {}
+    for p in rows:
+        if bu_db and p.business_unit != bu_db:
+            continue
+        if owner_id and p.owner_id != owner_id:
+            continue
+        if stage and stage.upper() != "ALL" and p.stage != stage.upper():
+            continue
+        if mk:
+            acct = acct_cache.get(p.account_id) or s.get(Account, p.account_id)
+            if acct:
+                acct_cache[p.account_id] = acct
+            eff = p.country or (acct.country if acct else None) or "CN"
+            if eff != mk:
+                continue
+        if q:
+            acct = acct_cache.get(p.account_id) or s.get(Account, p.account_id)
+            if acct:
+                acct_cache[p.account_id] = acct
+            hay = " ".join([p.name or "", p.application_point or "",
+                            (acct.name if acct else ""), p.code or ""]).lower()
+            if q.lower() not in hay:
+                continue
+        out.append(p)
+    return out
+
+
+# ---------------------------------------------------------------- 列表
+@router.get("/opportunities")
+def list_opportunities(bu: str | None = None, market: str | None = None,
+                       owner_id: int | None = None, stage: str | None = None,
+                       q: str | None = None, limit: int = Query(500, le=2000)):
+    with Session(engine) as s:
+        rows = _filtered(s, bu, market, owner_id, stage, q)
+        rows.sort(key=lambda p: (-(p.stage_entered_at and (date.today() - p.stage_entered_at).days or 0), p.id))
+        return {"count": len(rows),
+                "items": [opp_json(s, p) for p in rows[:limit]]}
+
+
+# ---------------------------------------------------------------- 统计（漏斗 / 转化 / GAP）
+@router.get("/opportunities/stats")
+def opportunity_stats(bu: str | None = None, market: str | None = None,
+                      owner_id: int | None = None, target: float | None = None,
+                      signed: float | None = None):
+    with Session(engine) as s:
+        rows = _filtered(s, bu, market, owner_id, None, None)
+        by_stage: dict[str, list[Project]] = {}
+        for p in rows:
+            by_stage.setdefault(p.stage, []).append(p)
+
+        def amt(ps: list[Project]) -> float:
+            return float(sum((_amount(s, p.id, p.value_amount) for p in ps), Decimal(0)))
+
+        base_n = len([p for p in rows if p.stage != "CLOSE"])
+        non_close = [p for p in rows if p.stage != "CLOSE"]
+        pipeline = float(sum((_amount(s, p.id, p.value_amount)
+                              for p in non_close if p.stage in AMT_STAGES), Decimal(0)))
+        win_custs = len({p.account_id for p in by_stage.get("90", [])})
+        lost = len(by_stage.get("CLOSE", []))
+
+        # 30→90 实测：每条商机取第一次到 30、第一次到 90 的时间差
+        logs = list(s.exec(select(StageTransitionLog)).all())
+        first30: dict[int, datetime] = {}
+        first90: dict[int, datetime] = {}
+        for lg in logs:
+            if lg.to_stage == "30" and lg.project_id not in first30:
+                first30[lg.project_id] = lg.occurred_at
+            if lg.to_stage == "90" and lg.project_id not in first90:
+                first90[lg.project_id] = lg.occurred_at
+        gaps = [(first90[k] - first30[k]).days for k in first90 if k in first30
+                and first90[k] and first30[k] and (first90[k] - first30[k]).days >= 0]
+        cycle_real = round(sum(gaps) / len(gaps), 1) if gaps else None
+
+        return {
+            "projects": {code: len(by_stage.get(code, [])) for code in STAGE_ORDER},
+            "customers": {code: len({p.account_id for p in by_stage.get(code, [])}) for code in STAGE_ORDER},
+            "amounts": {code: round(amt(by_stage.get(code, [])), 2) for code in STAGE_ORDER},
+            "project_count": len(rows),
+            "customer_count": len({p.account_id for p in rows}),
+            "pipeline_amount": round(pipeline, 2),
+            "avg_deal": round(pipeline / base_n, 2) if base_n else 0,
+            "winrate": round(win_custs / base_n * 100, 1) if base_n else 0,
+            "lost_rate": round(lost / base_n * 100, 1) if base_n else 0,
+            "cycle_30_90": cycle_real,
+            "cycle_samples": len(gaps),
+            "gap": round(max(0.0, (target or 0) - (signed or 0) - pipeline), 2) if target else None,
+        }
+
+
+# ---------------------------------------------------------------- 详情
+@router.get("/opportunities/{oid}")
+def get_opportunity(oid: int):
+    with Session(engine) as s:
+        p = s.get(Project, oid)
+        if not p:
+            raise HTTPException(404, "商机不存在")
+        return opp_json(s, p)
+
+
+# ---------------------------------------------------------------- 新建
+class ItemIn(BaseModel):
+    model: str
+    qty: float = 1
+    unit_price: float | None = None      # 不传则取产品库 LIST PRICE
+    expected_month: str | None = None    # YYYY-MM
+
+
+class OppIn(BaseModel):
+    account_id: int
+    name: str = Field(min_length=1, max_length=80)
+    business_unit: str = "LABEL"         # LABEL / UV（一条商机一条线）
+    stage: str = "START"
+    country: str | None = None           # CN/TH/VN/OVERSEAS，空则继承客户
+    owner_id: int | None = None
+    next_action: str | None = None
+    items: list[ItemIn] = Field(min_length=1)
+
+
+@router.post("/opportunities")
+def create_opportunity(body: OppIn):
+    bu_db = _bu_db(body.business_unit)
+    stage = (body.stage or "START").upper()
+    if stage not in STAGE_ORDER:
+        raise HTTPException(400, f"未知阶段：{body.stage}")
+    with Session(engine) as s:
+        acct = s.get(Account, body.account_id)
+        if not acct:
+            raise HTTPException(404, "客户不存在，请先在客户页建客户")
+
+        lines: list[ProjectItem] = []
+        total = Decimal(0)
+        for i, it in enumerate(body.items):
+            prod = s.exec(select(Product).where(Product.sku == it.model)).first()
+            price = _dec(it.unit_price if it.unit_price is not None
+                         else (prod.list_price if prod else 0))
+            qty = _dec(it.qty or 1)
+            amt = price * qty
+            total += amt
+            lines.append(ProjectItem(
+                project_id=0, seq=i + 1, model=it.model,
+                brand=prod.brand if prod else None,
+                business_unit=bu_db,
+                qty=qty, unit_price=price, amount=amt,
+                currency=(prod.price_currency if prod else "CNY") or "CNY",
+                expected_month=it.expected_month,
+            ))
+
+        months = sorted([r.expected_month for r in lines if r.expected_month])
+        close_date = None
+        if months:
+            y, m = months[0].split("-")
+            nxt = date(int(y) + (1 if m == "12" else 0), 1 if m == "12" else int(m) + 1, 1)
+            close_date = nxt - timedelta(days=1)          # 最早月份的月末
+
+        p = Project(
+            account_id=body.account_id,
+            owner_id=body.owner_id,
+            code=gen_code(s, bu_db),
+            name=body.name.strip(),
+            business_unit=bu_db,
+            country=_market_db(body.country) or None,
+            stage=stage,
+            stage_entered_at=date.today(),
+            next_action=body.next_action,
+            currency=lines[0].currency if lines else "CNY",
+            value_amount=total,
+            value_basis="数量×LIST PRICE",
+            expected_close_date=close_date,
+        )
+        s.add(p)
+        s.flush()
+        for r in lines:
+            r.project_id = p.id
+            s.add(r)
+        s.add(StageTransitionLog(project_id=p.id, from_stage="NEW", to_stage=stage,
+                                 actor_id=body.owner_id or 0, note="创建商机"))
+        s.commit()
+        s.refresh(p)
+        return opp_json(s, p, acct)
+
+
+# ---------------------------------------------------------------- 产品库（含 LIST PRICE）
+@router.get("/products")
+def list_products(bu: str | None = None, q: str | None = None):
+    with Session(engine) as s:
+        rows = list(s.exec(select(Product)).all())
+    bu_db = _bu_db(bu)
+    out = []
+    for x in rows:
+        if bu_db and x.business_unit != bu_db:
+            continue
+        if q and q.lower() not in f"{x.sku} {x.name} {x.brand}".lower():
+            continue
+        out.append({
+            "model": x.sku, "sku": x.sku, "name": x.name, "brand": x.brand,
+            "business_unit": _bu_api(x.business_unit), "kind": x.category,
+            "price": float(_dec(x.list_price)), "currency": x.price_currency or "CNY",
+            "spec": x.spec, "sample_days": x.sample_days,
+        })
+    out.sort(key=lambda r: (r["business_unit"], r["brand"] or "", r["model"]))
+    return {"count": len(out), "items": out}
