@@ -33,6 +33,8 @@
 /* 双漏斗：两列，每列五段，宽度逐级收窄 */
 .fn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fcol{display:flex;flex-direction:column;gap:3px;align-items:center;min-width:0}
+/* 关键：#fn1/#fn2 必须撑满列宽，否则父级 flex 的 shrink-to-fit 会让百分比宽度失效（bar 变得一样短、文字被截） */
+#fn1,#fn2{width:100%;display:flex;flex-direction:column;gap:3px;align-items:center}
 .fn > *{min-width:0}
 .fh{font-size:9.5px;color:var(--ink3);margin-bottom:2px}
 .seg{border-radius:4px;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;
@@ -168,6 +170,7 @@ const $ = s => document.querySelector(s);
 const esc = ETIA.esc;
 const SC = {'START':'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35','CLOSE':'#DC2626'};
 const ORDER = ['START','30','60','90','100'];
+const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
 let state = {bu:'', market:'', owner:''}, ST = null;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
@@ -187,23 +190,26 @@ async function load(){
 }
 
 function render(st, items){
-  $('#hcnt').textContent = `${st.project_count} 个 / ${st.customer_count} 客户`;
-  $('#k1').textContent = `${st.project_count} / ${st.customer_count}`;
-  $('#k2').textContent = wan(st.pipeline_amount);
-  $('#k3').textContent = wan(st.avg_deal);
-  $('#k4').textContent = st.gap==null ? '—' : wan(st.gap);
-  $('#m1').textContent = st.winrate==null ? '—' : st.winrate+'%';
-  $('#m2').textContent = st.lost_rate==null ? '—' : st.lost_rate+'%';
-  $('#m3').textContent = st.cycle_30_90==null ? '—' : st.cycle_30_90;
-
   // 双漏斗：逐级累计——START 是全部在跑商机，往后每一级只算「已经走到这一步」的，
   // 所以宽度必须单调收窄。之前直接拿各级存量画，会出现 100 阶段比 30 还宽，漏斗是反的。
-  const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
   const live = items.filter(o => o.stage !== 'CLOSE' && ORDER.includes(o.stage));
   const cum = ORDER.map((k,i) => {
     const rows = live.filter(o => ORDER.indexOf(o.stage) >= i);
     return {k, n: rows.length, amt: rows.reduce((x,o)=> x + (o.amount||0)*(FX[(o.currency||'CNY')]||1), 0)};
   });
+  const liveTotal = cum[0] ? cum[0].amt : 0;
+  const liveCount = cum[0] ? cum[0].n : 0;
+
+  $('#hcnt').textContent = `${st.project_count} 个 / ${st.customer_count} 客户`;
+  $('#k1').textContent = `${st.project_count} / ${st.customer_count}`;
+  // KPI 与漏斗用同一口径，避免出现「潜在销售额 191.5万」而 START 是 197.1万
+  $('#k2').textContent = wan(liveTotal);
+  $('#k3').textContent = wan(liveCount ? liveTotal/liveCount : 0);
+  $('#k4').textContent = st.gap==null ? '—' : wan(st.gap);
+  $('#m1').textContent = st.winrate==null ? '—' : st.winrate+'%';
+  $('#m2').textContent = st.lost_rate==null ? '—' : st.lost_rate+'%';
+  $('#m3').textContent = st.cycle_30_90==null ? '—' : st.cycle_30_90;
+
   const nTop = Math.max(cum[0]?.n||1, 1), aTop = Math.max(cum[0]?.amt||1, 1);
   $('#fn1').innerHTML = cum.map(c => {
     const w = 46 + 54*(c.n/nTop);
@@ -211,7 +217,7 @@ function render(st, items){
   }).join('');
   $('#fn2').innerHTML = cum.map(c => {
     const w = 46 + 54*(c.amt/aTop);
-    return `<div class="seg" style="background:${SC[c.k]};width:${w}%"><span class="l">${c.k==='START'?'START':c.k}</span><span class="r">${wan(c.amt)}</span></div>`;
+    return `<div class="seg" style="background:${SC[c.k]};width:${w}%"><span class="r" style="margin-left:auto">${wan(c.amt)}</span></div>`;
   }).join('');
 
   // 阶段 chips
@@ -236,7 +242,7 @@ function card(o){
   return `<div class="o" style="border-left-color:${SC[o.stage]||'#94A3B8'}" data-id="${o.id}">
     <div class="top">
       <div class="nm">${esc(o.name)}</div>
-      <div class="amt">${o.amount?ETIA.money(o.amount,o.currency):'—'}<i>销售额</i></div>
+      <div class="amt">${o.amount?'¥'+wan(Number(o.amount)*(FX[o.currency||'CNY']||1)):'—'}<i>销售额 · 折CNY</i></div>
     </div>
     <div class="ac">${esc(line)}</div>
     <div class="meta">
