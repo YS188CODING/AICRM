@@ -123,7 +123,7 @@ def main() -> int:
     # 新建抽屉（L01-3）
     chk("L01-3", "抽屉只有「详情」必填", 'id="n-detail"' in page and "先写一句商机详情" in page)
     chk("L01-3", "语音输入按钮与关键词提示", 'id="n-voice"' in page and 'id="n-kw"' in page)
-    chk("L01-3", "归属与金额为可选区", 'id="n-value"' in page and "可选：归属与金额" in page)
+    chk("L01-3", "归属与金额为可选区", 'id="n-value"' in page and 'id="n-contact"' in page and 'id="n-owner"' in page and "负责人待定" in page)
 
     if a.write:
         d = post("/api/opportunities", {"account_id": 1,
@@ -149,7 +149,7 @@ def main() -> int:
     dp = html("/opportunity?id=1")
     one = get("/api/opportunities/1")
     chk("L02-1", "详情页可打开且头字段齐全",
-        'id="tName"' in dp and 'id="mAcct"' in dp and one.get("code") and "stage" in one,
+        'id="tName"' in dp and 'id="fAcct"' in dp and 'id="fStage"' in dp and one.get("code") and "stage" in one,
         one.get("code", ""))
     chk("L02-1", "详情接口返回编码/客户/阶段/停留/金额",
         all(k in one for k in ("code", "account_name", "stage", "days_in_stage", "amount")))
@@ -199,3 +199,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
