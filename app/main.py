@@ -28,6 +28,7 @@ async def require_login_read(request: Request) -> str:
     return await require_login(request)
 from app.core.config import settings
 from app.domain import stage_machine as sm
+from app.domain.leaderboard import to_cny
 from app.domain.models import (Account, CompetitorProduct, Contact, ImportBatch, Interaction,
                                Product, Project, Quote, SKUObservation, StageTransitionLog, User)
 from app.importer.parser import parse_file
@@ -196,11 +197,12 @@ def dashboard(actor_id: str = Depends(require_login_read),
     for p in projects:
         lane = lanes[p.stage]
         lane["count"] += 1
-        lane["pipeline_value"] += float(p.value_amount or 0)
+        # 折 CNY 再累加：越南盾/泰铢直接相加会把管线金额算成 1.2 亿这种假数
+        lane["pipeline_value"] += float(to_cny(p.value_amount, p.currency))
         acc = accounts[p.account_id]
         owner = users.get(p.owner_id) if p.owner_id else None
         # 未填金额的显式标记，不用 0 冒充（这是原表 100% 空缺带来的坑）
-        value = float(p.value_amount) if p.value_amount is not None else None
+        value = float(to_cny(p.value_amount, p.currency)) if p.value_amount is not None else None
         lane["cards"].append({
             "project_id": p.id,
             "account": acc.name,

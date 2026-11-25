@@ -309,14 +309,14 @@ function render(d) {
         <span class="pc" style="color:${pcColor(p)}">${p == null ? '—' : Math.round(p * 100) + '%'}</span></div>`;
   }).join('') || '<div class="rr"><span class="nm" style="color:#b8c2ce">无成交</span></div>';
 
-  const sumRate = rows => {
+  const sumRate = (rows, goalKey) => {
     const a = (rows || []).reduce((s, r) => s + (r.won || 0), 0);
-    const g = (rows || []).reduce((s, r) => s + (r.goal || 0), 0);
+    const g = (d.rank.team_goal && d.rank.team_goal[goalKey]) || 0;
     return g ? a / g : null;
   };
-  $('#rh1').innerHTML = `<em>${d.range.label}</em> · 业绩 <em style="color:${pcColor(sumRate(d.rank.period))}">${pc(sumRate(d.rank.period))}</em>`;
-  $('#rh2').innerHTML = `MTD · 月至今 <em style="color:${pcColor(sumRate(d.rank.mtd))}">${pc(sumRate(d.rank.mtd))}</em>`;
-  $('#rh3').innerHTML = `YTD · 年至今 <em style="color:${pcColor(sumRate(d.rank.ytd))}">${pc(sumRate(d.rank.ytd))}</em>`;
+  $('#rh1').innerHTML = `<em>${d.range.label}</em> · 团队达成 <em style="color:${pcColor(sumRate(d.rank.period,'period'))}">${pc(sumRate(d.rank.period,'period'))}</em>`;
+  $('#rh2').innerHTML = `MTD · 月至今 <em style="color:${pcColor(sumRate(d.rank.mtd,'mtd'))}">${pc(sumRate(d.rank.mtd,'mtd'))}</em>`;
+  $('#rh3').innerHTML = `YTD · 年至今 <em style="color:${pcColor(sumRate(d.rank.ytd,'ytd'))}">${pc(sumRate(d.rank.ytd,'ytd'))}</em>`;
   $('#rkNow').innerHTML = fillRank(d.rank.period);
   $('#rkMTD').innerHTML = fillRank(d.rank.mtd);
   $('#rkYTD').innerHTML = fillRank(d.rank.ytd);

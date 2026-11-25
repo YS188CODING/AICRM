@@ -66,7 +66,10 @@ def main() -> None:
             return
 
         for i, (n, t, r) in enumerate([("孙凯", "华东组", "ADMIN"), ("周敏", "华东组", "SALES"),
-                                       ("林伟", "华南组", "SALES")], 1):
+                                       ("林伟", "华南组", "SALES"),
+                                       # 演示账号自己也要有业绩：否则「我的排名」把演示用户显示成 —，
+                                       # 客户第一眼会以为系统没数据
+                                       ("演示用户", "华东组", "SALES")], 1):
             s.add(User(id=i, name=n, team=t, role=r))
 
         accounts = [
@@ -104,6 +107,10 @@ def main() -> None:
             (13, 8, 3, "LABEL", "100", 1, 100000, "CNY", None, "食品标签二期", "安排第二批发货"),
             (14, 6, 3, "UV_SYSTEM", "100", 60, 300000, "CNY", None, "灯头改造年度单", "年度保养排期"),
             (15, 2, 1, "LABEL", "100", 120, 250000, "CNY", None, "铭牌年度框架", "季度对账"),
+            # 演示账号（user 4）自己的两条，让「我的排名」不是空壳
+            (16, 6, 4, "UV_SYSTEM", "100", 2, 80000, "CNY", None, "灯头改造首单", "排产交付"),
+            (17, 5, 4, "LABEL", "60", 4, 120000, "CNY", None, "线缆标签年度量", "等测试报告"),
+            (18, 5, 4, "LABEL", "100", 3, 60000, "CNY", None, "佳禾薄膜补单", "开票发货"),
         ]
         for pid, aid, owner, bu, st, days_ago, amt, cur, reason, name, nxt in rows:
             s.add(Project(id=pid, account_id=aid, owner_id=owner, business_unit=bu, stage=st,
@@ -120,15 +127,22 @@ def main() -> None:
         month_key = f"{today.year}-{today.month:02d}"
         s.add(SalesTarget(period=month_key, granularity="month", business_unit="ALL",
                           team="ALL", country="ALL", amount=Decimal("500000")))
-        for uid, amt in ((1, 200000), (2, 150000), (3, 150000)):
+        for uid, amt in ((1, 200000), (2, 150000), (3, 150000), (4, 100000)):
             s.add(SalesTarget(period=month_key, granularity="month", business_unit="ALL",
                               team="ALL", country="ALL", user_id=uid, amount=Decimal(str(amt))))
+        qkey = f"{today.year}-Q{(today.month - 1) // 3 + 1}"
+        s.add(SalesTarget(period=qkey, granularity="quarter", business_unit="ALL",
+                          team="ALL", country="ALL", amount=Decimal("1500000")))
+        for uid in (1, 2, 3, 4):
+            s.add(SalesTarget(period=qkey, granularity="quarter", business_unit="ALL",
+                              team="ALL", country="ALL", user_id=uid,
+                              amount=Decimal("400000")))
         s.add(SalesTarget(period=f"{today.year}-W{today.isocalendar().week:02d}",
                           granularity="week", business_unit="ALL", team="ALL", country="ALL",
                           amount=Decimal("150000")))
         s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit="ALL",
                           team="ALL", country="ALL", amount=Decimal("3000000")))
-        for uid in (1, 2, 3):
+        for uid in (1, 2, 3, 4):
             s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit="ALL",
                               team="ALL", country="ALL", user_id=uid,
                               amount=Decimal("1000000")))

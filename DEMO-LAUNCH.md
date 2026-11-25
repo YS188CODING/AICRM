@@ -12,7 +12,7 @@
 | `GET /api/dashboard/summary` + `/dashboard` 页 | 完成 | `python tests/smoke_dashboard.py` 20 项 PASS |
 | 主数据上传：模板 / 预览差异 / 提交 / 导出 / 批次 | 完成 | `python tests/smoke_admin.py http://127.0.0.1:8012` 19 项 PASS |
 | `/data-admin` 页面（手机竖屏，四步：模板→上传→确认→批次） | 完成 | 本地截图确认 |
-| 演示数据种子（3 销售 / 10 客户 / 12 商机 / 6 站计划 / 3 记录 / 目标 / 回款） | 完成 | `python scripts/seed_demo_synth.py` |
+| 演示数据种子（3 销售 / 10 客户 / 15 商机 / 6 站计划 / 3 记录 / 目标 / 回款） | 完成 | `python scripts/seed_demo_synth.py` |
 | 项目看板首页顶部的 DASHBOARD 入口 | 完成 | — |
 | 拜访页接 `visit_plan/visit_record`、打卡与记录写入接口 | **未做** | 明天演示只展示 DASHBOARD 的拜访汇总，拜访页仍是旧「推荐拜访」逻辑 |
 

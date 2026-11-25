@@ -273,6 +273,11 @@ def summary(engine, *, business_unit: str | None = None, country: str | None = N
     rank_period = window_rank(start, end, period)
     rank_mtd = window_rank(date(today.year, today.month, 1), end, "month")
     rank_ytd = window_rank(date(today.year, 1, 1), end, "year")
+    # 三列的表头百分比用「团队目标」做分母，跟上面 KPI 同一口径；
+    # 个人目标合计做分母会跟 KPI 打架（50 万 vs 60 万），客户一眼就看出两个数不一样。
+    team_goal = {key: _target(targets, bu=business_unit, country=country, team=team,
+                             user_id=None, period=p, today=today)
+                 for key, p in (("period", period), ("mtd", "month"), ("ytd", "year"))}
 
     if rec_rate is None:
         nulls.append("visit_record")
@@ -308,7 +313,8 @@ def summary(engine, *, business_unit: str | None = None, country: str | None = N
         "visit_exec": {"plans": len(plan_in), "due": len(due_in), "checked": len(checked),
                        "records": len(rec_in), "record_rate": rec_rate,
                        "checkin_rate": ck_rate, "todo": todo},
-        "rank": {"period": rank_period, "mtd": rank_mtd, "ytd": rank_ytd},
+        "rank": {"period": rank_period, "mtd": rank_mtd, "ytd": rank_ytd,
+                 "team_goal": team_goal},
         "nulls": sorted(set(nulls)),
         "as_of": today.isoformat(),
     }

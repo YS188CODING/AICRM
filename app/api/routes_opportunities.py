@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, create_engine, select
 
 from app.core.config import settings
+from app.domain.leaderboard import to_cny
 from app.domain.models import (Account, CodeSeq, Product, Project, ProjectItem,
                                StageTransitionLog, User)
 
@@ -90,11 +91,13 @@ def _items_of(s: Session, pid: int) -> list[ProjectItem]:
                        .order_by(ProjectItem.seq, ProjectItem.id)).all())
 
 
-def _amount(s: Session, pid: int, fallback: Decimal | None) -> Decimal:
+def _amount(s: Session, pid: int, fallback: Decimal | None,
+            currency: str | None = None) -> Decimal:
+    """商机金额，统一折 CNY。越南盾/泰铢不折算会把管线金额吹成 1.2 亿这种假数。"""
     rows = _items_of(s, pid)
     if rows:
-        return sum((_dec(r.amount) for r in rows), Decimal(0))
-    return _dec(fallback)
+        return sum((to_cny(_dec(r.amount), r.currency or currency) for r in rows), Decimal(0))
+    return to_cny(_dec(fallback), currency)
 
 
 def opp_json(s: Session, p: Project, acct: Account | None = None,
@@ -189,11 +192,11 @@ def opportunity_stats(bu: str | None = None, market: str | None = None,
             by_stage.setdefault(p.stage, []).append(p)
 
         def amt(ps: list[Project]) -> float:
-            return float(sum((_amount(s, p.id, p.value_amount) for p in ps), Decimal(0)))
+            return float(sum((_amount(s, p.id, p.value_amount, p.currency) for p in ps), Decimal(0)))
 
         base_n = len([p for p in rows if p.stage != "CLOSE"])
         non_close = [p for p in rows if p.stage != "CLOSE"]
-        pipeline = float(sum((_amount(s, p.id, p.value_amount)
+        pipeline = float(sum((_amount(s, p.id, p.value_amount, p.currency)
                               for p in non_close if p.stage in AMT_STAGES), Decimal(0)))
         win_custs = len({p.account_id for p in by_stage.get("90", [])})
         lost = len(by_stage.get("CLOSE", []))

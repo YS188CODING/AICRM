@@ -289,34 +289,38 @@ async function load(){
   }).join('');
 }
 
-/* ---------------- 我的排名 + Top3 ---------------- */
+/* ---------------- 我的排名 + Top3 ----------------
+   口径统一走 /api/dashboard/summary：和 DASHBOARD 页同一套算法（本季成交、折 CNY、按目标算达成）。
+   之前这里调 /api/leaderboard，同一批人两页金额不同，销售一眼就看出来。 */
 async function loadRank(){
-  const d = await fetch('/api/leaderboard?dim=sales&period=quarter').then(r => r.json()).catch(() => ({}));
-  const me = d.me || {};
-  const rows = d.rows || [];
+  const [sum, me] = await Promise.all([
+    fetch('/api/dashboard/summary?time=quarter').then(r => r.json()).catch(() => ({})),
+    fetch('/api/me').then(r => r.json()).catch(() => ({}))
+  ]);
+  const rows = (sum.rank && sum.rank.period) || [];
+  const my = rows.find(r => r.name && r.name === me.name);
   const totalPeople = rows.length;
   $('#merank').innerHTML = `
-    <div class="rk">${me.rank || '—'}<small>/${totalPeople}</small></div>
+    <div class="rk">${my ? my.rank : '—'}<small>/${totalPeople}</small></div>
     <div class="info">
-      <div class="t">${esc(me.name || '')}</div>
-      <div class="s">${esc(me.team || '')} · ${ETIA.T.t('period_quarter')}
-        ${me.can_see_all && me.weighted > 0 ? '· ¥'+fmtW(me.weighted) : ''}</div>
+      <div class="t">${esc(me.name || '演示用户')}</div>
+      <div class="s">${esc(me.team || '')} · 本季
+        ${my && my.won > 0 ? '· ¥' + fmtW(my.won) : ''}</div>
     </div>
     <div class="go">${ETIA.T.t('more')} →</div>`;
-  $('#merank').onclick = () => location = '/rank';
+  $('#merank').onclick = () => location = '/dashboard';
 
-  /* 他人金额：有权限显示数字，无权限只显示指数——不泄露金额是排行榜的底线 */
+  /* 他人金额：没有权限的销售只看到“—”，不泄露别人的业绩 */
   const top = rows.slice(0, 3);
-  const mx = Math.max(...top.map(r => r.score || 0), 1);
+  const mx = Math.max(...top.map(r => r.won || 0), 1);
   $('#top3').innerHTML = top.map(r => `
     <div class="rkrow top${r.rank}">
       <span class="no">${r.rank}</span>
-      <span class="nm">${esc(r.label)}</span>
-      <span class="bar"><i style="width:${Math.max((r.score||0)/mx*100,3)}%"></i></span>
-      <span class="am ${r.visible_amount ? '' : 'idx'}">${
-        r.visible_amount
-          ? (r.weighted > 0 ? '¥' + fmtW(r.weighted) : '—')
-          : '指数 ' + Math.round(r.score || 0)}</span>
+      <span class="nm">${esc(r.name)}</span>
+      <span class="bar"><i style="width:${Math.max((r.won || 0) / mx * 100, 3)}%"></i></span>
+      <span class="am ${r.visible ? '' : 'idx'}">${r.visible
+        ? (r.won > 0 ? '¥' + fmtW(r.won) : '—')
+        : (r.index ? '指数 ' + Math.round(r.index) : '—')}</span>
     </div>`).join('') || '<div class="empty">' + ETIA.T.t('nodata') + '</div>';
 }
 
