@@ -342,7 +342,9 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
             stage = "CLOSE"
         else:
             stage = "START"
-        val = sum(float(p.value_amount or 0) for p in plist)
+        # 客户档金额是「跨项目汇总」，越南盾和泰铢混在一起必须折汇，
+        # 否则一个越南客户就把「稳定」这一列顶成 1.22 亿（前端按 ¥ 显示）
+        val = sum(float(to_cny(p.value_amount, p.currency)) for p in plist)
         miss = sum(1 for p in plist if p.value_amount is None)
         newest = max((p.stage_entered_at for p in plist), default=None)
         last = max((last_touch.get(p.id) for p in plist if last_touch.get(p.id)), default=None)
@@ -652,7 +654,7 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
         })
     timeline.sort(key=lambda x: x["at"] or "", reverse=True)
 
-    val = sum(float(p.value_amount or 0) for p in plist)
+    val = sum(float(to_cny(p.value_amount, p.currency)) for p in plist)
     # 资料完善度：客户档案关键 6 项 + 项目金额是否齐
     checks = [bool(acc.name), bool(acc.credit_code), bool(acc.team or acc.region_bucket),
               bool(contacts), acc.customer_type != "UNKNOWN",

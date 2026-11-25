@@ -239,7 +239,9 @@ function esc(s){return String(s??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&l
 async function load(){
   D=await fetch('/api/projects/'+id).then(r=>r.json());
   $('#acc').textContent=D.account?.name||'项目 '+id;
-  $('#meta').textContent=`${D.project.business_unit} · ${D.account?.region_bucket||''} · 销售员 #${D.project.owner_id??'-'}`;
+  $('#meta').textContent=[D.project.business_unit, D.account?.region_raw || D.account?.region_bucket,
+    D.account?.team, D.project.owner_id ? '销售员 #' + D.project.owner_id : '']
+    .filter(Boolean).join(' · ');
   // 阶段条
   const cur=D.project.stage, idx=STAGES.findIndex(s=>s[0]===cur);
   const ICON={START:'起',CLOSE:'✕'};
@@ -250,15 +252,29 @@ async function load(){
     D.sla.level==='overdue'?'⚠ '+ETIA.T.t('overdue'):D.sla.level==='warn'?ETIA.T.t('proj_near'):ETIA.T.t('proj_normal')}`;
   // 门禁
   const g=D.gate;
-  $('#gate').className='gate '+(g.ok?'ok':'no');
-  $('#gate').innerHTML=g.ok?`<span class="h">✓ ${ETIA.T.t('proj_gate_ok')}</span>${ETIA.T.t('proj_gate_oksub')}`
-    :`<span class="h">${ETIA.T.t('proj_gate_no')}</span>${esc(g.missing.join(ETIA.T.t('proj_sep')))}`
-      +(g.hints.length?`<ul>${g.hints.map(h=>'<li>'+esc(h)+'</li>').join('')}</ul>`:'');
+  // 末段（100 已下单 / CLOSE 已关闭）没有「下一阶段」，再提示「无后续阶段」等于让销售卡死：
+  // 这两段换成交付口径的说明，按钮也给到下一条路（复购 / 新商机）
+  const terminal = ['100','CLOSE'].includes(D.project.stage);
+  if (terminal) {
+    $('#gate').className = 'gate ' + (D.project.stage === '100' ? 'ok' : 'no');
+    $('#gate').innerHTML = D.project.stage === '100'
+      ? '<span class="h">✓ 已下单，进入交付</span>这一单走完物流、发票、预付款、交期与测试报告后，下一步是复购与耗材订单。'
+      : '<span class="h">已关闭</span>' + esc(D.project.close_reason || '无关闭原因') + '　同一客户要重新起一个新商机。';
+  } else {
+    $('#gate').className='gate '+(g.ok?'ok':'no');
+    $('#gate').innerHTML=g.ok?`<span class="h">✓ ${ETIA.T.t('proj_gate_ok')}</span>${ETIA.T.t('proj_gate_oksub')}`
+      :`<span class="h">${ETIA.T.t('proj_gate_no')}</span>${esc(g.missing.join(ETIA.T.t('proj_sep')))}`
+        +(g.hints.length?`<ul>${g.hints.map(h=>'<li>'+esc(h)+'</li>').join('')}</ul>`:'');
+  }
   /* 门禁没过时，按钮不能只是灰着——告诉用户点哪里去补，否则他就卡在这页了。
      注意：不能让 disabled 生效，否则引导按钮点不动，所以这里始终可点。 */
   const btn = $('#btnNext');
   btn.disabled = false;
-  if (g.ok) {
+  if (terminal) {
+    btn.className = 'btn primary';
+    btn.textContent = D.project.stage === '100' ? '开复购商机 →' : '开新商机 →';
+    btn.onclick = () => location = '/accounts';
+  } else if (g.ok) {
     btn.className = 'btn primary';
     btn.textContent = ETIA.T.t('proj_advance') + ' →';
     btn.onclick = openAdvance;
