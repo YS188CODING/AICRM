@@ -90,6 +90,7 @@
 .fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-size:12px;
   font-family:inherit;background:#fff;color:var(--ink)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3n{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px}
 /* 一行三个下拉（客户 / 业务 / 状态） */
 .row3{display:grid;grid-template-columns:1.25fr .85fr .85fr;gap:7px}
 /* 详情框：两个小按钮放在框里 */
@@ -180,21 +181,25 @@
 
 <div class="sheet" id="sheet">
   <h3>新建商机</h3>
-  <div class="who">客户 / 业务 / 状态 一行选；联系人、预估金额 填空；详情可手写或说一句。</div>
+  <div class="who">客户 / 业务 / 状态 一行选；商机名、联系人、预估金额 填空；详情可手写或说一句。</div>
   <div class="fld">
     <div class="row3">
       <div><label>客户</label><select id="n-acct"></select></div>
       <div><label>业务</label><select id="n-bu">
         <option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></div>
       <div><label>商机状态</label><select id="n-stage">
-        <option>START</option><option>30</option><option>60</option><option>90</option><option>100</option></select></div>
+        <option value="START">START · 需求</option><option value="30">30 · 测试送样</option><option value="60">60 · 谈判</option><option value="90">90 · 订单</option><option value="100">100 · 复购</option></select></div>
     </div>
   </div>
   <div class="fld">
-    <div class="row2" style="margin-top:2px">
+    <div class="row3n" style="margin-top:2px">
+      <div><label>商机名</label><input id="n-name" placeholder="可省，默认取首句"></div>
       <div><label>联系人</label><input id="n-contact" placeholder="客户方对接人"></div>
       <div><label>预估金额（元）</label><input id="n-value" placeholder="可省，事后再补" inputmode="decimal"></div>
     </div>
+  </div>
+  <div class="fld">
+    <label>负责人</label><select id="n-owner"></select>
   </div>
   <div class="fld">
     <label>商机详情（必填）</label>
@@ -204,10 +209,6 @@
         <button class="chipbtn" id="n-voice">🎙 语音转文字</button>
       </div>
       <textarea id="n-detail" rows="4" placeholder="例：医药瓶标 UV 固化，年用量 200 万片，客户要单价降到 0.18 元，本周寄样测能量"></textarea>
-    </div>
-    <div class="row2" style="margin-top:6px">
-      <input id="n-name" placeholder="商机名（可省，默认取首句）">
-      <select id="n-owner"></select>
     </div>
     <div class="hint2" id="n-kw">关键词：写完自动抽</div>
   </div>
@@ -226,7 +227,7 @@
 const $ = s => document.querySelector(s);
 const esc = ETIA.esc;
 const SC = {'START':'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9','CLOSE':'#64748B'};
-const STAGE_MAIN = {'START':'需求','30':'对接','60':'测试','90':'商务','100':'订单·复购'};
+const STAGE_MAIN = {'START':'需求','30':'测试送样','60':'谈判','90':'订单','100':'复购'};
 const ORDER = ['START','30','60','90','100'];
 const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
 let state = {bu:'LABEL', market:'', team:'', owner:'', stage:'START'}, ST = null, stageTouched = false;
@@ -346,7 +347,7 @@ function card(o){
       <span class="bu">${o.business_unit==='UV_SYSTEM'?'UV':'LABEL'}</span>
     </div>
     ${(o.keywords||[]).length?`<div class="kwrow">${o.keywords.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}
-    <div class="nx"><b>${STAGE_MAIN[o.stage]||'要点'}</b> ${esc(o.next_action || '下一步待补')}</div>
+    <div class="nx"><b>${STAGE_MAIN[o.stage]||'要点'}</b> ${esc((o.next_action||'').trim() || (o.detail||'').slice(0,40) || '—')}</div>
     <div class="ft">
       <span class="${late?'late':''}">${o.days_in_stage==null?'—':'停留 '+o.days_in_stage+' 天'}${late?' · 逾期':''}</span>
       <span class="go">详情 →</span>

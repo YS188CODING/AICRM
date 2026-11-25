@@ -19,6 +19,7 @@
 /* 一行三个下拉：客户 / 业务 / 状态 */
 .row3{display:grid;grid-template-columns:1.25fr .85fr .85fr;gap:7px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.row3n{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:7px;margin-top:7px}
 .fld label{font-size:9.5px;color:#7b8794;display:block;margin-bottom:3px}
 .fld select,.fld input{width:100%;border:1px solid #cfd9ea;border-radius:8px;padding:8px;font-size:12px;
   font-family:inherit;background:#fff;color:var(--ink);min-width:0}
@@ -74,9 +75,10 @@
         <div class="fld"><label>业务</label><select id="fBu">
           <option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></div>
         <div class="fld"><label>商机状态</label><select id="fStage">
-          <option value="START">START · 需求</option><option value="30">30 · 对接</option><option value="60">60 · 测试</option><option value="90">90 · 商务</option><option value="100">100 · 订单/复购</option></select></div>
+          <option value="START">START · 需求</option><option value="30">30 · 测试送样</option><option value="60">60 · 谈判</option><option value="90">90 · 订单</option><option value="100">100 · 复购</option></select></div>
       </div>
-      <div class="row2">
+      <div class="row3n">
+        <div class="fld"><label>商机名</label><input id="fName" placeholder="默认取详情首句"></div>
         <div class="fld"><label>联系人</label><input id="fContact" placeholder="客户方对接人"></div>
         <div class="fld"><label>预估金额（元）</label><input id="fAmount" inputmode="decimal" placeholder="没有明细时手填"></div>
       </div>
@@ -93,10 +95,6 @@
       </div>
       <div class="kwrow" id="kwrow"></div>
       <div class="facts" id="facts"></div>
-      <div class="row2">
-        <div class="fld"><label>商机名</label><input id="fName" placeholder="默认取详情首句"></div>
-        <div class="fld"><label>下一步</label><input id="fNext" placeholder="例：寄样测 UV 能量"></div>
-      </div>
     </div>
 
     <div class="act3">
@@ -127,11 +125,11 @@
 const $ = s => document.querySelector(s);
 const esc = ETIA.esc;
 const SC = {'START':'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9','CLOSE':'#64748B'};
-const MAIN = {'START':'需求','30':'对接','60':'测试','90':'商务','100':'订单·复购','CLOSE':'已关闭'};
-const GATE_TXT = {'30':'需求','60':'年用量·决策流程·付款条件','90':'物流·发票·预付款·交期·测试报告','100':'复购·耗材'};
+const MAIN = {'START':'需求','30':'测试送样','60':'谈判','90':'订单','100':'复购','CLOSE':'已关闭'};
+const GATE_TXT = {'30':'商机详情','60':'年用量·决策流程·付款条件','90':'物流·发票·预付款·交期·测试报告','100':'复购标记·耗材订单'};
 const ORDER = ['START','30','60','90','100'];
 const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62};
-const LOCK_FIELDS = ['#fAcct','#fBu','#fStage','#fContact','#fAmount','#detail','#fName','#fNext'];
+const LOCK_FIELDS = ['#fAcct','#fBu','#fStage','#fContact','#fAmount','#detail','#fName'];
 let O = null, editing = false, rec = null, kwT = null;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);
@@ -176,7 +174,7 @@ function render(){
 
   $('#detail').value = O.detail || '';
   $('#fName').value = O.name || '';
-  $('#fNext').value = O.next_action || '';
+  
   renderKW(O.keywords || [], O.facts || {});
 
   const curI = ORDER.indexOf(O.stage);
@@ -255,7 +253,7 @@ function payload(){
   const body = {
     detail: $('#detail').value.trim(),
     name: $('#fName').value.trim(),
-    next_action: $('#fNext').value.trim(),
+    
     contact_person: $('#fContact').value.trim() || null,
     account_id: Number($('#fAcct').value) || null,
     business_unit: $('#fBu').value,
