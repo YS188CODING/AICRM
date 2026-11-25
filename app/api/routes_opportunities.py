@@ -302,6 +302,89 @@ def preview_keywords(body: KWIn):
     return {"keywords": extract_keywords(body.text), "facts": extract_facts(body.text)}
 
 
+# ---------------------------------------------------------------- 详情页：编辑与阶段推进
+# 阶段门禁（与 FUNCTION-LIST 一致，缺一项不许推进）
+GATES: dict[str, tuple[list[str], str]] = {
+    "30": (["application_point"], "需求（商机详情）"),
+    "60": (["annual_volume", "decision_process", "payment_terms"], "年用量 / 决策流程 / 付款条件"),
+    "90": (["logistics", "invoice_type", "prepayment", "lead_time", "test_report_ref"],
+           "物流 / 发票 / 预付款 / 交期 / 测试报告"),
+    "100": (["is_repurchase", "consumables_order"], "复购标记 / 耗材订单"),
+}
+FIELD_CN = {
+    "application_point": "商机详情", "annual_volume": "年用量", "decision_process": "决策流程",
+    "payment_terms": "付款条件", "logistics": "物流方式", "invoice_type": "发票类型",
+    "prepayment": "预付款", "lead_time": "交期", "test_report_ref": "测试报告",
+    "is_repurchase": "是否复购", "consumables_order": "耗材订单",
+}
+
+
+class OppPatch(BaseModel):
+    """详情页保存：正文/名称/下一步 + 结构化字段；stage 只在门禁齐时才准动。"""
+    detail: str | None = Field(default=None, max_length=4000)
+    name: str | None = Field(default=None, max_length=80)
+    next_action: str | None = None
+    annual_volume: str | None = None
+    decision_process: str | None = None
+    payment_terms: str | None = None
+    logistics: str | None = None
+    invoice_type: str | None = None
+    prepayment: str | None = None
+    lead_time: str | None = None
+    test_report_ref: str | None = None
+    is_repurchase: bool | None = None
+    consumables_order: str | None = None
+    stage: str | None = None            # 只能推进到相邻下一阶段
+    note: str | None = None
+
+
+@router.patch("/opportunities/{oid}")
+def patch_opportunity(oid: int, body: OppPatch):
+    with Session(engine) as s:
+        p = s.get(Project, oid)
+        if not p:
+            raise HTTPException(404, "商机不存在")
+
+        stage = (body.stage or "").upper() or None
+        if stage:
+            if stage == "CLOSE":
+                raise HTTPException(400, "关闭请用关闭接口并填原因")
+            if stage not in STAGE_ORDER or p.stage not in STAGE_ORDER:
+                raise HTTPException(400, f"未知阶段：{body.stage}")
+            cur_i, tgt_i = STAGE_ORDER.index(p.stage), STAGE_ORDER.index(stage)
+            if tgt_i != cur_i + 1:
+                raise HTTPException(400, f"只能推进到下一阶段：{STAGE_ORDER[max(0, cur_i + 1)]}")
+
+        # 先落文本与结构化字段，再判门禁（否则销售写了年用量还被挡在外面）
+        for f in ("detail", "name", "next_action", "annual_volume", "decision_process",
+                  "payment_terms", "logistics", "invoice_type", "prepayment", "lead_time",
+                  "test_report_ref", "is_repurchase", "consumables_order"):
+            v = getattr(body, f)
+            if v is not None:
+                col = "application_point" if f == "detail" else f
+                setattr(p, col, (v.strip() or None) if isinstance(v, str) else v)
+
+        if stage:
+            need = GATES.get(stage, ([], ""))
+            missing = [FIELD_CN.get(f, f) for f in need[0]
+                       if getattr(p, "application_point" if f == "application_point" else f) in (None, "", 0)]
+            if missing:
+                s.add(p)
+                s.commit()          # 字段先存住，别让销售白写
+                raise HTTPException(400, {"message": f"推进到 {stage} 还缺：{need[1]}",
+                                          "missing": missing})
+            old = p.stage
+            p.stage = stage
+            p.stage_entered_at = date.today()
+            s.add(StageTransitionLog(project_id=p.id, from_stage=old, to_stage=stage,
+                                     actor_id=p.owner_id or 0, note=body.note or "详情页推进"))
+        s.add(p)
+        s.commit()
+        s.refresh(p)
+        return opp_json(s, p)
+
+
+
 # ---------------------------------------------------------------- 新建
 class ItemIn(BaseModel):
     model: str

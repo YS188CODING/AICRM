@@ -131,6 +131,7 @@ def main() -> None:
         ]
         for pid, aid, owner, bu, st, days_ago, amt, cur, reason, name, nxt in rows:
             s.add(Project(id=pid, account_id=aid, owner_id=owner, business_unit=bu, stage=st,
+                          code=f"OPP-{'L' if bu == 'LABEL' else 'U'}-{today:%y%m}-{pid:04d}",
                           stage_entered_at=today - timedelta(days=days_ago),
                           value_amount=Decimal(str(amt)), currency=cur, close_reason=reason,
                           name=name, next_action=nxt, application_point=nxt,

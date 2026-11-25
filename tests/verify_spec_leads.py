@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import urllib.error
 import urllib.request
 
 BASE = "http://127.0.0.1:8013"
@@ -143,6 +144,39 @@ def main() -> int:
         'data-tabbar="opps"' in page and len(nav_items) == 4
         and {v for _, v in nav_items} == {"board", "accounts", "opps", "visits"},
         str(nav_items))
+
+    # ---------------- FUNCTION-LEADS-02 详情页 ----------------
+    dp = html("/opportunity?id=1")
+    one = get("/api/opportunities/1")
+    chk("L02-1", "详情页可打开且头字段齐全",
+        'id="tName"' in dp and 'id="mAcct"' in dp and one.get("code") and "stage" in one,
+        one.get("code", ""))
+    chk("L02-1", "详情接口返回编码/客户/阶段/停留/金额",
+        all(k in one for k in ("code", "account_name", "stage", "days_in_stage", "amount")))
+    chk("L02-2", "详情区两个按钮：手动输入 / 语音转文字",
+        'id="btnType"' in dp and 'id="btnVoice"' in dp and "手动输入" in dp and "语音转文字" in dp)
+    chk("L02-2", "详情可编辑并落库（PATCH application_point）",
+        "PATCH" in dp and "/opportunities/{oid}" in open("app/api/routes_opportunities.py", encoding="utf-8").read())
+    chk("L02-2", "关键词与结构化提示在详情页展示", "可结构化" in dp and 'id="kwrow"' in dp)
+    chk("L02-3", "五段阶段条 + 只能推进到下一阶段（跳级被拒）",
+        'id="steps"' in dp and "只能推进到下一阶段" in open("app/api/routes_opportunities.py", encoding="utf-8").read())
+    chk("L02-4", "明细区（无明细写「金额待补」）", 'id="items"' in dp and "金额待补" in dp)
+    chk("L02-5", "跟进时间线（拜访记录/阶段流转合并）——未做",
+        False, "待做：L02-5")
+    chk("L02-6", "文件与证据上传——未做", False, "待做：L02-6")
+
+    if a.write:
+        # 门禁必须能拦住跳级：START 直接要 60，应 400 并回 missing
+        try:
+            post_status = None
+            req = urllib.request.Request(BASE + "/api/opportunities/1", method="PATCH",
+                                         data=json.dumps({"stage": "60"}).encode("utf-8"),
+                                         headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=15)
+        except urllib.error.HTTPError as e:
+            post_status = e.code
+        chk("L02-3", "跳级被门禁拒绝（HTTP 400）", post_status == 400, str(post_status))
+
 
     fails = [r for r in rows if not r[2]]
     lines = ["# LEADS 对账 · spec ↔ 代码", "",

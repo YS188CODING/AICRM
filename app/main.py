@@ -89,6 +89,12 @@ def page_opportunities():
     return FileResponse("app/web/static/opportunities.html")
 
 
+@app.get("/opportunity")
+def page_opportunity():
+    """商机详情页（FUNCTION-LEADS-02，?id=）。"""
+    return FileResponse("app/web/static/opportunity.html")
+
+
 @app.get("/library")
 def page_library():
     return FileResponse("app/web/static/library.html")

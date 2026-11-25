@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>商机详情 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+.wrap{padding:0 0 82px}
+.oh{background:var(--brand);color:#fff;padding:10px 12px 11px;display:flex;align-items:center;gap:8px}
+.oh .back{background:rgba(255,255,255,.16);border:none;color:#fff;border-radius:9px;padding:5px 9px;font-size:12px}
+.oh b{font-size:15px;line-height:1.3;flex:1;min-width:0}
+.oh .code{font-size:10px;opacity:.8;margin-top:1px}
+.body{background:#eef1f6;padding:9px 10px}
+.card{background:#fff;border:1px solid #e3e7ed;border-radius:12px;padding:10px 11px;margin-bottom:8px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;font-size:10.5px;color:#5d5347}
+.meta b{display:block;font-size:12.5px;color:var(--ink);margin-top:1px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.step{border-radius:8px;padding:5px 2px;text-align:center;font-size:10px;font-weight:750;color:#fff;opacity:.9}
+.step.cur{box-shadow:0 0 0 2px #fff inset,0 0 0 3px #b9ab97}
+.step.todo{opacity:.8}
+.step .n{display:block;font-size:8.5px;opacity:.85;font-weight:600}
+.sec{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.sec b{font-size:12.5px}
+.sec .r{margin-left:auto;font-size:9.5px;color:#7b8794}
+/* 详情两个入口：手动输入 / 语音转文字 */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.way{border:1px solid #cfd9ea;background:#f4f7fc;border-radius:10px;padding:9px 6px;font-size:12px;
+  font-weight:750;color:#3d3227;display:flex;align-items:center;justify-content:center;gap:5px}
+.way.on{background:#083090;border-color:#083090;color:#fff}
+.way.rec{background:#b42318;border-color:#b42318;color:#fff}
+#detail{width:100%;border:1px solid #cfd9ea;border-radius:9px;padding:9px;font-size:12.5px;
+  line-height:1.55;min-height:96px;font-family:inherit;background:#fff;color:var(--ink);resize:vertical}
+#detail:focus{outline:2px solid #cfd9ea;outline-offset:0}
+.kwrow{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.kwrow span{font-size:9px;border-radius:9px;background:#eef3fa;color:#1D6FD0;padding:1px 6px;font-weight:700}
+.facts{margin-top:7px;font-size:9.5px;color:#7b8794;line-height:1.6}
+.facts b{color:#3d3227}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fld label{font-size:10px;color:#7b8794;display:block;margin-bottom:3px}
+.fld input{width:100%;border:1px solid #cfd9ea;border-radius:8px;padding:7px 8px;font-size:12px;font-family:inherit}
+.big{width:100%;margin-top:10px;border:none;border-radius:10px;padding:11px;font-size:13.5px;font-weight:750;
+  color:#fff;background:#083090}
+.big.ghost{background:#fff;color:#5d5347;border:1px solid #cfd9ea;margin-top:6px}
+.nx{font-size:10.5px;color:#5d5347;background:#f6f8fb;border-left:2px solid #d8e2f0;padding:5px 7px;border-radius:0 6px 6px 0}
+.it{display:flex;align-items:center;gap:6px;font-size:10.5px;padding:6px 0;border-bottom:1px dashed #ece3d4}
+.it:last-child{border-bottom:none}
+.it .m{flex:1;font-weight:700}
+.it .q{color:#7b8794;font-size:9.5px}
+.it .a{font-weight:750;font-variant-numeric:tabular-nums}
+.empty{font-size:11px;color:#7b8794;text-align:center;padding:12px 0}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(12,20,34,.92);color:#fff;
+  font-size:12px;padding:8px 14px;border-radius:18px;z-index:70;opacity:0;transition:opacity .2s;max-width:86vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="oh">
+    <button class="back" onclick="location='/opportunities'">‹ 返回</button>
+    <div style="flex:1;min-width:0"><b id="tName">商机详情</b><div class="code" id="tCode">—</div></div>
+  </div>
+
+  <div class="body">
+    <div class="card">
+      <div class="meta">
+        <div>客户<b id="mAcct">—</b></div>
+        <div>阶段<b id="mStage">—</b></div>
+        <div>金额<b id="mAmt">—</b></div>
+        <div>负责人<b id="mOwner">—</b></div>
+        <div>落地<b id="mCountry">—</b></div>
+        <div>停留<b id="mDays">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><b>阶段推进</b><span class="r" id="gateHint">缺项会拦住，不许硬跳</span></div>
+      <div class="steps" id="steps"></div>
+      <div class="nx" id="nextTip" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><b>商机详情</b><span class="r" id="kwHint">写完自动抽关键词</span></div>
+      <div class="ways">
+        <button class="way" id="btnType">⌨ 手动输入</button>
+        <button class="way" id="btnVoice">🎙 语音转文字</button>
+      </div>
+      <textarea id="detail" rows="4" placeholder="客户要什么、卡在哪，一句话就行"></textarea>
+      <div class="kwrow" id="kwrow"></div>
+      <div class="facts" id="facts"></div>
+      <div class="row2">
+        <div class="fld"><label>商机名</label><input id="fName" placeholder="默认取详情首句"></div>
+        <div class="fld"><label>下一步</label><input id="fNext" placeholder="例：寄样测 UV 能量"></div>
+      </div>
+      <button class="big" id="btnSave">保存</button>
+    </div>
+
+    <div class="card">
+      <div class="sec"><b>明细 / 金额</b><span class="r" id="itemHint"></span></div>
+      <div id="items"></div>
+    </div>
+  </div>
+
+  <nav data-tabbar="opps"></nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = ETIA.esc;
+const SC = {'START':'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9','CLOSE':'#64748B'};
+const MAIN = {'START':'需求','30':'对接','60':'测试','90':'商务','100':'订单·复购','CLOSE':'已关闭'};
+const GATE_TXT = {'30':'需求','60':'年用量·决策流程·付款条件','90':'物流·发票·预付款·交期·测试报告','100':'复购·耗材'};
+const ORDER = ['START','30','60','90','100'];
+const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62};
+let O = null, dirty = false;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);
+  t._h=setTimeout(()=>t.classList.remove('on'),2600);}
+function wan(v){ return v==null||v==='' ? '—' : (Number(v)>=10000 ? (Number(v)/10000).toFixed(1)+'万' : Number(v).toLocaleString('zh-CN',{maximumFractionDigits:0})); }
+const id = new URLSearchParams(location.search).get('id');
+
+async function load(){
+  if(!id){ toast('缺少商机 id'); return; }
+  const r = await fetch('/api/opportunities/'+id);
+  if(!r.ok){ toast('商机不存在'); return; }
+  O = await r.json();
+  render();
+}
+
+function render(){
+  $('#tName').textContent = O.name || '未命名商机';
+  $('#tCode').textContent = `${O.code||''} · ${O.business_unit==='UV_SYSTEM'?'UV':'LABEL'}`;
+  $('#mAcct').textContent = O.account_name || '—';
+  $('#mStage').innerHTML = `<span style="color:${SC[O.stage]||'#64748B'}">${O.stage==='START'?'START':O.stage} · ${MAIN[O.stage]||''}</span>`;
+  $('#mAmt').textContent = O.amount ? '¥'+wan(Number(O.amount)*(FX[O.currency||'CNY']||1)) : '—';
+  $('#mOwner').textContent = O.owner_name || '负责人待定';
+  $('#mCountry').textContent = O.country || '—';
+  $('#mDays').textContent = O.days_in_stage==null ? '—' : O.days_in_stage+' 天';
+
+  // 阶段条：已走过实色，当前加框，后面淡
+  const curI = ORDER.indexOf(O.stage);
+  $('#steps').innerHTML = ORDER.map((k,i)=>{
+    const cls = i===curI ? 'step cur' : (i<curI ? 'step' : 'step todo');
+    return `<div class="${cls}" style="background:${SC[k]}" data-go="${k}">${k==='START'?'START':k}<span class="n">${MAIN[k]}</span></div>`;
+  }).join('');
+  const nextK = ORDER[curI+1];
+  $('#nextTip').innerHTML = nextK
+    ? `<b>下一步推进到 ${nextK}</b>：需要 <span style="color:#b4530a">${GATE_TXT[nextK]||'—'}</span>，点上面的 ${nextK} 格提交。`
+    : '<b>已到最后一个阶段</b>：100 交付后可开复购商机。';
+
+  $('#detail').value = O.detail || '';
+  $('#fName').value = O.name || '';
+  $('#fNext').value = O.next_action || '';
+  renderKW(O.keywords || [], O.facts || {});
+  renderItems();
+}
+
+function renderKW(kws, facts){
+  $('#kwrow').innerHTML = kws.length ? kws.map(k=>`<span>${esc(k)}</span>`).join('') : '';
+  const f = Object.entries(facts||{}).map(([k,v])=>`${k}「${esc(v)}」`).join('，');
+  $('#facts').innerHTML = f ? `可结构化：${f}（确认后再写字段，不自动改）` : '';
+  $('#kwHint').textContent = kws.length ? '关键词 '+kws.length+' 个' : '写完自动抽关键词';
+}
+
+function renderItems(){
+  const its = O.items || [];
+  $('#itemHint').textContent = its.length ? `${its.length} 行 · 金额由行算` : '金额待补';
+  $('#items').innerHTML = its.length ? its.map(r=>{
+    const amt = Number(r.amount||0)*(FX[r.currency||'CNY']||1);
+    return `<div class="it"><span class="m">${esc(r.model||'自定义')}</span>
+      <span class="q">${r.qty} × ${wan(r.unit_price)}</span>
+      <span class="a">¥${wan(amt)}</span></div>`;
+  }).join('') : '<div class="empty">还没有明细，金额先留空</div>';
+}
+
+/* 手动输入：聚焦输入框，键盘写 */
+$('#btnType').onclick = () => { $('#detail').focus(); $('#btnType').classList.add('on'); setTimeout(()=>$('#btnType').classList.remove('on'),600); };
+
+/* 语音转文字：浏览器识别，边说边进输入框；不支持就直说 */
+let rec = null;
+$('#btnVoice').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('这个浏览器不支持语音识别，请用键盘输入'); return; }
+  const btn = $('#btnVoice');
+  if(rec){ rec.stop(); return; }
+  rec = new SR();
+  rec.lang='zh-CN'; rec.interimResults=true; rec.continuous=true;
+  const base = $('#detail').value;
+  btn.classList.add('rec'); btn.textContent = '■ 停止（听着…）';
+  rec.onresult = e => {
+    let t='';
+    for(const x of e.results) t += x[0].transcript;
+    $('#detail').value = base + (base?'\n':'') + t;
+    dirty = true;
+  };
+  rec.onerror = ev => { if(ev.error!=='aborted') toast('没听清，再说一次或用键盘'); };
+  rec.onend = () => { rec=null; btn.classList.remove('rec'); btn.textContent='🎙 语音转文字'; watchKW(); };
+  try{ rec.start(); }catch{ rec=null; btn.classList.remove('rec'); btn.textContent='🎙 语音转文字'; }
+};
+
+/* 写完即时抽词（与新建抽屉同一规则，来自后端） */
+let kwT=null;
+function watchKW(){
+  clearTimeout(kwT);
+  kwT = setTimeout(async () => {
+    const text = $('#detail').value.trim();
+    if(!text){ renderKW([],{}); return; }
+    const r = await fetch('/api/opportunities/keywords', {method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text})});
+    if(r.ok){ const d = await r.json(); renderKW(d.keywords||[], d.facts||{}); }
+  }, 400);
+}
+$('#detail').addEventListener('input', ()=>{ dirty=true; watchKW(); });
+$('#fName').addEventListener('input', ()=>dirty=true);
+$('#fNext').addEventListener('input', ()=>dirty=true);
+
+$('#btnSave').onclick = async () => {
+  const body = {detail: $('#detail').value.trim(), name: $('#fName').value.trim(),
+                next_action: $('#fNext').value.trim()};
+  if(!body.detail){ toast('详情先写一句'); $('#detail').focus(); return; }
+  const r = await fetch('/api/opportunities/'+id, {method:'PATCH',
+    headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok){ toast('保存失败：'+(d.detail||r.status)); return; }
+  O = d; dirty = false; render(); toast('已保存');
+};
+
+/* 点阶段格推进；门禁缺什么，接口会逐条回 */
+$('#steps').addEventListener('click', async e => {
+  const el = e.target.closest('[data-go]'); if(!el) return;
+  const go = el.dataset.go;
+  const curI = ORDER.indexOf(O.stage), goI = ORDER.indexOf(go);
+  if(goI !== curI+1){ toast(goI===curI ? '已经在这个阶段' : '只能推进到下一阶段'); return; }
+  if(dirty && !confirm('详情有改动还没保存，先保存再推进？')) return;
+  if(dirty){ $('#btnSave').click(); await new Promise(r=>setTimeout(r,900)); }
+  const r = await fetch('/api/opportunities/'+id, {method:'PATCH',
+    headers:{'Content-Type':'application/json'}, body: JSON.stringify({stage:go})});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok){
+    const miss = (d.detail && d.detail.missing) || [];
+    toast('没推进：' + (miss.length ? '还缺 '+miss.join('、') : (d.detail && d.detail.message) || d.detail || r.status));
+    return;
+  }
+  O = d; render(); toast('已推进到 '+go);
+});
+
+load();
+</script>
+</body>
+</html>

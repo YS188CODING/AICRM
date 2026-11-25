@@ -326,7 +326,7 @@ function card(o){
 
 $('#list').addEventListener('click', e => {
   const el = e.target.closest('[data-id]'); if(!el) return;
-  location = '/project.html?id='+el.dataset.id;
+  location = '/opportunity?id='+el.dataset.id;
 });
 $('#chips').addEventListener('click', e => {
   const el = e.target.closest('[data-st]'); if(!el) return;
