@@ -68,6 +68,20 @@ class Project(SQLModel, table=True):
     test_result: str | None = None         # PASS / FAIL / PENDING，60→90 门禁的硬条件
     close_reason: str | None = None
     external_ref: str | None = Field(default=None, unique=True, description="幂等键：来源文件+行号")
+    # ---- 阶段门禁字段（30 需求 / 60 商务 / 90 交付 / 100 复购），缺一项就不许推进阶段
+    production_line: str | None = Field(default=None, description="产线标识：哪条线、几号线、研发/试产/量产")
+    decision_process: str | None = Field(default=None, description="决策流程：谁拍板、几级审批、谁能否决")
+    payment_terms: str | None = Field(default=None, description="付款条件：预付比例、账期、结算方式")
+    end_customer: str | None = Field(default=None, description="最终客户：渠道/加工商项目的真实买单方")
+    drawing_ref: str | None = Field(default=None, description="图纸编号与版本，选型与报价依据")
+    test_report_ref: str | None = Field(default=None, description="设备测试报告：编号或 COS 对象 key")
+    logistics: str | None = Field(default=None, description="物流方式：自提/快递/专线/关务")
+    invoice_type: str | None = Field(default=None, description="发票类型与税率：13% 专票 / 普票 / 形式发票")
+    prepayment: str | None = Field(default=None, description="预付款：比例与到账条件")
+    lead_time: str | None = Field(default=None, description="交期：现货/备货周期/定制周期")
+    is_repurchase: bool | None = Field(default=None, description="复购：是否老客户二次采购")
+    consumables_order: str | None = Field(default=None, description="耗材订单：随设备或单独下达的耗材量")
+    evidence: str | None = Field(default=None, description="证据分层 JSON：原话/实测/推断/待确认，禁止混写")
 
 
 class Interaction(SQLModel, table=True):
@@ -135,11 +149,18 @@ class VisitPlan(SQLModel, table=True):
     __tablename__ = "visit_plan"
     id: int | None = Field(default=None, primary_key=True)
     week_start: date = Field(index=True)          # 周一
+    visit_date: date | None = Field(default=None, index=True)   # 具体到日，空则按 week_start 算
+    time_slot: str | None = None                  # 10:00 / 14:00，空=未定
     owner_id: int | None = Field(default=None, foreign_key="user.id")
     project_id: int = Field(foreign_key="project.id", index=True)
     goal: str | None = None                        # 本次拜访可验收的目标
+    note: str | None = None                        # 计划内容（客户名+商机+阶段之外的补充）
     questions: str | None = None                   # JSON 数组，按销售工作语言
-    status: str = "PLANNED"                        # PLANNED/DONE/CANCELLED
+    status: str = "PLANNED"                        # PLANNED/CHECKED/DONE/CANCELLED
+    checkin_at: datetime | None = None             # 打卡时刻
+    checkin_lat: Decimal | None = None             # 打卡纬度（500 米门禁）
+    checkin_lng: Decimal | None = None             # 打卡经度
+    photo_key: str | None = None                   # 门牌照 COS 对象 key
     created_at: datetime = Field(default_factory=utcnow)
 
 
@@ -236,6 +257,11 @@ class ImportBatch(SQLModel, table=True):
     unknown_skus: str | None = None                 # JSON: [{sku, count}]
     report_json: str | None = None                  # 完整质量报告，排查用
     created_at: datetime = Field(default_factory=utcnow)
+    # ---- 主数据批次的计数（业务数据导入用上面几个字段，主数据用下面几个）
+    kind: str = Field(default="SALES", description="SALES 业务数据 / MASTERDATA 主数据")
+    products_upserted: int = 0
+    competitors_upserted: int = 0
+    prices_changed: int = 0
 
 
 class SKUObservation(SQLModel, table=True):
@@ -275,4 +301,95 @@ class AIJob(SQLModel, table=True):
     accepted: bool | None = None                   # 人工是否采纳
     input_text: str | None = None
     output_json: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+# ---------------------------------------------------------------- 拜访记录 / 支持 / 目标 / 回款
+# 口径见 DATA-ARCHITECTURE.md §5，改字段先改文档
+
+class VisitRecord(SQLModel, table=True):
+    """拜访记录：一次拜访写下来的三段（共识 / 需要支持 / 下一步）与报价信息。"""
+    __tablename__ = "visit_record"
+    id: int | None = Field(default=None, primary_key=True)
+    plan_id: int | None = Field(default=None, foreign_key="visit_plan.id", index=True)
+    project_id: int | None = Field(default=None, foreign_key="project.id", index=True)
+    account_id: int | None = Field(default=None, foreign_key="account.id", index=True)
+    author_id: int | None = Field(default=None, foreign_key="user.id")
+    product: str | None = None                      # 谈的产品/服务
+    price: Decimal | None = None                    # 报出的价格
+    qty: Decimal | None = None
+    currency: str = "CNY"
+    consensus: str | None = None                     # 共识（客户认了什么）
+    needs: str | None = None                         # 需要支持的自由文本汇总
+    next_step: str | None = None                     # 下一步
+    next_at: date | None = None                      # next step 时间点
+    attendees: str | None = None                     # 参与人，逗号分隔
+    status: str = Field(default="DRAFT", index=True) # DRAFT / SUBMITTED
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class VisitSupport(SQLModel, table=True):
+    """支持协作单：记录里的「需要支持」按五类拆开，逐条派给承接人。"""
+    __tablename__ = "visit_support"
+    id: int | None = Field(default=None, primary_key=True)
+    record_id: int = Field(foreign_key="visit_record.id", index=True)
+    kind: str = Field(index=True)                    # 产品/报价/方案/生产/售后
+    owner_dept: str | None = None                    # 产品部/商务/应用工程/生产计划/客服
+    owner_name: str | None = None
+    account_id: int | None = Field(default=None, foreign_key="account.id", index=True)
+    requirement: str | None = None
+    status: str = Field(default="OPEN", index=True)  # OPEN/DOING/DONE
+    due_at: date | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class SalesTarget(SQLModel, table=True):
+    """销售目标：按 期间 × 业务线 × 国家 × 团队 × 个人 取最细匹配。
+
+    没有目标就返回 None，界面显示「—」，绝不用 0 冒充（0 会让达成率变成除零假象）。
+    """
+    __tablename__ = "sales_target"
+    id: int | None = Field(default=None, primary_key=True)
+    period: str = Field(index=True)                  # 2026-11 / 2026-Q4 / 2026
+    granularity: str = "month"                       # month/quarter/year
+    business_unit: str = "ALL"                       # LABEL/UV_SYSTEM/ALL
+    country: str = "ALL"                             # CN/TH/VN/OVERSEAS/ALL
+    team: str = "ALL"
+    user_id: int | None = Field(default=None, foreign_key="user.id")
+    amount: Decimal = Field(default=Decimal(0))
+    currency: str = "CNY"
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class Payment(SQLModel, table=True):
+    """回款：一条应收对应一条或多条实收，便于分批到账。"""
+    __tablename__ = "payment"
+    id: int | None = Field(default=None, primary_key=True)
+    project_id: int | None = Field(default=None, foreign_key="project.id", index=True)
+    order_code: str | None = Field(default=None, index=True)
+    amount_due: Decimal = Field(default=Decimal(0))
+    amount_paid: Decimal = Field(default=Decimal(0))
+    currency: str = "CNY"
+    due_date: date | None = None
+    paid_at: date | None = Field(default=None, index=True)
+    note: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class ProductPriceLog(SQLModel, table=True):
+    """产品价格变更留痕：报价要能回溯「当时按哪版价格报的」，所以改价先记账。
+
+    project_item 里存的是下单时的 LIST PRICE 快照，本表存的是产品主数据的每次改价，
+    两者配合才能回答「这单为什么按这个价」。
+    """
+    __tablename__ = "product_price_log"
+    id: int | None = Field(default=None, primary_key=True)
+    sku: str = Field(index=True)
+    old_price: Decimal | None = None
+    new_price: Decimal | None = None
+    currency: str = "CNY"
+    effective_from: date | None = None              # 生效日期，空=立即生效
+    batch_id: int | None = Field(default=None, foreign_key="import_batch.id")
+    actor: str | None = None
     created_at: datetime = Field(default_factory=utcnow)

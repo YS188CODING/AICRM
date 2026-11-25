@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>主数据维护 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+.wrap{padding:10px 10px 24px}
+.hd h2{margin:0;font-size:13px;font-weight:750}
+.hd .n{margin-left:auto;font-size:10.5px;color:var(--ink3)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}
+.step{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.step i{width:18px;height:18px;border-radius:50%;background:var(--brand);color:#fff;font-size:10px;
+  font-weight:800;display:flex;align-items:center;justify-content:center;font-style:normal;flex:none}
+.step b{font-size:12.5px}
+.step span{font-size:10px;color:var(--ink3);margin-left:auto}
+.note{font-size:10.5px;color:var(--ink3);line-height:1.6}
+.btn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;border-radius:9px;
+  padding:11px 0;font-size:13px;font-weight:750;border:1px solid var(--brand);background:var(--brand);
+  color:#fff;margin-top:8px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.mini{width:auto;padding:9px 14px;font-size:12px;margin:0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px}
+.file{display:block;border:1px dashed #c7d3e4;border-radius:10px;padding:14px;text-align:center;background:#f8fafc;cursor:pointer}
+.file b{font-size:12.5px;color:var(--brand)}
+.file div{font-size:10px;color:var(--ink3);margin-top:3px}
+.file input{display:none}
+.kv4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
+.kv{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:7px 8px;text-align:center}
+.kv .t{font-size:9.5px;color:var(--ink3)}
+.kv .d{font-size:16px;font-weight:800;line-height:1.25}
+.kv .d.zero{color:#b8c2ce;font-size:14px}
+.diff{margin-top:9px;border-top:1px dashed var(--line);padding-top:7px}
+.dr{display:flex;gap:6px;font-size:10.5px;padding:3px 0;border-bottom:1px dotted #eef1f5;align-items:baseline}
+.dr .tag{flex:none;font-size:9px;padding:1px 5px;border-radius:4px;background:var(--brand-blue-soft);color:var(--brand);font-weight:700}
+.dr .tag.up{background:#e8f3ea;color:var(--green,#237A35)}
+.dr .k{font-weight:700}
+.dr .f{color:var(--ink3)}
+.dr .o{margin-left:auto;color:var(--ink3);font-variant-numeric:tabular-nums}
+.dr .o b{color:var(--red);font-weight:800}
+.more{font-size:10px;color:var(--ink3);margin-top:5px}
+.batch{margin-top:6px}
+.br{display:flex;gap:6px;font-size:10.5px;padding:5px 0;border-bottom:1px dotted #eef1f5}
+.br .fname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+.br .meta{margin-left:auto;color:var(--ink3);text-align:right;font-size:10px;line-height:1.4}
+.ok{background:#e8f3ea;color:#237A35;border-radius:9px;padding:9px 11px;font-size:11.5px;margin-top:9px}
+.err{background:#fdeceb;color:var(--red);border-radius:9px;padding:9px 11px;font-size:11.5px;margin-top:9px}
+.hint{font-size:10px;color:var(--ink3);margin-top:7px;line-height:1.55}
+.top{background:linear-gradient(135deg,var(--brand),var(--brand-grad));color:#fff;padding:11px 13px 10px}
+.tt{display:flex;align-items:center;gap:7px}
+.logo{width:18px;height:18px;background:#8CD456;border-radius:5px 5px 5px 1px;transform:rotate(-8deg)}
+.tt h1{margin:0;font-size:15px;font-weight:800;letter-spacing:1.2px}
+.tt a{margin-left:auto;font-size:10px;color:#fff;opacity:.85;text-decoration:none}
+.tt a:hover{opacity:1;text-decoration:underline}
+.top p{margin:3px 0 0;font-size:10px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="tt"><span class="logo"></span><h1>主数据维护</h1><a href="/dashboard">去 DASHBOARD →</a></div>
+  <p>产品库 · 竞品库 · 价格变更留痕</p>
+</div>
+<div class="wrap">
+  <div class="card">
+    <div class="step"><i>1</i><b>拿到模板 / 当前数据</b></div>
+    <p class="note">改价走「价格调整」sheet 最省事：只填 产品编码 + 单价。新增型号走「我方产品」。</p>
+    <div class="btns">
+      <button class="btn ghost mini" id="tpl">下载模板</button>
+      <button class="btn ghost mini" id="exp">导出当前主数据</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step"><i>2</i><b>上传并预览差异</b><span>先看，不落库</span></div>
+    <label class="file" id="drop">
+      <b>选择 .xlsx 文件</b>
+      <div id="fname">支持「我方产品 / 竞品映射 / 价格调整」三张 sheet，可只带其中一张</div>
+      <input type="file" id="file" accept=".xlsx">
+    </label>
+    <div id="pv"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><i>3</i><b>确认提交</b><span>改价会写价格日志</span></div>
+    <button class="btn" id="commit" disabled>确认提交这批改动</button>
+    <div class="hint">提交后不可撤回到上一版，只会追加一条价格变更记录；报错的价格能在这条日志里追溯。</div>
+  </div>
+
+  <div class="card">
+    <div class="step"><i>4</i><b>最近上传批次</b></div>
+    <div class="batch" id="batches"><div class="note">加载中…</div></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let picked = null, lastFile = null;
+
+function showErr(msg) { $('#pv').innerHTML = `<div class="err">${esc(msg)}</div>`; }
+function showOk(msg) { $('#pv').innerHTML = `<div class="ok">${esc(msg)}</div>`; }
+
+$('#file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  picked = f; lastFile = f;
+  $('#fname').textContent = `${f.name} · ${(f.size / 1024).toFixed(0)} KB`;
+  $('#commit').disabled = true;
+  $('#pv').innerHTML = '<div class="note" style="margin-top:9px">解析中…</div>';
+  const fd = new FormData(); fd.append('file', f);
+  try {
+    const r = await fetch('/api/admin/masterdata/preview', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+    render(d);
+  } catch (err) { showErr('预览失败：' + err.message); }
+});
+
+function render(d) {
+  const c = d.counts;
+  const dup = d.duplicate_batch
+    ? `<div class="ok">这份文件在第 ${d.duplicate_of} 批已经提交过，内容一模一样（sha256 相同），再提交只会再记一条批次。</div>` : '';
+  const kv = [
+    ['新增产品', c.products_new], ['更新产品', c.products_update],
+    ['新增竞品', c.competitors_new], ['改价', c.prices_changed]
+  ].map(([t, v]) => `<div class="kv"><div class="t">${t}</div>
+      <div class="d${v ? '' : ' zero'}">${v || '0'}</div></div>`).join('');
+  const rows = (d.changes || []).slice(0, 12).map(x => {
+    const up = x.field === '单价';
+    return `<div class="dr"><span class="tag${up ? ' up' : ''}">${esc(x.sheet)}</span>
+      <span class="k">${esc(x.key)}</span><span class="f">${esc(x.field)}</span>
+      <span class="o">${esc(x.old)} → <b>${esc(x.new)}</b></span></div>`;
+  }).join('') || '<div class="note" style="margin-top:6px">没有字段级差异（可能只是格式变化）。</div>';
+  const noKey = c.products_no_key + c.competitors_no_key;
+  $('#pv').innerHTML = `${dup}<div class="kv4">${kv}</div>
+    <div class="diff">${rows}</div>
+    ${d.changes_total > 12 ? `<div class="more">共 ${d.changes_total} 条差异，只显示前 12 条</div>` : ''}
+    ${noKey ? `<div class="hint">有 ${noKey} 行缺主键（产品编码 / 竞品品牌+型号），这些行会被跳过。</div>` : ''}`;
+  $('#commit').disabled = false;
+}
+
+$('#commit').addEventListener('click', async () => {
+  if (!lastFile) return;
+  $('#commit').disabled = true;
+  const fd = new FormData(); fd.append('file', lastFile);
+  try {
+    const r = await fetch('/api/admin/masterdata/commit', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+    showOk(`已提交：产品 ${d.products} 条、竞品 ${d.competitors} 条、改价 ${d.prices_changed} 条（批次 #${d.batch_id}）`);
+    $('#fname').textContent = '支持「我方产品 / 竞品映射 / 价格调整」三张 sheet，可只带其中一张';
+    $('#file').value = '';
+    lastFile = null;
+    loadBatches();
+  } catch (err) { $('#commit').disabled = false; showErr('提交失败：' + err.message); }
+});
+
+$('#tpl').addEventListener('click', () => { location.href = '/api/admin/masterdata/template'; });
+$('#exp').addEventListener('click', () => { location.href = '/api/admin/masterdata/export'; });
+
+async function loadBatches() {
+  try {
+    const d = await (await fetch('/api/admin/masterdata/batches')).json();
+    const rows = (d.batches || []).map(b => `<div class="br">
+        <span class="fname">${esc(b.file)}</span>
+        <span class="meta">产品 ${b.products} · 竞品 ${b.competitors} · 改价 ${b.prices_changed}<br>
+          ${esc((b.created_at || '').slice(0, 16).replace('T', ' '))} · ${esc(b.actor || '')}</span>
+      </div>`).join('');
+    $('#batches').innerHTML = rows || '<div class="note">还没有上传记录</div>';
+  } catch (e) { $('#batches').innerHTML = '<div class="note">批次读取失败</div>'; }
+}
+loadBatches();
+</script>
+</body>
+</html>

@@ -52,9 +52,20 @@ def page_index():
 def page_visits():
     return FileResponse("app/web/static/visits.html")
 
+
+@app.get("/dashboard")
+def page_dashboard():
+    """DASHBOARD：业绩 / 商机 / 客户 / 拜访四块汇总，手机竖屏。"""
+    return FileResponse("app/web/static/dashboard.html")
+
 @app.get("/import")
 def page_import():
     return FileResponse("app/web/static/import.html")
+
+@app.get("/data-admin")
+def page_data_admin():
+    """主数据维护：产品库/竞品库/价格 的模板下载、上传预览、提交、导出。"""
+    return FileResponse("app/web/static/data_admin.html")
 
 @app.get("/project.html")
 def page_project():
@@ -84,9 +95,11 @@ def page_account():
 
 # ---- 排行榜 / 分析 / AI Agent 路由 ----
 from app.api.routes_ai import router as ai_router      # noqa: E402
+from app.api.routes_admin import router as admin_router   # noqa: E402
 from app.api.routes_opportunities import router as opp_router   # noqa: E402
 from app.services.authz import current_actor, AuthzContext  # noqa: E402
 app.include_router(ai_router)
+app.include_router(admin_router)
 app.include_router(opp_router)
 
 
@@ -246,6 +259,24 @@ def dashboard(actor_id: str = Depends(require_login_read),
         "amount_missing_ratio": round(
             sum(1 for p in projects if p.value_amount is None) / len(projects), 3) if projects else 0,
     }
+
+
+@app.get("/api/dashboard/summary")
+async def dashboard_summary(request: Request,
+                            business_unit: str | None = None, country: str | None = None,
+                            team: str | None = None, sales: str | None = None,
+                            time: str = "month",
+                            actor_id: str = Depends(require_login_read)) -> dict:
+    """DASHBOARD 汇总：业绩 / 商机漏斗 / 客户结构 / 拜访执行 / 排行。
+
+    口径与缺失项定义见 DATA-ARCHITECTURE.md §6：算不出的返回 null 并列进 nulls，
+    不用 0 冒充（0 会让达成率、回款率变成假数字）。
+    """
+    from app.domain.dashboard import summary as _summary
+    actor = await current_actor(request)
+    return _summary(engine, business_unit=business_unit, country=country, team=team,
+                    sales=sales, period=time, actor_name=actor.name,
+                    actor_is_manager=actor.is_manager)
 
 
 @app.get("/api/accounts")
