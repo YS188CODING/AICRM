@@ -65,12 +65,15 @@ def main() -> None:
             print("已有客户数据，跳过（要重建加 --reset）")
             return
 
-        for i, (n, t, r) in enumerate([("孙凯", "华东组", "ADMIN"), ("周敏", "华东组", "SALES"),
-                                       ("林伟", "华南组", "SALES"),
-                                       # 演示账号自己也要有业绩：否则「我的排名」把演示用户显示成 —，
-                                       # 客户第一眼会以为系统没数据
-                                       ("演示用户", "华东组", "SALES")], 1):
-            s.add(User(id=i, name=n, team=t, role=r))
+        # wecom_userid 是「演示态 actor='demo'」落到具体人的唯一钩子：
+        # 没有它，销售在企微里打卡生成的计划 owner 为空，"我的拜访"就筛不到人。
+        for i, (n, w, t, r) in enumerate([("孙凯", "sun.kai", "华东组", "ADMIN"),
+                                          ("周敏", "zhou.min", "华东组", "SALES"),
+                                          ("林伟", "lin.wei", "华南组", "SALES"),
+                                          # 演示账号自己也要有业绩：否则「我的排名」把演示用户显示成 —，
+                                          # 客户第一眼会以为系统没数据
+                                          ("演示用户", "demo", "华东组", "SALES")], 1):
+            s.add(User(id=i, name=n, wecom_userid=w, team=t, role=r))
 
         accounts = [
             ("上海晶科标签", "CN", "华东组", "ACTIVE"),

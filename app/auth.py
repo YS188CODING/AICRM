@@ -96,8 +96,14 @@ def is_allowed(userid: str, wecom_user_info: dict | None = None) -> bool:
 # ---------------- FastAPI 依赖 ----------------
 
 async def require_login(request: _Req) -> str:
-    """写操作与全部真实数据接口使用：未登录直接 401"""
+    """读接口准入：未登录直接 401。
+
+    DEMO_MODE 下同样免登录——「演示版」的语义是打开就能看、能点，
+    否则销售点开企微要先跳一次授权，演示第一步就卡住。
+    """
     from fastapi import HTTPException
+    if AUTH.demo_mode:
+        return "demo"
     token = request.cookies.get("etia_session")
     userid = verify_session(token)
     if not userid:

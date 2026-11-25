@@ -14,9 +14,9 @@
 | `/data-admin` 页面（手机竖屏，四步：模板→上传→确认→批次） | 完成 | 本地截图确认 |
 | 演示数据种子（3 销售 / 10 客户 / 15 商机 / 6 站计划 / 3 记录 / 目标 / 回款） | 完成 | `python scripts/seed_demo_synth.py` |
 | 项目看板首页顶部的 DASHBOARD 入口 | 完成 | — |
-| 拜访页接 `visit_plan/visit_record`、打卡与记录写入接口 | **未做** | 明天演示只展示 DASHBOARD 的拜访汇总，拜访页仍是旧「推荐拜访」逻辑 |
+| 拜访页：周计划 / 打卡（坐标+门牌照）/ 写记录（共识·支持·下一步） | 完成 | `python tests/smoke_visits.py http://127.0.0.1:8013` 18 项 PASS；库里 `visit_plan.owner_id`、`checkin_at/lat`、`visit_record`、`visit_support` 均已落库核对 |
 
-结论：**明天能演示「看 + 传主数据」，「实地打卡写记录」还需一轮（约半天到一天）。**
+结论：**明天可演示「看 DASHBOARD + 实地打卡写记录 + 传主数据」三段完整链路。**
 
 ---
 
@@ -50,12 +50,24 @@ curl -s -o /dev/null -w "%{http_code}\n" localhost:8000/data-admin
 
 ## 三、企业微信后台要配的三处（你在管理后台点，需要管理员身份）
 
+入口：<https://work.weixin.qq.com> → 应用管理 → 自建 → 创建应用（名字建议 `ETIA CRM`）
+
 1. **应用主页**：`https://crm.etia.cn/dashboard`（销售点开应用直接落在看板，不用再找菜单）
 2. **可信域名 / 网页授权回调**：`crm.etia.cn`（OAuth 回调走 `/wecom/done`，已实现）
+   - 「企业微信授权登录」→ 设置授权回调域；「网页授权及JS-SDK」→ 可信域名
+   - 两处都要做**域名归属校验**：它会给你一个 `WW_verify_xxxx.txt`，放到 `app/web/static/` 下即可（Caddy 已托管静态目录）
 3. **自定义菜单**：`看板 /dashboard`、`客户 /accounts`、`拜访 /visits`、`主数据 /data-admin`（只给产品经理可见）
 
-`.env` 需要填：`WECOM_CORP_ID`、`WECOM_AGENT_ID`、`WECOM_SECRET`、`WECOM_BASE_URL=https://crm.etia.cn`。
-可见范围建议先只放 3 个销售 + 你自己，演示稳了再扩。
+三个值在哪拿：
+
+| .env 变量 | 后台位置 | 形如 |
+|---|---|---|
+| `WECOM_CORP_ID` | 我的企业 → 企业信息 → 底部「企业ID」 | `ww1234567890abcdef` |
+| `WECOM_AGENT_ID` | 应用详情页 → AgentId | `1000002` |
+| `WECOM_SECRET` | 应用详情页 → Secret（点「查看」，只显示一次） | 43 位串 |
+
+再补 `WECOM_BASE_URL=https://crm.etia.cn`。可见范围建议先只放 3 个销售 + 你自己。
+域名侧还要一条 DNS：`crm.etia.cn` A 记录 → `43.142.166.28`（Caddy 会自动签发证书）。
 
 ---
 
@@ -71,28 +83,44 @@ curl -s -o /dev/null -w "%{http_code}\n" localhost:8000/data-admin
   docker compose exec db mysql -u root -p etia_crm
   ```
 
-### 2）COS 桶 —— 需要你建 1 个，私有读
+### 2）COS 桶 —— 你已经建好，只差一把子账号密钥
 
-| 项 | 建议值 |
+| 项 | 实际值（已验证） |
 |---|---|
-| 桶名 | `etia-crm-1300000000`（`etia-crm-` + 你的 APPID，全局唯一） |
-| 地域 | `ap-guangzhou`（跟服务器同区，省流量费） |
-| 访问权限 | **私有读**（前端一律走签名 URL，禁止公开裸链） |
-| 目录 | **不用建目录**。对象存储没有真文件夹，全靠 key 前缀 |
+| 桶名 | `306090-1303055923`（私有读） |
+| 地域 | `ap-shanghai` |
+| 目录 | 你建的 `VISIT PHOTO` 带空格和大写，代码统一走小写前缀 `visit/`（对象存储没有真文件夹，两者互不影响） |
+| 现状 | 读通道已验证（GET 200、36.6KB），**写通道缺 SecretId / SecretKey** |
 
-用一套前缀替「文件夹」，一个桶就够，不搞多桶：
+你要去建的就一个：**CAM 子账号密钥**（别用主账号密钥，泄露就是整账号权限）
 
+1. 打开 <https://console.cloud.tencent.com/cam> → 用户 → 新建子用户
+   - 名称：`etia-crm-app`；访问方式勾「编程访问」（会生成 SecretId / SecretKey）
+2. 给这个子用户一条**自定义策略**（只允许这一个桶的读写，别给 `QcloudCOSFullAccess`）：
+
+```json
+{
+  "version": "1.0",
+  "statement": [
+    {
+      "effect": "allow",
+      "action": ["cos:GetObject", "cos:PutObject", "cos:DeleteObject", "cos:HeadObject"],
+      "resource": [
+        "qcs::cos:ap-shanghai:uid/1303055923:306090-1303055923/visit/*",
+        "qcs::cos:ap-shanghai:uid/1303055923:306090-1303055923/voice/*",
+        "qcs::cos:ap-shanghai:uid/1303055923:306090-1303055923/report/*",
+        "qcs::cos:ap-shanghai:uid/1303055923:306090-1303055923/import/*"
+      ]
+    }
+  ]
+}
 ```
-visit/2026/11/<客户编码>/<打卡时间>_<序号>.jpg      # 拜访门牌照
-voice/2026/11/<客户编码>/<录音时间>.m4a             # 拜访录音
-report/2026/11/<客户编码>/<报告名>.pdf              # 测试报告 / 质量报告
-import/2026/11/<批次号>/<原文件名>.xlsx             # 上传的原件留档
-```
 
-规则：库里只存 key（如 `visit/2026/11/C-26-0003/20261125_0930_1.jpg`），不存二进制；
-按「年月 + 客户编码」分，是为了单客户回溯时一次列全，也方便按客户整目录归档。
+3. 把 `SecretId` / `SecretKey` 发我，我填进服务器 `.env` 的 `COS_SECRET_ID` / `COS_SECRET_KEY`，跑一次真实上传验证。
 
-建好后把 `COS_BUCKET`、`COS_REGION`、`COS_SECRET_ID`、`COS_SECRET_KEY` 发我，我填进 `.env` 并把上传打通。
+> 顺带两件事，等你一句话：
+> - 你给的 `electronics-industry.jpg` 文件头是 RIFF/WEBP（后缀是 .jpg），浏览器能显示但部分老系统/打印预览会认不出，要不要我统一转真 JPEG；
+> - `VISIT PHOTO` 这个目录要不要改成全小写 `visit`（我建议改，省得以后 URL 里一堆 `%20`）。
 
 ### 3）主数据入口 —— 已经在 `/data-admin`
 
@@ -112,6 +140,7 @@ import/2026/11/<批次号>/<原文件名>.xlsx             # 上传的原件留�
 3. 排行：三列对照（本期 / MTD / YTD），点人看个人
 4. 客户结构 + 商机漏斗：说清「客户四档不是手工填的，是从商机阶段推出来的」
 5. 拜访执行：计划几站、打卡几站、记录几条，下一步从记录里自动汇总
+6. **现场演打卡**：进 `/visits` → 点「打卡」（会带坐标）→ 「拍门牌照」（真上传）→ 「写记录」三段（共识 / 需要什么支持 / 下一步）→ 保存后卡片立刻变「已记录」，DASHBOARD 的打卡率同步涨一格
 6. 建议三条：全部由数据算出来，缺数据就直说缺，不编
 7. 客户 / 商机 / 拜访页：阶段门禁（START→30→60→90→100 各自要什么材料）
 8. 最后打开 `/data-admin`：产品经理每月自己更新价格，不用找开发

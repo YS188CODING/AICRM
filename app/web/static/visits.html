@@ -3,32 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>拜访计划 · ETIA CRM</title>
+<title>拜访 · ETIA CRM</title>
 <link rel="stylesheet" href="/static/common.css">
 <style>
-.plan{border-left:3px solid var(--brand2);padding:9px 12px;margin-bottom:9px;
-  background:var(--brand-soft);border-radius:0 9px 9px 0;cursor:pointer}
-.plan:active{filter:brightness(.97)}
-.plan .nm{font-weight:750;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
-.plan .idx{display:inline-flex;width:17px;height:17px;border-radius:50%;
-  background:var(--brand2);color:#fff;font-size:10.5px;align-items:center;
-  justify-content:center;font-weight:800;flex:none}
-.plan .why{font-size:11.5px;color:#2e6a0e;margin-top:3px}
-.plan .goal{font-size:12px;margin-top:4px;color:var(--ink)}
-.badge{display:inline-block;font-size:9.5px;border-radius:4px;padding:1px 6px;
-  margin-left:6px;font-weight:600}
-.b-over{background:#fdeceb;color:var(--red)}
-.b-warn{background:#fef8e7;color:var(--warn)}
-.pool{border:1px solid var(--line);border-radius:10px;padding:10px 12px;
-  margin-bottom:8px;cursor:pointer;display:grid;grid-template-columns:1fr auto;
-  gap:2px 10px;align-items:baseline}
-.pool:active{background:var(--brand-soft)}
-.pool .nm{font-weight:700;font-size:13px;grid-column:1;min-width:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pool .m{font-size:11px;color:var(--ink3);grid-column:1;min-width:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pool .score{grid-column:2;grid-row:1/span 2;align-self:center;
-  font-family:var(--mono);font-size:11px;color:var(--accent);flex:none}
+.wrap{padding:9px 10px 76px}
+.hbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:11px;padding:9px 11px}
+.hbar b{font-size:12.5px}
+.hbar .rng{font-size:10px;color:var(--ink3);margin-left:auto}
+.wstat{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}
+.ws{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px}
+.ws .t{font-size:10px;color:var(--ink3)}
+.ws .d{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.ws .d i{font-size:10px;font-style:normal;color:var(--ink3);font-weight:600}
+.wbar{height:5px;border-radius:3px;background:#eef1f5;margin-top:5px;overflow:hidden}
+.wbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),#8CD456)}
+.day{margin-top:10px}
+.dh{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);margin:0 2px 5px}
+.dh b{font-size:12px;color:var(--ink)}
+.dh .today{background:var(--brand);color:#fff;border-radius:5px;padding:0 5px;font-size:9.5px}
+.dh .n{margin-left:auto;font-variant-numeric:tabular-nums}
+.p{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:7px;
+  display:grid;grid-template-columns:44px 1fr auto;gap:2px 8px;align-items:start}
+.p .tm{font-family:var(--mono);font-size:10.5px;color:var(--ink3);padding-top:2px}
+.p .ac{font-size:13px;font-weight:750;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.p .ac .st{font-size:9px;color:#fff;border-radius:4px;padding:0 4px;font-weight:700}
+.p .pj{grid-column:2/4;font-size:10.5px;color:var(--ink2);margin-top:2px;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p .gl{grid-column:2/4;font-size:10.5px;color:var(--ink3);margin-top:3px;line-height:1.45}
+.p .gl b{color:var(--ink);font-weight:700}
+.p .stt{grid-column:3;grid-row:1;font-size:9.5px;border-radius:5px;padding:1px 6px;font-weight:700;white-space:nowrap}
+.s-PLANNED{background:#eef1f5;color:var(--ink2)}
+.s-CHECKED{background:#e8eefb;color:var(--brand)}
+.s-DONE{background:#edf6e4;color:#2e6a0e}
+.s-CANCELLED{background:#fdeceb;color:var(--red)}
+.p .act{grid-column:2/4;display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.btn2{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;
+  font-size:11px;font-weight:700;color:var(--ink2);cursor:pointer}
+.btn2.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn2.ok{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.btn2:disabled{opacity:.45}
+.p .ph{grid-column:2/4;margin-top:6px}
+.p .ph img{width:100%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.p .rc{grid-column:2/4;margin-top:6px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:7px 8px}
+.p .rc .t{font-size:9.5px;color:var(--ink3)}
+.p .rc .x{font-size:10.5px;color:var(--ink);line-height:1.5;margin-top:1px}
+.p .rc .sp{font-size:9.5px;color:var(--accent);margin-top:3px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;
+  font-size:11.5px;color:var(--ink3)}
+
+/* 记录抽屉 */
+.mask{position:fixed;inset:0;background:rgba(12,20,34,.42);z-index:60;display:none}
+.mask.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:16px 16px 0 0;
+  padding:12px 13px 16px;transform:translateY(102%);transition:transform .22s ease;max-height:88vh;overflow-y:auto}
+.sheet.on{transform:translateY(0)}
+.sheet h3{margin:0 0 2px;font-size:13.5px}
+.sheet .who{font-size:10.5px;color:var(--ink3)}
+.fld{margin-top:9px}
+.fld label{font-size:10.5px;color:var(--ink3);display:block;margin-bottom:3px}
+.fld textarea,.fld input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;
+  font-size:12px;font-family:inherit;background:#fff;color:var(--ink)}
+.fld textarea{min-height:56px;resize:vertical}
+.kinds{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.kind{border:1px solid var(--line);border-radius:16px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--ink2)}
+.kind.on{background:var(--brand-blue-soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{width:100%;margin-top:12px;border:none;border-radius:10px;padding:12px;font-size:13.5px;
+  font-weight:750;color:#fff;background:var(--brand);cursor:pointer}
+.big.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(12,20,34,.92);
+  color:#fff;font-size:12px;padding:8px 14px;border-radius:18px;z-index:70;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -37,72 +83,229 @@
     <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
     <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
     <div class="bt">
-      <h1 data-i18n="visits_title">本周拜访计划</h1>
-      <div class="sub" data-i18n="visits_sub">规则排序出候选池 · AI 只生成目标与提问清单，由你确认</div>
+      <h1>本周拜访</h1>
+      <div class="sub" id="sub">计划 → 打卡 → 写记录，一步不漏</div>
     </div>
-    <div class="right"><div data-lang-sw></div></div>
   </div>
 </header>
 
-<div class="sec">
-  <h2><span data-i18n="visits_rec">推荐拜访</span><span class="more" id="recn"></span></h2>
-  <div id="rec"><div class="skeleton" style="height:120px"></div></div>
-  <div class="hint" data-i18n="visits_order">排序依据：阶段停留超期 &gt; 阶段越靠后 &gt; 金额越大 &gt; 越久未联系</div>
-</div>
-
-<div class="sec">
-  <h2><span data-i18n="visits_pool">候选池</span><span class="more" data-i18n="visits_pool_hint">点卡片进项目页</span></h2>
-  <div id="pool"><div class="skeleton" style="height:120px"></div></div>
+<div class="wrap">
+  <div class="hbar">
+    <b id="weekLabel">本周</b>
+    <span class="rng" id="range"></span>
+  </div>
+  <div class="wstat">
+    <div class="ws"><div class="t">计划</div><div class="d" id="s1">—</div></div>
+    <div class="ws"><div class="t">已打卡</div><div class="d" id="s2">—</div>
+      <div class="wbar"><i id="b2" style="width:0"></i></div></div>
+    <div class="ws"><div class="t">已记录</div><div class="d" id="s3">—</div>
+      <div class="wbar"><i id="b3" style="width:0"></i></div></div>
+  </div>
+  <div id="days"><div class="empty">加载中…</div></div>
 </div>
 
 <nav data-tabbar="visits"></nav>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <h3>拜访记录</h3>
+  <div class="who" id="sheetWho"></div>
+
+  <div class="fld">
+    <label>共识 · 客户今天认了什么</label>
+    <textarea id="f-con" placeholder="例：试样 3 万片良率 98%，客户认可，但要求单价再降 3%"></textarea>
+  </div>
+  <div class="fld">
+    <label>需要什么支持（可多选）</label>
+    <div class="kinds" id="kinds"></div>
+    <input id="f-need" placeholder="要谁、要什么、什么时候给，越具体越好" style="margin-top:6px">
+  </div>
+  <div class="fld">
+    <label>下一步 · 谁在什么时候做什么</label>
+    <textarea id="f-next" placeholder="例：下周带商务谈账期，周四前给客户年度价"></textarea>
+  </div>
+  <div class="fld row2">
+    <div><label>下一步时间</label><input type="date" id="f-date"></div>
+    <div><label>参与人</label><input id="f-people" placeholder="王工、采购李"></div>
+  </div>
+
+  <button class="big" id="save">保存并标记已记录</button>
+  <button class="big ghost" id="close">取消</button>
+</div>
+<div class="toast" id="toast"></div>
+
 <script src="/static/i18n.dict.js"></script>
 <script src="/static/i18n.js"></script>
 <script>
-const esc = ETIA.esc, T = ETIA.T;
+const $ = s => document.querySelector(s);
+const esc = ETIA.esc;
+const STAGE_COLOR = {'START':'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35'};
+let DATA = null, curPlan = null, curKinds = new Set();
 
-function money(v, c) {
-  if (v == null) return `<span class="tag t-warn">${T.t('missing')}</span>`;
-  return ETIA.money(v, c);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
+function pc(v){ return v==null ? '—' : Math.round(v*100)+'%'; }
+
+async function load(){
+  try{
+    const d = await fetch('/api/visits/week').then(r=>r.json());
+    DATA = d; render(d);
+  }catch(e){ $('#days').innerHTML = `<div class="empty">读取失败：${esc(e.message)}</div>`; }
 }
 
-/* 建议目标：
-   - 中文界面直接用销售自己写的 next_action（原话最准）
-   - 非中文界面不用它——那是中文自由文本，泰国同事看不懂，
-     改按阶段给本地化的兜底目标，宁可笼统也不要给人看不懂的句子 */
-function goal(p) {
-  if (T.lang === 'zh' && p.next_action) return esc(p.next_action);
-  if (p.sla.level === 'overdue') return T.t('visits_goal_overdue');
-  return T.t({ '30': 'visits_goal_30', '60': 'visits_goal_60', '90': 'visits_goal_90' }[p.stage] || 'visits_goal_30');
+function render(d){
+  const s = d.stats;
+  $('#range').textContent = d.week_start + ' ~ ' + d.week_end;
+  $('#weekLabel').textContent = '本周计划';
+  $('#s1').innerHTML = s.plans + '<i> 站</i>';
+  $('#s2').innerHTML = s.checked + '<i> /' + s.due + '</i>';
+  $('#s3').innerHTML = pc(s.record_rate);
+  $('#b2').style.width = (s.checkin_rate==null?0:Math.min(100,s.checkin_rate*100))+'%';
+  $('#b3').style.width = (s.record_rate==null?0:Math.min(100,s.record_rate*100))+'%';
+
+  const days = d.days.filter(x => x.plans.length || x.is_today);
+  $('#days').innerHTML = days.map(day => `
+    <div class="day">
+      <div class="dh"><b>${day.date.slice(5)}</b> 周${day.weekday}
+        ${day.is_today?'<span class="today">今天</span>':''}
+        <span class="n">${day.plans.length} 站</span></div>
+      ${day.plans.map(card).join('') || '<div class="empty" style="padding:10px;font-size:11px">今天没有安排</div>'}
+    </div>`).join('') || '<div class="empty">本周还没有拜访计划</div>';
 }
 
-function slaBadge(p) {
-  const cls = p.sla.level === 'overdue' ? 'b-over' : 'b-warn';
-  return `<span class="badge ${cls}">${p.sla.days}${T.t('days')}</span>`;
+function card(p){
+  const rec = p.record;
+  // DONE 但没写记录：这是销售最容易漏的一步，徽章直接说「待写记录」而不是「已记录」
+  const lbl = (p.status === 'DONE' && !rec) ? '待写记录' : p.status_label;
+  const cls = (p.status === 'DONE' && !rec) ? 's-CHECKED' : ('s-' + p.status);
+  return `<div class="p" data-id="${p.id}">
+    <div class="tm">${esc(p.slot || '待定')}</div>
+    <div class="ac">${esc(p.account || '—')}
+      <span class="st" style="background:${STAGE_COLOR[p.stage] || '#64748B'}">${esc(ETIA.stageLabel(p.stage) || p.stage || '')}</span>
+    </div>
+    <div class="stt ${cls}">${esc(lbl)}</div>
+    <div class="pj">${esc(p.project || '')}${p.value?(' · ' + ETIA.money(p.value, p.currency)):''}</div>
+    <div class="gl"><b>目标</b> ${esc(p.goal || '未填写')}</div>
+    ${p.photo_url?`<div class="ph"><img src="${esc(p.photo_url)}" alt="门牌照"></div>`:''}
+    ${rec?`<div class="rc">
+        <div class="t">共识</div><div class="x">${esc(rec.consensus || '—')}</div>
+        <div class="t" style="margin-top:4px">下一步</div><div class="x">${esc(rec.next_step || '—')}${rec.next_at?' · '+rec.next_at:''}</div>
+        ${rec.supports.length?`<div class="sp">支持：${rec.supports.map(x=>esc(x.kind)).join(' / ')}</div>`:''}
+      </div>`:''}
+    <div class="act">
+      ${p.status==='PLANNED'?`<button class="btn2 pri" data-act="checkin">打卡</button>`:''}
+      ${p.status==='CHECKED'||p.status==='DONE'?`<button class="btn2" data-act="photo">${p.photo_url?'换照片':'拍门牌照'}</button>`:''}
+      <button class="btn2 ${rec?'':'ok'}" data-act="record">${rec?'改记录':'写记录'}</button>
+      <button class="btn2" data-act="open">详情</button>
+      ${p.status!=='CANCELLED'&&p.status!=='DONE'?`<button class="btn2" data-act="cancel">取消</button>`:''}
+    </div>
+  </div>`;
 }
 
-async function load() {
-  const d = await fetch('/api/visits/plan?week_size=5').then(r => r.json()).catch(() => ({ recommended: [], candidates: [] }));
-  const rec = d.recommended || [], pool = d.candidates || [];
-  $('#recn').textContent = rec.length + ' ' + T.t('items');
-  $('#rec').innerHTML = rec.map((p, i) => `
-    <div class="plan" onclick="location='/project.html?id=${p.project_id}'">
-      <div class="nm"><span class="idx">${i + 1}</span>${esc(p.account)}${slaBadge(p)}</div>
-      <div class="why">${[p.region, ETIA.stageLabel(p.stage), ETIA.buLabel(p.business_unit)].filter(Boolean).map(esc).join(' · ')}
-        · ${money(p.value_amount, p.currency)}</div>
-      <div class="goal"><b>${T.t('visits_goal')}: </b>${goal(p)}</div>
-    </div>`).join('') || `<div class="empty">${T.t('nodata')}</div>`;
+function findPlan(id){ return DATA.days.flatMap(d=>d.plans).find(p=>p.id===id); }
 
-  $('#pool').innerHTML = pool.slice(5, 25).map(p => `
-    <div class="pool" onclick="location='/project.html?id=${p.project_id}'">
-      <div class="nm">${esc(p.account)}</div>
-      <span class="score">${money(p.value_amount, p.currency)}</span>
-      <div class="m">${[p.region, ETIA.stageLabel(p.stage)].filter(Boolean).map(esc).join(' · ')}
-        · ${esc(p.application_point || T.t('visits_app_missing'))}</div>
-    </div>`).join('') || `<div class="empty">${T.t('nodata')}</div>`;
+/* 打卡：能拿到定位就用，拿不到不拦人（展会/地下车库经常没信号） */
+async function doCheckin(id){
+  const plan = findPlan(id);
+  let pos = {};
+  try{
+    const p = await new Promise((res, rej) => navigator.geolocation
+      ? navigator.geolocation.getCurrentPosition(res, rej, {timeout: 4000, maximumAge: 60000})
+      : rej(new Error('no geo')));
+    pos = {lat: p.coords.latitude, lng: p.coords.longitude};
+  }catch(e){ pos = {}; }
+  const r = await fetch(`/api/visits/plans/${id}/checkin`, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(pos)
+  });
+  if(!r.ok){ const d = await r.json().catch(()=>({})); throw new Error(d.detail || ('HTTP '+r.status)); }
+  toast(pos.lat ? '已打卡（带定位）' : '已打卡');
+  await load();
 }
-function $(s) { return document.querySelector(s); }
-window.addEventListener('etia:lang', load);
+
+/* 拍门牌照：先传 COS/本地，拿到 key 再回写计划，库里只存 key */
+function pickPhoto(id, code){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if(!f) return;
+    toast('照片上传中…');
+    const fd = new FormData(); fd.append('file', f);
+    const up = await fetch(`/api/files/upload?kind=visit_photo&account_code=${encodeURIComponent(code)}`,
+      {method:'POST', body: fd});
+    const d = await up.json();
+    if(!up.ok) { toast('上传失败：' + (d.detail || up.status)); return; }
+    await fetch(`/api/visits/plans/${id}/checkin`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({photo_key: d.key})
+    });
+    toast('门牌照已保存');
+    await load();
+  };
+  inp.click();
+}
+
+function openSheet(id){
+  const p = findPlan(id); curPlan = p;
+  curKinds = new Set((p.record?.supports || []).map(x=>x.kind));
+  $('#sheetWho').textContent = `${p.account || ''} · ${p.project || ''} · ${p.date} ${p.slot || ''}`;
+  $('#f-con').value = p.record?.consensus || '';
+  $('#f-need').value = p.record?.needs || '';
+  $('#f-next').value = p.record?.next_step || '';
+  $('#f-date').value = p.record?.next_at || '';
+  $('#f-people').value = '';
+  $('#kinds').innerHTML = DATA.support_kinds.map(k =>
+    `<span class="kind${curKinds.has(k)?' on':''}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
+  $('#mask').classList.add('on'); $('#sheet').classList.add('on');
+}
+function closeSheet(){ $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); curPlan=null; }
+
+$('#kinds').addEventListener('click', e => {
+  const el = e.target.closest('[data-k]'); if(!el) return;
+  const k = el.dataset.k;
+  if(curKinds.has(k)){ curKinds.delete(k); el.classList.remove('on'); }
+  else { curKinds.add(k); el.classList.add('on'); }
+});
+
+$('#save').addEventListener('click', async () => {
+  if(!curPlan) return;
+  const body = {
+    consensus: $('#f-con').value.trim(), needs: $('#f-need').value.trim(),
+    next_step: $('#f-next').value.trim(), next_at: $('#f-date').value || null,
+    attendees: $('#f-people').value.trim(),
+    supports: [...curKinds].map(k => ({kind:k, requirement:$('#f-need').value.trim()})),
+    submit: true
+  };
+  if(!body.consensus){ toast('共识先写一句，不然后面没法追溯'); return; }
+  const r = await fetch(`/api/visits/plans/${curPlan.id}/record`, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json();
+  if(!r.ok){ toast('保存失败：' + (d.detail || r.status)); return; }
+  closeSheet(); toast('记录已保存'); await load();
+});
+
+$('#close').addEventListener('click', closeSheet);
+$('#mask').addEventListener('click', closeSheet);
+
+$('#days').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]');
+  const box = e.target.closest('.p');
+  if(!box) return;
+  const id = Number(box.dataset.id);
+  const plan = findPlan(id);
+  const act = btn && btn.dataset.act;
+  try{
+    if(act === 'checkin') return await doCheckin(id);
+    if(act === 'photo') return pickPhoto(id, plan.account_code);
+    if(act === 'record') return openSheet(id);
+    if(act === 'open') return location = '/project.html?id=' + plan.project_id;
+    if(act === 'cancel'){
+      if(!confirm('确认取消这站拜访？')) return;
+      await fetch(`/api/visits/plans/${id}`, {method:'PATCH',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'cancel'})});
+      toast('已取消'); return await load();
+    }
+  }catch(e){ toast('操作失败：' + e.message); }
+});
+
 load();
 </script>
 </body>
