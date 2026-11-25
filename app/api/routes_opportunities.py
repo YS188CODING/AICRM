@@ -127,6 +127,8 @@ def opp_json(s: Session, p: Project, acct: Account | None = None,
         "owner_name": owner.name if owner else None,
         "next_action": p.next_action,
         "detail": p.application_point,
+        "contact_person": p.contact_person,
+        "estimate": float(_dec(p.value_amount)) if not items else None,
         "keywords": extract_keywords(p.application_point),
         "facts": extract_facts(p.application_point),
         "close_reason": p.close_reason,
@@ -324,6 +326,11 @@ class OppPatch(BaseModel):
     detail: str | None = Field(default=None, max_length=4000)
     name: str | None = Field(default=None, max_length=80)
     next_action: str | None = None
+    contact_person: str | None = None
+    value_amount: float | None = None    # 预估金额；已有明细行时忽略（金额以行算）
+    account_id: int | None = None        # 换客户
+    business_unit: str | None = None     # LABEL / UV
+    country: str | None = None
     annual_volume: str | None = None
     decision_process: str | None = None
     payment_terms: str | None = None
@@ -358,11 +365,26 @@ def patch_opportunity(oid: int, body: OppPatch):
         # 先落文本与结构化字段，再判门禁（否则销售写了年用量还被挡在外面）
         for f in ("detail", "name", "next_action", "annual_volume", "decision_process",
                   "payment_terms", "logistics", "invoice_type", "prepayment", "lead_time",
-                  "test_report_ref", "is_repurchase", "consumables_order"):
+                  "test_report_ref", "is_repurchase", "consumables_order", "contact_person"):
             v = getattr(body, f)
             if v is not None:
                 col = "application_point" if f == "detail" else f
                 setattr(p, col, (v.strip() or None) if isinstance(v, str) else v)
+        if body.account_id is not None:
+            if not s.get(Account, body.account_id):
+                raise HTTPException(404, "客户不存在")
+            p.account_id = body.account_id
+        if body.business_unit is not None:
+            if body.business_unit.upper() not in ("LABEL", "UV", "UV_SYSTEM"):
+                raise HTTPException(400, f"未知业务线：{body.business_unit}")
+            p.business_unit = _bu_db(body.business_unit)
+        if body.country is not None:
+            p.country = _market_db(body.country) or None
+        if body.value_amount is not None:
+            if _items_of(s, p.id):
+                raise HTTPException(400, "已有明细行，金额由明细算，不能手填")
+            p.value_amount = _dec(body.value_amount)
+            p.value_basis = "销售预估"
 
         if stage:
             need = GATES.get(stage, ([], ""))
@@ -403,6 +425,7 @@ class OppIn(BaseModel):
     country: str | None = None           # CN/TH/VN/OVERSEAS，空则继承客户
     owner_id: int | None = None
     next_action: str | None = None
+    contact_person: str | None = None    # 客户方对接人，填空即可
     items: list[ItemIn] = Field(default_factory=list)
 
 
@@ -460,6 +483,7 @@ def create_opportunity(body: OppIn):
             stage=stage,
             stage_entered_at=date.today(),
             application_point=detail or None,     # 销售原话原样存，后续再结构化
+            contact_person=(body.contact_person or "").strip() or None,
             next_action=body.next_action or None,
             currency=lines[0].currency if lines else (acct.currency or "CNY"),
             value_amount=total if lines else None,

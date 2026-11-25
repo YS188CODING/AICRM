@@ -90,6 +90,22 @@
 .fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-size:12px;
   font-family:inherit;background:#fff;color:var(--ink)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* 一行三个下拉（客户 / 业务 / 状态） */
+.row3{display:grid;grid-template-columns:1.25fr .85fr .85fr;gap:7px}
+/* 详情框：两个小按钮放在框里 */
+.dbox{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 8px 8px}
+.dbar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:5px}
+.chipbtn{display:inline-block;flex:0 0 auto;border:1px solid #cfd9ea;background:#f4f7fc;color:#1D6FD0;border-radius:14px;
+  padding:3px 9px;font-size:10.5px;font-weight:750;line-height:1.4}
+.chipbtn.rec{background:var(--red);border-color:var(--red);color:#fff}
+.dbox textarea{width:100%;border:none!important;padding:0!important;font-size:12.5px;line-height:1.55;
+  min-height:86px;background:transparent;resize:vertical}
+.dbox textarea:focus{outline:none}
+.act3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
+.act3 button{border-radius:10px;padding:11px 4px;font-size:12.5px;font-weight:750;
+  border:1px solid var(--brand);background:#fff;color:var(--brand)}
+#n-edit{color:#5d6b7d;border-color:var(--line)}
+#n-save{background:var(--brand);color:#fff}
 .big{width:100%;margin-top:12px;border:none;border-radius:10px;padding:12px;font-size:13.5px;font-weight:750;
   color:#fff;background:var(--brand)}
 .big.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);margin-top:6px}
@@ -164,28 +180,42 @@
 
 <div class="sheet" id="sheet">
   <h3>新建商机</h3>
-  <div class="who">先写详情：客户要什么、卡在哪，一句话就够。名称、金额都能后补，写下来的先存住。</div>
-  <div class="fld"><label>客户</label><select id="n-acct"></select></div>
+  <div class="who">客户 / 业务 / 状态 一行选；联系人、预估金额 填空；详情可手写或说一句。</div>
+  <div class="fld">
+    <div class="row3">
+      <div><label>客户</label><select id="n-acct"></select></div>
+      <div><label>业务</label><select id="n-bu">
+        <option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></div>
+      <div><label>商机状态</label><select id="n-stage">
+        <option>START</option><option>30</option><option>60</option><option>90</option><option>100</option></select></div>
+    </div>
+  </div>
+  <div class="fld">
+    <div class="row2" style="margin-top:2px">
+      <div><label>联系人</label><input id="n-contact" placeholder="客户方对接人"></div>
+      <div><label>预估金额（元）</label><input id="n-value" placeholder="可省，事后再补" inputmode="decimal"></div>
+    </div>
+  </div>
   <div class="fld">
     <label>商机详情（必填）</label>
-    <textarea id="n-detail" rows="4" placeholder="例：医药瓶标 UV 固化，年用量 200 万片，客户要单价降到 0.18 元，本周寄样测能量"></textarea>
+    <div class="dbox">
+      <div class="dbar">
+        <button class="chipbtn" id="n-type">⌨ 手动输入</button>
+        <button class="chipbtn" id="n-voice">🎙 语音转文字</button>
+      </div>
+      <textarea id="n-detail" rows="4" placeholder="例：医药瓶标 UV 固化，年用量 200 万片，客户要单价降到 0.18 元，本周寄样测能量"></textarea>
+    </div>
     <div class="row2" style="margin-top:6px">
-      <button class="big ghost" id="n-voice" style="margin:0">🎙 语音输入</button>
       <input id="n-name" placeholder="商机名（可省，默认取首句）">
+      <select id="n-owner"></select>
     </div>
     <div class="hint2" id="n-kw">关键词：写完自动抽</div>
   </div>
-  <div class="fld"><label>可选：归属与金额</label>
-    <div class="row2">
-      <select id="n-bu"><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select>
-      <select id="n-stage"><option>START</option><option>30</option></select>
-    </div>
-    <div class="row2" style="margin-top:6px">
-      <select id="n-owner"></select>
-      <input id="n-value" placeholder="预估金额（元，可省）" inputmode="decimal">
-    </div>
+  <div class="act3" style="margin-top:12px">
+    <button id="n-draft">SAVE 暂存</button>
+    <button id="n-edit">EDIT 编辑</button>
+    <button id="n-save">提交</button>
   </div>
-  <button class="big" id="n-save">创建商机</button>
   <button class="big ghost" id="n-close">取消</button>
 </div>
 <div class="toast" id="toast"></div>
@@ -373,13 +403,13 @@ function watchKW(){
 }
 $('#n-detail').oninput = watchKW;
 
-/* 语音输入：浏览器识别不了就提示改用键盘，不假装成功 */
+/* 语音转文字：识别不了就提示改用键盘，不假装成功 */
 $('#n-voice').onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ toast('这个浏览器不支持语音，请手写'); return; }
   const rec = new SR();
-  rec.lang = 'zh-CN'; rec.interimResults = true; rec.continuous = false;
-  const btn = $('#n-voice'); btn.textContent = '🎙 听着…';
+  rec.lang = 'zh-CN'; rec.interimResults = true; rec.continuous = true;
+  const btn = $('#n-voice'); btn.classList.add('rec'); btn.textContent = '■ 停止（听着…）';
   let base = $('#n-detail').value;
   rec.onresult = e => {
     let t = '';
@@ -387,8 +417,32 @@ $('#n-voice').onclick = () => {
     $('#n-detail').value = base + (base?'\n':'') + t;
   };
   rec.onerror = () => toast('没听清，再说一次或改用键盘');
-  rec.onend = () => { btn.textContent = '🎙 语音输入'; watchKW(); };
-  try{ rec.start(); }catch{ btn.textContent = '🎙 语音输入'; }
+  rec.onend = () => { btn.classList.remove('rec'); btn.textContent = '🎙 语音转文字'; watchKW(); };
+  try{ rec.start(); }catch{ btn.classList.remove('rec'); btn.textContent = '🎙 语音转文字'; }
+};
+
+/* 手动输入：光标落到详情框 */
+$('#n-type').onclick = () => $('#n-detail').focus();
+
+/* EDIT：只读预览与可编辑之间切换，防止演示时误改 */
+let nLocked = false;
+const N_FIELDS = ['#n-acct','#n-bu','#n-stage','#n-contact','#n-value','#n-detail','#n-name','#n-owner'];
+$('#n-edit').onclick = () => {
+  nLocked = !nLocked;
+  N_FIELDS.forEach(s => { const el=$(s); if(el) el.disabled = nLocked; });
+  $('#n-edit').textContent = nLocked ? 'EDIT 编辑' : 'EDIT 预览';
+  toast(nLocked ? '已锁成预览，再点 EDIT 可改' : '可以改了');
+};
+
+/* SAVE：暂存草稿到本机（不建单），演示时先存住再慢慢填 */
+$('#n-draft').onclick = () => {
+  const draft = {
+    account: $('#n-acct').value, bu: $('#n-bu').value, stage: $('#n-stage').value,
+    contact: $('#n-contact').value, value: $('#n-value').value,
+    detail: $('#n-detail').value, name: $('#n-name').value, owner: $('#n-owner').value,
+  };
+  localStorage.setItem('etia_opp_draft', JSON.stringify(draft));
+  toast('草稿已存本机（不会建单）');
 };
 
 $('#btnNew').onclick = openNew;
@@ -403,6 +457,7 @@ $('#n-save').onclick = async () => {
     detail,
     name: $('#n-name').value.trim() || null,
     business_unit: $('#n-bu').value, stage: $('#n-stage').value,
+    contact_person: $('#n-contact').value.trim() || null,
     owner_id: $('#n-owner').value ? Number($('#n-owner').value) : null,
     country: $('#n-acct').selectedOptions[0]?.dataset.country || null,
     items: value > 0 ? [{model:'预估', qty:1, unit_price:value}] : []
@@ -410,10 +465,12 @@ $('#n-save').onclick = async () => {
   const r = await fetch('/api/opportunities', {method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify(body)});
   const d = await r.json().catch(()=>({}));
-  if(!r.ok){ toast('创建失败：'+(d.detail||r.status)); return; }
+  if(!r.ok){ toast('提交失败：'+(d.detail||r.status)); return; }
   $('#mask').classList.remove('on'); $('#sheet').classList.remove('on');
-  toast(`已创建 ${d.code||''}${(d.keywords||[]).length?` · ${d.keywords.join('/')}`:''}`);
-  $('#n-detail').value=''; $('#n-name').value=''; $('#n-value').value=''; $('#n-kw').textContent='关键词：写完自动抽';
+  toast(`已提交 ${d.code||''}${(d.keywords||[]).length?` · ${d.keywords.join('/')}`:''}`);
+  localStorage.removeItem('etia_opp_draft');
+  ['#n-detail','#n-name','#n-value','#n-contact'].forEach(s=>{ $(s).value=''; });
+  $('#n-kw').textContent='关键词：写完自动抽';
   await load();
 };
 

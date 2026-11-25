@@ -53,6 +53,7 @@ class Project(SQLModel, table=True):
     stage: str = Field(default="START", index=True)
     stage_entered_at: date = Field(default_factory=date.today)
     application_point: str | None = None   # 工况描述，原样保留销售口述
+    contact_person: str | None = Field(default=None, description="本商机对接的联系人（客户方），销售填")
     competitor: str | None = None
     products: str | None = None            # 逗号分隔，后续可拆关联表
     recommend_reason: str | None = None

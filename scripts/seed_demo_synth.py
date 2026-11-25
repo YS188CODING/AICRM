@@ -26,6 +26,7 @@ from sqlalchemy import create_engine                       # noqa: E402
 from sqlmodel import Session, SQLModel, select             # noqa: E402
 
 from app.core.config import settings                       # noqa: E402
+from app.core.db import ensure_schema                      # noqa: E402
 from app.domain.models import (Account, Contact, Payment, Project, SalesTarget,  # noqa: E402
                                StageTransitionLog, User, VisitPlan, VisitRecord,
                                VisitSupport)
@@ -57,6 +58,7 @@ def main() -> None:
     week_start = today - timedelta(days=today.weekday())
     e = make_engine()
     SQLModel.metadata.create_all(e)
+    ensure_schema(e)          # 老库自动补新列（contact_person 等），MySQL 需手工 ALTER
 
     with Session(e) as s:
         if args.reset:
