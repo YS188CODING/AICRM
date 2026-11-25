@@ -12,20 +12,22 @@
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import re
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 from sqlmodel import Session, create_engine, select
 
+from app.auth import require_login_write
 from app.core.config import settings
 from app.domain.keywords import extract_facts, extract_keywords, summarize
 from app.domain.leaderboard import to_cny
-from app.domain.models import (Account, CodeSeq, Product, Project, ProjectItem,
-                               StageTransitionLog, User)
+from app.domain.models import (Account, CodeSeq, Product, Project, ProjectFile,
+                               ProjectItem, StageTransitionLog, User, VisitRecord)
+from app.services import storage
 
 def _engine():
     url = settings.DATABASE_URL
@@ -522,3 +524,146 @@ def list_products(bu: str | None = None, q: str | None = None):
         })
     out.sort(key=lambda r: (r["business_unit"], r["brand"] or "", r["model"]))
     return {"count": len(out), "items": out}
+
+
+# ---------------------------------------------------------------- 跟进时间线（L02-5）
+STAGE_CN = {"START": "需求", "30": "测试送样", "60": "谈判", "90": "订单", "100": "复购", "CLOSE": "已关闭"}
+
+
+def _uname(s: Session, uid: int | None) -> str:
+    if not uid:
+        return ""
+    u = s.get(User, uid)
+    return u.name if u else ""
+
+
+@router.get("/opportunities/{oid}/timeline")
+def timeline(oid: int, limit: int = Query(30, ge=1, le=100)) -> dict:
+    """把阶段流转、拜访记录、文件上传合成一条时间线，按时间倒序。
+
+    - 阶段流转：stage_transition（谁把商机从 X 推到 Y、什么时候、备注）
+    - 拜访记录：同客户同商机的 visit_record（共识 / 下一步），已提交的才算
+    - 文件：project_file（报告、照片、录音），显示文件名与大小
+    """
+    with Session(engine) as s:
+        p = s.get(Project, oid)
+        if not p:
+            raise HTTPException(404, "商机不存在")
+        items: list[dict] = []
+
+        for r in s.exec(select(StageTransitionLog).where(StageTransitionLog.project_id == oid)).all():
+            items.append({
+                "type": "stage", "at": r.occurred_at.isoformat() if r.occurred_at else "",
+                "from": r.from_stage, "to": r.to_stage,
+                "stage_cn": STAGE_CN.get(r.to_stage, r.to_stage),
+                "title": f"{STAGE_CN.get(r.from_stage, r.from_stage)} → {STAGE_CN.get(r.to_stage, r.to_stage)}",
+                "text": r.note or "", "who": _uname(s, r.actor_id),
+            })
+
+        for r in s.exec(select(VisitRecord).where(VisitRecord.project_id == oid)).all():
+            if r.status != "SUBMITTED":
+                continue
+            items.append({
+                "type": "visit", "at": r.created_at.isoformat() if r.created_at else "",
+                "title": "拜访记录",
+                "text": (r.consensus or "").strip(),
+                "next": (r.next_step or "").strip(),
+                "who": _uname(s, r.author_id),
+            })
+
+        for r in s.exec(select(ProjectFile).where(ProjectFile.project_id == oid)).all():
+            n = r.bytes or 0
+            sz = f"{n} B" if n < 1024 else (f"{n // 1024} KB" if n < 1024 * 1024 else f"{n / 1048576:.1f} MB")
+            items.append({
+                "type": "file", "at": r.created_at.isoformat() if r.created_at else "",
+                "title": r.name or "文件", "text": f"{sz} · {r.kind}",
+                "key": r.key, "mode": "file",
+                "url": storage.presign(r.key) or f"/api/files/{r.key}",
+                "who": _uname(s, r.uploaded_by),
+            })
+
+        items.sort(key=lambda x: x["at"], reverse=True)
+        return {"count": len(items), "items": items[:limit]}
+
+
+# ---------------------------------------------------------------- 文件与证据（L02-6）
+FILE_KINDS = {"report", "photo", "voice", "other"}
+MAX_BYTES = 20 * 1024 * 1024
+
+
+@router.get("/opportunities/{oid}/files")
+def list_files(oid: int) -> dict:
+    with Session(engine) as s:
+        if not s.get(Project, oid):
+            raise HTTPException(404, "商机不存在")
+        rows = list(s.exec(select(ProjectFile).where(ProjectFile.project_id == oid)).all())
+    out = [{
+        "id": r.id, "name": r.name, "kind": r.kind, "bytes": r.bytes,
+        "content_type": r.content_type,
+        "url": storage.presign(r.key) or f"/api/files/{r.key}",
+        "created_at": r.created_at.isoformat() if r.created_at else "",
+    } for r in rows]
+    return {"count": len(out), "items": out}
+
+
+@router.post("/opportunities/{oid}/files")
+async def upload_file(oid: int,
+                      kind: str = Query("report", description="report / photo / voice / other"),
+                      file: UploadFile = File(...),
+                      actor=Depends(require_login_write)) -> dict:
+    """上传报告/照片/录音，落库只存 key；本地后端走 /api/files/…，COS 走签名 URL。"""
+    if kind not in FILE_KINDS:
+        raise HTTPException(400, f"kind 只支持 {sorted(FILE_KINDS)}")
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "空文件")
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, f"文件超过 {MAX_BYTES // 1024 // 1024}MB")
+
+    with Session(engine) as s:
+        p = s.get(Project, oid)
+        if not p:
+            raise HTTPException(404, "商机不存在")
+        acct = s.get(Account, p.account_id)
+        code = (acct.name_norm if acct else "") or f"A{oid}"
+        ctype = file.content_type or "application/octet-stream"
+        name = file.filename or "上传文件"
+        now = datetime.now(timezone.utc)
+        if kind == "photo":
+            key = storage.visit_photo_key(code, now, 1, ctype)
+        elif kind == "voice":
+            key = storage.voice_key(code, now, ctype)
+        elif kind == "report":
+            stem = name.rsplit(".", 1)[0] if "." in name else name
+            key = storage.report_key(code, stem, now, ctype)
+        else:
+            key = storage.import_key(storage.new_token(), name, now)
+
+        u = s.exec(select(User).where(User.name == actor)).first() if isinstance(actor, str) else None
+        put = storage.put(key, data, ctype)
+        row = ProjectFile(project_id=oid, key=key, name=name, content_type=ctype,
+                          bytes=len(data), kind=kind,
+                          uploaded_by=u.id if u else None)
+        s.add(row)
+        s.commit()
+        s.refresh(row)
+    return {"id": row.id, "key": key, "name": row.name, "kind": kind, "bytes": row.bytes,
+            "backend": put.get("backend"),
+            "url": storage.presign(key) or f"/api/files/{key}"}
+
+
+@router.delete("/opportunities/{oid}/files/{fid}")
+def delete_file(oid: int, fid: int, actor=Depends(require_login_write)) -> dict:
+    """删文件：DB 记录先删，存储失败不算错（对象留着不占业务口径）。"""
+    with Session(engine) as s:
+        row = s.get(ProjectFile, fid)
+        if not row or row.project_id != oid:
+            raise HTTPException(404, "文件不存在")
+        key = row.key
+        s.delete(row)
+        s.commit()
+    try:
+        storage.delete(key)
+    except Exception:                                   # noqa: BLE001
+        pass
+    return {"ok": True, "key": key}

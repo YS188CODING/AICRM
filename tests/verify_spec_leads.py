@@ -37,6 +37,22 @@ def html(path: str) -> str:
         return r.read().decode("utf-8")
 
 
+def upload(path: str, filename: str, data: bytes):
+    """multipart 上传：只测能落库、能回读，不关心文件内容。"""
+    boundary = "----verifyboundary"
+    body = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; "
+        f"filename=\"{filename}\"\r\nContent-Type: text/plain\r\n\r\n"
+    ).encode("utf-8") + data + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    req = urllib.request.Request(BASE + path, data=body, method="POST",
+                                 headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:                                  # noqa: BLE001
+        return {"error": str(e)}
+
+
 def main() -> int:
     global BASE
     ap = argparse.ArgumentParser()
@@ -161,9 +177,26 @@ def main() -> int:
     chk("L02-3", "五段阶段条 + 只能推进到下一阶段（跳级被拒）",
         'id="steps"' in dp and "只能推进到下一阶段" in open("app/api/routes_opportunities.py", encoding="utf-8").read())
     chk("L02-4", "明细区（无明细写「金额待补」）", 'id="items"' in dp and "金额待补" in dp)
-    chk("L02-5", "跟进时间线（拜访记录/阶段流转合并）——未做",
-        False, "待做：L02-5")
-    chk("L02-6", "文件与证据上传——未做", False, "待做：L02-6")
+    # L02-5 跟进时间线：接口把阶段流转、拜访记录、文件合成一条；页面有卡片
+    tl = get(f"/api/opportunities/{one['id']}/timeline")
+    types = [x.get("type") for x in (tl.get("items") or [])]
+    chk("L02-5", "跟进时间线（拜访记录/阶段流转合并）",
+        tl.get("count", 0) > 0 and ("stage" in types or "visit" in types)
+        and 'id="tl"' in dp and "跟进时间线" in dp,
+        ",".join(sorted(set(types)))
+    )
+    # L02-6 文件与证据：能上传、能回读、页面有入口
+    up_ok = False
+    if a.write:
+        r = upload(f"/api/opportunities/{one['id']}/files?kind=report",
+                   "对账用测试报告.txt", b"test report 1 line")
+        up_ok = bool(r.get("id") or r.get("key"))
+    fl = get(f"/api/opportunities/{one['id']}/files")
+    chk("L02-6", "文件与证据上传（存 key、回读带地址）",
+        ('id="files"' in dp and 'id="upFile"' in dp and "文件与证据" in dp)
+        and (fl.get("count", 0) > 0 and bool((fl.get("items") or [{}])[0].get("url")) if a.write else True),
+        str(fl.get("count"))
+    )
 
     if a.write:
         # 门禁必须能拦住跳级：START 直接要 60，应 400 并回 missing

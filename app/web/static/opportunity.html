@@ -56,6 +56,27 @@
 .it .q{color:#7b8794;font-size:9.5px}
 .it .a{font-weight:750;font-variant-numeric:tabular-nums}
 .empty{font-size:11px;color:#7b8794;text-align:center;padding:12px 0}
+/* 时间线：竖线 + 圆点，阶段/拜访/文件三色 */
+.tl{font-size:11px}
+.tl .row{display:flex;gap:7px;padding:5px 0;border-bottom:1px dashed #eceff4}
+.tl .row:last-child{border-bottom:none}
+.tl .dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex:0 0 auto;background:#cfd9ea}
+.tl .row.stage .dot{background:#1D6FD0}
+.tl .row.visit .dot{background:#237A35}
+.tl .row.file .dot{background:#EA7C1F}
+.tl .t{flex:1;min-width:0}
+.tl b{font-weight:750}
+.tl .txt{color:#5d6b7d;line-height:1.5;word-break:break-word}
+.tl .at{display:inline-block;color:#94a3b2;font-size:9.5px;margin-left:8px;white-space:nowrap}
+/* 文件行 */
+.fl{display:flex;align-items:center;gap:6px;font-size:11px;padding:6px 0;border-bottom:1px dashed #eceff4}
+.fl:last-child{border-bottom:none}
+.fl .nm{flex:1;min-width:0;word-break:break-all}
+.fl .sz{color:#94a3b2;font-size:9.5px}
+.fl a{color:#1D6FD0;text-decoration:none;font-weight:700}
+.fl .del{color:#b42318;font-size:9.5px;background:none;border:none;padding:0 2px}
+.upbtn{margin-top:8px;width:100%;border:1px dashed #cfd9ea;background:#f8fafd;color:#1D6FD0;
+  border-radius:9px;padding:9px;font-size:11.5px;font-weight:750}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(12,20,34,.92);color:#fff;
   font-size:12px;padding:8px 14px;border-radius:18px;z-index:70;opacity:0;transition:opacity .2s;max-width:86vw;text-align:center}
 .toast.on{opacity:1}
@@ -112,6 +133,18 @@
     <div class="card">
       <div class="sec"><b>明细 / 金额</b><span class="r" id="itemHint"></span></div>
       <div id="items"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><b>跟进时间线</b><span class="r" id="tlHint"></span></div>
+      <div id="tl"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec"><b>文件与证据</b><span class="r">报告 / 照片 / 录音 ≤20MB</span></div>
+      <div id="files"></div>
+      <input type="file" id="upFile" style="display:none">
+      <button class="upbtn" id="btnUp">＋ 上传文件</button>
     </div>
   </div>
 
@@ -187,6 +220,7 @@ function render(){
     ? `<b>下一格 ${nextK}</b>：需要 <span style="color:#b4530a">${GATE_TXT[nextK]||'—'}</span>；点「提交」直接推，缺项会列出。`
     : '<b>已到 100</b>：交付后可开复购商机。';
   renderItems();
+  if(typeof loadTL === 'function'){ loadTL(); loadFiles(); }
 }
 
 function renderKW(kws, facts){
@@ -307,6 +341,63 @@ $('#fStage').onchange = async e => {
   }
   O = d; render(); toast('已推进到 '+go);
 };
+
+/* 跟进时间线：阶段流转 + 拜访记录 + 文件，倒序 */
+async function loadTL(){
+  const r = await fetch('/api/opportunities/'+id+'/timeline');
+  if(!r.ok){ $('#tlHint').textContent='—'; $('#tl').innerHTML='<div class="empty">时间线读取失败</div>'; return; }
+  const d = await r.json();
+  const its = d.items || [];
+  $('#tlHint').textContent = its.length ? `最近 ${its.length} 条` : '还没有记录';
+  $('#tl').innerHTML = its.length ? '<div class="tl">' + its.map(x=>{
+    const at = (x.at||'').slice(0,10);
+    const who = x.who ? ' · '+esc(x.who) : '';
+    const txt = (x.text||'').replace(/\n/g,' ');
+    const nxt = x.next ? ` ｜ 下一步：${esc(x.next)}` : '';
+    return `<div class="row ${x.type}"><span class="dot"></span><span class="t">
+      <b>${esc(x.title)}</b><span class="at">${at}${who}</span>
+      <div class="txt">${txt?esc(txt):'—'}${nxt}</div></span></div>`;
+  }).join('') + '</div>' : '<div class="empty">还没有记录，推进阶段或写拜访记录会自动出现在这里</div>';
+}
+
+/* 文件与证据：报告/照片/录音，只存 key，地址现签 */
+async function loadFiles(){
+  const r = await fetch('/api/opportunities/'+id+'/files');
+  if(!r.ok){ $('#files').innerHTML='<div class="empty">文件读取失败</div>'; return; }
+  const d = await r.json();
+  const its = d.items || [];
+  $('#files').innerHTML = its.length ? its.map(f=>{
+    const kb = (f.bytes||0)/1024;
+    const sz = (f.bytes||0) < 1024 ? ((f.bytes||0)+' B') : (kb>=1024 ? (kb/1024).toFixed(1)+' MB' : Math.round(kb)+' KB');
+    return `<div class="fl"><span class="nm">${esc(f.name||'文件')}</span>
+      <span class="sz">${sz}</span>
+      <a href="${f.url}" target="_blank" rel="noopener">打开</a>
+      <button class="del" data-fid="${f.id}">删</button></div>`;
+  }).join('') : '<div class="empty">还没有文件，报告、样品照片、录音放这里</div>';
+}
+
+$('#btnUp').onclick = () => $('#upFile').click();
+$('#upFile').onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(f.size > 20*1024*1024){ toast('文件超过 20MB'); e.target.value=''; return; }
+  const kind = /^(image|video)\//.test(f.type) ? 'photo' : (/audio\//.test(f.type) ? 'voice' : 'report');
+  const fd = new FormData(); fd.append('file', f);
+  toast('上传中…');
+  const r = await fetch(`/api/opportunities/${id}/files?kind=${kind}`, {method:'POST', body:fd});
+  const d = await r.json().catch(()=>({}));
+  e.target.value = '';
+  if(!r.ok){ toast('上传失败：'+(d.detail||r.status)); return; }
+  toast('已上传：'+d.name);
+  loadFiles(); loadTL();
+};
+$('#files').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if(!b) return;
+  if(!confirm('删掉这个文件？')) return;
+  const r = await fetch(`/api/opportunities/${id}/files/${b.dataset.fid}`, {method:'DELETE'});
+  if(!r.ok){ toast('删除失败'); return; }
+  toast('已删除'); loadFiles(); loadTL();
+});
 
 load();
 </script>

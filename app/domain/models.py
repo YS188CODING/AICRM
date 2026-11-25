@@ -119,6 +119,23 @@ class Quote(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utcnow)
 
 
+class ProjectFile(SQLModel, table=True):
+    """商机文件与证据：报告、样品照片、录音、报价单原件。
+
+    只存对象 key，不存 URL（本地 /api/files/… 或 COS 签名 URL 都会过期，用时再换）。
+    """
+    __tablename__ = "project_file"
+    id: int | None = Field(default=None, primary_key=True)
+    project_id: int = Field(foreign_key="project.id", index=True)
+    key: str = Field(index=True)
+    name: str = ""                          # 显示名，默认原文件名
+    content_type: str = ""
+    bytes: int = 0
+    kind: str = Field(default="report", index=True)   # report/photo/voice/other
+    uploaded_by: int | None = Field(default=None, foreign_key="user.id")
+    created_at: datetime = Field(default_factory=utcnow)
+
+
 class StageTransitionLog(SQLModel, table=True):
     __tablename__ = "stage_transition"
     id: int | None = Field(default=None, primary_key=True)

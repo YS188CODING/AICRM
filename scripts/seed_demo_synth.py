@@ -27,8 +27,8 @@ from sqlmodel import Session, SQLModel, select             # noqa: E402
 
 from app.core.config import settings                       # noqa: E402
 from app.core.db import ensure_schema                      # noqa: E402
-from app.domain.models import (Account, Contact, Payment, Project, SalesTarget,  # noqa: E402
-                               StageTransitionLog, User, VisitPlan, VisitRecord,
+from app.domain.models import (Account, Contact, Payment, Project, ProjectFile,  # noqa: E402
+                               SalesTarget, StageTransitionLog, User, VisitPlan, VisitRecord,
                                VisitSupport)
 
 
@@ -40,7 +40,7 @@ def make_engine():
 
 def clear(s: Session) -> None:
     for model in (VisitSupport, VisitRecord, VisitPlan, Payment, SalesTarget,
-                  Project, Contact, Account, User):
+                  ProjectFile, StageTransitionLog, Project, Contact, Account, User):
         try:
             for row in s.exec(select(model)).all():
                 s.delete(row)
@@ -138,9 +138,10 @@ def main() -> None:
                           value_amount=Decimal(str(amt)), currency=cur, close_reason=reason,
                           name=name, next_action=nxt, application_point=nxt,
                           value_basis="年用量×单价", value_confidence="MEDIUM"))
-            if st == "100":
-                s.add(StageTransitionLog(project_id=pid, from_stage="90", to_stage="100",
-                                         actor_id=owner,
+            prev = {"30": "START", "60": "30", "90": "60", "100": "90"}.get(st)
+            if prev:
+                s.add(StageTransitionLog(project_id=pid, from_stage=prev, to_stage=st,
+                                         actor_id=owner, note="演示：按门禁推进",
                                          occurred_at=datetime.combine(today - timedelta(days=days_ago),
                                                                       datetime.min.time()).replace(tzinfo=timezone.utc)))
 
