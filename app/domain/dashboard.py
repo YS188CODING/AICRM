@@ -305,7 +305,7 @@ def summary(engine, *, business_unit: str | None = None, country: str | None = N
             "total": acc_total, "buckets": buckets,
             "coverage": {"visited": len(visited_acc),
                          "ratio": round(len(visited_acc) / acc_total, 4) if acc_total else 0},
-            "lost": {"count": mix["LOST"],
+            "lost": {"count": len([p for p in projects if p.stage == "CLOSE"]),
                      "cny": _f(sum((to_cny(p.value_amount, p.currency)
                                     for p in projects if p.stage == "CLOSE"), Decimal("0"))),
                      "top_reasons": _lost_reasons(projects)},

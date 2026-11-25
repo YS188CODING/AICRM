@@ -43,3 +43,6 @@ _uv.log
 .vscode/
 *.swp
 *.log
+
+# 上传的原件（报告/照片/录音）不进仓库，只在服务器与本机保留
+data/uploads/

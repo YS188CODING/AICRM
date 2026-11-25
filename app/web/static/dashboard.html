@@ -298,8 +298,11 @@ function render(d) {
       <div class="mini"><i class="w" style="width:${recR == null ? 0 : Math.min(100, recR * 100)}%"></i></div>
     </div>`;
 
-  /* 排行三列 */
-  const fillRank = (rows, goalShow) => (rows || []).map(r => {
+  /* 排行三列：只列有成交或定了目标的人，最多 4 位（跟定稿一致，别把 0 成交的人拉长一屏） */
+  const topRows = rows => (rows || [])
+    .filter(r => (r.won || 0) > 0 || r.goal != null)
+    .slice(0, 4);
+  const fillRank = (rows, goalShow) => topRows(rows).map(r => {
     const p = r.rate;
     return `<div class="rr"><span class="no">${r.rank}</span>
         <span class="dot" style="background:${cOf(r.name)}"></span>
@@ -368,11 +371,15 @@ function render(d) {
     const s90 = d.funnel.find(f => f.stage === '90');
     adv.push(`GAP <b>${w(k.sale.gap)} 万</b>：90 阶段 ${s90 ? s90.count + ' 条 / ' + w(s90.cny) + ' 万' : '无'}，优先推这批，别只开新客户。`);
   }
-  if (ve.record_rate != null && ve.plans > ve.records) {
-    adv.push(`记录率 <b>${pc(ve.record_rate)}</b>：${ve.checked - ve.records} 站已打卡未写记录，补完再排下周。`);
+  if (ve.record_rate != null && ve.due > ve.records) {
+    adv.push(`记录率 <b>${pc(ve.record_rate)}</b>：${ve.due - ve.records} 站已打卡未写记录，补完再排下周。`);
+  } else if (ve.record_rate != null && ve.record_rate >= 1) {
+    adv.push('记录率 <b>100%</b>：本期打卡的都写了记录，保持这个节奏。');
   }
-  if (mix.total) {
+  if (mix.total && cov < 1) {
     adv.push(`客户覆盖 <b>${pc(cov)}</b>：${mix.total - mix.coverage.visited} 家本期没见，按活跃度排下周。`);
+  } else if (mix.total && cov >= 1) {
+    adv.push('客户覆盖 <b>100%</b>：活跃客户本期都见过，别只顾老客户，留时间开新。');
   }
   if (d.nulls.includes('target')) adv.push('销售目标未录入（sales_target 为空），达成率与 GAP 现在算不出来，先补目标再谈考核。');
   if (d.nulls.includes('payment')) adv.push('回款无 payment 记录，回款率与应收暂不显示，避免用假数字。');

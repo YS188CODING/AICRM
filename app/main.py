@@ -47,7 +47,8 @@ app.mount("/static", StaticFiles(directory="app/web/static"), name="static")
 # ---- 页面路由（企微 H5 自建应用的菜单指向这里）----
 @app.get("/")
 def page_index():
-    return FileResponse("app/web/static/index.html")
+    """首页＝DASHBOARD（定稿版）。旧的「项目看板」页面已退役，别再抢 '/'。"""
+    return FileResponse("app/web/static/dashboard.html")
 
 @app.get("/visits")
 def page_visits():
