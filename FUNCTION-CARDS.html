@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>FUNCTION CARD</title>
+<style>
+:root{--brand:#083090;--blue:#0B47A8;--line:#dde5ef;--bg:#f4f7fb;--ink:#17222D;--ink2:#3d4a5a;--ink3:#8a97a6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.6 "PingFang SC","Microsoft YaHei",sans-serif}
+.page{width:720px;margin:0 auto;padding:0 0 18px}
+.hd{color:#fff;padding:16px 20px 14px;border-radius:0 0 12px 12px}
+.hd .t{font-size:20px;font-weight:800;letter-spacing:.5px}
+.hd .s{font-size:12px;opacity:.85;margin-top:4px}
+.hd .n{float:right;font-size:11px;opacity:.75;margin-top:4px}
+.pg{background:#fff;border:1px solid var(--line);border-radius:12px;margin:10px 10px 0;padding:12px 14px}
+.pg .top{display:flex;align-items:baseline;gap:8px}
+.pg .nm{font-size:16px;font-weight:750}
+.pg .rt{font-size:11px;color:var(--ink3);font-family:ui-monospace,monospace}
+.pg ul{margin-top:6px;list-style:none}
+.pg li{font-size:12.5px;color:var(--ink2);line-height:1.75;padding-left:14px;position:relative}
+.pg li:before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:#c3cedd}
+.pg .st{display:flex;align-items:center;gap:7px;margin-top:8px;padding-top:8px;border-top:1px dashed #eef2f7}
+.pg .st .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.pg .st .tx{font-size:12px;font-weight:700}
+.pg .st .tk{margin-left:auto;font:700 12px/22px ui-monospace,monospace;color:var(--brand);
+  background:#EEF3FC;border-radius:5px;padding:0 8px}
+.ok{color:#237A35}.part{color:#B45309}.todo{color:#6B7A8C}.redo{color:#DC2626}
+.foot{margin:10px 10px 0;background:#fff;border:1px dashed var(--line);border-radius:11px;padding:10px 14px}
+.foot b{font-size:12.5px;display:block;margin-bottom:3px}
+.foot span{font-size:11.5px;color:var(--ink2);line-height:1.7;display:block}
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+<script>
+const DATA = {
+  customer: {
+    key:'CUSTOMER', cn:'客户', color:'linear-gradient(135deg,#0B47A8,#1D6FD0)', sub:'客户页 / 档案 / 潜在 / 建档 / 流失',
+    pages: [
+      {nm:'客户列表页', rt:'/accounts',
+       li:['四格 KPI：MTD（达成）· YTD（完成率）· YEARLY LE · 2026 目标',
+           '左「客户状态」漏斗，LOST 红虚线旁路不计入收窄；右圆环＝行业比例（实/目标）',
+           '四档页签 POTENTIAL / APPROACH / CLOSE / LOST，每档行内容不同',
+           '深蓝流转条 POTENTIAL → 判定 → 客户 ID → 商机 → CLOSE / LOST'],
+       st:'ok', tx:'已达定稿，仅缺行业字段', tk:'T-03'},
+      {nm:'客户档案页', rt:'/accounts/{id}',
+       li:['基本信息 / 信贷（额度·已用·可用）', '商机列表 / 拜访历史',
+           '四档差异：APPROACH 卡在哪一关与下一关缺项；CLOSE 订单＋CREDIT；LOST 输在哪＋丢单额',
+           '底部「去拜访」「开商机」'],
+       st:'todo', tx:'未落地', tk:'T-06'},
+      {nm:'潜在池页', rt:'/accounts?tab=POTENTIAL',
+       li:['未建档只有 P- 临时号', '产品 / 供应 / 价格三项判定灯', '三项全 OK 才出现「可建档 · 发 C 号」'],
+       st:'todo', tx:'未落地', tk:'T-07'},
+      {nm:'新建客户 · 建档页', rt:'/accounts/new',
+       li:['五项判定流程，建档发 C 号', '建档后可直接开 START 商机'],
+       st:'todo', tx:'未落地', tk:'T-07'},
+      {nm:'LOST 原因表单', rt:'/accounts/{id}/lost',
+       li:['分类＋说明＋对手＋能否复活', '写进流失归因，不写不算闭环'],
+       st:'todo', tx:'未落地', tk:'T-08'}
+    ],
+    note:'CUSTOMER 现在能用的只有列表页；档案页是四档验收的关键——销售点客户名必须能进去看信贷和拜访历史。'
+  },
+  leads: {
+    key:'LEADS', cn:'商机', color:'linear-gradient(135deg,#0E7490,#1288a6)', sub:'商机列表 / 新建 / 详情',
+    pages: [
+      {nm:'商机列表页', rt:'/opportunities',
+       li:['页头 `商机 · N 个 / M 客户`＋右上「+ 新建」', '业务 / 市场 / 销售三筛',
+           '四 KPI：项目·客户、潜在销售额、平均项目金额、潜在 GAP（无目标显示 —）',
+           '逐级累计双漏斗（项目数 / 销售额，宽度单调收窄）＋ WINRATE / LOST / 30→90',
+           '阶段 chips＋商机卡，按停留时长排'],
+       st:'ok', tx:'已达定稿', tk:'T-09'},
+      {nm:'新建商机抽屉', rt:'in /opportunities',
+       li:['客户、业务线、阶段、国家、下一步', '明细至少一行，金额由明细算出来'],
+       st:'part', tx:'已建，待实测写库', tk:'T-09'},
+      {nm:'商机详情页', rt:'/project.html',
+       li:['阶段门禁：START / 30 / 60 / 90 / 100 各自必填项',
+           '90→100 要物流、发票、预付款、交期、测试报告',
+           '100＝已下单进入交付，给「开复购商机」；CLOSE＝已关闭＋原因＋开新商机',
+           '版面按 24 日定稿复排：明细、时间线、下一步、支持单'],
+       st:'redo', tx:'门禁对，版面需重写', tk:'T-10 / T-11'}
+    ],
+    note:'LEADS 的门禁是不能动的：销售想跳阶段会被拦，提示缺哪一项；100 不是终点，是复购的起点。'
+  },
+  visit: {
+    key:'VISIT', cn:'拜访', color:'linear-gradient(135deg,#237A35,#2F9A45)', sub:'周视图 / 排计划 / 打卡 / 写记录',
+    pages: [
+      {nm:'拜访周视图', rt:'/visits',
+       li:['四筛一行：业务 / 国家 / 团队 / 销售；本周 / 下周 / 上周',
+           '`本周拜访 N 客户`＋阶段色字 30 n · 60 n · 90 n · 100 n＋「+ 计划」',
+           '六格阶段栏 ALL / START / 30 / 60 / 90 / 100，点格即筛；卡底翻页条同步',
+           '左计划右记录一行对一行：记录三段色块（共识灰蓝 / 需要支持青 / 下一步橙）',
+           '上次下一步灰条（已完成 / 未完成）＋销售工具三卡＋五类协作＋材料/设备工具条'],
+       st:'ok', tx:'已达定稿', tk:'T-12'},
+      {nm:'排计划抽屉', rt:'in /visits',
+       li:['选客户/商机 → 日期 → 时段 → 本次目标', '加入后销售列表里就能打卡'],
+       st:'ok', tx:'已验写库', tk:'T-13'},
+      {nm:'打卡', rt:'action',
+       li:['未打＝白底蓝边红点；已打＝浅绿 `✓ 已打卡 09:42`', '带定位与照片，时间按东八区显示'],
+       st:'ok', tx:'已验写库（SQLite 有 checkin_at）', tk:'T-13'},
+      {nm:'写拜访记录', rt:'drawer',
+       li:['共识 / 需要支持（五类协作自动带对口同事）/ 下一步＋时间',
+           '记录只有一份，写在拜访页＝写进客户档案，不在客户页重复录'],
+       st:'ok', tx:'已验写库（visit_record + visit_support）', tk:'T-13'}
+    ],
+    note:'VISIT 是销售每天真正用的页面：计划是承诺，记录是事实。右半留空＝这次没拜访，一屏就能看出来。'
+  },
+  dashboard: {
+    key:'DASHBOARD', cn:'看板', color:'linear-gradient(135deg,#083090,#3b2f8f)', sub:'看板 / 排行 / 我的 / 主数据',
+    pages: [
+      {nm:'看板', rt:'/dashboard',
+       li:['五筛：业务线 / 国家 / 团队 / 销售 / 时间',
+           '四 KPI：销售额（目标·达成·GAP）· 回款 · 在谈 · 拜访记录',
+           '销售排行三列：本月 / MTD / YTD，各自用对应口径目标',
+           '客户结构＋商机漏斗＋流失原因；拜访执行＋三条建议'],
+       st:'ok', tx:'已达定稿', tk:'T-02'},
+      {nm:'排行榜', rt:'/rank',
+       li:['个人 / 团队排行，分母取对应目标，个人不拿公司目标', '与看板同口径，不另算一套'],
+       st:'part', tx:'待复核口径', tk:'T-02'},
+      {nm:'我的', rt:'/me',
+       li:['身份、目标、我的客户与商机', '语音录入入口保留（不再占 tabbar）'],
+       st:'todo', tx:'待对齐', tk:'T-17'},
+      {nm:'主数据 · 文件上传', rt:'/data-admin · upload',
+       li:['字典统一入口（19 项自测通过）', '文件上传（13 项自测通过）；COS 私有读，缺密钥回落本地'],
+       st:'part', tx:'缺 COS SecretId/Key', tk:'T-14'}
+    ],
+    note:'DASHBOARD 是给老板看的一屏：目标、达成、GAP、谁在跑、谁要补拜访，全部来自接口，不手写数字。'
+  }
+};
+const m = (new URLSearchParams(location.search).get('m') || 'customer');
+const d = DATA[m];
+const DOT = {ok:'#237A35', part:'#B45309', todo:'#8492a4', redo:'#DC2626'};
+document.getElementById('app').innerHTML = `
+<div class="hd" style="background:${d.color}">
+  <div class="n">306090 · FUNCTION LIST · 2026-11-25</div>
+  <div class="t">${d.key} · ${d.cn}</div>
+  <div class="s">${d.sub}</div>
+</div>
+${d.pages.map(p => `<div class="pg">
+  <div class="top"><span class="nm">${p.nm}</span><span class="rt">${p.rt}</span></div>
+  <ul>${p.li.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="st"><span class="dot" style="background:${DOT[p.st]}"></span>
+    <span class="tx ${p.st}">${p.tx}</span><span class="tk">${p.tk}</span></div>
+</div>`).join('')}
+<div class="foot"><b>这块要记住的一句</b><span>${d.note}</span></div>`;
+</script>
+</body>
+</html>
