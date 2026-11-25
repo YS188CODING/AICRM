@@ -6,107 +6,168 @@
 <title>拜访 · ETIA CRM</title>
 <link rel="stylesheet" href="/static/common.css">
 <style>
-.wrap{padding:9px 10px 76px}
-.hbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
-  border-radius:11px;padding:9px 11px}
-.hbar b{font-size:12.5px}
-.hbar .rng{font-size:10px;color:var(--ink3);margin-left:auto}
-.wstat{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}
-.ws{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px}
-.ws .t{font-size:10px;color:var(--ink3)}
-.ws .d{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
-.ws .d i{font-size:10px;font-style:normal;color:var(--ink3);font-weight:600}
-.wbar{height:5px;border-radius:3px;background:#eef1f5;margin-top:5px;overflow:hidden}
-.wbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),#8CD456)}
-.day{margin-top:10px}
-.dh{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);margin:0 2px 5px}
-.dh b{font-size:12px;color:var(--ink)}
-.dh .today{background:var(--brand);color:#fff;border-radius:5px;padding:0 5px;font-size:9.5px}
-.dh .n{margin-left:auto;font-variant-numeric:tabular-nums}
-.p{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:7px;
-  display:grid;grid-template-columns:44px 1fr auto;gap:2px 8px;align-items:start}
-.p .tm{font-family:var(--mono);font-size:10.5px;color:var(--ink3);padding-top:2px}
-.p .ac{font-size:13px;font-weight:750;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.p .ac .st{font-size:9px;color:#fff;border-radius:4px;padding:0 4px;font-weight:700}
-.p .pj{grid-column:2/4;font-size:10.5px;color:var(--ink2);margin-top:2px;line-height:1.45;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.p .gl{grid-column:2/4;font-size:10.5px;color:var(--ink3);margin-top:3px;line-height:1.45}
-.p .gl b{color:var(--ink);font-weight:700}
-.p .stt{grid-column:3;grid-row:1;font-size:9.5px;border-radius:5px;padding:1px 6px;font-weight:700;white-space:nowrap}
-.s-PLANNED{background:#eef1f5;color:var(--ink2)}
-.s-CHECKED{background:#e8eefb;color:var(--brand)}
-.s-DONE{background:#edf6e4;color:#2e6a0e}
-.s-CANCELLED{background:#fdeceb;color:var(--red)}
-.p .act{grid-column:2/4;display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
-.btn2{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;
-  font-size:11px;font-weight:700;color:var(--ink2);cursor:pointer}
-.btn2.pri{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn2.ok{background:var(--brand2);border-color:var(--brand2);color:#fff}
-.btn2:disabled{opacity:.45}
-.p .ph{grid-column:2/4;margin-top:6px}
-.p .ph img{width:100%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.p .rc{grid-column:2/4;margin-top:6px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:7px 8px}
-.p .rc .t{font-size:9.5px;color:var(--ink3)}
-.p .rc .x{font-size:10.5px;color:var(--ink);line-height:1.5;margin-top:1px}
-.p .rc .sp{font-size:9.5px;color:var(--accent);margin-top:3px}
-.empty{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;
-  font-size:11.5px;color:var(--ink3)}
+:root{
+  --c-consensus:#eef2f8; --c-consensus-b:#1f3a6e;
+  --c-support:#e6f4f3;   --c-support-b:#0e7490;
+  --c-next:#fdf1e3;      --c-next-b:#b4530a;
+}
+.wrap{padding:0 0 78px}
+.vhead{background:var(--brand);color:#fff;padding:12px 12px 11px}
+.vhead .t{display:flex;align-items:baseline;gap:6px}
+.vhead b{font-size:15.5px;letter-spacing:.5px}
+.vhead .dot{opacity:.65;font-size:10px}
+.vhead .sub{opacity:.85;font-size:10.5px}
+.vhead .vis{margin-left:auto;font-size:9.5px;opacity:.7;align-self:center}
+.bl{background:#fff;display:flex;gap:6px;padding:7px 12px;border-bottom:1px solid #e8ecf2}
+.bl .lbl{font-size:10.5px;color:var(--ink3);align-self:center}
+.pill{border:1px solid var(--line);border-radius:15px;padding:3px 12px;font-size:11px;font-weight:700;color:var(--ink2);cursor:pointer;background:#fff}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
 
-/* 记录抽屉 */
+.body{background:#eef1f6;padding:8px 10px}
+.frow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sel{background:#fff;border-radius:9px;padding:5px 9px;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3)}
+.sel .k{font-size:10.5px;color:var(--ink3);white-space:nowrap}
+.sel select{border:none;background:transparent;font-size:11.5px;font-weight:700;color:var(--ink);flex:1;appearance:none;padding:0;min-width:0}
+.trow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.trow .sel{flex:0 0 auto}
+.trow .mid{font-size:11px;color:var(--ink2);line-height:1.35}
+.trow .mid b{color:var(--ink);font-weight:750}
+.stg{display:flex;gap:8px;margin-top:1px;font-size:10px;font-variant-numeric:tabular-nums}
+.stg span b{font-size:11px;margin-right:2px}
+.btnPlan{background:var(--brand);color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:11.5px;font-weight:750;margin-left:auto}
+
+.tools{margin-top:9px}
+.tools .th{display:flex;align-items:center;font-size:10.5px;color:var(--ink3);margin:0 1px 5px}
+.tools .th b{color:var(--ink2);font-weight:700}
+.tools .th .r{margin-left:auto}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tool{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px}
+.tool b{display:block;font-size:11.5px}
+.tool span{font-size:9.5px;color:var(--ink3);line-height:1.35;display:block;margin-top:2px}
+
+.stages{display:grid;grid-template-columns:1.15fr repeat(5,1fr);gap:4px;margin-top:9px}
+.stile{background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 4px;text-align:center;cursor:pointer}
+.stile .n{font-size:10.5px;font-weight:750;color:var(--ink2)}
+.stile .c{font-size:9px;color:var(--ink3);margin-top:1px}
+.stile.on{background:var(--brand);border-color:var(--brand)}
+.stile.on .n,.stile.on .c{color:#fff}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:9px;overflow:hidden}
+.card .ch{display:flex;align-items:center;padding:10px 11px 8px}
+.card .ch b{font-size:13.5px}
+.card .ch .r{margin-left:auto;font-size:10px;color:var(--ink3)}
+.lr{display:grid;grid-template-columns:44% 1fr;gap:0}
+.lr .lh{font-size:10px;color:var(--ink3);padding:0 0 5px 11px}
+.lr .rh{font-size:10px;color:var(--ink3);padding:0 0 5px 6px}
+.split{display:grid;grid-template-columns:44% 1fr;border-top:1px solid #eef1f5}
+.plan{padding:9px 8px 10px 11px;border-right:1px dashed #e3e8ef}
+.rec{padding:9px 10px 10px 8px}
+.when{font-size:10px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.acn{display:flex;align-items:center;gap:5px;margin-top:2px}
+.acn b{font-size:13px;font-weight:750;line-height:1.25}
+.stgno{width:19px;height:19px;border-radius:50%;color:#fff;font-size:10px;font-weight:750;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.line{font-size:10px;color:var(--ink3);margin-top:2px}
+.goal{font-size:11px;color:var(--ink2);line-height:1.45;margin-top:3px}
+.prev{background:#fdf4e8;border-radius:6px;padding:5px 7px;margin-top:5px;font-size:10px;color:#8a5a1a;line-height:1.4}
+.prev b{font-weight:750}
+.pacts{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.bcheck{border:1px solid #6fae4a;background:#eef8e7;color:#2e6a0e;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:750}
+.bcheck.wait{border-color:var(--brand);background:var(--brand);color:#fff;border-color:var(--brand)}
+.brec{border:1px solid #b9cbe8;background:#fff;color:var(--brand);border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:750;white-space:nowrap}
+.brec.done{background:#eef3fb;border-color:#b9cbe8}
+
+.blk{border-radius:7px;padding:6px 8px;margin-bottom:5px}
+.blk .k{font-size:9.5px;margin-bottom:2px}
+.blk .v{font-size:10.5px;line-height:1.5;white-space:pre-wrap}
+.blk.c1{background:var(--c-consensus);color:var(--c-consensus-b)} .blk.c1 .k{opacity:.75}
+.blk.c2{background:var(--c-support);color:#0b5d6e}
+.blk.c3{background:var(--c-next);color:var(--c-next-b)}
+.blk .v b{font-weight:750}
+.norec{font-size:10px;color:#9aa6b5;text-align:center;padding:16px 6px;line-height:1.6}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;font-size:11.5px;color:var(--ink3);margin-top:9px}
+
+/* 抽屉 */
 .mask{position:fixed;inset:0;background:rgba(12,20,34,.42);z-index:60;display:none}
 .mask.on{display:block}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:16px 16px 0 0;
-  padding:12px 13px 16px;transform:translateY(102%);transition:transform .22s ease;max-height:88vh;overflow-y:auto}
+  padding:12px 13px 16px;transform:translateY(102%);transition:transform .22s ease;max-height:90vh;overflow-y:auto}
 .sheet.on{transform:translateY(0)}
 .sheet h3{margin:0 0 2px;font-size:13.5px}
 .sheet .who{font-size:10.5px;color:var(--ink3)}
 .fld{margin-top:9px}
 .fld label{font-size:10.5px;color:var(--ink3);display:block;margin-bottom:3px}
-.fld textarea,.fld input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;
+.fld textarea,.fld input,.fld select{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;
   font-size:12px;font-family:inherit;background:#fff;color:var(--ink)}
-.fld textarea{min-height:56px;resize:vertical}
-.kinds{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
-.kind{border:1px solid var(--line);border-radius:16px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--ink2)}
-.kind.on{background:var(--brand-blue-soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+.fld textarea{min-height:54px;resize:vertical}
+.hint{font-size:9.5px;color:var(--ink3);margin-top:3px}
+.sup{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}
+.supk{border:1px solid var(--line);border-radius:14px;padding:4px 2px;font-size:10px;text-align:center;color:var(--ink2);cursor:pointer}
+.supk.on{background:#e6f4f3;border-color:#0e7490;color:#0b5d6e;font-weight:750}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .big{width:100%;margin-top:12px;border:none;border-radius:10px;padding:12px;font-size:13.5px;
   font-weight:750;color:#fff;background:var(--brand);cursor:pointer}
 .big.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);margin-top:6px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(12,20,34,.92);
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(12,20,34,.92);
   color:#fff;font-size:12px;padding:8px 14px;border-radius:18px;z-index:70;opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand-row">
-    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
-    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
-    <div class="bt">
-      <h1>本周拜访</h1>
-      <div class="sub" id="sub">计划 → 打卡 → 写记录，一步不漏</div>
+<div class="wrap">
+  <div class="vhead">
+    <div class="t"><b>VISIT</b><span class="dot">·</span>
+      <span class="sub" id="vsub">LABEL 线 · 本周</span>
+      <span class="vis">演示数据</span></div>
+  </div>
+  <div class="bl">
+    <span class="lbl">业务线</span>
+    <span class="pill on" data-bu="">ALL</span>
+    <span class="pill" data-bu="LABEL">LABEL</span>
+    <span class="pill" data-bu="UV_SYSTEM">UV</span>
+  </div>
+
+  <div class="body">
+    <div class="frow">
+      <label class="sel"><span class="k">国家</span>
+        <select id="f-country"><option>全部</option><option>中国</option><option>越南</option><option>泰国</option><option>海外</option></select></label>
+      <label class="sel"><span class="k">团队</span><select id="f-team"></select></label>
+      <label class="sel"><span class="k">销售</span><select id="f-sales"></select></label>
+    </div>
+    <div class="trow">
+      <label class="sel"><span class="k">时间</span>
+        <select id="f-week"><option value="0">本周</option><option value="1">下周</option><option value="-1">上周</option></select></label>
+      <div class="mid">
+        本周 拜访 <b id="m-cust">—</b> 客户
+        <div class="stg" id="m-stage"></div>
+      </div>
+      <button class="btnPlan" id="btnPlan">+ 计划</button>
+    </div>
+
+    <div class="tools">
+      <div class="th"><b>销售工具</b><span>&nbsp;· 标签</span><span class="r">只放本线</span></div>
+      <div class="tgrid">
+        <div class="tool" onclick="location='/library'"><b>竞品对照</b><span>Brady / Avery / Zebra 型号对位</span></div>
+        <div class="tool" onclick="location='/quote'"><b>产品选择</b><span>材料 · 型号 · SKU 价格</span></div>
+        <div class="tool" onclick="location='/library'"><b>行业 PPT</b><span>PCB / 医疗 / 汽车 / 线缆</span></div>
+      </div>
+    </div>
+
+    <div class="stages" id="stages"></div>
+
+    <div class="card">
+      <div class="ch"><b>拜访计划 / 拜访记录</b><span class="r" id="cardSum"></span></div>
+      <div class="lr"><div class="lh">计划</div><div class="rh">记录</div></div>
+      <div id="list"></div>
     </div>
   </div>
-</header>
-
-<div class="wrap">
-  <div class="hbar">
-    <b id="weekLabel">本周</b>
-    <span class="rng" id="range"></span>
-  </div>
-  <div class="wstat">
-    <div class="ws"><div class="t">计划</div><div class="d" id="s1">—</div></div>
-    <div class="ws"><div class="t">已打卡</div><div class="d" id="s2">—</div>
-      <div class="wbar"><i id="b2" style="width:0"></i></div></div>
-    <div class="ws"><div class="t">已记录</div><div class="d" id="s3">—</div>
-      <div class="wbar"><i id="b3" style="width:0"></i></div></div>
-  </div>
-  <div id="days"><div class="empty">加载中…</div></div>
 </div>
 
 <nav data-tabbar="visits"></nav>
 
 <div class="mask" id="mask"></div>
+
+<!-- 记录抽屉 -->
 <div class="sheet" id="sheet">
   <h3>拜访记录</h3>
   <div class="who" id="sheetWho"></div>
@@ -115,23 +176,46 @@
     <label>共识 · 客户今天认了什么</label>
     <textarea id="f-con" placeholder="例：试样 3 万片良率 98%，客户认可，但要求单价再降 3%"></textarea>
   </div>
+
   <div class="fld">
-    <label>需要什么支持（可多选）</label>
-    <div class="kinds" id="kinds"></div>
-    <input id="f-need" placeholder="要谁、要什么、什么时候给，越具体越好" style="margin-top:6px">
+    <label>需要支持</label>
+    <div class="sup" id="supKinds"></div>
+    <div class="row2" style="margin-top:6px">
+      <input id="f-dept" placeholder="哪个部门（生产/报价/售后）">
+      <input id="f-who2" placeholder="谁（具体到人）">
+    </div>
+    <input id="f-need" placeholder="要什么、什么时候给，越具体越好" style="margin-top:6px">
   </div>
+
   <div class="fld">
     <label>下一步 · 谁在什么时候做什么</label>
-    <textarea id="f-next" placeholder="例：下周带商务谈账期，周四前给客户年度价"></textarea>
+    <textarea id="f-next" placeholder="例：周四前出正式报价并申请 45 天账期"></textarea>
   </div>
   <div class="fld row2">
     <div><label>下一步时间</label><input type="date" id="f-date"></div>
-    <div><label>参与人</label><input id="f-people" placeholder="王工、采购李"></div>
+    <div><label>参与人</label><input id="f-people" placeholder="赵敏、陈工"></div>
   </div>
 
   <button class="big" id="save">保存并标记已记录</button>
   <button class="big ghost" id="close">取消</button>
 </div>
+
+<!-- 计划抽屉 -->
+<div class="sheet" id="planSheet">
+  <h3>加到本周计划</h3>
+  <div class="who">挑一个商机，定日期和时段；加到计划后销售列表里就能打卡</div>
+  <div class="fld"><label>商机</label><input id="p-q" placeholder="搜客户名或商机名"></div>
+  <div id="p-list" style="max-height:34vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;margin-top:5px"></div>
+  <div class="fld row2">
+    <div><label>日期</label><input type="date" id="p-date"></div>
+    <div><label>时段</label><select id="p-slot">
+      <option>09:30</option><option>10:00</option><option>14:00</option><option>16:00</option></select></div>
+  </div>
+  <div class="fld"><label>这次的目标</label><input id="p-goal" placeholder="例：确认年用量与预付比例"></div>
+  <button class="big" id="planSave">加入计划</button>
+  <button class="big ghost" id="planClose">取消</button>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="/static/i18n.dict.js"></script>
@@ -139,172 +223,217 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = ETIA.esc;
-const STAGE_COLOR = {'START':'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35'};
-let DATA = null, curPlan = null, curKinds = new Set();
+const STAGE_COLOR = {'START':'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35','CLOSE':'#DC2626'};
+const COUNTRY_CODE = {'中国':'CN','越南':'VN','泰国':'TH'};
+let DATA = null, state = {bu:'', country:'', team:'', owner:'', weekOffset:0, stage:'ALL'};
+let curPlan = null, curKinds = new Set(), pickProject = null, OPP = [];
 
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
-function pc(v){ return v==null ? '—' : Math.round(v*100)+'%'; }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
+function money(v,c){ return v==null? '' : ETIA.money(v,c); }
+function weekStart(offset){
+  const d = new Date(); d.setHours(0,0,0,0);
+  const wd = (d.getDay()+6)%7;           // 周一为 0
+  d.setDate(d.getDate()-wd+offset*7);
+  return d;
+}
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 async function load(){
+  const qs = new URLSearchParams({week_start: ymd(weekStart(state.weekOffset))});
+  if(state.bu) qs.set('business_unit', state.bu);
+  if(state.country) qs.set('country', state.country);
+  if(state.team) qs.set('team', state.team);
+  if(state.owner) qs.set('owner_id', state.owner);
+  $('#list').innerHTML = '<div class="norec">加载中…</div>';
   try{
-    const d = await fetch('/api/visits/week').then(r=>r.json());
+    const d = await fetch('/api/visits/week?'+qs).then(r=>r.json());
     DATA = d; render(d);
-  }catch(e){ $('#days').innerHTML = `<div class="empty">读取失败：${esc(e.message)}</div>`; }
+  }catch(e){ $('#list').innerHTML = `<div class="norec">读取失败：${esc(e.message)}</div>`; }
 }
 
 function render(d){
-  const s = d.stats;
-  $('#range').textContent = d.week_start + ' ~ ' + d.week_end;
-  $('#weekLabel').textContent = '本周计划';
-  $('#s1').innerHTML = s.plans + '<i> 站</i>';
-  $('#s2').innerHTML = s.checked + '<i> /' + s.due + '</i>';
-  $('#s3').innerHTML = pc(s.record_rate);
-  $('#b2').style.width = (s.checkin_rate==null?0:Math.min(100,s.checkin_rate*100))+'%';
-  $('#b3').style.width = (s.record_rate==null?0:Math.min(100,s.record_rate*100))+'%';
+  const s = d.stats, sc = d.stage_counts || {};
+  const ws = new Date(d.week_start+'T00:00:00'), we = new Date(d.week_end+'T00:00:00');
+  $('#vsub').textContent = `${state.bu==='UV_SYSTEM'?'UV':'LABEL'} 线 · ${state.weekOffset===0?'本周':state.weekOffset===1?'下周':'上周'} · ${ws.getMonth()+1}-${ws.getDate()}~${we.getMonth()+1}-${we.getDate()}`;
+  $('#m-cust').textContent = s.customers ?? '—';
+  $('#m-stage').innerHTML = ['30','60','90','100'].map(k =>
+    `<span style="color:${STAGE_COLOR[k]}"><b>${k}</b>${sc[k]||0}</span>`).join('');
+  $('#cardSum').textContent = `本周 · ${state.bu==='UV_SYSTEM'?'UV':'全部'} · ${s.plans} 站 · ${s.records} 条`;
 
-  const days = d.days.filter(x => x.plans.length || x.is_today);
-  $('#days').innerHTML = days.map(day => `
-    <div class="day">
-      <div class="dh"><b>${day.date.slice(5)}</b> 周${day.weekday}
-        ${day.is_today?'<span class="today">今天</span>':''}
-        <span class="n">${day.plans.length} 站</span></div>
-      ${day.plans.map(card).join('') || '<div class="empty" style="padding:10px;font-size:11px">今天没有安排</div>'}
-    </div>`).join('') || '<div class="empty">本周还没有拜访计划</div>';
+  // 阶段栏
+  const tiles = [['ALL', sc.ALL||0], ['START', sc.START||0], ['30', sc['30']||0],
+                 ['60', sc['60']||0], ['90', sc['90']||0], ['100', sc['100']||0]];
+  $('#stages').innerHTML = tiles.map(([k,n]) => {
+    const lbl = k==='ALL' ? 'ALL' : k==='START' ? 'START' : k;
+    return `<div class="stile ${state.stage===k?'on':''}" data-stage="${k}">
+      <div class="n">${lbl}</div><div class="c">${n} 站</div></div>`;
+  }).join('');
+
+  // 列表：按天分组，计划 / 记录两列
+  const visible = d.days.map(day => ({...day,
+    plans: day.plans.filter(p => state.stage==='ALL' || (p.stage||'START')===state.stage)})).filter(d2 => d2.plans.length);
+  if(!visible.length){ $('#list').innerHTML = '<div class="norec">这一档没有拜访计划。点右上「+ 计划」加一站。</div>'; return; }
+  $('#list').innerHTML = visible.map(day => day.plans.map((p,i) => rowHtml(p, i===0)).join('')).join('');
 }
 
-function card(p){
+function supText(x){
+  const who = (x.owner_dept||'') + (x.owner_name ? (x.owner_dept?'·':'') + x.owner_name : '');
+  return `${x.kind||''}${who?'·'+who:''}${x.requirement?'：'+x.requirement:''}`;
+}
+
+function rowHtml(p, first){
   const rec = p.record;
-  // DONE 但没写记录：这是销售最容易漏的一步，徽章直接说「待写记录」而不是「已记录」
-  const lbl = (p.status === 'DONE' && !rec) ? '待写记录' : p.status_label;
-  const cls = (p.status === 'DONE' && !rec) ? 's-CHECKED' : ('s-' + p.status);
-  return `<div class="p" data-id="${p.id}">
-    <div class="tm">${esc(p.slot || '待定')}</div>
-    <div class="ac">${esc(p.account || '—')}
-      <span class="st" style="background:${STAGE_COLOR[p.stage] || '#64748B'}">${esc(ETIA.stageLabel(p.stage) || p.stage || '')}</span>
+  return `<div class="split">
+    <div class="plan">
+      <div class="when">${esc(p.slot||'待定')} ${p.date.slice(5)}</div>
+      <div class="acn"><b>${esc(p.account||'—')}</b>
+        <span class="stgno" style="background:${STAGE_COLOR[p.stage]||'#64748B'}">${esc(p.stage==='START'?'S':(p.stage||''))}</span></div>
+      <div class="line">${esc(p.products || p.application || (p.business_unit==='UV_SYSTEM'?'UV 固化设备':'标签材料'))}</div>
+      <div class="goal">${esc(p.goal || '未写目标')}</div>
+      ${p.prev?`<div class="prev">上次 ${esc((p.prev.next_at||'').slice(5))} 的下一步：${esc(p.prev.next_step)}（${p.prev.done?'已完成':'未完成'}）</div>`:''}
+      <div class="pacts">
+        <button class="bcheck ${p.checkin_time?'':'wait'}" data-act="checkin" data-id="${p.id}">${p.checkin_time ? '✓ 已打卡 '+p.checkin_time : '打卡'}</button>
+        <button class="brec ${rec?'done':''}" data-act="record" data-id="${p.id}">记录</button>
+      </div>
     </div>
-    <div class="stt ${cls}">${esc(lbl)}</div>
-    <div class="pj">${esc(p.project || '')}${p.value?(' · ' + ETIA.money(p.value, p.currency)):''}</div>
-    <div class="gl"><b>目标</b> ${esc(p.goal || '未填写')}</div>
-    ${p.photo_url?`<div class="ph"><img src="${esc(p.photo_url)}" alt="门牌照"></div>`:''}
-    ${rec?`<div class="rc">
-        <div class="t">共识</div><div class="x">${esc(rec.consensus || '—')}</div>
-        <div class="t" style="margin-top:4px">下一步</div><div class="x">${esc(rec.next_step || '—')}${rec.next_at?' · '+rec.next_at:''}</div>
-        ${rec.supports.length?`<div class="sp">支持：${rec.supports.map(x=>esc(x.kind)).join(' / ')}</div>`:''}
-      </div>`:''}
-    <div class="act">
-      ${p.status==='PLANNED'?`<button class="btn2 pri" data-act="checkin">打卡</button>`:''}
-      ${p.status==='CHECKED'||p.status==='DONE'?`<button class="btn2" data-act="photo">${p.photo_url?'换照片':'拍门牌照'}</button>`:''}
-      <button class="btn2 ${rec?'':'ok'}" data-act="record">${rec?'改记录':'写记录'}</button>
-      <button class="btn2" data-act="open">详情</button>
-      ${p.status!=='CANCELLED'&&p.status!=='DONE'?`<button class="btn2" data-act="cancel">取消</button>`:''}
+    <div class="rec">
+      ${rec ? `
+        <div class="blk c1"><div class="k">共识</div><div class="v">${esc(rec.consensus||'—')}</div></div>
+        <div class="blk c2"><div class="k">需要支持</div><div class="v">${
+          rec.supports.length ? rec.supports.map(x=>esc(supText(x))).join('<br>') : esc(rec.needs||'—')}</div></div>
+        <div class="blk c3"><div class="k">下一步</div><div class="v"><b>${esc(rec.next_step||'—')}</b>${
+          rec.next_at?'<br>'+esc(rec.next_at)+(rec.next_at<=new Date().toISOString().slice(0,10)?' · 未完成':''):''}</div></div>
+      ` : `<div class="norec">${p.checkin_time?'已到店，还没写记录':'还没到店'}<br>${p.checkin_time?'点左边「记录」补三段':'到场后先打卡'}</div>`}
     </div>
   </div>`;
 }
 
-function findPlan(id){ return DATA.days.flatMap(d=>d.plans).find(p=>p.id===id); }
+/* ---- 交互 ---- */
+$('.bl').addEventListener('click', e => {
+  const el = e.target.closest('[data-bu]'); if(!el) return;
+  state.bu = el.dataset.bu; state.stage='ALL';
+  document.querySelectorAll('[data-bu]').forEach(x=>x.classList.toggle('on', x===el));
+  load();
+});
+$('#f-country').onchange = e => { state.country = e.target.value==='全部'?'':e.target.value; load(); };
+$('#f-team').onchange = e => { state.team = e.target.value==='全部'?'':e.target.value; load(); };
+$('#f-sales').onchange = e => { state.owner = e.target.value==='全部'?'':e.target.value; load(); };
+$('#f-week').onchange = e => { state.weekOffset = Number(e.target.value); load(); };
+$('#stages').addEventListener('click', e => {
+  const el = e.target.closest('[data-stage]'); if(!el) return;
+  state.stage = el.dataset.stage;
+  document.querySelectorAll('.stile').forEach(x=>x.classList.toggle('on', x===el));
+  render(DATA);
+});
 
-/* 打卡：能拿到定位就用，拿不到不拦人（展会/地下车库经常没信号） */
 async function doCheckin(id){
-  const plan = findPlan(id);
   let pos = {};
   try{
     const p = await new Promise((res, rej) => navigator.geolocation
-      ? navigator.geolocation.getCurrentPosition(res, rej, {timeout: 4000, maximumAge: 60000})
+      ? navigator.geolocation.getCurrentPosition(res, rej, {timeout:4000, maximumAge:60000})
       : rej(new Error('no geo')));
-    pos = {lat: p.coords.latitude, lng: p.coords.longitude};
+    pos = {lat:p.coords.latitude, lng:p.coords.longitude};
   }catch(e){ pos = {}; }
-  const r = await fetch(`/api/visits/plans/${id}/checkin`, {
-    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(pos)
-  });
-  if(!r.ok){ const d = await r.json().catch(()=>({})); throw new Error(d.detail || ('HTTP '+r.status)); }
-  toast(pos.lat ? '已打卡（带定位）' : '已打卡');
-  await load();
+  const r = await fetch(`/api/visits/plans/${id}/checkin`, {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify(pos)});
+  if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.detail||('HTTP '+r.status)); }
+  toast(pos.lat?'已打卡（带定位）':'已打卡'); await load();
 }
 
-/* 拍门牌照：先传 COS/本地，拿到 key 再回写计划，库里只存 key */
-function pickPhoto(id, code){
-  const inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment';
-  inp.onchange = async () => {
-    const f = inp.files[0]; if(!f) return;
-    toast('照片上传中…');
-    const fd = new FormData(); fd.append('file', f);
-    const up = await fetch(`/api/files/upload?kind=visit_photo&account_code=${encodeURIComponent(code)}`,
-      {method:'POST', body: fd});
-    const d = await up.json();
-    if(!up.ok) { toast('上传失败：' + (d.detail || up.status)); return; }
-    await fetch(`/api/visits/plans/${id}/checkin`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({photo_key: d.key})
-    });
-    toast('门牌照已保存');
-    await load();
-  };
-  inp.click();
-}
-
+/* 记录抽屉 */
+function findPlan(id){ return (DATA?.days||[]).flatMap(d=>d.plans).find(p=>p.id===id); }
 function openSheet(id){
-  const p = findPlan(id); curPlan = p;
-  curKinds = new Set((p.record?.supports || []).map(x=>x.kind));
-  $('#sheetWho').textContent = `${p.account || ''} · ${p.project || ''} · ${p.date} ${p.slot || ''}`;
-  $('#f-con').value = p.record?.consensus || '';
-  $('#f-need').value = p.record?.needs || '';
-  $('#f-next').value = p.record?.next_step || '';
-  $('#f-date').value = p.record?.next_at || '';
+  const p = findPlan(id); if(!p) return;
+  curPlan = p; curKinds = new Set((p.record?.supports||[]).map(x=>x.kind));
+  $('#sheetWho').textContent = `${p.account||''} · ${p.project||''} · ${p.date} ${p.slot||''}`;
+  $('#f-con').value = p.record?.consensus||'';
+  $('#f-need').value = p.record?.needs||'';
+  $('#f-dept').value = p.record?.supports?.[0]?.owner_dept||'';
+  $('#f-who2').value = p.record?.supports?.[0]?.owner_name||'';
+  $('#f-next').value = p.record?.next_step||'';
+  $('#f-date').value = p.record?.next_at||'';
   $('#f-people').value = '';
-  $('#kinds').innerHTML = DATA.support_kinds.map(k =>
-    `<span class="kind${curKinds.has(k)?' on':''}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
+  $('#supKinds').innerHTML = (DATA.support_kinds||[]).map(k =>
+    `<span class="supk ${curKinds.has(k)?'on':''}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
   $('#mask').classList.add('on'); $('#sheet').classList.add('on');
 }
-function closeSheet(){ $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); curPlan=null; }
-
-$('#kinds').addEventListener('click', e => {
+function closeSheet(){ $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); $('#planSheet').classList.remove('on'); curPlan=null; }
+$('#supKinds').addEventListener('click', e => {
   const el = e.target.closest('[data-k]'); if(!el) return;
   const k = el.dataset.k;
   if(curKinds.has(k)){ curKinds.delete(k); el.classList.remove('on'); }
   else { curKinds.add(k); el.classList.add('on'); }
 });
-
-$('#save').addEventListener('click', async () => {
+$('#save').onclick = async () => {
   if(!curPlan) return;
   const body = {
-    consensus: $('#f-con').value.trim(), needs: $('#f-need').value.trim(),
-    next_step: $('#f-next').value.trim(), next_at: $('#f-date').value || null,
-    attendees: $('#f-people').value.trim(),
-    supports: [...curKinds].map(k => ({kind:k, requirement:$('#f-need').value.trim()})),
-    submit: true
+    consensus:$('#f-con').value.trim(), needs:$('#f-need').value.trim(),
+    next_step:$('#f-next').value.trim(), next_at:$('#f-date').value||null,
+    attendees:$('#f-people').value.trim(),
+    supports:[...curKinds].map(k=>({kind:k, requirement:$('#f-need').value.trim(),
+      owner_dept:$('#f-dept').value.trim(), owner_name:$('#f-who2').value.trim()})),
+    submit:true
   };
   if(!body.consensus){ toast('共识先写一句，不然后面没法追溯'); return; }
-  const r = await fetch(`/api/visits/plans/${curPlan.id}/record`, {
-    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const r = await fetch(`/api/visits/plans/${curPlan.id}/record`, {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
   const d = await r.json();
-  if(!r.ok){ toast('保存失败：' + (d.detail || r.status)); return; }
+  if(!r.ok){ toast('保存失败：'+(d.detail||r.status)); return; }
   closeSheet(); toast('记录已保存'); await load();
-});
+};
+$('#close').onclick = closeSheet;
+$('#mask').onclick = closeSheet;
 
-$('#close').addEventListener('click', closeSheet);
-$('#mask').addEventListener('click', closeSheet);
-
-$('#days').addEventListener('click', async e => {
-  const btn = e.target.closest('[data-act]');
-  const box = e.target.closest('.p');
-  if(!box) return;
-  const id = Number(box.dataset.id);
-  const plan = findPlan(id);
-  const act = btn && btn.dataset.act;
+$('#list').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]'); if(!btn) return;
+  const id = Number(btn.dataset.id);
   try{
-    if(act === 'checkin') return await doCheckin(id);
-    if(act === 'photo') return pickPhoto(id, plan.account_code);
-    if(act === 'record') return openSheet(id);
-    if(act === 'open') return location = '/project.html?id=' + plan.project_id;
-    if(act === 'cancel'){
-      if(!confirm('确认取消这站拜访？')) return;
-      await fetch(`/api/visits/plans/${id}`, {method:'PATCH',
-        headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'cancel'})});
-      toast('已取消'); return await load();
-    }
-  }catch(e){ toast('操作失败：' + e.message); }
+    if(btn.dataset.act==='checkin') return await doCheckin(id);
+    if(btn.dataset.act==='record') return openSheet(id);
+  }catch(err){ toast('操作失败：'+err.message); }
 });
+
+/* 计划抽屉 */
+async function openPlan(){
+  $('#planSheet').classList.add('on'); $('#mask').classList.add('on');
+  $('#p-date').value = ymd(weekStart(state.weekOffset));
+  if(!OPP.length) OPP = (await fetch('/api/opportunities').then(r=>r.json())).items||[];
+  renderOpp('');
+  $('#p-q').oninput = e => renderOpp(e.target.value.trim());
+}
+function renderOpp(q){
+  const list = OPP.filter(o => !q || (o.account_name+o.name).toLowerCase().includes(q.toLowerCase()))
+                   .filter(o => o.stage!=='CLOSE').slice(0,40);
+  $('#p-list').innerHTML = list.map(o => `
+    <div class="opp" data-id="${o.id}" style="padding:7px 9px;border-bottom:1px solid #eef1f5;cursor:pointer;${pickProject===o.id?'background:#eef3fb':''}">
+      <div style="font-size:11.5px;font-weight:700">${esc(o.account_name)} · ${esc(o.name)}</div>
+      <div style="font-size:10px;color:#6b7788">${o.stage} 阶段 · ${esc(o.business_unit==='UV_SYSTEM'?'UV':'LABEL')} · ${o.amount?ETIA.money(o.amount,o.currency):'—'}</div>
+    </div>`).join('') || '<div style="padding:12px;font-size:11px;color:#6b7788">没有匹配的商机</div>';
+}
+$('#p-list').addEventListener('click', e => {
+  const el = e.target.closest('[data-id]'); if(!el) return;
+  pickProject = Number(el.dataset.id); renderOpp($('#p-q').value.trim());
+});
+$('#planSave').onclick = async () => {
+  if(!pickProject){ toast('先选一个商机'); return; }
+  const r = await fetch('/api/visits/plans', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({project_id:pickProject, visit_date:$('#p-date').value,
+      time_slot:$('#p-slot').value, goal:$('#p-goal').value.trim()})});
+  const d = await r.json();
+  if(!r.ok){ toast('加计划失败：'+(d.detail||r.status)); return; }
+  closeSheet(); toast('已加入计划'); await load();
+};
+$('#planClose').onclick = closeSheet;
+$('#btnPlan').onclick = openPlan;
+
+/* 团队成员/销售下拉：选项来自接口，销售用 id 传后端 */
+(function initFilters(){
+  fetch('/api/visits/week').then(r=>r.json()).then(d=>{
+    $('#f-team').innerHTML = ['全部', ...(d.teams||[])].map(t=>`<option>${esc(t)}</option>`).join('');
+    $('#f-sales').innerHTML = '<option value="">全部</option>'
+      + (d.owners||[]).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
+  }).catch(()=>{});
+})();
 
 load();
 </script>

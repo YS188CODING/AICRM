@@ -150,37 +150,84 @@ def main() -> None:
                               team="ALL", country="ALL", user_id=uid,
                               amount=Decimal("1000000")))
 
-        plans = [(1, 3, 0, "09:30", "DONE"), (2, 2, 1, "14:00", "DONE"),
-                 (3, 1, 2, "10:00", "DONE"), (4, 5, 2, "16:00", "CHECKED"),
-                 (5, 6, 3, "10:00", "PLANNED"), (6, 4, 4, "16:00", "PLANNED")]
-        for i, (plan_id, project, offset, slot, st) in enumerate(plans, 1):
+        # 打卡时间用本地时间（UTC+8）构造：之前用 UTC 存，页面上 09:30 的站显示成 16:30，
+        # 客户一眼就看出来是假数据。打卡时间比时段晚 10~20 分钟，符合实际。
+        tz_local = timezone(timedelta(hours=8))
+
+        # 每站的「目标」必须对得上客户，不能都是「推进阶段并落地下一步」——
+        # 拜访页左侧那行目标，是销售进场前唯一要读的一句话。
+        plans = [
+            # (plan_id, project, 天内偏移, 时段, 状态, 目标)
+            (1, 1, 0, "09:30", "DONE",   "确认年用量与预付比例"),
+            (2, 2, 1, "14:00", "DONE",   "试产良率数据谈年度单价"),
+            (3, 5, 1, "10:00", "DONE",   "二线复制定基材规格"),
+            (4, 3, 2, "16:00", "CHECKED", "框架合同用印与首批排产"),
+            (5, 6, 3, "10:00", "PLANNED", "首访摸决策链与年用量"),
+            (6, 4, 4, "16:00", "PLANNED", "预算确认与交期"),
+        ]
+        for plan_id, project, offset, slot, st, goal in plans:
             d = week_start + timedelta(days=offset)
             cin = None
             if st in ("CHECKED", "DONE"):
+                hh, mm = int(slot[:2]), int(slot[3:]) + 12      # 到场 12 分钟后打卡
                 cin = datetime.combine(d, datetime.min.time()).replace(
-                    hour=int(slot[:2]), minute=int(slot[3:]), tzinfo=timezone.utc)
+                    hour=hh + mm // 60, minute=mm % 60, tzinfo=tz_local)
             s.add(VisitPlan(id=plan_id, week_start=week_start, visit_date=d, time_slot=slot,
-                            owner_id=1, project_id=project,
-                            goal="确认年用量与预付比例" if project == 1 else "推进阶段并落地下一步",
+                            owner_id=1, project_id=project, goal=goal,
                             status=st, checkin_at=cin,
-                            checkin_lat=Decimal("31.2304"), checkin_lng=Decimal("121.4737") if cin else None))
+                            checkin_lat=Decimal("31.2304"),
+                            checkin_lng=Decimal("121.4737") if cin else None))
+
+        # 上一周的拜访与记录：本周列表里那条「上次 xx 的下一步」就来自这里。
+        # 没有它，销售看不到上一站答应过什么，灰条永远是空的。
+        prev_week = week_start - timedelta(days=7)
+        pmap = {p.id: p.account_id for p in s.exec(select(Project)).all()}
+        prev_plans = [
+            (101, 1, 1, "10:00", "带年用量预测回客户，确认预付比例"),
+            (102, 2, 2, "14:00", "出正式报价并申请 45 天账期"),
+        ]
+        for plan_id, project, offset, slot, goal in prev_plans:
+            d = prev_week + timedelta(days=offset)
+            cin = datetime.combine(d, datetime.min.time()).replace(
+                hour=int(slot[:2]), minute=int(slot[3:]) + 12, tzinfo=tz_local)
+            s.add(VisitPlan(id=plan_id, week_start=prev_week, visit_date=d, time_slot=slot,
+                            owner_id=1, project_id=project, goal=goal,
+                            status="DONE", checkin_at=cin,
+                            checkin_lat=Decimal("31.2304"),
+                            checkin_lng=Decimal("121.4737")))
+        s.add(VisitRecord(id=101, plan_id=101, project_id=1, account_id=pmap.get(1), author_id=1,
+                          consensus="客户认可年度框架思路，等财务批预付比例",
+                          next_step="年底框架续签，预付 30%", status="SUBMITTED",
+                          next_at=prev_week + timedelta(days=1 + 3),
+                          updated_at=datetime.now(timezone.utc)))
+        s.add(VisitRecord(id=102, plan_id=102, project_id=2, account_id=pmap.get(2), author_id=1,
+                          consensus="报价已给，客户拿竞品价比，要求再降 3%",
+                          next_step="补良率数据谈单价", status="SUBMITTED",
+                          next_at=prev_week + timedelta(days=2 + 3),
+                          updated_at=datetime.now(timezone.utc)))
+
+        # 记录挂到计划上时，客户 id 必须从商机反查，
+        # 手写映射在改过项目顺序后就会张冠李戴（记录挂到别人客户名下）。
 
         recs = [
-            (1, 2, 3, "不锈钢铭牌蚀刻试样 3 万片，合格率 98%，客户要单价再降 3%",
+            # (record_id, plan_id, project_id, 共识, 需要支持, 下一步, 几天后, 支持类型)
+            (1, 2, 2, "不锈钢铭牌蚀刻试样 3 万片，合格率 98%，客户要单价再降 3%",
              "生产确认 12 月中前 8 千片排产与交期", "拿良率数据谈单价，争取年度框架", 2, "生产"),
             (2, 1, 1, "年度框架续签，量 2 万 m²，预付 30% 已确认",
              "商务按 2 万 m² 出年度框架价，账期争 45 天", "走合同用印，开票发首批", 7, "报价"),
-            (3, 5, 5, "线缆标签二线复制，客户认可一线性价比",
+            (3, 3, 5, "线缆标签二线复制，客户认可一线性价比",
              "产品部核对二线基材同批次一致性", "下周带样品复访定规格", 5, "产品"),
         ]
         for rid, plan_id, project_id, consensus, needs, nxt, plus, kind in recs:
-            acc = {1: 3, 2: 1, 3: 5}[rid]
+            acc = pmap.get(project_id)
             s.add(VisitRecord(id=rid, plan_id=plan_id, project_id=project_id, account_id=acc,
                               author_id=1, consensus=consensus, needs=needs, next_step=nxt,
                               next_at=today + timedelta(days=plus), status="SUBMITTED",
                               currency="CNY", price=Decimal("0"), qty=Decimal("1"),
                               updated_at=datetime.now(timezone.utc)))
             s.add(VisitSupport(record_id=rid, kind=kind, account_id=acc, requirement=needs,
+                               owner_dept={"生产": "生产", "报价": "商务", "产品": "产品"}.get(kind),
+                               owner_name={"生产": "郑主管", "报价": "赵敏", "产品": "陈工"}.get(kind),
                                status="OPEN", due_at=today + timedelta(days=plus)))
 
         s.add(Payment(project_id=1, order_code="SO-26-0001-1", amount_due=Decimal("200000"),

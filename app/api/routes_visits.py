@@ -71,12 +71,34 @@ def _photo_url(key: str | None) -> str | None:
     return f"/api/files/{key}"
 
 
-def _plan_json(s: Session, p: VisitPlan, accounts: dict, projects: dict) -> dict:
+def _plan_json(s: Session, p: VisitPlan, accounts: dict, projects: dict,
+               users: dict | None = None) -> dict:
     proj = projects.get(p.project_id)
     acc = accounts.get(proj.account_id) if proj else None
     rec = s.exec(select(VisitRecord).where(VisitRecord.plan_id == p.id)).first()
     supports = s.exec(select(VisitSupport).where(
         VisitSupport.record_id == rec.id)).all() if rec else []
+
+    # 上一站的「下一步」：拜访页左侧那条灰条。销售进场前先看见上一站答应了什么，
+    # 这次是不是去落实它——这条比任何花哨指标都实用。
+    prev = None
+    if proj:
+        prev_plans = s.exec(select(VisitPlan).where(
+            VisitPlan.project_id == p.project_id, VisitPlan.id != p.id,
+            VisitPlan.visit_date < p.visit_date)).all()
+        if prev_plans:
+            prev_rec = None
+            for pp in sorted(prev_plans, key=lambda x: x.visit_date, reverse=True):
+                r = s.exec(select(VisitRecord).where(VisitRecord.plan_id == pp.id)).first()
+                if r and r.next_step:
+                    prev_rec = r
+                    break
+            if prev_rec:
+                prev = {"next_step": prev_rec.next_step,
+                        "next_at": prev_rec.next_at.isoformat() if prev_rec.next_at else None,
+                        "done": bool(rec)}      # 这一站写了记录 = 上次承诺兑现了
+
+    owner = users.get(p.owner_id) if users and p.owner_id else None
     return {
         "id": p.id,
         "date": (p.visit_date or p.week_start).isoformat(),
@@ -90,18 +112,29 @@ def _plan_json(s: Session, p: VisitPlan, accounts: dict, projects: dict) -> dict
         "account_id": acc.id if acc else None,
         "account_code": _account_code(acc),
         "country": acc.country if acc else None,
+        "team": acc.team if acc else (owner.team if owner else None),
         "stage": proj.stage if proj else None,
         "business_unit": proj.business_unit if proj else None,
+        "products": proj.products if proj else None,
+        "application": proj.application_point if proj else None,
         "value": float(proj.value_amount) if proj and proj.value_amount else None,
         "currency": proj.currency if proj else None,
+        "owner_id": p.owner_id,
+        "owner": owner.name if owner else None,
         "checkin_at": p.checkin_at.isoformat() if p.checkin_at else None,
+        # 打卡时间固定按东八区显示：服务器是 UTC 时 astimezone() 会把 09:42 显示成 01:42，
+        # 现场打卡时间对不上，销售第一眼就会觉得这系统在瞎编。
+        "checkin_time": (p.checkin_at.astimezone(timezone(timedelta(hours=8))).strftime("%H:%M")
+                         if p.checkin_at else None),
         "photo_url": _photo_url(p.photo_key),
+        "prev": prev,
         "record": None if not rec else {
             "id": rec.id, "consensus": rec.consensus, "needs": rec.needs,
             "next_step": rec.next_step,
             "next_at": rec.next_at.isoformat() if rec.next_at else None,
             "status": rec.status,
             "supports": [{"id": x.id, "kind": x.kind, "requirement": x.requirement,
+                          "owner_dept": x.owner_dept, "owner_name": x.owner_name,
                           "status": x.status} for x in supports],
         },
     }
@@ -109,8 +142,13 @@ def _plan_json(s: Session, p: VisitPlan, accounts: dict, projects: dict) -> dict
 
 @router.get("/week")
 def week(week_start: str | None = None, owner_id: int | None = None,
-         actor=Depends(require_login)) -> dict:
-    """一周的拜访计划，按天分组；打卡率和记录率一起给，别让前端自己算。"""
+         business_unit: str | None = None, country: str | None = None,
+         team: str | None = None, actor=Depends(require_login)) -> dict:
+    """一周的拜访计划：按天分组，计划与记录一起给（前端两列并排，不用再各拉一遍）。
+
+    四个筛选（业务/国家/团队/销售）在服务端做，前端只负责展示：
+    筛完的数据再算阶段分布与打卡率，否则「ALL 6 站」和列表条数会对不上。
+    """
     ws = date.fromisoformat(week_start) if week_start else _week_start()
     we = ws + timedelta(days=6)
     with Session(_engine()) as s:
@@ -121,12 +159,36 @@ def week(week_start: str | None = None, owner_id: int | None = None,
         accounts = {a.id: a for a in s.exec(select(Account)).all()}
         projects = {p.id: p for p in s.exec(select(Project)).all()}
         users = {u.id: u for u in s.exec(select(User)).all()}
-        rows = [_plan_json(s, p, accounts, projects) for p in plans]
+        rows = [_plan_json(s, p, accounts, projects, users) for p in plans]
+
+    # 国家档位：全部 / 中国 / 越南 / 泰国 / 海外（与 DASHBOARD 同一套档位，
+    # 不然同一批客户在两个页面归到不同桶，客户当场就能问出矛盾）
+    def _hit(r) -> bool:
+        if business_unit and r["business_unit"] != business_unit:
+            return False
+        if team and r["team"] != team:
+            return False
+        if country:
+            c = (r["country"] or "").upper()
+            if country == "海外":
+                if not c or c == "CN":
+                    return False
+            elif c != {"中国": "CN", "越南": "VN", "泰国": "TH"}.get(country, country):
+                return False
+        return True
+
+    rows = [r for r in rows if _hit(r)]
 
     due = [r for r in rows if r["date"] <= date.today().isoformat()
            and r["status"] != "CANCELLED"]
     checked = [r for r in due if r["status"] in ("CHECKED", "DONE")]
     recorded = [r for r in rows if r["record"]]
+    stage_counts = {"ALL": len(rows)}
+    for r in rows:
+        if r["status"] == "CANCELLED":
+            continue
+        k = r["stage"] or "START"
+        stage_counts[k] = stage_counts.get(k, 0) + 1
     days = []
     for i in range(7):
         d = ws + timedelta(days=i)
@@ -138,10 +200,14 @@ def week(week_start: str | None = None, owner_id: int | None = None,
         "week_start": ws.isoformat(), "week_end": we.isoformat(),
         "stats": {"plans": len(rows), "due": len(due), "checked": len(checked),
                   "records": len(recorded),
+                  "customers": len({r["account_id"] for r in rows if r["account_id"]}),
+                  "value": round(sum(r["value"] or 0 for r in rows), 2),
                   "checkin_rate": round(len(checked) / len(due), 4) if due else None,
                   "record_rate": round(len(recorded) / len(due), 4) if due else None},
+        "stage_counts": stage_counts,
         "days": days,
         "owners": [{"id": k, "name": v.name} for k, v in users.items()],
+        "teams": sorted({v.team for v in users.values() if v.team}),
         "support_kinds": SUPPORT_KINDS,
     }
 
@@ -202,6 +268,8 @@ def checkin(plan_id: int, body: CheckinIn, actor=Depends(require_login_write)) -
 class SupportIn(BaseModel):
     kind: str
     requirement: str | None = None
+    owner_dept: str | None = None          # 要哪个部门接，如「生产」「技术」
+    owner_name: str | None = None          # 具体到人，派工才有人认账
 
 
 class RecordIn(BaseModel):
@@ -252,6 +320,7 @@ def write_record(plan_id: int, body: RecordIn, actor=Depends(require_login_write
                 raise HTTPException(400, f"支持类型只支持 {SUPPORT_KINDS}")
             s.add(VisitSupport(record_id=rec.id, kind=sup.kind,
                                account_id=rec.account_id, requirement=sup.requirement,
+                               owner_dept=sup.owner_dept, owner_name=sup.owner_name,
                                status="OPEN", due_at=rec.next_at))
         if p.status != "DONE":
             p.status = "DONE"
