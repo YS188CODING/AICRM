@@ -24,6 +24,7 @@
 .k .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.1}
 .k .v.gap{color:var(--red)}
 .k .u{font-size:9.5px;color:var(--ink3);margin-top:2px}
+.lv{font-size:9.5px;color:var(--ink3);margin:5px 2px 0;display:flex;gap:4px;align-items:center}
 
 .card{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:8px;padding:10px 11px}
 .card .ch{display:flex;align-items:center;margin-bottom:6px}
@@ -131,16 +132,17 @@
 
     <div class="kpi">
       <div class="k"><div class="t">商机 / 客户</div><div class="v" id="k1">—</div><div class="u">在跑商机</div></div>
-      <div class="k"><div class="t">潜在销售额</div><div class="v" id="k2">—</div><div class="u">未关闭合计</div></div>
+      <div class="k"><div class="t">潜在销售额</div><div class="v" id="k2">—</div><div class="u">30 阶段起合计</div></div>
       <div class="k"><div class="t">平均商机金额</div><div class="v" id="k3">—</div><div class="u">单商机均值</div></div>
       <div class="k"><div class="t">潜在 GAP</div><div class="v gap" id="k4">—</div><div class="u">目标差额</div></div>
     </div>
+    <div class="lv" id="lv">—</div>
 
     <div class="card">
       <div class="ch"><b>转化漏斗</b><span class="r">逐级累计 · 点阶段筛选</span></div>
       <div class="fn">
         <div class="fcol"><div class="fh">商机数</div><div id="fn1"></div></div>
-        <div class="fcol"><div class="fh">潜在销售额</div><div id="fn2"></div></div>
+        <div class="fcol"><div class="fh">金额 · 逐级累计</div><div id="fn2"></div></div>
       </div>
       <div class="mini">
         <div class="mi"><div class="t">WINRATE</div><div class="v" id="m1">—</div></div>
@@ -204,23 +206,17 @@ function num(v,d){ return v==null||v==='' ? (d??'—') : Number(v).toLocaleStrin
 function wan(v){ return v==null ? '—' : (Number(v)>=10000 ? (Number(v)/10000).toFixed(1)+'万' : num(v)); }
 
 async function load(){
+  // 筛选全部走服务端：市场/团队/销售都在同一批商机上逐级收窄，层级金额才对得上
   const qs = new URLSearchParams();
   if(state.bu) qs.set('bu', state.bu);
+  if(state.market) qs.set('market', state.market);
+  if(state.team) qs.set('team', state.team);
   if(state.owner) qs.set('owner_id', state.owner);
   const [st, list] = await Promise.all([
     fetch('/api/opportunities/stats?'+qs).then(r=>r.json()),
     fetch('/api/opportunities?'+qs).then(r=>r.json())
   ]);
-  // 市场、团队在接口层没有一一对应的参数，就地按国家/业务线筛，保证数字与列表同源
-  let items = list.items||[];
-  if(state.market) items = items.filter(o => state.market==='OVERSEAS'
-    ? (o.country!=='CN') : (o.country===state.market));
-  if(state.team) items = items.filter(o => {
-    const isUV = o.business_unit==='UV_SYSTEM';
-    if(state.team==='uv') return isUV;
-    if(isUV) return false;
-    return state.team==='label-cn' ? o.country==='CN' : o.country!=='CN';
-  });
+  const items = list.items||[];
 
   // 销售下拉：按实际出现的负责人排成 A / B / C …，真实姓名跟在后面
   const owners = [...new Map(items.map(o => [o.owner_id, o.owner_name||('#'+o.owner_id)])).entries()]
@@ -257,9 +253,15 @@ function render(st, items, kws){
 
   $('#hcnt').textContent = `${items.length} 个 / ${new Set(items.map(o=>o.account_id)).size} 客户`;
   $('#k1').textContent = `${liveCount} / ${new Set(live.map(o=>o.account_id)).size}`;
-  // KPI 与漏斗用同一口径，避免出现「潜在销售额 191.5万」而 START 是 197.1万
-  $('#k2').textContent = wan(liveTotal);
-  $('#k3').textContent = wan(liveCount ? liveTotal/liveCount : 0);
+  // 潜在销售额＝30/60/90/100 合计（START 不计），与 levels、漏斗同一批商机同源
+  $('#k2').textContent = st.pipeline_amount==null ? '—' : wan(st.pipeline_amount);
+  // 潜在金额：公司 → 团队 → 销售逐级收窄，数字由服务端同一算法给出，可对账
+  const lv = st.levels || {};
+  const parts = [`公司 ${wan(lv.company?lv.company.amount:0)}`];
+  if(state.team && lv.team) parts.push(`团队 ${wan(lv.team.amount)}`);
+  if(state.owner && lv.owner) parts.push(`本人 ${wan(lv.owner.amount)}`);
+  $('#lv').textContent = parts.join('  ›  ');
+  $('#k3').textContent = st.avg_deal==null ? '—' : wan(st.avg_deal);
   $('#k4').textContent = st.gap==null ? '—' : wan(st.gap);
   $('#m1').textContent = st.winrate==null ? '—' : st.winrate+'%';
   $('#m2').textContent = st.lost_rate==null ? '—' : st.lost_rate+'%';

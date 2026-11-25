@@ -72,7 +72,14 @@ def main() -> None:
                                           ("林伟", "lin.wei", "华南组", "SALES"),
                                           # 演示账号自己也要有业绩：否则「我的排名」把演示用户显示成 —，
                                           # 客户第一眼会以为系统没数据
-                                          ("演示用户", "demo", "华东组", "SALES")], 1):
+                                          ("演示用户", "demo", "华东组", "SALES"),
+                                          # 销售 A–J 共 10 人（用户在商机页定下的口径）；每人至少一条商机
+                                          ("陈立", "chen.li", "华东组", "SALES"),
+                                          ("黄凯", "huang.kai", "华南组", "SALES"),
+                                          ("许敏", "xu.min", "华东组", "SALES"),
+                                          ("郑楠", "zheng.nan", "华南组", "SALES"),
+                                          ("吴斌", "wu.bin", "华东组", "SALES"),
+                                          ("罗晨", "luo.chen", "华南组", "SALES")], 1):
             s.add(User(id=i, name=n, wecom_userid=w, team=t, role=r))
 
         accounts = [
@@ -114,6 +121,13 @@ def main() -> None:
             (16, 6, 4, "UV_SYSTEM", "100", 2, 80000, "CNY", None, "灯头改造首单", "排产交付"),
             (17, 5, 4, "LABEL", "60", 4, 120000, "CNY", None, "线缆标签年度量", "等测试报告"),
             (18, 5, 4, "LABEL", "100", 3, 60000, "CNY", None, "佳禾薄膜补单", "开票发货"),
+            # 销售 E–J（user 5–10）各一条，让「销售 A–J 十人」下拉有真人、有真单
+            (19, 4, 5, "LABEL", "START", 2, 35000, "CNY", None, "汽车标打样跟进", "寄样并约复访"),
+            (20, 7, 6, "LABEL", "30", 9, 70000, "THB", None, "曼谷药标试产", "确认年用量"),
+            (21, 8, 7, "LABEL", "60", 7, 90000000, "VND", None, "胡志明食品标二线", "测试报告回签"),
+            (22, 9, 8, "LABEL", "90", 4, 150000, "CNY", None, "东莞标签年度框架", "谈付款条件"),
+            (23, 3, 9, "UV_SYSTEM", "30", 11, 220000, "CNY", None, "宁波产线灯头替换", "出选型方案"),
+            (24, 1, 10, "UV_SYSTEM", "60", 5, 260000, "CNY", None, "上海晶科 UV 试产线", "功率密度验证"),
         ]
         for pid, aid, owner, bu, st, days_ago, amt, cur, reason, name, nxt in rows:
             s.add(Project(id=pid, account_id=aid, owner_id=owner, business_unit=bu, stage=st,
@@ -238,7 +252,11 @@ def main() -> None:
                       due_date=today - timedelta(days=3), paid_at=today - timedelta(days=4)))
         s.commit()
 
-    print("演示数据已写入：3 销售 / 10 客户 / 12 商机 / 6 站计划 / 3 条记录 / 目标 + 回款")
+    with Session(e) as s:
+        n_user = len(s.exec(select(User)).all())
+        n_acct = len(s.exec(select(Account)).all())
+        n_proj = len(s.exec(select(Project)).all())
+    print(f"演示数据已写入：{n_user} 人（含销售 A–J） / {n_acct} 客户 / {n_proj} 商机 / 6 站计划 / 3 条记录 / 目标 + 回款")
 
 
 if __name__ == "__main__":

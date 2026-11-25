@@ -140,13 +140,29 @@ def opp_json(s: Session, p: Project, acct: Account | None = None,
     }
 
 
+def _team_of(p: Project, acct: Account | None) -> str:
+    """团队口径（库里没有部门字段，按业务线＋落地国推）：uv / label-cn / label-os。"""
+    if p.business_unit == "UV_SYSTEM":
+        return "uv"
+    eff = p.country or (acct.country if acct else None) or "CN"
+    return "label-cn" if eff == "CN" else "label-os"
+
+
 def _filtered(s: Session, bu: str | None, market: str | None, owner_id: int | None,
-              stage: str | None, q: str | None) -> list[Project]:
+              stage: str | None, q: str | None, team: str | None = None) -> list[Project]:
     rows = list(s.exec(select(Project)).all())
     bu_db = _bu_db(bu)
     mk = _market_db(market)
     out: list[Project] = []
     acct_cache: dict[int, Account] = {}
+
+    def acct_of(p: Project) -> Account | None:
+        if p.account_id not in acct_cache:
+            a = s.get(Account, p.account_id)
+            if a:
+                acct_cache[p.account_id] = a
+        return acct_cache.get(p.account_id)
+
     for p in rows:
         if bu_db and p.business_unit != bu_db:
             continue
@@ -154,17 +170,14 @@ def _filtered(s: Session, bu: str | None, market: str | None, owner_id: int | No
             continue
         if stage and stage.upper() != "ALL" and p.stage != stage.upper():
             continue
+        if team and _team_of(p, acct_of(p)) != team:
+            continue
         if mk:
-            acct = acct_cache.get(p.account_id) or s.get(Account, p.account_id)
-            if acct:
-                acct_cache[p.account_id] = acct
-            eff = p.country or (acct.country if acct else None) or "CN"
+            eff = p.country or (acct_of(p).country if acct_of(p) else None) or "CN"
             if eff != mk:
                 continue
         if q:
-            acct = acct_cache.get(p.account_id) or s.get(Account, p.account_id)
-            if acct:
-                acct_cache[p.account_id] = acct
+            acct = acct_of(p)
             hay = " ".join([p.name or "", p.application_point or "",
                             (acct.name if acct else ""), p.code or ""]).lower()
             if q.lower() not in hay:
@@ -176,10 +189,11 @@ def _filtered(s: Session, bu: str | None, market: str | None, owner_id: int | No
 # ---------------------------------------------------------------- 列表
 @router.get("/opportunities")
 def list_opportunities(bu: str | None = None, market: str | None = None,
+                       team: str | None = None,
                        owner_id: int | None = None, stage: str | None = None,
                        q: str | None = None, limit: int = Query(500, le=2000)):
     with Session(engine) as s:
-        rows = _filtered(s, bu, market, owner_id, stage, q)
+        rows = _filtered(s, bu, market, owner_id, stage, q, team)
         rows.sort(key=lambda p: (-(p.stage_entered_at and (date.today() - p.stage_entered_at).days or 0), p.id))
         return {"count": len(rows),
                 "items": [opp_json(s, p) for p in rows[:limit]],
@@ -190,10 +204,11 @@ def list_opportunities(bu: str | None = None, market: str | None = None,
 # ---------------------------------------------------------------- 统计（漏斗 / 转化 / GAP）
 @router.get("/opportunities/stats")
 def opportunity_stats(bu: str | None = None, market: str | None = None,
+                      team: str | None = None,
                       owner_id: int | None = None, target: float | None = None,
                       signed: float | None = None):
     with Session(engine) as s:
-        rows = _filtered(s, bu, market, owner_id, None, None)
+        rows = _filtered(s, bu, market, owner_id, None, None, team)
         by_stage: dict[str, list[Project]] = {}
         for p in rows:
             by_stage.setdefault(p.stage, []).append(p)
@@ -221,6 +236,35 @@ def opportunity_stats(bu: str | None = None, market: str | None = None,
                 and first90[k] and first30[k] and (first90[k] - first30[k]).days >= 0]
         cycle_real = round(sum(gaps) / len(gaps), 1) if gaps else None
 
+        # 分层口径：公司 → 团队 → 销售，逐级只加一层筛选，同一算法、同一批商机，
+        # 保证「公司合计 ≥ 团队合计 ≥ 销售本人」且相加对得上，不各自估算。
+        def live_rows(rows_: list[Project]) -> list[Project]:
+            return [p for p in rows_ if p.stage != "CLOSE" and p.stage in AMT_STAGES]
+
+        comp = live_rows(_filtered(s, bu, market, None, None, None, None))
+        team_l = live_rows(_filtered(s, bu, market, None, None, None, team)) if team else comp
+        own_l = live_rows(_filtered(s, bu, market, owner_id, None, None, team))
+        by_team: dict[str, list[Project]] = {}
+        for p in comp:
+            by_team.setdefault(_team_of(p, s.get(Account, p.account_id)), []).append(p)
+        by_owner: dict[int | None, list[Project]] = {}
+        for p in comp:
+            by_owner.setdefault(p.owner_id, []).append(p)
+        owners_out = []
+        for oid, ps in by_owner.items():
+            u = s.get(User, oid) if oid else None
+            owners_out.append({"owner_id": oid, "owner_name": u.name if u else None,
+                               "amount": round(amt(ps), 2), "count": len(ps)})
+        owners_out.sort(key=lambda r: -r["amount"])
+        levels = {
+            "company": {"amount": round(amt(comp), 2), "count": len(comp)},
+            "team": {"key": team, "amount": round(amt(team_l), 2), "count": len(team_l)},
+            "owner": {"key": owner_id, "amount": round(amt(own_l), 2), "count": len(own_l)},
+            "by_team": [{"team": k, "amount": round(amt(v), 2), "count": len(v)}
+                        for k, v in sorted(by_team.items())],
+            "by_owner": owners_out,
+        }
+
         return {
             "projects": {code: len(by_stage.get(code, [])) for code in STAGE_ORDER},
             "customers": {code: len({p.account_id for p in by_stage.get(code, [])}) for code in STAGE_ORDER},
@@ -228,6 +272,7 @@ def opportunity_stats(bu: str | None = None, market: str | None = None,
             "project_count": len(rows),
             "customer_count": len({p.account_id for p in rows}),
             "pipeline_amount": round(pipeline, 2),
+            "levels": levels,
             "avg_deal": round(pipeline / base_n, 2) if base_n else 0,
             "winrate": round(win_custs / base_n * 100, 1) if base_n else 0,
             "lost_rate": round(lost / base_n * 100, 1) if base_n else 0,
