@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+import re
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -21,6 +22,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, create_engine, select
 
 from app.core.config import settings
+from app.domain.keywords import extract_facts, extract_keywords, summarize
 from app.domain.leaderboard import to_cny
 from app.domain.models import (Account, CodeSeq, Product, Project, ProjectItem,
                                StageTransitionLog, User)
@@ -124,6 +126,9 @@ def opp_json(s: Session, p: Project, acct: Account | None = None,
         "owner_id": p.owner_id,
         "owner_name": owner.name if owner else None,
         "next_action": p.next_action,
+        "detail": p.application_point,
+        "keywords": extract_keywords(p.application_point),
+        "facts": extract_facts(p.application_point),
         "close_reason": p.close_reason,
         "items": [{
             "id": r.id, "seq": r.seq, "model": r.model, "brand": r.brand,
@@ -177,7 +182,9 @@ def list_opportunities(bu: str | None = None, market: str | None = None,
         rows = _filtered(s, bu, market, owner_id, stage, q)
         rows.sort(key=lambda p: (-(p.stage_entered_at and (date.today() - p.stage_entered_at).days or 0), p.id))
         return {"count": len(rows),
-                "items": [opp_json(s, p) for p in rows[:limit]]}
+                "items": [opp_json(s, p) for p in rows[:limit]],
+                # 主页概括：这批商机详情里的高频关键词（规则抽取，可解释）
+                "keyword_summary": summarize(p.application_point for p in rows)}
 
 
 # ---------------------------------------------------------------- 统计（漏斗 / 转化 / GAP）
@@ -240,6 +247,16 @@ def get_opportunity(oid: int):
         return opp_json(s, p)
 
 
+# ---------------------------------------------------------------- 详情关键词（写完即时抽）
+class KWIn(BaseModel):
+    text: str = ""
+
+
+@router.post("/opportunities/keywords")
+def preview_keywords(body: KWIn):
+    return {"keywords": extract_keywords(body.text), "facts": extract_facts(body.text)}
+
+
 # ---------------------------------------------------------------- 新建
 class ItemIn(BaseModel):
     model: str
@@ -250,13 +267,15 @@ class ItemIn(BaseModel):
 
 class OppIn(BaseModel):
     account_id: int
-    name: str = Field(min_length=1, max_length=80)
+    # 销售先自由书写：详情必填，名称可省（缺省取详情首句），明细可省（金额留空，事后再补）
+    name: str | None = Field(default=None, max_length=80)
+    detail: str | None = Field(default=None, max_length=2000, description="商机详情，销售原话，可手写或语音")
     business_unit: str = "LABEL"         # LABEL / UV（一条商机一条线）
     stage: str = "START"
     country: str | None = None           # CN/TH/VN/OVERSEAS，空则继承客户
     owner_id: int | None = None
     next_action: str | None = None
-    items: list[ItemIn] = Field(min_length=1)
+    items: list[ItemIn] = Field(default_factory=list)
 
 
 @router.post("/opportunities")
@@ -265,6 +284,14 @@ def create_opportunity(body: OppIn):
     stage = (body.stage or "START").upper()
     if stage not in STAGE_ORDER:
         raise HTTPException(400, f"未知阶段：{body.stage}")
+    detail = (body.detail or "").strip()
+    name = (body.name or "").strip()
+    if not name and detail:
+        # 名称缺省：取详情的第一小句（到第一次停顿为止），避免把整段截断成半句
+        first = re.split(r"[。，；,;\n]", detail)[0].strip()
+        name = (first or detail)[:30]
+    if not name:
+        raise HTTPException(400, "至少写一句商机详情，名称可以省")
     with Session(engine) as s:
         acct = s.get(Account, body.account_id)
         if not acct:
@@ -299,15 +326,16 @@ def create_opportunity(body: OppIn):
             account_id=body.account_id,
             owner_id=body.owner_id,
             code=gen_code(s, bu_db),
-            name=body.name.strip(),
+            name=name,
             business_unit=bu_db,
             country=_market_db(body.country) or None,
             stage=stage,
             stage_entered_at=date.today(),
-            next_action=body.next_action,
-            currency=lines[0].currency if lines else "CNY",
-            value_amount=total,
-            value_basis="数量×LIST PRICE",
+            application_point=detail or None,     # 销售原话原样存，后续再结构化
+            next_action=body.next_action or None,
+            currency=lines[0].currency if lines else (acct.currency or "CNY"),
+            value_amount=total if lines else None,
+            value_basis="数量×LIST PRICE" if lines else None,
             expected_close_date=close_date,
         )
         s.add(p)
