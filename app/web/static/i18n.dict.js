@@ -9,7 +9,7 @@
 window.ETIA_DICT = {
   zh: {
     /* 导航 */
-    board: '项目看板', board_short: '看板', accounts: '客户状态', rank: '排行榜', visits: '拜访计划', voice: '语音录入',
+    board: '项目看板', board_short: '看板', accounts: '客户状态', rank: '排行榜', visits: '拜访计划', opps: '商机', voice: '语音录入',
     import: '导入', me: '我的',
     /* 通用 */
     pipeline: '管线金额', missing: '金额待补', overdue: '超期', more: '详情',
@@ -156,7 +156,7 @@ window.ETIA_DICT = {
   },
 
   en: {
-    board: 'Pipeline', board_short: 'Board', accounts: 'Accounts', rank: 'Ranking', visits: 'Visit Plan', voice: 'Voice',
+    board: 'Pipeline', board_short: 'Board', accounts: 'Accounts', rank: 'Ranking', visits: 'Visit Plan', opps: 'Opportunities', voice: 'Voice',
     import: 'Import', me: 'Me',
     pipeline: 'Pipeline Value', missing: 'No amount', overdue: 'Overdue', more: 'Details',
     all: 'All', business_unit: 'Business Unit', team: 'Team', country: 'Country',

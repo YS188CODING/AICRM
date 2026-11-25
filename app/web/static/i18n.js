@@ -180,12 +180,13 @@
     visits: '<path d="M12 21s7-6.4 7-11a7 7 0 10-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
     accounts: '<path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/><path d="M7 11h2M15 11h2"/>',
-    me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'
+    me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+    opps: '<path d="M3 5h18l-7 7v7l-4-2v-5z"/>'
   };
 
   function tabbar(active) {
-    const items = [['/', 'board'], ['/accounts', 'accounts'], ['/rank', 'rank'],
-                   ['/visits', 'visits'], ['/voice', 'voice'], ['/me', 'me']];
+    const items = [['/', 'board'], ['/accounts', 'accounts'], ['/opportunities', 'opps'],
+                   ['/visits', 'visits'], ['/rank', 'rank'], ['/me', 'me']];
     const nav = document.createElement('nav');
     nav.className = 'tabbar';
     // 6 个 tab 时"项目看板"会被裁成"项目看…"，用短名 + 图标行高多给 2px
