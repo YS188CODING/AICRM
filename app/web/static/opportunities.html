@@ -13,7 +13,7 @@
 .oh .new{margin-left:auto;background:#fff;color:var(--brand);border:none;border-radius:16px;
   padding:6px 12px;font-size:11.5px;font-weight:750}
 .body{background:#eef1f6;padding:8px 10px}
-.frow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.frow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .sel{background:#fff;border-radius:9px;padding:5px 9px;display:flex;align-items:center;gap:5px}
 .sel .k{font-size:10px;color:var(--ink3);white-space:nowrap}
 .sel select{border:none;background:transparent;font-size:11.5px;font-weight:700;color:var(--ink);flex:1;appearance:none;min-width:0;padding:0}
@@ -107,24 +107,27 @@
   <div class="body">
     <div class="frow">
       <label class="sel"><span class="k">业务</span><select id="f-bu">
-        <option value="">全部</option><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></label>
+        <option value="LABEL" selected>LABEL</option><option value="UV_SYSTEM">UV</option></select></label>
       <label class="sel"><span class="k">市场</span><select id="f-market">
-        <option value="">全部</option><option value="CN">中国</option><option value="VN">越南</option>
-        <option value="TH">泰国</option><option value="OVERSEAS">海外</option></select></label>
-      <label class="sel"><span class="k">销售</span><select id="f-owner"><option value="">全部</option></select></label>
+        <option value="">全部</option><option value="CN">中国</option><option value="TH">泰国</option>
+        <option value="VN">越南</option><option value="OVERSEAS">海外</option></select></label>
+      <label class="sel"><span class="k">团队</span><select id="f-team">
+        <option value="">全部</option><option value="label-cn">标签中国</option>
+        <option value="label-os">标签海外</option><option value="uv">设备</option></select></label>
+      <label class="sel"><span class="k">销售</span><select id="f-owner"></select></label>
     </div>
 
     <div class="kpi">
-      <div class="k"><div class="t">项目 / 客户</div><div class="v" id="k1">—</div><div class="u">在跑商机</div></div>
+      <div class="k"><div class="t">商机 / 客户</div><div class="v" id="k1">—</div><div class="u">在跑商机</div></div>
       <div class="k"><div class="t">潜在销售额</div><div class="v" id="k2">—</div><div class="u">未关闭合计</div></div>
-      <div class="k"><div class="t">平均项目金额</div><div class="v" id="k3">—</div><div class="u">单商机均值</div></div>
+      <div class="k"><div class="t">平均商机金额</div><div class="v" id="k3">—</div><div class="u">单商机均值</div></div>
       <div class="k"><div class="t">潜在 GAP</div><div class="v gap" id="k4">—</div><div class="u">目标差额</div></div>
     </div>
 
     <div class="card">
       <div class="ch"><b>转化漏斗</b><span class="r">逐级累计 · 点阶段筛选</span></div>
       <div class="fn">
-        <div class="fcol"><div class="fh">项目数</div><div id="fn1"></div></div>
+        <div class="fcol"><div class="fh">商机数</div><div id="fn1"></div></div>
         <div class="fcol"><div class="fh">潜在销售额</div><div id="fn2"></div></div>
       </div>
       <div class="mini">
@@ -168,10 +171,11 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = ETIA.esc;
-const SC = {'START':'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35','CLOSE':'#DC2626'};
+const SC = {'START':'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9','CLOSE':'#64748B'};
+const STAGE_MAIN = {'START':'需求','30':'对接','60':'测试','90':'商务','100':'订单·复购'};
 const ORDER = ['START','30','60','90','100'];
 const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
-let state = {bu:'', market:'', owner:''}, ST = null;
+let state = {bu:'LABEL', market:'', team:'', owner:'', stage:'START'}, ST = null, stageTouched = false;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
 function num(v,d){ return v==null||v==='' ? (d??'—') : Number(v).toLocaleString('zh-CN',{maximumFractionDigits:0}); }
@@ -180,13 +184,36 @@ function wan(v){ return v==null ? '—' : (Number(v)>=10000 ? (Number(v)/10000).
 async function load(){
   const qs = new URLSearchParams();
   if(state.bu) qs.set('bu', state.bu);
-  if(state.market) qs.set('market', state.market);
   if(state.owner) qs.set('owner_id', state.owner);
   const [st, list] = await Promise.all([
     fetch('/api/opportunities/stats?'+qs).then(r=>r.json()),
     fetch('/api/opportunities?'+qs).then(r=>r.json())
   ]);
-  ST = st; render(st, list.items||[]);
+  // 市场、团队在接口层没有一一对应的参数，就地按国家/业务线筛，保证数字与列表同源
+  let items = list.items||[];
+  if(state.market) items = items.filter(o => state.market==='OVERSEAS'
+    ? (o.country!=='CN') : (o.country===state.market));
+  if(state.team) items = items.filter(o => {
+    const isUV = o.business_unit==='UV_SYSTEM';
+    if(state.team==='uv') return isUV;
+    if(isUV) return false;
+    return state.team==='label-cn' ? o.country==='CN' : o.country!=='CN';
+  });
+
+  // 销售下拉：按实际出现的负责人排成 A / B / C …，真实姓名跟在后面
+  const owners = [...new Map(items.map(o => [o.owner_id, o.owner_name||('#'+o.owner_id)])).entries()]
+    .filter(([id]) => id != null);
+  const cur = state.owner;
+  $('#f-owner').innerHTML = '<option value="">全部</option>' + owners.slice(0,10).map(([id,nm],i) =>
+    `<option value="${id}" ${String(id)===String(cur)?'selected':''}>销售${'ABCDEFGHIJ'[i]} · ${esc(nm)}</option>`).join('');
+
+  // 没手动点过阶段时，落在第一个有商机的阶段，避免打开就是空列表
+  if(!stageTouched){
+    const first = ORDER.find(k => items.some(o => o.stage===k));
+    if(first) state.stage = first;
+  }
+
+  ST = st; render(st, items);
 }
 
 function render(st, items){
@@ -200,8 +227,8 @@ function render(st, items){
   const liveTotal = cum[0] ? cum[0].amt : 0;
   const liveCount = cum[0] ? cum[0].n : 0;
 
-  $('#hcnt').textContent = `${st.project_count} 个 / ${st.customer_count} 客户`;
-  $('#k1').textContent = `${st.project_count} / ${st.customer_count}`;
+  $('#hcnt').textContent = `${items.length} 个 / ${new Set(items.map(o=>o.account_id)).size} 客户`;
+  $('#k1').textContent = `${liveCount} / ${new Set(live.map(o=>o.account_id)).size}`;
   // KPI 与漏斗用同一口径，避免出现「潜在销售额 191.5万」而 START 是 197.1万
   $('#k2').textContent = wan(liveTotal);
   $('#k3').textContent = wan(liveCount ? liveTotal/liveCount : 0);
@@ -220,15 +247,21 @@ function render(st, items){
     return `<div class="seg" style="background:${SC[c.k]};width:${w}%"><span class="r" style="margin-left:auto">${wan(c.amt)}</span></div>`;
   }).join('');
 
-  // 阶段 chips
-  const counts = {ALL: st.project_count, ...st.projects};
-  const chips = [['ALL', counts.ALL], ...ORDER.map(k=>[k, counts[k]||0])];
-  $('#chips').innerHTML = chips.map(([k,n]) =>
-    `<div class="chip ${state.stage===k?'on':''}" data-st="${k}"><div class="n">${k==='ALL'?'全部':k}</div><div class="c">${n}</div></div>`).join('');
+  // 阶段 chips：只放五个阶段，颜色与漏斗一致；数量取当前筛选下的存量（漏斗是逐级累计，两者口径不同）
+  const counts = {};
+  ORDER.forEach(k => counts[k] = items.filter(o => o.stage===k).length);
+  $('#chips').innerHTML = ORDER.map(k => {
+    const c = SC[k], on = state.stage===k;
+    return `<div class="chip" data-st="${k}" style="${on
+        ? `background:${c};border-color:${c};color:#fff`
+        : `background:#fff;border-color:${c}66;color:${c}`}">
+      <div class="n" style="${on?'color:#fff':`color:${c}`}">${k}</div>
+      <div class="c" style="${on?'color:#fff':'color:#5A6472'}">${counts[k]||0}</div></div>`;
+  }).join('');
 
   // 列表
-  const filtered = items.filter(o => !state.stage || state.stage==='ALL' || o.stage===state.stage);
-  $('#listTitle').textContent = (state.stage&&state.stage!=='ALL') ? `${state.stage} 阶段商机` : '全部商机';
+  const filtered = items.filter(o => o.stage===state.stage);
+  $('#listTitle').textContent = `${state.stage} 阶段商机`;
   $('#listCount').textContent = `共 ${filtered.length} 个 · 按停留时长排`;
   if(!filtered.length){ $('#list').innerHTML = '<div class="empty">这一档没有商机</div>'; return; }
   $('#list').innerHTML = filtered.map(card).join('');
@@ -251,7 +284,9 @@ function card(o){
       <span class="mt">${esc(o.country||'—')}</span>
       <span class="bu">${o.business_unit==='UV_SYSTEM'?'UV':'LABEL'}</span>
     </div>
-    <div class="nx"><b>下一步</b> ${esc(o.next_action||'未填下一步')}</div>
+    <div class="nx"><b>${STAGE_MAIN[o.stage]||'要点'}</b> ${esc(
+      o.stage==='START' ? (o.application_point || o.next_action || '需求未填')
+                        : (o.next_action || '未填'))}</div>
     <div class="ft">
       <span class="${late?'late':''}">${o.days_in_stage==null?'—':'停留 '+o.days_in_stage+' 天'}${late?' · 逾期':''}</span>
       <span class="go">详情 →</span>
@@ -265,11 +300,12 @@ $('#list').addEventListener('click', e => {
 });
 $('#chips').addEventListener('click', e => {
   const el = e.target.closest('[data-st]'); if(!el) return;
-  state.stage = el.dataset.st; load();
+  state.stage = el.dataset.st; stageTouched = true; load();
 });
-$('#f-bu').onchange = e => {state.bu=e.target.value; state.stage='ALL'; load();};
-$('#f-market').onchange = e => {state.market=e.target.value; state.stage='ALL'; load();};
-$('#f-owner').onchange = e => {state.owner=e.target.value; state.stage='ALL'; load();};
+$('#f-bu').onchange = e => {state.bu=e.target.value; load();};
+$('#f-market').onchange = e => {state.market=e.target.value; load();};
+$('#f-team').onchange = e => {state.team=e.target.value; load();};
+$('#f-owner').onchange = e => {state.owner=e.target.value; load();};
 
 /* 新建：客户下拉 + 一条明细 */
 async function openNew(){
@@ -298,12 +334,6 @@ $('#n-save').onclick = async () => {
   $('#mask').classList.remove('on'); $('#sheet').classList.remove('on');
   toast('商机已创建'); $('#n-name').value=''; $('#n-price').value=''; await load();
 };
-
-/* 销售下拉 */
-fetch('/api/visits/week').then(r=>r.json()).then(d=>{
-  $('#f-owner').innerHTML = '<option value="">全部</option>' +
-    (d.owners||[]).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
-}).catch(()=>{});
 
 load();
 </script>

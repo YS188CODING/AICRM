@@ -186,7 +186,7 @@
 
   function tabbar(active) {
     const items = [['/', 'board'], ['/accounts', 'accounts'], ['/opportunities', 'opps'],
-                   ['/visits', 'visits'], ['/rank', 'rank'], ['/me', 'me']];
+                   ['/visits', 'visits']];
     const nav = document.createElement('nav');
     nav.className = 'tabbar';
     // 6 个 tab 时"项目看板"会被裁成"项目看…"，用短名 + 图标行高多给 2px
