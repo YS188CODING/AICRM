@@ -163,10 +163,13 @@ blue "服务已就绪，本机自检通过"
 curl -fsS http://127.0.0.1:8000/api/tenant >/dev/null 2>&1 && echo "  /api/tenant  OK" || warn "/api/tenant 返回异常（不影响页面打开）"
 
 # ---------- 4.5 演示数据（仅 DEMO_MODE=true 时）----------
-# seed_demo 自带保护：库里有客户就拒绝执行，所以重复跑不会覆盖真实数据
+# 优先合成种子（3 销售 / 10 客户 / 12 商机 / 本周计划+记录）；旧 seed_demo 兜底。
+# 两个脚本都自带保护：库里有真实数据时不覆盖。
 if grep -q '^DEMO_MODE=true' .env; then
-  blue "演示模式：确保演示数据存在（已有客户会自动跳过）"
-  docker compose exec -T app python -m scripts.seed_demo 2>&1 | tail -12 || warn "演示数据生成失败，页面会是空看板"
+  blue "演示模式：确保演示数据存在"
+  docker compose exec -T app python scripts/seed_demo_synth.py --reset 2>&1 | tail -12 \
+    || docker compose exec -T app python -m scripts.seed_demo 2>&1 | tail -12 \
+    || warn "演示数据生成失败，页面会是空看板"
 fi
 
 # ---------- 5. 域名 + HTTPS（可选）----------

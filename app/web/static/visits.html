@@ -72,10 +72,23 @@
 .prev{background:#fdf4e8;border-radius:6px;padding:5px 7px;margin-top:5px;font-size:10px;color:#8a5a1a;line-height:1.4}
 .prev b{font-weight:750}
 .pacts{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
-.bcheck{border:1px solid #6fae4a;background:#eef8e7;color:#2e6a0e;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:750}
-.bcheck.wait{border-color:var(--brand);background:var(--brand);color:#fff;border-color:var(--brand)}
-.brec{border:1px solid #b9cbe8;background:#fff;color:var(--brand);border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:750;white-space:nowrap}
-.brec.done{background:#eef3fb;border-color:#b9cbe8}
+.bcheck{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--brand);background:#fff;color:var(--brand);
+  border-radius:7px;padding:5px 10px;font-size:10.5px;font-weight:750}
+.bcheck i.dot{width:5px;height:5px;border-radius:50%;background:#E4002B;display:inline-block}
+.bcheck.done{border-color:#8cd456;background:#f3faea;color:#2e6a0e}
+.brec{border:1px solid #b9cbe8;background:#fff;color:var(--brand);border-radius:7px;padding:5px 10px;font-size:10.5px;font-weight:750;white-space:nowrap}
+.brec.done{background:#eef8e7;border-color:#a9d48a;color:#2e6a0e}
+.pager{display:flex;align-items:center;gap:10px;padding:8px 10px 4px;border-top:1px solid #eef1f5;margin-top:6px}
+.pager .ar{width:24px;height:24px;border-radius:50%;border:1px solid #dbe2ea;color:#5a6472;display:flex;
+  align-items:center;justify-content:center;font-size:12px;background:#fff;flex:none;cursor:pointer}
+.pager .tx{flex:1;text-align:center;font-size:10px;color:#5a6472}
+.tool{display:flex;align-items:center;gap:9px;border-radius:11px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.tool .tic{width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.16);display:flex;
+  align-items:center;justify-content:center;font-size:14px;flex:none}
+.tool b{display:block;font-size:12px}
+.tool span{font-size:9.5px;opacity:.8;display:block;margin-top:2px}
+.tool .ar{margin-left:auto;font-size:13px;opacity:.7}
+.note2{font-size:9.5px;color:#5a6472;line-height:1.55;padding:2px 1px}
 
 .blk{border-radius:7px;padding:6px 8px;margin-bottom:5px}
 .blk .k{font-size:9.5px;margin-bottom:2px}
@@ -129,6 +142,8 @@
 
   <div class="body">
     <div class="frow">
+      <label class="sel"><span class="k">业务</span>
+        <select id="f-bu"><option value="">全部</option><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></label>
       <label class="sel"><span class="k">国家</span>
         <select id="f-country"><option>全部</option><option>中国</option><option>越南</option><option>泰国</option><option>海外</option></select></label>
       <label class="sel"><span class="k">团队</span><select id="f-team"></select></label>
@@ -159,6 +174,27 @@
       <div class="ch"><b>拜访计划 / 拜访记录</b><span class="r" id="cardSum"></span></div>
       <div class="lr"><div class="lh">计划</div><div class="rh">记录</div></div>
       <div id="list"></div>
+      <div class="pager">
+        <span class="ar" id="stPrev">‹</span>
+        <span class="tx" id="stTx">全部 · 六个阶段一起看 · — 站</span>
+        <span class="ar" id="stNext">›</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><b>五类协作</b><span class="r">写记录时用</span></div>
+      <div class="note2">产品 / 报价 / 方案 / 生产 / 售后：点一类就自动带出客户和对口同事，你只写要什么。记录卡上按「需要支持」以文字列出，不占按钮位置。</div>
+    </div>
+
+    <div class="tool" style="background:linear-gradient(135deg,#0B47A8,#1D6FD0);color:#fff" onclick="location='/library'">
+      <div class="tic">⌕</div><div><b>材料选型 · LABEL</b><span>耐温 / 耐化学 / 厚度 → 候选材料</span></div><div class="ar">›</div>
+    </div>
+    <div class="tool" style="background:linear-gradient(135deg,#083090,#0B47A8);color:#fff" onclick="location='/quote'">
+      <div class="tic">◈</div><div><b>设备选型 · UV</b><span>波段 / 功率密度 / 幅宽 → 灯头配置</span></div><div class="ar">›</div>
+    </div>
+
+    <div class="note2" style="text-align:center;color:#9aa7b4">
+      状态栏一屏六格（ALL + 五阶段）；左边计划、右边记录一行对一行，右半留空就是这次没拜访。
     </div>
   </div>
 </div>
@@ -272,6 +308,10 @@ function render(d){
   // 列表：按天分组，计划 / 记录两列
   const visible = d.days.map(day => ({...day,
     plans: day.plans.filter(p => state.stage==='ALL' || (p.stage||'START')===state.stage)})).filter(d2 => d2.plans.length);
+  const shown = visible.reduce((a,x)=>a+x.plans.length,0);
+  $('#stTx').textContent = state.stage==='ALL'
+    ? `全部 · 六个阶段一起看 · ${shown} 站`
+    : `${state.stage} 阶段 · ${shown} 站`;
   if(!visible.length){ $('#list').innerHTML = '<div class="norec">这一档没有拜访计划。点右上「+ 计划」加一站。</div>'; return; }
   $('#list').innerHTML = visible.map(day => day.plans.map((p,i) => rowHtml(p, i===0)).join('')).join('');
 }
@@ -292,8 +332,9 @@ function rowHtml(p, first){
       <div class="goal">${esc(p.goal || '未写目标')}</div>
       ${p.prev?`<div class="prev">上次 ${esc((p.prev.next_at||'').slice(5))} 的下一步：${esc(p.prev.next_step)}（${p.prev.done?'已完成':'未完成'}）</div>`:''}
       <div class="pacts">
-        <button class="bcheck ${p.checkin_time?'':'wait'}" data-act="checkin" data-id="${p.id}">${p.checkin_time ? '✓ 已打卡 '+p.checkin_time : '打卡'}</button>
-        <button class="brec ${rec?'done':''}" data-act="record" data-id="${p.id}">记录</button>
+        <button class="bcheck ${p.checkin_time?'done':''}" data-act="checkin" data-id="${p.id}">${
+          p.checkin_time ? '✓ 已打卡 '+p.checkin_time : '<i class="dot"></i>打卡'}</button>
+        <button class="brec ${rec?'done':''}" data-act="record" data-id="${p.id}">${rec?'已记录':'记录'}</button>
       </div>
     </div>
     <div class="rec">
@@ -316,6 +357,20 @@ $('.bl').addEventListener('click', e => {
   load();
 });
 $('#f-country').onchange = e => { state.country = e.target.value==='全部'?'':e.target.value; load(); };
+$('#f-bu').onchange = e => {
+  state.bu = e.target.value; state.stage = 'ALL';
+  document.querySelectorAll('[data-bu]').forEach(x => x.classList.toggle('on', (x.dataset.bu||'')===state.bu));
+  load();
+};
+const STG_ORDER = ['ALL','START','30','60','90','100'];
+function stepStage(dir){
+  const i = Math.max(0, STG_ORDER.indexOf(state.stage));
+  state.stage = STG_ORDER[Math.min(STG_ORDER.length-1, Math.max(0, i+dir))];
+  document.querySelectorAll('.stile').forEach(x => x.classList.toggle('on', x.dataset.stage===state.stage));
+  render(DATA);
+}
+$('#stPrev').onclick = () => stepStage(-1);
+$('#stNext').onclick = () => stepStage(1);
 $('#f-team').onchange = e => { state.team = e.target.value==='全部'?'':e.target.value; load(); };
 $('#f-sales').onchange = e => { state.owner = e.target.value==='全部'?'':e.target.value; load(); };
 $('#f-week').onchange = e => { state.weekOffset = Number(e.target.value); load(); };

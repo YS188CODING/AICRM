@@ -2,248 +2,307 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>客户状态 · ETIA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>客户 · 306090</title>
 <link rel="stylesheet" href="/static/common.css">
 <style>
-/* 客户状态板：每个阶段一列，列内是客户卡，卡里直接列出该项目的主要项目条
-   颜色语义：阶段用低饱和（结构），越靠后越接近品牌绿；超期/待补用状态色（红/黄） */
-header{padding-bottom:10px}
-.filters2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.filters2 select{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.13);color:#fff;
-  border-radius:9px;padding:8px 10px;font-size:12.5px;font-family:inherit;width:100%;
-  -webkit-appearance:none;appearance:none}
-.filters2 select option{color:var(--ink)}
-.searchbar{padding:10px 12px 0;display:flex;gap:8px;align-items:center}
-.searchbar input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;
-  font-size:13px;font-family:inherit;background:#fff}
-.searchbar .cnt{font-size:11.5px;color:var(--ink3);white-space:nowrap}
-
-/* 阶段列头（吸顶） */
-.stageheads{display:flex;gap:8px;padding:10px 12px 6px;overflow-x:auto;position:sticky;top:0;
-  background:var(--bg);z-index:6;scrollbar-width:none}
-.stageheads::-webkit-scrollbar{display:none}
-.sh{flex:none;min-width:104px;border-radius:11px;padding:7px 9px;background:#fff;
-  border:1px solid var(--line);cursor:pointer;transition:.15s}
-.sh.on{border-color:var(--brand);box-shadow:0 0 0 2px rgba(8,48,144,.1)}
-.sh .t{font-size:11.5px;font-weight:750;color:var(--ink2);display:flex;align-items:center;gap:5px}
-.sh .t i{width:7px;height:7px;border-radius:2px;display:inline-block}
-.sh .n{font-family:var(--mono);font-size:15px;font-weight:800;margin-top:2px}
-.sh .v{font-size:9.5px;color:var(--ink3)}
-
-/* 横向泳道 */
-.boardx{display:flex;gap:8px;padding:2px 12px 14px;overflow-x:auto;align-items:flex-start;
-  scroll-snap-type:x proximity;scrollbar-width:none}
-.boardx::-webkit-scrollbar{display:none}
-.colx{flex:none;width:calc(100vw - 68px);max-width:340px;scroll-snap-align:start}
-.colx .chead{display:flex;align-items:center;gap:6px;padding:0 2px 6px;font-size:11px;color:var(--ink3)}
-.colx .chead b{color:var(--ink2);font-size:12px}
-.colx .list{display:flex;flex-direction:column;gap:8px;min-height:60px}
-
-/* 客户卡 */
-.acc{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;
-  display:block;text-decoration:none;color:inherit;cursor:pointer}
-.acc:active{transform:scale(.995)}
-.acc .top{padding:9px 11px 7px;border-left:4px solid var(--stagec,var(--brand));display:flex;
-  align-items:flex-start;gap:7px}
-.acc .nm{font-size:13.5px;font-weight:750;line-height:1.35;flex:1;min-width:0;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.acc .badge{font-size:9.5px;padding:1px 5px;border-radius:5px;background:var(--brand-blue-soft);
-  color:var(--brand);white-space:nowrap;font-weight:700;flex:none}
-.acc .badge.late{background:#fde8e6;color:var(--red)}
-.acc .sub{padding:0 11px 8px 15px;font-size:10.5px;color:var(--ink3);display:flex;
-  flex-wrap:wrap;gap:4px 8px}
-.acc .sub span{white-space:nowrap}
-
-/* 项目条：卡内直接展示主要内容 */
-.plist{border-top:1px solid var(--line);background:#fbfcfd}
-.pbar{display:flex;gap:7px;padding:7px 11px 7px 15px;border-bottom:1px dashed #edf0f4;
-  text-decoration:none;color:inherit;align-items:flex-start}
-.pbar:last-child{border-bottom:none}
-.pbar .dot{flex:none;width:7px;height:7px;border-radius:50%;margin-top:5px}
-.pbar .body{flex:1;min-width:0}
-.pbar .ap{font-size:11.5px;color:var(--ink);line-height:1.4;
-  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.pbar .meta{font-size:10px;color:var(--ink3);margin-top:1px;display:flex;gap:6px;flex-wrap:wrap}
-.pbar .meta em{font-style:normal;color:var(--accent);font-weight:700}
-.pbar .val{font-family:var(--mono);font-size:10.5px;color:var(--ink2);white-space:nowrap;margin-top:1px}
-.pbar .val.miss{color:var(--warn)}
-.pbar.more{justify-content:center;color:var(--brand);font-size:11px;font-weight:700;padding:6px}
-.acc .foot{display:flex;align-items:center;justify-content:space-between;padding:6px 11px;
-  border-top:1px solid var(--line);font-size:10px;color:var(--ink3);background:#fff}
-.acc .foot .go{color:var(--brand);font-weight:700}
-
-.empty-col{border:1px dashed var(--line);border-radius:12px;padding:18px 10px;text-align:center;
-  font-size:11px;color:var(--ink3);background:#fbfcfd}
+:root{--brand:#083090;--blue:#0B47A8;--lblue:#1D6FD0;--teal:#0E7490;--green:#237A35;
+  --red:#DC2626;--line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink2:#3d4a5a;--ink3:#7B8794}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:58px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto}
+.vhead{background:var(--brand);color:#fff;padding:12px 14px 10px}
+.vhead .t{font-size:17px;font-weight:750;letter-spacing:.4px;display:flex;align-items:baseline;gap:7px}
+.vhead .n{font-size:10.5px;font-weight:500;opacity:.85}
+.vhead .sub{font-size:10.5px;opacity:.82;margin-top:3px}
+.vhead .vis{float:right;font-size:9.5px;opacity:.7;margin-top:-14px}
+.bl{background:#fff;display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #e8ecf2;align-items:center}
+.bl .lbl{font-size:10px;color:var(--ink3)}
+.pill{font-size:10.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2)}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.body{padding:10px 12px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:9px}
+.ch{display:flex;align-items:center;margin-bottom:7px}
+.ch b{font-size:12px}
+.ch .r{margin-left:auto;font-size:9.5px;color:var(--ink3)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 7px}
+.kpi .v{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.kpi .k{font-size:9px;color:var(--ink3);margin-top:2px}
+.kpi .k i{font-style:normal;color:var(--green);font-weight:700}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+.funnel i{display:block;color:#fff;font:700 10px/20px ui-sans-serif;text-align:center;border-radius:4px;margin:0 auto 3px}
+.lostbar{border:1px dashed #E4B4B4;background:#FDECEC;color:#B91C1C;font:700 9.5px/19px ui-sans-serif;
+  text-align:center;border-radius:4px}
+.note{font-size:9px;color:var(--ink3);line-height:1.5;margin-top:5px}
+.donut{width:96px;height:96px;border-radius:50%;margin:4px auto 6px;position:relative}
+.donut .hole{position:absolute;inset:26px;background:#fff;border-radius:50%;display:flex;
+  flex-direction:column;align-items:center;justify-content:center}
+.donut .hole b{font-size:16px;font-weight:750}
+.donut .hole span{font-size:8.5px;color:var(--ink3)}
+.dleg s{display:flex;align-items:center;gap:5px;font-size:9.5px;text-decoration:none;color:var(--ink2);margin-top:2px}
+.dleg em{width:7px;height:7px;border-radius:2px;display:block}
+.gradbar{display:flex;align-items:center;gap:9px;border-radius:10px;padding:9px 11px;margin-bottom:9px;
+  background:linear-gradient(135deg,#083090,#0B47A8);color:#fff;cursor:pointer}
+.gradbar .ic{width:27px;height:27px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;
+  align-items:center;justify-content:center;font-size:13px;flex:none}
+.gradbar b{font-size:11.5px;display:block}
+.gradbar span{font-size:9.5px;opacity:.82;display:block;margin-top:1px}
+.gradbar .ar{margin-left:auto;font-size:13px;opacity:.7}
+.tabs{display:flex;gap:5px;margin-bottom:7px}
+.tab{flex:1;text-align:center;font-size:10px;padding:5px 4px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;color:var(--ink2);cursor:pointer}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.crow{display:flex;gap:8px;padding:9px 11px;border-bottom:1px solid #eff2f6}
+.crow:last-child{border-bottom:none}
+.crow .lf{flex:1;min-width:0}
+.crow .nm{font-size:12px;font-weight:750;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.crow .meta{font-size:9.5px;color:var(--ink3);margin-top:2px}
+.crow .meta .cid{font-family:ui-monospace,monospace;color:#5A6472}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tags b{font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;background:#F1F4F8;color:#5A6472}
+.tags b.on{background:#eef8e7;color:#2e6a0e}
+.tags b.q{background:#FEF3E2;color:#B45309}
+.tags b.no{background:#FDECEC;color:#B91C1C}
+.crow .rt{flex:none;width:98px;text-align:right;font-size:9.5px;color:var(--ink3);line-height:1.6}
+.crow .rt b{font-size:13px;color:var(--ink)}
+.pill2{font-size:8.5px;padding:1px 5px;border-radius:4px;font-weight:700}
+.st-POTENTIAL{background:#EEF2F6;color:#475569}
+.st-APPROACH{background:#E7EFFA;color:var(--blue)}
+.st-CLOSE{background:#EAF5EA;color:var(--green)}
+.st-LOST{background:#FDECEC;color:var(--red)}
+.empty{padding:22px 10px;text-align:center;color:var(--ink3);font-size:10.5px}
 </style>
-</head>
-<body>
-<header>
-  <div class="brand-row">
-    <img class="logo logo-mark" src="/static/logo-mark-dark.svg" alt="ETIA">
-    <img class="logo logo-full" src="/static/logo-dark.svg" alt="ETIA · TECH">
-    <div class="bt"><h1 data-i18n="acc_title">客户状态</h1><div class="sub" data-i18n="acc_sub">全部客户 · 按阶段左右滑动</div></div>
-    <div class="right"><div data-lang-sw></div></div>
-  </div>
-  <div class="filters2">
-    <select id="f-bu" onchange="load()">
-      <option value="" data-i18n="business_unit">业务单元：全部</option>
-      <option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV SYSTEM</option>
-    </select>
-    <select id="f-country" onchange="load()">
-      <option value="" data-i18n="country">国家：全部</option>
-      <option value="CN">中国</option><option value="TH">泰国</option><option value="VN">越南</option>
-      <option value="MY">马来西亚</option><option value="US">美国</option><option value="CA">加拿大</option>
-    </select>
-  </div>
-</header>
-
-<div class="searchbar">
-  <input id="q" data-i18n="placeholder|acc_search" placeholder="搜客户名" oninput="render()">
-  <span class="cnt" id="cnt"></span>
-</div>
-
-<div class="stageheads" id="heads"></div>
-<div class="boardx" id="board"><div class="empty" style="width:100%" data-i18n="loading">加载中…</div></div>
-
-<nav data-tabbar="accounts"></nav>
 <script src="/static/i18n.dict.js"></script>
 <script src="/static/i18n.js"></script>
-<script>
-const $ = s => document.querySelector(s);
-const esc = ETIA.esc;
-/* 阶段色：低饱和 + 递进，避免整屏花；红只留给关闭/超期（状态色优先于品牌色） */
-const STAGES = [
-  {k:'START', c:'#8794a3'},
-  {k:'30',    c:'#c2410c'},
-  {k:'60',    c:'#a16207'},
-  {k:'90',    c:'#1d4ed8'},
-  {k:'100',   c:'#48a820'},
-  {k:'CLOSE', c:'#b42318'},
-];
-let DATA = null, ACTIVE = '';
+</head>
+<body>
+<div class="wrap">
+  <div class="vhead">
+    <div class="t">客户 <span class="n" id="hn">—</span></div>
+    <div class="sub" id="hsub">—</div>
+    <div class="vis">演示数据</div>
+  </div>
+  <div class="bl">
+    <span class="lbl">业务线</span>
+    <span class="pill on" data-bu="">ALL</span>
+    <span class="pill" data-bu="LABEL">LABEL</span>
+    <span class="pill" data-bu="UV_SYSTEM">UV</span>
+    <span class="lbl" style="margin-left:auto">国家</span>
+    <select id="f-country" style="font-size:10.5px;border:1px solid var(--line);border-radius:7px;padding:3px 5px;background:#fff">
+      <option>全部</option><option>CN</option><option>VN</option><option>TH</option><option>OTHER</option>
+    </select>
+  </div>
 
-function fmtMoney(v, cur){
-  if(v === null || v === undefined) return ETIA.T.t('missing');
-  if(!v) return '—';
-  const sym = {CNY:'¥',THB:'฿',VND:'₫',MYR:'RM',USD:'$',CAD:'C$'}[cur] || '';
-  if(v >= 1e8) return sym + (v/1e8).toFixed(2) + '亿';
-  if(v >= 1e4) return sym + Math.round(v/1e4) + '万';
-  return sym + Math.round(v).toLocaleString();
+  <div class="body">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="dual">
+      <div class="card">
+        <div class="ch"><b>客户状态</b><span class="r">漏斗</span></div>
+        <div class="funnel" id="funnel"></div>
+        <div class="note">POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）</div>
+      </div>
+      <div class="card">
+        <div class="ch"><b>业务线比例</b><span class="r">实/目标</span></div>
+        <div id="donutBox"></div>
+        <div class="note">按客户在跑商机所属线分；灰淡＝还没商机。</div>
+      </div>
+    </div>
+
+    <div class="gradbar" id="flowBar">
+      <div class="ic">⇄</div>
+      <div><b>客户流转流程图</b><span>POTENTIAL → 判定 → 客户 ID → 商机 → CLOSE / LOST</span></div>
+      <div class="ar">›</div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div class="card" style="padding:0;overflow:hidden" id="list"></div>
+    <div class="note" id="lnote" style="margin:0 2px 10px"></div>
+  </div>
+</div>
+
+<nav data-tabbar="accounts"></nav>
+
+<script>
+const CN_NAMES = {CN:'中国', VN:'越南', TH:'泰国', OTHER:'海外'};
+const STAGE_COLOR = {START:'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35',CLOSE:'#DC2626'};
+const state = {bu:'', country:'', tab:'POTENTIAL'};
+let ACCOUNTS = [], SUM = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function wan(v){ v = Number(v||0); return v>=10000 ? (v/10000).toFixed(v>=100000?0:1)+'万' : Math.round(v)+'元'; }
+function cid(a){ return 'C-26-'+String(a.account_id).padStart(4,'0'); }
+function buOf(a){ return (a.projects||[]).map(p=>p.business_unit).filter(Boolean); }
+
+// 状态判定（按商机阶段，不看生命周期标签）：
+// START/30/60 → APPROACH；90/100 → CLOSE；CLOSE（关闭）→ LOST；没有任何商机 → POTENTIAL
+function stateOf(a){
+  if(a.stage === 'CLOSE') return 'LOST';
+  if(a.stage === '90' || a.stage === '100') return 'CLOSE';
+  if(!a.project_count) return 'POTENTIAL';
+  return 'APPROACH';
 }
 
-function stageColor(k){ return (STAGES.find(s => s.k === k) || {}).c || '#8794a3'; }
+function filtered(){
+  return ACCOUNTS.filter(a => {
+    if(state.bu && !buOf(a).includes(state.bu)) return false;
+    if(state.country && a.country !== state.country) return false;
+    return true;
+  });
+}
 
-async function load(){
-  const q = new URLSearchParams();
-  const bu = $('#f-bu').value, country = $('#f-country').value;
-  if(bu) q.set('business_unit', bu);
-  if(country) q.set('country', country);
-  $('#board').innerHTML = '<div class="empty" style="width:100%">' + ETIA.T.t('loading') + '</div>';
-  DATA = await fetch('/api/accounts?' + q).then(r => r.json()).catch(() => null);
+function loadAll(){
+  Promise.all([
+    fetch('/api/accounts').then(r=>r.json()),
+    fetch('/api/dashboard/summary').then(r=>r.json()).catch(()=>null)
+  ]).then(([a, s]) => {
+    ACCOUNTS = a.accounts || []; SUM = s;
+  // 默认落在有客户的那一档，避免打开就是空页
+  const probe = {POTENTIAL:0, APPROACH:0, CLOSE:0, LOST:0};
+  ACCOUNTS.forEach(x => probe[stateOf(x)]++);
+  state.tab = probe.POTENTIAL ? 'POTENTIAL' : probe.APPROACH ? 'APPROACH' : probe.CLOSE ? 'CLOSE' : 'LOST';
   render();
+  }).catch(()=>{ $('#list').innerHTML = '<div class="empty">加载失败，刷新重试</div>'; });
 }
 
 function render(){
-  if(!DATA) return;
-  const kw = ($('#q').value || '').trim().toLowerCase();
-  const accs = DATA.accounts.filter(a => !kw || a.name.toLowerCase().includes(kw));
-  const byStage = {};
-  STAGES.forEach(s => byStage[s.k] = []);
-  accs.forEach(a => (byStage[a.stage] || byStage.START).push(a));
-  // 同列排序：超期在前，其次金额高的在前
-  Object.values(byStage).forEach(list => list.sort((a,b) =>
-    (b.projects.some(p=>p.overdue) ? 1 : 0) - (a.projects.some(p=>p.overdue) ? 1 : 0)
-    || (b.value || 0) - (a.value || 0)));
+  const cs = filtered();
+  const st = {POTENTIAL:[], APPROACH:[], CLOSE:[], LOST:[]};
+  cs.forEach(a => st[stateOf(a)].push(a));
+  const nAll = cs.length;
 
-  $('#cnt').textContent = accs.length + ' ' + ETIA.T.t('acc_unit');
-  $('#heads').innerHTML = STAGES.map(s => `
-    <div class="sh ${ACTIVE === s.k ? 'on' : ''}" onclick="jump('${s.k}')">
-      <div class="t"><i style="background:${s.c}"></i>${ETIA.stageLabel(s.k)}</div>
-      <div class="n">${byStage[s.k].length}</div>
-      <div class="v">${byStage[s.k].reduce((x,a) => x + (a.value || 0), 0) > 0
-        ? fmtMoney(byStage[s.k].reduce((x,a)=>x+(a.value||0),0), 'CNY') : '—'}</div>
-    </div>`).join('');
+  const target = SUM && SUM.rank && SUM.rank.team_goal ? SUM.rank.team_goal.ytd : null;
+  const ytd = SUM ? SUM.rank.ytd.reduce((x,r)=>x+r.won,0) : null;
+  const mtd = SUM ? SUM.kpi.sale.cny : null;
+  const mtdT = SUM ? SUM.kpi.sale.target : null;
+  const pipeW = SUM ? SUM.kpi.pipeline.weighted : null;
+  const le = (ytd!=null && pipeW!=null) ? ytd + pipeW : null;
 
-  $('#board').innerHTML = STAGES.map(s => `
-    <div class="colx" id="col-${s.k}">
-      <div class="chead"><b>${ETIA.stageLabel(s.k)}</b><span>${byStage[s.k].length} ${ETIA.T.t('acc_unit')}</span></div>
-      <div class="list">${byStage[s.k].map(card).join('') ||
-        '<div class="empty-col">' + ETIA.T.t('acc_none') + '</div>'}</div>
-    </div>`).join('');
+  $('#hn').textContent = `${nAll} 家` + (target ? ' / 年目标 ' + wan(target) : '');
+  $('#hsub').textContent = (state.bu==='UV_SYSTEM'?'UV':state.bu||'LABEL') + ' 线'
+    + (state.country ? ' · ' + (CN_NAMES[state.country]||state.country) : ' · 全部国家');
+
+  const pct = (a,b) => (a!=null && b) ? Math.round(a/b*100)+'%' : '—';
+  $('#kpis').innerHTML = [
+    ['MTD', mtd, pct(mtd,mtdT)],
+    ['YTD', ytd, pct(ytd,target)],
+    ['YEARLY LE', le, pct(le,target)],
+    ['2026 目标', target, '']
+  ].map(([k,v,p]) => `<div class="kpi"><div class="v">${v==null?'—':wan(v)}</div>
+      <div class="k">${k}${p?` <i>${p}</i>`:''}</div></div>`).join('');
+
+  // 漏斗：按真实客户状态计数，宽度只表达占比，不做假比例
+  const n = k => st[k].length;
+  const tot = Math.max(1, n('POTENTIAL')+n('APPROACH')+n('CLOSE'));
+  $('#funnel').innerHTML = `
+    <i style="width:100%;background:#64748B">POTENTIAL ${n('POTENTIAL')}</i>
+    <i style="width:78%;background:#0B47A8">APPROACH ${n('APPROACH')}</i>
+    <i style="width:56%;background:#237A35">CLOSE ${n('CLOSE')}</i>
+    <div class="lostbar">LOST ${n('LOST')} · 旁路</div>`;
+
+  // 业务线圆环
+  const segs = [['LABEL','#0B47A8'], ['UV_SYSTEM','#237A35'], ['无商机','#94A3B8']].map(([k,c]) => ({
+    k, c, act: cs.filter(a => k==='无商机' ? !buOf(a).length : buOf(a).includes(k)).length
+  }));
+  const sum = segs.reduce((x,s)=>x+s.act,0);
+  let acc = 0; const stops = segs.filter(s=>s.act).map(s => {
+    const a = acc, b = acc + s.act/(sum||1)*100; acc = b;
+    return `${s.c} ${a.toFixed(1)}% ${b.toFixed(1)}%`;
+  }).join(',');
+  $('#donutBox').innerHTML = `
+    <div class="donut" style="background:${stops?`conic-gradient(${stops})`:'#E6EBF1'}">
+      <div class="hole"><b>${sum}</b><span>段商机</span></div></div>
+    <div class="dleg">${segs.map(s=>`<s><em style="background:${s.c};${s.act?'':'opacity:.35'}"></em>${s.k==='UV_SYSTEM'?'UV':s.k}
+      <span style="margin-left:auto;color:${s.act?'#17222D':'#9AA7B4'}">${s.act}</span></s>`).join('')}</div>`;
+
+  $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST'].map(k =>
+    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${k} ${n(k)}</div>`).join('');
+  const rows = st[state.tab];
+  $('#list').innerHTML = rows.length ? rows.map(crow).join('') : '<div class="empty">这一档还没有客户</div>';
+  $('#lnote').textContent = {
+    POTENTIAL:'只有 P- 临时号；产品 / 供应 / 价格三项全 OK 才发客户 ID。已建档但未开商机的也留在这里。',
+    APPROACH:'只跑到 START / 30 / 60 的客户，全部在这里。',
+    CLOSE:'有商机到 90 或 100 的客户（商务谈判与已成交）；复购与耗材单挂在他们身上。',
+    LOST:'LOST 必须写原因：分类 + 说明 + 对手 + 能否复活。原因进归因分析，不写就不算闭环。'
+  }[state.tab];
 }
 
-function card(a){
-  const late = a.projects.some(p => p.overdue);
-  const shown = a.projects.slice(0, 2);
-  const rest = a.projects.length - shown.length;
-  return `<div class="acc" style="--stagec:${stageColor(a.stage)}" onclick="location='/account.html?id=${a.account_id}'">
-    <div class="top">
-      <div class="nm">${esc(a.name)}</div>
-      ${late ? `<span class="badge late">${ETIA.T.t('acc_overdue')}</span>` : ''}
-      <span class="badge">${a.project_count}${ETIA.T.t('acc_proj_unit')}</span>
-    </div>
-    <div class="sub">
-      <span>${esc(a.owner || '—')}</span>
-      ${a.contact && a.contact.name ? `<span>· ${esc(a.contact.name)}</span>` : ''}
-      ${a.region ? `<span>· ${esc(a.region)}</span>` : ''}
-      <span>· ${fmtMoney(a.value, 'CNY')}</span>
-    </div>
-    <div class="plist">
-      ${shown.map(p => `
-        <a class="pbar" href="/project.html?id=${p.project_id}" onclick="event.stopPropagation()">
-          <span class="dot" style="background:${stageColor(p.stage)}"></span>
-          <div class="body">
-            <div class="ap">${p.application_point ? esc(p.application_point) : (p.products
-              ? `<span style="color:var(--ink2)">${esc(p.products)}</span>`
-              : `<span style="color:var(--ink3)">${ETIA.T.t('acc_ap_missing')}</span>`)}</div>
-            <div class="meta">
-              <span>${ETIA.buLabel(p.business_unit)}</span>
-              <span>${ETIA.stageLabel(p.stage)} · ${p.days_in_stage}${ETIA.T.t('day_unit')}</span>
-              ${p.overdue ? `<em>${ETIA.T.t('acc_overdue')}</em>` : ''}
-              ${p.next_action ? `<span>· ${esc(p.next_action).slice(0, 18)}</span>` : ''}
-            </div>
-          </div>
-          <div class="val ${p.value === null ? 'miss' : ''}">${p.value === null ? ETIA.T.t('missing') : fmtMoney(p.value, p.currency)}</div>
-        </a>`).join('')}
-      ${rest > 0 ? `<div class="pbar more">${ETIA.T.t('acc_more_n').replace('{n}', rest)}</div>` : ''}
-    </div>
-    <div class="foot"><span>${a.last_contact ? ETIA.T.t('acc_last') + ' ' + a.last_contact.slice(0, 10) : ETIA.T.t('acc_nocontact')}</span>
-      <span class="go">${ETIA.T.t('acc_open')} →</span></div>
-  </div>`;
-}
+function crow(a){
+  const s = stateOf(a), ps = a.projects || [];
+  const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
+  const cny = p => Number(p.value||0) * (FX[p.currency||a.currency||'CNY'] || 1);
+  const cnt = k => ps.filter(p=>p.stage===k).length;
+  const open = ps.reduce((x,p)=>x+(['START','30','60','90'].includes(p.stage)?cny(p):0),0);
+  const won = ps.reduce((x,p)=>x+(p.stage==='100'?cny(p):0),0);
+  const all = ps.reduce((x,p)=>x+cny(p),0);
+  const maxDays = ps.reduce((x,p)=>Math.max(x,Number(p.days_in_stage||0)),0);
+  const cx = a.contact || {};
+  const head = `<div class="nm"><b>${esc(a.name)}</b><span class="pill2 st-${s}">${s}</span></div>`;
 
-function jump(k){
-  ACTIVE = k;
-  const el = document.getElementById('col-' + k);
-  if(el) el.scrollIntoView({behavior:'smooth', block:'nearest', inline:'start'});
-  render();
-  // render 会重建 DOM，滚回目标列
-  requestAnimationFrame(() => {
-    const t = document.getElementById('col-' + k);
-    if(t) t.scrollIntoView({behavior:'smooth', block:'nearest', inline:'start'});
-  });
-}
-
-/* 横向滑动时高亮当前列 */
-document.addEventListener('scroll', () => {
-  const b = $('#board'); if(!b) return;
-  const cols = [...b.querySelectorAll('.colx')];
-  let best = null, min = 1e9;
-  cols.forEach(c => {
-    const d = Math.abs(c.getBoundingClientRect().left - 12);
-    if(d < min) { min = d; best = c; }
-  });
-  if(best && ACTIVE !== best.id.replace('col-','')){
-    ACTIVE = best.id.replace('col-','');
-    document.querySelectorAll('.sh').forEach(el => el.classList.remove('on'));
-    const idx = STAGES.findIndex(s => s.k === ACTIVE);
-    const h = document.querySelectorAll('.sh')[idx];
-    if(h){ h.classList.add('on'); h.scrollIntoView({block:'nearest', inline:'center'}); }
+  if(s === 'POTENTIAL'){
+    return `<div class="crow" onclick="location='/opportunities'">
+      <div class="lf">${head}
+        <div class="meta"><span class="cid">${cid(a)}</span> · ${a.project_count?'有商机但停在早期':'未开商机'}</div>
+        <div class="tags"><b class="q">待开商机</b>${cx.name?`<b>${esc(cx.name)}</b>`:''}${a.team?`<b>${esc(a.team)}</b>`:''}</div>
+      </div>
+      <div class="rt">${a.project_count?`<i>停滞 ${maxDays} 天</i>`:'<i style="color:#9AA7B4">无商机</i>'}
+        <i style="color:#0B47A8;font-weight:700;display:block">开商机 ›</i></div></div>`;
   }
-}, {passive:true});
 
-document.addEventListener('DOMContentLoaded', () => { setTimeout(load, 0); });
+  if(s === 'APPROACH'){
+    const st3 = ['START','30','60'].map(k => {
+      const c = cnt(k), sc = STAGE_COLOR[k];
+      return `<b style="background:${sc}1f;color:${sc};${c?'':'opacity:.42'}">${k} ${c}</b>`;
+    }).join('');
+    const next = ps.filter(p=>['START','30','60'].includes(p.stage)).map(p=>p.next_action).filter(Boolean)[0];
+    return `<div class="crow">
+      <div class="lf">${head}
+        <div class="meta"><span class="cid">${cid(a)}</span> · 商机 ${a.project_count} 个 · 在谈 ${wan(open)}</div>
+        <div class="tags">${st3}</div>
+        ${next?`<div class="tags"><b class="q">下一步 ${esc(next)}</b></div>`:''}
+      </div>
+      <div class="rt"><b>${wan(open)}</b><br><i>在谈额</i><br><i>最长 ${maxDays} 天</i></div></div>`;
+  }
+
+  if(s === 'CLOSE'){
+    const c90 = cnt('90'), c100 = cnt('100');
+    return `<div class="crow">
+      <div class="lf">${head}
+        <div class="meta"><span class="cid">${cid(a)}</span> · 客户在跑 ${a.project_count} 个商机</div>
+        <div class="tags">
+          <b style="background:${STAGE_COLOR['90']}1f;color:${STAGE_COLOR['90']};${c90?'':'opacity:.42'}">90 ${c90}</b>
+          <b style="background:${STAGE_COLOR['100']}1f;color:${STAGE_COLOR['100']};${c100?'':'opacity:.42'}">100 ${c100}</b>
+        </div>
+        <div class="tags"><b>订单 ${c100} 单</b><b class="on">状态 合作中</b></div>
+      </div>
+      <div class="rt"><b>${wan(won)}</b><br><i>已下单</i><br><i>在谈 ${wan(open)}</i></div></div>`;
+  }
+
+  return `<div class="crow">
+    <div class="lf">${head}
+      <div class="tags"><b class="no">关闭 · 原因未记录</b><b>对手 未记录</b></div>
+      <div class="meta"><span class="cid">${cid(a)}</span> · 停留 ${maxDays} 天 · ${esc(cx.name||'')}</div>
+    </div>
+    <div class="rt"><i>丢单 <b style="color:#B91C1C">${wan(all)}</b></i><br><i>停留 ${maxDays} 天</i></div></div>`;
+}
+
+document.querySelector('.bl').addEventListener('click', e => {
+  const el = e.target.closest('[data-bu]'); if(!el) return;
+  state.bu = el.dataset.bu;
+  document.querySelectorAll('[data-bu]').forEach(x => x.classList.toggle('on', x===el));
+  render();
+});
+$('#f-country').onchange = e => { state.country = e.target.value==='全部' ? '' : e.target.value; render(); };
+$('#tabs').addEventListener('click', e => {
+  const el = e.target.closest('[data-tab]'); if(!el) return;
+  state.tab = el.dataset.tab; render();
+});
+$('#flowBar').onclick = () => alert('客户流转：POTENTIAL 潜在池 → 产品/供应/价格三项判定 → 发客户 ID（建档）→ 开 START 商机 → 逐级 30/60/90 → CLOSE 成交 或 LOST 流失（必须写原因）');
+
+loadAll();
 </script>
 </body>
 </html>

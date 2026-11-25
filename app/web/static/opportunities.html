@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>商机 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+.wrap{padding:0 0 78px}
+.oh{background:var(--brand);color:#fff;padding:12px 12px 11px;display:flex;align-items:center;gap:8px}
+.oh b{font-size:15.5px;letter-spacing:.3px}
+.oh .cnt{font-size:10.5px;opacity:.85}
+.oh .new{margin-left:auto;background:#fff;color:var(--brand);border:none;border-radius:16px;
+  padding:6px 12px;font-size:11.5px;font-weight:750}
+.body{background:#eef1f6;padding:8px 10px}
+.frow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sel{background:#fff;border-radius:9px;padding:5px 9px;display:flex;align-items:center;gap:5px}
+.sel .k{font-size:10px;color:var(--ink3);white-space:nowrap}
+.sel select{border:none;background:transparent;font-size:11.5px;font-weight:700;color:var(--ink);flex:1;appearance:none;min-width:0;padding:0}
+
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
+.k{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px}
+.k .t{font-size:9.5px;color:var(--ink3);line-height:1.3}
+.k .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.1}
+.k .v.gap{color:var(--red)}
+.k .u{font-size:9.5px;color:var(--ink3);margin-top:2px}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:8px;padding:10px 11px}
+.card .ch{display:flex;align-items:center;margin-bottom:6px}
+.card .ch b{font-size:13px}
+.card .ch .r{margin-left:auto;font-size:9.5px;color:var(--ink3)}
+
+/* 双漏斗：两列，每列五段，宽度逐级收窄 */
+.fn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcol{display:flex;flex-direction:column;gap:3px;align-items:center;min-width:0}
+.fn > *{min-width:0}
+.fh{font-size:9.5px;color:var(--ink3);margin-bottom:2px}
+.seg{border-radius:4px;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;
+  justify-content:space-between;padding:5px 6px;font-variant-numeric:tabular-nums;
+  box-sizing:border-box;overflow:hidden;white-space:nowrap;gap:4px}
+.seg .l{opacity:.9;flex:0 0 auto}
+.seg .r{opacity:1;overflow:hidden;text-overflow:ellipsis}
+
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.mi{background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}
+.mi .t{font-size:9.5px;color:var(--ink3)}
+.mi .v{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
+
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:9px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 2px;text-align:center;cursor:pointer}
+.chip .n{font-size:10.5px;font-weight:750;color:var(--ink2)}
+.chip .c{font-size:9px;color:var(--ink3)}
+.chip.on{background:var(--brand);border-color:var(--brand)}
+.chip.on .n,.chip.on .c{color:#fff}
+
+.lh{display:flex;align-items:center;margin:10px 2px 6px;font-size:10.5px;color:var(--ink3)}
+.lh b{color:var(--ink);font-size:11px}
+.lh .r{margin-left:auto}
+
+.o{background:#fff;border:1px solid var(--line);border-left:4px solid #94A3B8;border-radius:10px;
+  padding:9px 10px;margin-bottom:7px}
+.o .top{display:flex;align-items:flex-start;gap:6px}
+.o .nm{font-size:12.5px;font-weight:750;line-height:1.3;flex:1}
+.o .amt{font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.o .amt i{display:block;font-size:9px;color:var(--ink3);font-style:normal;font-weight:600;margin-top:1px;text-align:right}
+.o .ac{font-size:10px;color:var(--ink3);margin-top:2px}
+.o .meta{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap}
+.sb{border-radius:4px;color:#fff;font-size:9.5px;font-weight:750;padding:1px 5px}
+.mt{font-size:9.5px;color:var(--ink2)}
+.bu{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:9px;font-weight:700;color:var(--ink2)}
+.o .nx{font-size:10.5px;color:var(--ink2);margin-top:5px;line-height:1.45}
+.o .nx b{color:var(--ink);font-weight:700}
+.o .ft{display:flex;align-items:center;margin-top:5px;font-size:9.5px;color:var(--ink3)}
+.o .ft .late{color:var(--red);font-weight:700}
+.o .ft .go{margin-left:auto;color:var(--brand);font-weight:700}
+
+/* 新建抽屉 */
+.mask{position:fixed;inset:0;background:rgba(12,20,34,.42);z-index:60;display:none}
+.mask.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:16px 16px 0 0;
+  padding:12px 13px 16px;transform:translateY(102%);transition:transform .22s ease;max-height:90vh;overflow-y:auto}
+.sheet.on{transform:translateY(0)}
+.sheet h3{margin:0 0 2px;font-size:13.5px}
+.sheet .who{font-size:10.5px;color:var(--ink3)}
+.fld{margin-top:9px}
+.fld label{font-size:10.5px;color:var(--ink3);display:block;margin-bottom:3px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-size:12px;
+  font-family:inherit;background:#fff;color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{width:100%;margin-top:12px;border:none;border-radius:10px;padding:12px;font-size:13.5px;font-weight:750;
+  color:#fff;background:var(--brand)}
+.big.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(12,20,34,.92);color:#fff;
+  font-size:12px;padding:8px 14px;border-radius:18px;z-index:70;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;
+  font-size:11.5px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="oh"><b>商机</b><span class="cnt" id="hcnt">—</span>
+    <button class="new" id="btnNew">+ 新建</button></div>
+
+  <div class="body">
+    <div class="frow">
+      <label class="sel"><span class="k">业务</span><select id="f-bu">
+        <option value="">全部</option><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></label>
+      <label class="sel"><span class="k">市场</span><select id="f-market">
+        <option value="">全部</option><option value="CN">中国</option><option value="VN">越南</option>
+        <option value="TH">泰国</option><option value="OVERSEAS">海外</option></select></label>
+      <label class="sel"><span class="k">销售</span><select id="f-owner"><option value="">全部</option></select></label>
+    </div>
+
+    <div class="kpi">
+      <div class="k"><div class="t">项目 / 客户</div><div class="v" id="k1">—</div><div class="u">在跑商机</div></div>
+      <div class="k"><div class="t">潜在销售额</div><div class="v" id="k2">—</div><div class="u">未关闭合计</div></div>
+      <div class="k"><div class="t">平均项目金额</div><div class="v" id="k3">—</div><div class="u">单商机均值</div></div>
+      <div class="k"><div class="t">潜在 GAP</div><div class="v gap" id="k4">—</div><div class="u">目标差额</div></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><b>转化漏斗</b><span class="r">逐级累计 · 点阶段筛选</span></div>
+      <div class="fn">
+        <div class="fcol"><div class="fh">项目数</div><div id="fn1"></div></div>
+        <div class="fcol"><div class="fh">潜在销售额</div><div id="fn2"></div></div>
+      </div>
+      <div class="mini">
+        <div class="mi"><div class="t">WINRATE</div><div class="v" id="m1">—</div></div>
+        <div class="mi"><div class="t">LOST</div><div class="v" id="m2">—</div></div>
+        <div class="mi"><div class="t">30 → 90</div><div class="v" id="m3">—</div><div class="t">天</div></div>
+      </div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="lh"><b id="listTitle">全部商机</b><span class="r" id="listCount"></span></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<nav data-tabbar="opps"></nav>
+<div class="mask" id="mask"></div>
+
+<div class="sheet" id="sheet">
+  <h3>新建商机</h3>
+  <div class="who">客户 → 商机名 → 一条明细（型号/数量/单价）就能立案，金额自动算</div>
+  <div class="fld"><label>客户</label><select id="n-acct"></select></div>
+  <div class="fld"><label>商机名</label><input id="n-name" placeholder="例：医药瓶标 UV 固化"></div>
+  <div class="fld row2">
+    <div><label>业务线</label><select id="n-bu"><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></div>
+    <div><label>阶段</label><select id="n-stage"><option>START</option><option>30</option></select></div>
+  </div>
+  <div class="fld row2">
+    <div><label>型号</label><input id="n-model" placeholder="例：PET 白色 50μm"></div>
+    <div><label>数量</label><input id="n-qty" value="1" inputmode="decimal"></div>
+  </div>
+  <div class="fld"><label>单价（元）</label><input id="n-price" placeholder="例：12000"></div>
+  <button class="big" id="n-save">创建商机</button>
+  <button class="big ghost" id="n-close">取消</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = ETIA.esc;
+const SC = {'START':'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35','CLOSE':'#DC2626'};
+const ORDER = ['START','30','60','90','100'];
+let state = {bu:'', market:'', owner:''}, ST = null;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
+function num(v,d){ return v==null||v==='' ? (d??'—') : Number(v).toLocaleString('zh-CN',{maximumFractionDigits:0}); }
+function wan(v){ return v==null ? '—' : (Number(v)>=10000 ? (Number(v)/10000).toFixed(1)+'万' : num(v)); }
+
+async function load(){
+  const qs = new URLSearchParams();
+  if(state.bu) qs.set('bu', state.bu);
+  if(state.market) qs.set('market', state.market);
+  if(state.owner) qs.set('owner_id', state.owner);
+  const [st, list] = await Promise.all([
+    fetch('/api/opportunities/stats?'+qs).then(r=>r.json()),
+    fetch('/api/opportunities?'+qs).then(r=>r.json())
+  ]);
+  ST = st; render(st, list.items||[]);
+}
+
+function render(st, items){
+  $('#hcnt').textContent = `${st.project_count} 个 / ${st.customer_count} 客户`;
+  $('#k1').textContent = `${st.project_count} / ${st.customer_count}`;
+  $('#k2').textContent = wan(st.pipeline_amount);
+  $('#k3').textContent = wan(st.avg_deal);
+  $('#k4').textContent = st.gap==null ? '—' : wan(st.gap);
+  $('#m1').textContent = st.winrate==null ? '—' : st.winrate+'%';
+  $('#m2').textContent = st.lost_rate==null ? '—' : st.lost_rate+'%';
+  $('#m3').textContent = st.cycle_30_90==null ? '—' : st.cycle_30_90;
+
+  // 双漏斗：逐级累计——START 是全部在跑商机，往后每一级只算「已经走到这一步」的，
+  // 所以宽度必须单调收窄。之前直接拿各级存量画，会出现 100 阶段比 30 还宽，漏斗是反的。
+  const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
+  const live = items.filter(o => o.stage !== 'CLOSE' && ORDER.includes(o.stage));
+  const cum = ORDER.map((k,i) => {
+    const rows = live.filter(o => ORDER.indexOf(o.stage) >= i);
+    return {k, n: rows.length, amt: rows.reduce((x,o)=> x + (o.amount||0)*(FX[(o.currency||'CNY')]||1), 0)};
+  });
+  const nTop = Math.max(cum[0]?.n||1, 1), aTop = Math.max(cum[0]?.amt||1, 1);
+  $('#fn1').innerHTML = cum.map(c => {
+    const w = 46 + 54*(c.n/nTop);
+    return `<div class="seg" style="background:${SC[c.k]};width:${w}%"><span class="l">${c.k==='START'?'START':c.k}</span><span class="r">${c.n}</span></div>`;
+  }).join('');
+  $('#fn2').innerHTML = cum.map(c => {
+    const w = 46 + 54*(c.amt/aTop);
+    return `<div class="seg" style="background:${SC[c.k]};width:${w}%"><span class="l">${c.k==='START'?'START':c.k}</span><span class="r">${wan(c.amt)}</span></div>`;
+  }).join('');
+
+  // 阶段 chips
+  const counts = {ALL: st.project_count, ...st.projects};
+  const chips = [['ALL', counts.ALL], ...ORDER.map(k=>[k, counts[k]||0])];
+  $('#chips').innerHTML = chips.map(([k,n]) =>
+    `<div class="chip ${state.stage===k?'on':''}" data-st="${k}"><div class="n">${k==='ALL'?'全部':k}</div><div class="c">${n}</div></div>`).join('');
+
+  // 列表
+  const filtered = items.filter(o => !state.stage || state.stage==='ALL' || o.stage===state.stage);
+  $('#listTitle').textContent = (state.stage&&state.stage!=='ALL') ? `${state.stage} 阶段商机` : '全部商机';
+  $('#listCount').textContent = `共 ${filtered.length} 个 · 按停留时长排`;
+  if(!filtered.length){ $('#list').innerHTML = '<div class="empty">这一档没有商机</div>'; return; }
+  $('#list').innerHTML = filtered.map(card).join('');
+}
+
+function card(o){
+  const late = o.days_in_stage!=null && o.days_in_stage>45 && !['100','CLOSE'].includes(o.stage);
+  const prod = (o.items&&o.items.length) ? o.items.map(i=>i.model).filter(Boolean).join(' / ') : '';
+  const line = [o.account_name, prod || o.application_point || (o.business_unit==='UV_SYSTEM'?'UV 固化':'标签材料')].join(' · ');
+  const exp = o.expected_month ? `预计 ${o.expected_month.slice(5)} 月下单` : '';
+  return `<div class="o" style="border-left-color:${SC[o.stage]||'#94A3B8'}" data-id="${o.id}">
+    <div class="top">
+      <div class="nm">${esc(o.name)}</div>
+      <div class="amt">${o.amount?ETIA.money(o.amount,o.currency):'—'}<i>销售额</i></div>
+    </div>
+    <div class="ac">${esc(line)}</div>
+    <div class="meta">
+      <span class="sb" style="background:${SC[o.stage]||'#94A3B8'}">${esc(o.stage==='START'?'S':o.stage)}</span>
+      ${exp?`<span class="mt">${esc(exp)}</span>`:''}
+      <span class="mt">${esc(o.country||'—')}</span>
+      <span class="bu">${o.business_unit==='UV_SYSTEM'?'UV':'LABEL'}</span>
+    </div>
+    <div class="nx"><b>下一步</b> ${esc(o.next_action||'未填下一步')}</div>
+    <div class="ft">
+      <span class="${late?'late':''}">${o.days_in_stage==null?'—':'停留 '+o.days_in_stage+' 天'}${late?' · 逾期':''}</span>
+      <span class="go">详情 →</span>
+    </div>
+  </div>`;
+}
+
+$('#list').addEventListener('click', e => {
+  const el = e.target.closest('[data-id]'); if(!el) return;
+  location = '/project.html?id='+el.dataset.id;
+});
+$('#chips').addEventListener('click', e => {
+  const el = e.target.closest('[data-st]'); if(!el) return;
+  state.stage = el.dataset.st; load();
+});
+$('#f-bu').onchange = e => {state.bu=e.target.value; state.stage='ALL'; load();};
+$('#f-market').onchange = e => {state.market=e.target.value; state.stage='ALL'; load();};
+$('#f-owner').onchange = e => {state.owner=e.target.value; state.stage='ALL'; load();};
+
+/* 新建：客户下拉 + 一条明细 */
+async function openNew(){
+  $('#mask').classList.add('on'); $('#sheet').classList.add('on');
+  if(!$('#n-acct').options.length){
+    const a = await fetch('/api/accounts').then(r=>r.json());
+    $('#n-acct').innerHTML = a.accounts.map(x=>`<option value="${x.account_id}">${esc(x.name)}</option>`).join('');
+  }
+}
+$('#btnNew').onclick = openNew;
+$('#n-close').onclick = () => { $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); };
+$('#mask').onclick = () => { $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); };
+$('#n-save').onclick = async () => {
+  const body = {
+    account_id: Number($('#n-acct').value), name: $('#n-name').value.trim(),
+    business_unit: $('#n-bu').value, stage: $('#n-stage').value,
+    items: [{model: $('#n-model').value.trim() || '自定义',
+             qty: Number($('#n-qty').value||1),
+             unit_price: Number($('#n-price').value||0)}]
+  };
+  if(!body.name || !body.items[0].unit_price){ toast('商机名和单价要填'); return; }
+  const r = await fetch('/api/opportunities', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok){ toast('创建失败：'+(d.detail||r.status)); return; }
+  $('#mask').classList.remove('on'); $('#sheet').classList.remove('on');
+  toast('商机已创建'); $('#n-name').value=''; $('#n-price').value=''; await load();
+};
+
+/* 销售下拉 */
+fetch('/api/visits/week').then(r=>r.json()).then(d=>{
+  $('#f-owner').innerHTML = '<option value="">全部</option>' +
+    (d.owners||[]).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
+}).catch(()=>{});
+
+load();
+</script>
+</body>
+</html>

@@ -84,6 +84,11 @@ def page_accounts():
     return FileResponse("app/web/static/accounts.html")
 
 
+@app.get("/opportunities")
+def page_opportunities():
+    return FileResponse("app/web/static/opportunities.html")
+
+
 @app.get("/library")
 def page_library():
     return FileResponse("app/web/static/library.html")
