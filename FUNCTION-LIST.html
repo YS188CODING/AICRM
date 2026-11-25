@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>306090 · FUNCTION LIST</title>
+<style>
+:root{--brand:#083090;--blue:#0B47A8;--lblue:#1D6FD0;--teal:#0E7490;--green:#237A35;--red:#DC2626;
+  --line:#dfe6ef;--bg:#f4f7fb;--ink:#17222D;--ink2:#435063;--ink3:#8492a4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 12px/1.5 "PingFang SC","Microsoft YaHei",sans-serif}
+.page{width:1160px;margin:0 auto;padding:0 0 28px}
+.hd{background:var(--brand);color:#fff;padding:20px 26px 16px;border-radius:0 0 14px 14px}
+.hd .t{font-size:24px;font-weight:800;letter-spacing:.6px}
+.hd .s{font-size:12px;opacity:.8;margin-top:6px}
+.hd .meta{float:right;text-align:right;font-size:11px;opacity:.8;line-height:1.7}
+.hd .meta b{display:block;font-size:15px;opacity:1}
+.legend{display:flex;gap:16px;padding:12px 4px;font-size:11px;color:var(--ink2);align-items:center}
+.legend i{width:8px;height:8px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.grid{padding:0 4px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:11px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid #eef2f7;background:#fbfcfe}
+.sh .no{font:800 11px/20px ui-monospace,monospace;color:#fff;background:var(--blue);border-radius:5px;padding:0 7px}
+.sh b{font-size:13.5px}
+.sh .rt{font-size:10px;color:var(--ink3);margin-left:auto}
+.fn{display:flex;gap:10px;padding:7px 13px;border-bottom:1px solid #f2f5f9;align-items:flex-start}
+.fn:last-child{border-bottom:none}
+.fn .id{font:700 10px/16px ui-monospace,monospace;color:var(--ink3);width:44px;flex:none;padding-top:2px}
+.fn .bd{flex:1;min-width:0}
+.fn .nm{font-weight:750;font-size:12.5px}
+.fn .ds{font-size:10.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.fn .tag{font-size:9.5px;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:1px;font-weight:700}
+.tag.new{background:#EAF5EA;color:#237A35}
+.tag.fix{background:#FEF3E2;color:#B45309}
+.tag.redo{background:#FDECEC;color:#B91C1C}
+.tag.keep{background:#E7EFFA;color:#0B47A8}
+.st{flex:none;width:86px;text-align:right;font-size:10px;line-height:1.6}
+.st .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
+.ok{color:#237A35}.part{color:#B45309}.todo{color:#8492a4}
+.st b{display:block;font:700 10px/16px ui-monospace,monospace;color:var(--ink2)}
+.ft{margin:6px 4px 0;display:flex;gap:10px}
+.ft .box{flex:1;background:#fff;border:1px dashed var(--line);border-radius:11px;padding:11px 13px}
+.ft .box b{font-size:12px;display:block;margin-bottom:4px}
+.ft .box span{font-size:10.5px;color:var(--ink2);line-height:1.6;display:block}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hd">
+    <div class="meta"><b>306090 · ETIA CRM</b>2026-11-25 定稿<br>演示版上线条 · 功能清单 v1</div>
+    <div class="t">FUNCTION LIST · 功能清单</div>
+    <div class="s">按 25 日定稿整理：每一条都是「页面 → 功能 → 验收点 → 任务号」，后续 coding 按任务号逐条改，不再整页重写。</div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#237A35"></i>已达定稿（保留，只做验收）</span>
+    <span><i style="background:#B45309"></i>部分对齐（补缺口）</span>
+    <span><i style="background:#8492a4"></i>未落地（新建）</span>
+    <span><i style="background:#DC2626"></i>需要重写</span>
+    <span style="margin-left:auto;color:#8492a4">后端接口层不动，只换页面层</span>
+  </div>
+
+  <div class="grid">
+    <div class="sec">
+      <div class="sh"><span class="no">M0</span><b>基础与演示链路</b><span class="rt">保留</span></div>
+      <div class="fn"><div class="id">F0-1</div><div class="bd"><div class="nm">演示模式免登录<span class="tag keep">保留</span></div><div class="ds">DEMO_MODE=true 时读写接口都放行，actor 落到演示用户；页面右上角标「演示数据」。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-00</b></div></div>
+      <div class="fn"><div class="id">F0-2</div><div class="bd"><div class="nm">演示种子数据<span class="tag fix">修</span></div><div class="ds">3 销售 / 10 客户 / 12 商机 / 本周计划＋记录；目标按客户写、打卡时间按东八区、计划与记录一一对应。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-01</b></div></div>
+      <div class="fn"><div class="id">F0-3</div><div class="bd"><div class="nm">底部导航 6 项<span class="tag keep">保留</span></div><div class="ds">看板 / 客户状态 / 商机 / 拜访计划 / 排行榜 / 我的；商机进 tabbar，语音录入让位。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-00</b></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><span class="no">M1</span><b>看板 DASHBOARD · <code>/dashboard</code></b><span class="rt">v5 定稿</span></div>
+      <div class="fn"><div class="id">F1-1</div><div class="bd"><div class="nm">五筛 + 四 KPI<span class="tag keep">保留</span></div><div class="ds">业务线/国家/团队/销售/时间五筛；业绩·销售额（目标/达成/GAP）、业绩·回款、商机·在谈、拜访·记录。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-02</b></div></div>
+      <div class="fn"><div class="id">F1-2</div><div class="bd"><div class="nm">销售排行三列<span class="tag keep">保留</span></div><div class="ds">本月 / MTD / YTD 三列，各自分母取对应口径目标，个人排行不拿公司目标。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-02</b></div></div>
+      <div class="fn"><div class="id">F1-3</div><div class="bd"><div class="nm">客户结构 · 商机漏斗<span class="tag keep">保留</span></div><div class="ds">四桶（潜在/接洽/成交/流失）＋阶段漏斗，流失原因与覆盖比例并列。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-02</b></div></div>
+      <div class="fn"><div class="id">F1-4</div><div class="bd"><div class="nm">拜访执行 · 三条建议<span class="tag keep">保留</span></div><div class="ds">计划/打卡合规/记录完成＋下一步汇总；三条建议按 GAP、记录率、覆盖生成，不写死文案。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-02</b></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><span class="no">M2</span><b>客户页 · <code>/accounts</code></b><span class="rt">v3 四档</span></div>
+      <div class="fn"><div class="id">F2-1</div><div class="bd"><div class="nm">四格 KPI<span class="tag keep">保留</span></div><div class="ds">MTD＋达成 / YTD＋完成率 / YEARLY LE（YTD＋在谈加权）/ 2026 目标。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-03</b></div></div>
+      <div class="fn"><div class="id">F2-2</div><div class="bd"><div class="nm">客户状态漏斗<span class="tag keep">保留</span></div><div class="ds">POTENTIAL → APPROACH → CLOSE 递减；LOST 红虚线旁路框，不计入收窄。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-03</b></div></div>
+      <div class="fn"><div class="id">F2-3</div><div class="bd"><div class="nm">行业比例圆环<span class="tag fix">补</span></div><div class="ds">定稿是「行业比例」：6 个行业实/目标数，灰淡＝还没客户。当前库里没有行业字段，暂用业务线占比顶替。</div></div><div class="st"><span class="dot" style="background:#B45309"></span>部分对齐<b>T-04</b></div></div>
+      <div class="fn"><div class="id">F2-4</div><div class="bd"><div class="nm">四档页签与行结构<span class="tag keep">保留</span></div><div class="ds">POTENTIAL/APPROACH/CLOSE/LOST 各档行内容不同；默认落在有客户的那一档。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-03</b></div></div>
+      <div class="fn"><div class="id">F2-5</div><div class="bd"><div class="nm">客户流转流程图条<span class="tag fix">补</span></div><div class="ds">定稿可点开流程图；当前是弹一句说明，需做成 POTENTIAL→判定→客户ID→商机→CLOSE/LOST 图。</div></div><div class="st"><span class="dot" style="background:#B45309"></span>部分对齐<b>T-05</b></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><span class="no">M3</span><b>客户档案 · 建档 · 潜在池</b><span class="rt">未落地</span></div>
+      <div class="fn"><div class="id">F3-1</div><div class="bd"><div class="nm">客户档案页<span class="tag new">新建</span></div><div class="ds">点客户行进入：基本信息 / 信贷（额度·已用·可用）/ 商机列表 / 拜访历史；底部「去拜访」「开商机」。</div></div><div class="st"><span class="dot" style="background:#8492a4"></span>未落地<b>T-06</b></div></div>
+      <div class="fn"><div class="id">F3-2</div><div class="bd"><div class="nm">四档档案差异<span class="tag new">新建</span></div><div class="ds">APPROACH 显示卡在哪一关与下一关缺项；CLOSE 显示订单＋CREDIT；LOST 显示输在哪与丢单额，不给开商机。</div></div><div class="st"><span class="dot" style="background:#8492a4"></span>未落地<b>T-06</b></div></div>
+      <div class="fn"><div class="id">F3-3</div><div class="bd"><div class="nm">潜在池 P- 号<span class="tag new">新建</span></div><div class="ds">未建档只有 P- 临时号；产品 / 供应 / 价格三项判定，全 OK 才能建档发 C 号。</div></div><div class="st"><span class="dot" style="background:#8492a4"></span>未落地<b>T-07</b></div></div>
+      <div class="fn"><div class="id">F3-4</div><div class="bd"><div class="nm">新建客户建档页<span class="tag new">新建</span></div><div class="ds">五项判定的建房流程，建档后可直接开 START 商机；不带旧头像。</div></div><div class="st"><span class="dot" style="background:#8492a4"></span>未落地<b>T-07</b></div></div>
+      <div class="fn"><div class="id">F3-5</div><div class="bd"><div class="nm">LOST 原因表单<span class="tag new">新建</span></div><div class="ds">分类＋说明＋对手＋能否复活；写进归因分析，不写不算闭环。</div></div><div class="st"><span class="dot" style="background:#8492a4"></span>未落地<b>T-08</b></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><span class="no">M4</span><b>商机列表 · <code>/opportunities</code></b><span class="rt">今晚新建</span></div>
+      <div class="fn"><div class="id">F4-1</div><div class="bd"><div class="nm">页头计数 + 新建<span class="tag new">新建</span></div><div class="ds">`商机 · N 个 / M 客户`，右上「+ 新建」开抽屉（客户、业务线、阶段、国家、明细至少一行）。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-09</b></div></div>
+      <div class="fn"><div class="id">F4-2</div><div class="bd"><div class="nm">三筛 + 四 KPI<span class="tag new">新建</span></div><div class="ds">业务/市场/销售；项目·客户、潜在销售额、平均项目金额、潜在 GAP（无目标显示 —）。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-09</b></div></div>
+      <div class="fn"><div class="id">F4-3</div><div class="bd"><div class="nm">逐级累计双漏斗<span class="tag new">新建</span></div><div class="ds">项目数与销售额两列，宽度单调收窄；禁止拿各级存量直接画成反漏斗。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-09</b></div></div>
+      <div class="fn"><div class="id">F4-4</div><div class="bd"><div class="nm">WINRATE / LOST / 30→90<span class="tag new">新建</span></div><div class="ds">三小格；数据不足显示「—」，不推算。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-09</b></div></div>
+      <div class="fn"><div class="id">F4-5</div><div class="bd"><div class="nm">商机卡列表<span class="tag new">新建</span></div><div class="ds">按停留时长排：名称、客户·应用、阶段/国家/业务线、下一步、停留、金额、详情。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-09</b></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><span class="no">M5</span><b>商机详情 · <code>/project.html</code></b><span class="rt">待复排</span></div>
+      <div class="fn"><div class="id">F5-1</div><div class="bd"><div class="nm">阶段门禁<span class="tag keep">保留</span></div><div class="ds">START/30/60/90/100 各自必填项；90→100 要物流/发票/预付款/交期/测试报告；100 是交付不是终点。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-10</b></div></div>
+      <div class="fn"><div class="id">F5-2</div><div class="bd"><div class="nm">末段语义<span class="tag fix">改好</span></div><div class="ds">100 段给「已下单，进入交付…下一步复购与耗材」＋开复购商机；CLOSE 给已关闭＋原因＋开新商机。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-10</b></div></div>
+      <div class="fn"><div class="id">F5-3</div><div class="bd"><div class="nm">详情页按 24 日定稿复排<span class="tag redo">重写</span></div><div class="ds">当前只保证了门禁逻辑，版面仍是旧版；需按「交互-商机-详情」重排：明细、时间线、下一步、支持单。</div></div><div class="st"><span class="dot" style="background:#DC2626"></span>需重写<b>T-11</b></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><span class="no">M6</span><b>拜访页 · <code>/visits</code></b><span class="rt">已对齐</span></div>
+      <div class="fn"><div class="id">F6-1</div><div class="bd"><div class="nm">四筛 + 时间 + 阶段色字<span class="tag keep">保留</span></div><div class="ds">业务/国家/团队/销售一行；本周/下周/上周；`本周拜访 N 客户`；30·60·90·100 计数字上色。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-12</b></div></div>
+      <div class="fn"><div class="id">F6-2</div><div class="bd"><div class="nm">六格阶段栏<span class="tag keep">保留</span></div><div class="ds">ALL/START/30/60/90/100 六格站数，点格筛，底部翻页条同步。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-12</b></div></div>
+      <div class="fn"><div class="id">F6-3</div><div class="bd"><div class="nm">计划 / 记录左右双列<span class="tag keep">保留</span></div><div class="ds">左计划（时间、客户、阶段号、目标、上次下一步灰条），右记录三段色块（共识灰蓝/需要支持青/下一步橙），无记录留空。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-12</b></div></div>
+      <div class="fn"><div class="id">F6-4</div><div class="bd"><div class="nm">打卡（真写库）<span class="tag keep">保留</span></div><div class="ds">未打＝白底蓝边红点；已打＝浅绿 `✓ 已打卡 HH:MM`；带定位与照片。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-13</b></div></div>
+      <div class="fn"><div class="id">F6-5</div><div class="bd"><div class="nm">写记录（真写库）<span class="tag keep">保留</span></div><div class="ds">共识/需要支持（五类协作带对口同事）/下一步；提交后进客户档案，不在客户页重复录。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-13</b></div></div>
+      <div class="fn"><div class="id">F6-6</div><div class="bd"><div class="nm">工具条与说明<span class="tag keep">保留</span></div><div class="ds">销售工具三卡、五类协作说明、材料选型·LABEL、设备选型·UV、脚注。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-12</b></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><span class="no">M7</span><b>主数据 · 文件 · COS</b><span class="rt">接口已通</span></div>
+      <div class="fn"><div class="id">F7-1</div><div class="bd"><div class="nm">主数据管理 <code>/data-admin</code><span class="tag keep">保留</span></div><div class="ds">19 项自测通过：业务线、国家、阶段、产品、支持类型等字典统一入口。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-14</b></div></div>
+      <div class="fn"><div class="id">F7-2</div><div class="bd"><div class="nm">文件上传（照片/语音/报价）<span class="tag keep">保留</span></div><div class="ds">13 项自测通过；COS 私有读，缺 SecretId/Key 时回落本地盘，key 规则不变。</div></div><div class="st"><span class="dot" style="background:#B45309"></span>部分对齐<b>T-14</b></div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><span class="no">M8</span><b>部署与企微</b><span class="rt">受阻</span></div>
+      <div class="fn"><div class="id">F8-1</div><div class="bd"><div class="nm">一键部署 <code>deploy/bootstrap.sh</code><span class="tag keep">保留</span></div><div class="ds">装 Docker → 随机 .env → 构建 → 健康检查 → DEMO 种子；域名模式自动装 Caddy 签证书。</div></div><div class="st"><span class="dot" style="background:#B45309"></span>部分对齐<b>T-15</b></div></div>
+      <div class="fn"><div class="id">F8-2</div><div class="bd"><div class="nm">一键更新 <code>deploy/update.sh</code><span class="tag keep">保留</span></div><div class="ds">备份 → ff-only 拉取 → 重建 → 健康检查 →（--seed）重置演示数据。</div></div><div class="st"><span class="dot" style="background:#237A35"></span>已达定稿<b>T-15</b></div></div>
+      <div class="fn"><div class="id">F8-3</div><div class="bd"><div class="nm">企微 OAuth 与可信域名<span class="tag fix">补</span></div><div class="ds">需 CORP_ID / AGENT_ID / SECRET、可信域名 crm.etia.cn、应用主页 /dashboard；真机未验。</div></div><div class="st"><span class="dot" style="background:#8492a4"></span>未落地<b>T-16</b></div></div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <div class="box"><b>代码怎么处理（回答「要不要删库重写」）</b><span>不删。后端数据层与接口层保留：模型、商机/拜访/客户接口、写入逻辑、部署脚本都已验过（拜访 18/18、主数据 19/19、文件 13/13）。要换的是<b>页面层</b>五份文件：accounts / visits / opportunities / project / dashboard。删库重写会丢掉已验证的写入路径和部署链路，收益为零、风险极高。</span></div>
+    <div class="box"><b>接下来怎么改</b><span>T-04 行业字段与圆环 → T-05 流转图 → T-06 客户档案页 → T-07 潜在池与建档 → T-08 LOST 原因 → T-11 商机详情复排 → T-15 服务器部署。一条任务一次提交，任务号进 commit message，页面截图对定稿验收。</span></div>
+  </div>
+</div>
+</body>
+</html>
