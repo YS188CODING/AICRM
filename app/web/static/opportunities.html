@@ -156,11 +156,14 @@
     <div><label>业务线</label><select id="n-bu"><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></div>
     <div><label>阶段</label><select id="n-stage"><option>START</option><option>30</option></select></div>
   </div>
+  <div class="fld"><label>负责人</label><select id="n-owner"></select></div>
   <div class="fld row2">
     <div><label>型号</label><input id="n-model" placeholder="例：PET 白色 50μm"></div>
     <div><label>数量</label><input id="n-qty" value="1" inputmode="decimal"></div>
   </div>
-  <div class="fld"><label>单价（元）</label><input id="n-price" placeholder="例：12000"></div>
+  <div class="fld"><label>单价（元）</label><input id="n-price" placeholder="例：12000" inputmode="decimal"></div>
+  <div class="fld"><label>下一步</label><input id="n-next" placeholder="例：寄样测 UV 能量"></div>
+  <div class="prev" id="n-prev">金额预览：—</div>
   <button class="big" id="n-save">创建商机</button>
   <button class="big ghost" id="n-close">取消</button>
 </div>
@@ -312,9 +315,22 @@ async function openNew(){
   $('#mask').classList.add('on'); $('#sheet').classList.add('on');
   if(!$('#n-acct').options.length){
     const a = await fetch('/api/accounts').then(r=>r.json());
-    $('#n-acct').innerHTML = a.accounts.map(x=>`<option value="${x.account_id}">${esc(x.name)}</option>`).join('');
+    const CN = {CN:'中国', TH:'泰国', VN:'越南', OTHER:'海外'};
+    $('#n-acct').innerHTML = a.accounts.map(x=>
+      `<option value="${x.account_id}" data-country="${x.country||''}">${esc(x.name)} · ${esc(CN[x.country]||x.country||'—')}</option>`).join('');
   }
+  if(!$('#n-owner').options.length){
+    const w = await fetch('/api/visits/week').then(r=>r.json()).catch(()=>({owners:[]}));
+    $('#n-owner').innerHTML = (w.owners||[]).map(o=>
+      `<option value="${o.id}">${esc(o.name)}</option>`).join('') || '<option value="">未指定</option>';
+  }
+  preview();
 }
+function preview(){
+  const q = Number($('#n-qty').value||0), p = Number($('#n-price').value||0);
+  $('#n-prev').textContent = (q&&p) ? `金额预览：¥${num(q*p)}` : '金额预览：—';
+}
+$('#n-qty').oninput = preview; $('#n-price').oninput = preview;
 $('#btnNew').onclick = openNew;
 $('#n-close').onclick = () => { $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); };
 $('#mask').onclick = () => { $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); };
@@ -322,6 +338,9 @@ $('#n-save').onclick = async () => {
   const body = {
     account_id: Number($('#n-acct').value), name: $('#n-name').value.trim(),
     business_unit: $('#n-bu').value, stage: $('#n-stage').value,
+    owner_id: $('#n-owner').value ? Number($('#n-owner').value) : null,
+    country: $('#n-acct').selectedOptions[0]?.dataset.country || null,
+    next_action: $('#n-next').value.trim() || null,
     items: [{model: $('#n-model').value.trim() || '自定义',
              qty: Number($('#n-qty').value||1),
              unit_price: Number($('#n-price').value||0)}]
@@ -335,7 +354,10 @@ $('#n-save').onclick = async () => {
   toast('商机已创建'); $('#n-name').value=''; $('#n-price').value=''; await load();
 };
 
-load();
+load().then(() => {
+  // 支持 ?new=1 直接打开新建抽屉（演示时方便一键亮出来）
+  if(new URLSearchParams(location.search).has('new')) openNew();
+});
 </script>
 </body>
 </html>
