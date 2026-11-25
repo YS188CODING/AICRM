@@ -209,3 +209,20 @@ POTENTIAL: 其余（只有 START 或没有商机）
 4. 拜访页（计划/打卡/记录）改真实接口
 5. 客户页四档改推导口径
 6. 商机页接 `project_item` 金额与门禁
+
+## 10 · 对象存储（COS）落地
+
+桶：`306090-1303055923`（ap-shanghai，私有读）。**不建多层目录**，用 key 前缀当目录：
+
+| 素材 | key 规则 | 由谁产生 |
+|---|---|---|
+| 拜访门牌照 | `visit/YYYY/MM/<客户编码>/YYYYMMDD_HHMM_n.jpg` | 拜访打卡 |
+| 拜访录音 | `voice/YYYY/MM/<客户编码>/YYYYMMDD_HHMM.m4a` | 语音录入 |
+| 测试/质量报告 | `report/YYYY/MM/<客户编码>/<报告名>.pdf` | 上传报告 |
+| 主数据原件 | `import/YYYY/MM/B<批次号>/<原文件名>.xlsx` | /data-admin 提交 |
+
+规则：
+- 库里只存 `key`（如 `visit_plan.photo_key`），**不存 url** —— 签名链接 10 分钟就过期。
+- 前端取图走 `GET /api/files/<key>`（本地后端）或 COS 临时签名 URL；桶私有读，永不给裸链。
+- key 规则只写在 `app/services/storage.py`，别在各处手拼。
+- 上传入口统一 `POST /api/files/upload?kind=visit_photo|voice|report|import`，单文件上限 20MB。

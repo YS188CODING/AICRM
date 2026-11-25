@@ -13,7 +13,9 @@ class Settings:
     COS_SECRET_ID: str = os.getenv("COS_SECRET_ID", "")
     COS_SECRET_KEY: str = os.getenv("COS_SECRET_KEY", "")
     COS_BUCKET: str = os.getenv("COS_BUCKET", "")
-    COS_REGION: str = os.getenv("COS_REGION", "ap-guangzhou")
+    COS_REGION: str = os.getenv("COS_REGION", "ap-shanghai")
+    # 没配 COS 时照片/语音落本地（开发与回滚用），key 规则不变
+    UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "data/uploads")
     # 企微
     WECOM_CORP_ID: str = os.getenv("WECOM_CORP_ID", "")
     WECOM_AGENT_ID: str = os.getenv("WECOM_AGENT_ID", "")

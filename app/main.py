@@ -97,10 +97,12 @@ def page_account():
 # ---- 排行榜 / 分析 / AI Agent 路由 ----
 from app.api.routes_ai import router as ai_router      # noqa: E402
 from app.api.routes_admin import router as admin_router   # noqa: E402
+from app.api.routes_files import router as files_router   # noqa: E402
 from app.api.routes_opportunities import router as opp_router   # noqa: E402
 from app.services.authz import current_actor, AuthzContext  # noqa: E402
 app.include_router(ai_router)
 app.include_router(admin_router)
+app.include_router(files_router)
 app.include_router(opp_router)
 
 
