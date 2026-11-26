@@ -41,8 +41,14 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .bh .sc{font-size:9.5px;padding:2px 7px;border-radius:999px;background:#eef8e7;color:#237A35;font-weight:800}
 .bh .sc.low{background:#f1f4f8;color:#7B8794}
 .bh .tg{margin-left:auto;font-size:9.5px;color:#7B8794}
-.brow .sel{padding:0 11px 8px}
+.brow .sel{padding:0 11px 6px}
 .brow select{width:100%;font-size:11.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;color:#17222D}
+.brow .mlist{padding:0 11px 7px;display:flex;flex-wrap:wrap;gap:5px}
+.brow .mrow{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;font-size:10.5px;cursor:pointer}
+.brow .mrow.top{border-color:#237A35;background:#f2faec}
+.brow .mrow .mm{color:#17222D;font-weight:600}
+.brow .mrow .mp{font-size:9.5px;padding:1px 5px;border-radius:999px;background:#eef8e7;color:#237A35;font-weight:800}
+.brow .mrow .mp.low{background:#f1f4f8;color:#7B8794}
 .brow .kv{padding:0 11px 9px;font-size:9.5px;color:#3d4a5a;line-height:1.55;word-break:break-word}
 .brow .det{display:none;border-top:1px solid #eff2f6}
 .brow .det.on{display:block}
@@ -162,26 +168,34 @@ function renderBase(){
 
 function renderRows(){
   const base = group().items[BASE_IDX];
-  /* 各品牌取最接近的一台，按对位度从高到低排，最接近的排最上面 */
+  /* 每个品牌的全部型号都参与对位，按该品牌最好的一台排序 */
   const brandBest = brands().map(b => {
     const cand = idxsOfBrand(b).map(i => ({ i, s: scoreOf(base, group().items[i]) }))
       .sort((x,y) => (y.s.pct==null?-1:y.s.pct) - (x.s.pct==null?-1:x.s.pct));
-    return { b, best: cand[0] };
+    return { b, cand, best: cand[0] };
   }).sort((x,y) => (y.best.s.pct==null?-1:y.best.s.pct) - (x.best.s.pct==null?-1:x.best.s.pct));
 
   $('#sect').textContent = `各品牌对位（基准：${label(base)}）`;
-  $('#rows').innerHTML = brandBest.map(({b, best}) => {
+  $('#rows').innerHTML = brandBest.map(({b, cand, best}) => {
     const it = group().items[best.i];
     const pct = best.s.pct;
-    /* 每个品牌都给下拉（只有一台的品牌也下拉，只是只有一项）；选了任何一个型号，整张表以它为基准重算 */
-    const optsAll = idxsOfBrand(b).map(i => `<option value="${i}" ${i===best.i?'selected':''}>${esc(group().items[i].model||('#'+i))}</option>`).join('');
+    const optsAll = cand.map(o => `<option value="${o.i}" ${o.i===best.i?'selected':''}>${esc(group().items[o.i].model||('#'+o.i))}</option>`).join('');
+    /* 该品牌下所有型号的对位度，全部列出来，点一行即以它为基准 */
+    const mlist = cand.map((o,k) => {
+      const mi = group().items[o.i], mp = o.s.pct;
+      return `<div class="mrow ${k===0?'top':''}" data-i="${o.i}">
+        <span class="mm">${esc(mi.model||('#'+o.i))}</span>
+        <span class="mp ${mp!=null && mp>=75 ? '' : 'low'}">${mp!=null?(mp+'%'):'—'}</span>
+      </div>`;
+    }).join('');
     return `<div class="brow">
       <div class="bh">
         <b>${esc(b)}</b>
-        <span class="sc ${pct!=null && pct>=75 ? '' : 'low'}">${pct!=null?('对位 '+pct+'%'):'参数不全'}</span>
+        <span class="sc ${pct!=null && pct>=75 ? '' : 'low'}">${pct!=null?('最佳 '+pct+'%'):'参数不全'}</span>
         <span class="tg" data-tg="${best.i}">全部参数 ›</span>
       </div>
       <div class="sel"><select data-b="${esc(b)}">${optsAll}</select></div>
+      <div class="mlist">${mlist}</div>
       <div class="kv" id="kv-${best.i}">${keyLines(it).map(esc).join(' · ')}</div>
       <div class="det" id="det-${best.i}">${it.params.map(p=>`<div class="prow"><div class="k">${esc(p.k)}</div><div class="v">${esc(p.v||'—')}</div></div>`).join('')}</div>
     </div>`;
@@ -247,9 +261,15 @@ $('#rows').addEventListener('change', e => {
   if(sel) setBase(Number(sel.value));
 });
 $('#rows').addEventListener('click', e => {
-  const tg = e.target.closest('[data-tg]'); if(!tg) return;
-  const det = document.getElementById('det-' + tg.dataset.tg);
-  if(det) det.classList.toggle('on');
+  const tg = e.target.closest('[data-tg]');
+  if(tg){
+    const det = document.getElementById('det-' + tg.dataset.tg);
+    if(det) det.classList.toggle('on');
+    return;
+  }
+  /* 点品牌下的某个型号 = 以它为基准，其他品牌全部重列 */
+  const mr = e.target.closest('.mrow');
+  if(mr) setBase(Number(mr.dataset.i));
 });
 </script>
 </body>
