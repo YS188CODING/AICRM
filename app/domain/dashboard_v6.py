@@ -269,14 +269,18 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     def industry_of(bu: str) -> list[dict]:
         bps = [p for p in in_scope if p.business_unit == bu]
         seen: dict[int, str] = {}
+        amt: dict[str, Decimal] = {}
         for p in bps:
             a = accounts.get(p.account_id)
             if a:
-                seen[a.id] = a.industry or "未分类"
+                k = a.industry or "未分类"
+                seen[a.id] = k
+                amt[k] = amt.get(k, Decimal("0")) + to_cny(p.value_amount, p.currency)
         cnt = Counter(seen.values())
-        total = sum(cnt.values()) or 1
-        return [{"name": k, "count": v, "share": round(v / total, 4)}
-                for k, v in cnt.most_common()]
+        total = sum(amt.values()) or Decimal("1")
+        return sorted([{"name": k, "count": cnt.get(k, 0), "cny": _f(v),
+                        "share": round(float(v / total), 4)} for k, v in amt.items()],
+                      key=lambda x: x["cny"], reverse=True)
 
     customer_block = {
         "label": {"funnel": funnel_of("LABEL"), "industry": industry_of("LABEL"),

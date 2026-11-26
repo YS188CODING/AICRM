@@ -109,13 +109,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .fr .bar{height:6px;min-width:0}
 .fr b{width:16px;text-align:right;font-size:9.5px}
 .fr u{width:30px;text-align:right;text-decoration:none;font-size:8.5px;color:var(--ink3);white-space:nowrap}
-.ind{margin-top:8px}
+.ind{margin-top:8px;display:flex;gap:8px;align-items:center}
 .indl{display:flex;align-items:center;gap:4px;font-size:9.5px;margin-top:3px}
 .indl i{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
 .indl span{color:var(--ink2)}
 .indl b{margin-left:auto;font-variant-numeric:tabular-nums}
 .stack{display:flex;height:7px;border-radius:4px;overflow:hidden;background:#eef1f5;margin-top:6px}
 .stack i{display:block;height:100%}
+.lr .sb{font-style:normal;font-weight:500;font-size:7.5px;color:var(--ink3)}
+.pie{width:74px;height:74px;border-radius:50%;flex:0 0 74px;box-shadow:inset 0 0 0 1px rgba(8,48,144,.08)}
+.leg{flex:1;min-width:0}
+.leg .lt{font-size:8.5px;color:var(--ink3);margin-bottom:3px}
 
 /* 商机总结 */
 .mrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:6px}
@@ -173,19 +177,12 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="sub"><span id="subAsOf"></span><span id="subScope"></span></div>
 </div>
 
-<div class="viewtabs">
-  <div class="vt on" data-v="team" id="vtTeam"></div>
-  <div class="vt" data-v="person" id="vtPerson"></div>
-</div>
-<div class="pick" id="pickBox"><select id="personSel"></select></div>
-
 <div class="wrap">
   <div class="card">
     <div class="hd"><h2 id="h1a"></h2><span class="n" id="n1a"></span></div>
     <div class="hint" id="h1b"></div>
     <div class="scope" id="scopeBar" style="display:none"></div>
     <div class="chips" id="buChips"></div>
-    <div class="chips" id="teamChips"></div>
     <div id="perf"></div>
   </div>
 
@@ -217,7 +214,7 @@ const API = '/api/dashboard/v6';
 /* ---------------- 四语言 ---------------- */
 const L = {
   zh: {
-    title: '看板', team: '团队视角', person: '个人视角', all: '全部团队', pick: '选择销售',
+    title: '看板', tabTeam: '团队', team: '团队视角', person: '个人视角', all: '全部团队', pick: '选择销售',
     sec1: '一、业绩完成', sec1t: 'MTD＝本月 1 日至今天；YTD＝1 月 1 日至今天',
     sec1p: 'LABEL / UV 分别对各自目标算达成率；没有目标显示「—」，不拿 0 充数',
     tmed: '团队业绩（四个团队）', pm: '个人业绩（LABEL / UV 分开算）',
@@ -243,7 +240,7 @@ const L = {
     indMap: {'电子': '电子', '日化': '日化', '食品': '食品', '医药': '医药', '工业': '工业', '汽车': '汽车', '未分类': '未分类'}
   },
   en: {
-    title: 'DASHBOARD', team: 'Team view', person: 'Person view', all: 'All teams', pick: 'Pick a salesperson',
+    title: 'DASHBOARD', tabTeam: 'Team', team: 'Team view', person: 'Person view', all: 'All teams', pick: 'Pick a salesperson',
     sec1: '1. Performance', sec1t: 'MTD: 1st of month to today. YTD: Jan 1 to today',
     sec1p: 'LABEL and UV attainment are measured against their own targets. No target shows “—”, never 0',
     tmed: 'Team performance (4 teams)', pm: 'Individual performance (LABEL / UV)',
@@ -269,7 +266,7 @@ const L = {
     indMap: {'电子': 'Electronics', '日化': 'Household', '食品': 'Food', '医药': 'Pharma', '工业': 'Industrial', '汽车': 'Automotive', '未分类': 'Unclassified'}
   },
   th: {
-    title: 'แดชบอร์ด', team: 'มุมมองทีม', person: 'มุมมองรายคน', all: 'ทุกทีม', pick: 'เลือกพนักงานขาย',
+    title: 'แดชบอร์ด', tabTeam: 'ทีม', team: 'มุมมองทีม', person: 'มุมมองรายคน', all: 'ทุกทีม', pick: 'เลือกพนักงานขาย',
     sec1: '1. ผลประกอบการ', sec1t: 'MTD: วันที่ 1 ถึงวันนี้ / YTD: 1 ม.ค. ถึงวันนี้',
     sec1p: 'LABEL และ UV คิดเทียบเป้าของแต่ละสายงาน; ไม่มีเป้าแสดง “—” ไม่ใช้ 0 แทน',
     tmed: 'ผลงานทีม (4 ทีม)', pm: 'ผลงานรายคน (LABEL / UV)',
@@ -295,7 +292,7 @@ const L = {
     indMap: {'电子': 'อิเล็กทรอนิกส์', '日化': 'ของใช้', '食品': 'อาหาร', '医药': 'ยา', '工业': 'อุตสาหกรรม', '汽车': 'ยานยนต์', '未分类': 'ไม่ระบุ'}
   },
   vi: {
-    title: 'BẢNG ĐIỀU KHIỂN', team: 'Góc nhìn đội', person: 'Góc nhìn cá nhân', all: 'Tất cả đội', pick: 'Chọn nhân viên',
+    title: 'BẢNG ĐIỀU KHIỂN', tabTeam: 'Đội', team: 'Góc nhìn đội', person: 'Góc nhìn cá nhân', all: 'Tất cả đội', pick: 'Chọn nhân viên',
     sec1: '1. Kết quả kinh doanh', sec1t: 'MTD: từ ngày 1 đến hôm nay. YTD: từ 1/1 đến hôm nay',
     sec1p: 'LABEL và UV tính theo chỉ tiêu riêng. Không có chỉ tiêu hiển thị “—”, không dùng 0',
     tmed: 'Kết quả đội (4 đội)', pm: 'Kết quả cá nhân (LABEL / UV)',
@@ -330,14 +327,9 @@ let LANG = localStorage.getItem('etia.lang') || 'zh';
 const urlLang = new URLSearchParams(location.search).get('lang');
 if (urlLang && L[urlLang]) LANG = urlLang;
 if (!L[LANG]) LANG = 'zh';
-let VIEW = 'team';
-const urlView = new URLSearchParams(location.search).get('view');
-if (urlView === 'person' || urlView === 'team') VIEW = urlView;
-let TEAM = '';
-let BUKEY = 'ALL';
-const urlBu = new URLSearchParams(location.search).get('bu');
-if (['LABEL', 'UV_SYSTEM'].includes(urlBu)) BUKEY = urlBu;
-let PERSON = null;
+let BOARD = 'TEAM';   // TEAM | LABEL | UV
+const urlBoard = new URLSearchParams(location.search).get('board');
+if (['TEAM', 'LABEL', 'UV'].includes(urlBoard)) BOARD = urlBoard;
 let D = null;
 
 const t = k => (L[LANG][k] != null ? L[LANG][k] : k);
@@ -366,30 +358,10 @@ function renderLang() {
   });
 }
 
-function renderTabs() {
-  $('#vtTeam').textContent = t('team');
-  $('#vtPerson').textContent = t('person');
-  $('#vtTeam').classList.toggle('on', VIEW === 'team');
-  $('#vtPerson').classList.toggle('on', VIEW === 'person');
-  $('#pickBox').classList.toggle('on', VIEW === 'person');
-  if (D) {
-    const list = D.people || [];
-    const cur = PERSON || list[0]?.id;
-    $('#personSel').innerHTML = list.map(p =>
-      `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${esc(p.name)} · ${esc(tn(p.team))}</option>`).join('');
-    PERSON = cur;
-  }
-}
-
-document.querySelectorAll('.vt').forEach(el => el.onclick = () => {
-  VIEW = el.dataset.v; renderTabs(); fetchData();
-});
-$('#personSel').onchange = e => { PERSON = Number(e.target.value); fetchData(); };
+function renderTabs() {}
 
 async function fetchData() {
-  const q = new URLSearchParams({view: VIEW, bu: BUKEY});
-  if (VIEW === 'team' && TEAM) q.set('team', TEAM);
-  if (VIEW === 'person' && PERSON) q.set('user_id', PERSON);
+  const q = new URLSearchParams({view: 'team'});
   try {
     const r = await fetch(API + '?' + q.toString());
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -398,11 +370,6 @@ async function fetchData() {
     $('#perf').innerHTML = `<div class="err">${esc(e.message)}</div>`;
     return;
   }
-  if (VIEW === 'person' && !PERSON && D.people && D.people.length) {
-    PERSON = D.people[0].id;
-    return fetchData();
-  }
-  renderTabs();
   render();
 }
 
@@ -410,102 +377,77 @@ async function fetchData() {
 function renderPerf() {
   $('#h1a').textContent = t('sec1');
   $('#h1b').textContent = t('sec1t') + ' · ' + t('sec1p');
-  $('#n1a').textContent = VIEW === 'team' ? t('tmed') : t('pm');
+  $('#n1a').textContent = BOARD === 'TEAM' ? t('tmed')
+    : (BOARD === 'LABEL' ? 'LABEL ' + t('salesBoard') : 'UV ' + t('salesBoard'));
   const box = $('#perf');
+  const can = !D.scope || D.scope.can_see_all;
 
-  if (VIEW === 'team') {
-    const can = !D.scope || D.scope.can_see_all;
-    $('#buChips').innerHTML = [['ALL', 'ALL'], ['LABEL', 'LABEL'], ['UV_SYSTEM', 'UV']].map(([k, n]) =>
-      `<div class="chip ${k === BUKEY ? 'on' : ''}" data-b="${k}">${n}</div>`).join('');
-    $('#buChips').querySelectorAll('.chip').forEach(el => el.onclick = () => {
-      BUKEY = el.dataset.b; TEAM = ''; fetchData();
-    });
-    $('#teamChips').innerHTML = (VIEW === 'person' && can) ? ['', ...(D.teams || []).map(x => x.code)].map(c =>
-      `<div class="chip ${c === TEAM ? 'on' : ''}" data-t="${c}">${c ? esc((D.teams.find(x => x.code === c) || {}).name || c) : t('allTeams')}</div>`).join('') : '';
-    $('#teamChips').style.display = (VIEW === 'person' && can) ? 'flex' : 'none';
-    $('#teamChips').querySelectorAll('.chip').forEach(el => el.onclick = () => { TEAM = el.dataset.t; fetchData(); });
-    $('#scopeBar').style.display = can ? 'none' : 'flex';
-    if (!can) $('#scopeBar').innerHTML = `${t('myTeam')} · <b>${esc((D.teams[0] || {}).name || '')}</b>`;
+  $('#buChips').innerHTML = [['TEAM', t('tabTeam')], ['LABEL', 'LABEL SALES'], ['UV', 'UV SALES']]
+    .map(([k, n]) => `<div class="chip ${k === BOARD ? 'on' : ''}" data-b="${k}">${n}</div>`).join('');
+  $('#buChips').querySelectorAll('.chip').forEach(el => el.onclick = () => { BOARD = el.dataset.b; render(); });
 
-    const order = k => [...(D.teams || [])].sort((a, b) =>
-      (b[k].rate == null ? -1 : b[k].rate) - (a[k].rate == null ? -1 : a[k].rate));
-    const table = (k, ttl) => `<div class="lg"><div class="lgt">${ttl}<em>${t('rankByRate')} · ${t('unit')}</em></div>
-      ${order(k).map((x, i) => `<div class="lr">
+  $('#scopeBar').style.display = can ? 'none' : 'flex';
+  if (!can) $('#scopeBar').innerHTML = `${t('myTeam')} · <b>${esc((D.teams[0] || {}).name || '')}</b>`;
+
+  const rowsOf = () => {
+    if (BOARD === 'TEAM') {
+      return (D.teams || []).map(x => ({ name: x.name, sub: '', mtd: x.mtd, ytd: x.ytd }));
+    }
+    const k = BOARD === 'LABEL' ? 'label' : 'uv';
+    return (D.people || []).filter(p => p[k].mtd.target != null || p[k].ytd.target != null
+        || (p[k].mtd.sale || 0) > 0 || (p[k].ytd.sale || 0) > 0)
+      .map(p => ({ name: p.name,
+                   sub: tn(p.team) + (p.role && p.role !== 'SALES' ? ' · ' + t('mgr') : ''),
+                   mtd: p[k].mtd, ytd: p[k].ytd }));
+  };
+
+  const panel = (period, ttl) => {
+    const rows = [...rowsOf()].sort((a, b) =>
+      (b[period].rate == null ? -1 : b[period].rate) - (a[period].rate == null ? -1 : a[period].rate));
+    return `<div class="lg"><div class="lgt">${ttl}<em>${t('rankByRate')} · ${t('unit')}</em></div>
+      ${rows.length ? rows.map((x, i) => `<div class="lr">
         <span class="rk">${i + 1}</span>
-        <span class="nm">${esc(x.name)}</span>
-        <span class="rt ${rc(x[k].rate)}">${rate(x[k].rate)}</span>
-        <span class="sub">${wan(x[k].sale)} / ${wan(x[k].target)}</span>
-        <span class="lrb"><i class="${barC(x[k].rate)}" style="width:${Math.min(100, (x[k].rate || 0) * 100)}%"></i></span>
-      </div>`).join('')}</div>`;
-    const kas = (D.teams || []).filter(x => x.manager);
-    const board = (key, title, color) => {
-      const rows = [...(D.people || [])]
-        .filter(p => (p[key].mtd.target != null || p[key].ytd.target != null
-          || (p[key].mtd.sale || 0) > 0 || (p[key].ytd.sale || 0) > 0))
-        .sort((a, b) =>
-        (b[key].mtd.rate == null ? -1 : b[key].mtd.rate) - (a[key].mtd.rate == null ? -1 : a[key].mtd.rate));
-      return `<div class="lb"><div class="lbh"><span class="dot" style="background:${color}"></span>${title}
-        <em>${t('rankByRate')} · ${t('unit')}</em></div>
-        <table class="lbt"><thead><tr><th>#</th><th>${t('who')}</th>
-          <th>${t('mtd')}</th><th>${t('ytd')}</th></tr></thead><tbody>
-        ${rows.length ? rows.map((p, i) => {
-          return `<tr><td>${i + 1}</td><td>${esc(p.name)}${p.role && p.role !== 'SALES' ? `<b class="tag">${t('mgr')}</b>` : ''}<small>${esc(tn(p.team))}</small></td>
-            <td class="rt ${rc(p[key].mtd.rate)}">${rate(p[key].mtd.rate)}<span class="am">${wan(p[key].mtd.sale)} / ${wan(p[key].mtd.target)}</span></td>
-            <td class="rt ${rc(p[key].ytd.rate)}">${rate(p[key].ytd.rate)}<span class="am">${wan(p[key].ytd.sale)} / ${wan(p[key].ytd.target)}</span></td></tr>`;
-        }).join('') : `<tr><td colspan="4" style="text-align:center;color:#9aa6b2;padding:8px 0">${t('none')}</td></tr>`}
-        </tbody></table></div>`;
-    };
-    const boards = BUKEY === 'LABEL' ? board('label', 'LABEL ' + t('salesBoard'), '#0B47A8')
-      : BUKEY === 'UV_SYSTEM' ? board('uv', 'UV ' + t('salesBoard'), '#237A35')
-      : board('all', t('salesBoardAll'), '#083090');
-    box.innerHTML = `<div class="lg2">${table('mtd', t('mtd'))}${table('ytd', t('ytd'))}</div>
-      ${boards}
-      ${kas.length ? `<div class="ka">${t('mgrKa')}<br>${kas.map(x =>
-        `<b>${esc(x.manager.name)}</b>（${esc(x.name)}）MTD ${wan(x.manager.mtd.sale)}/${rate(x.manager.mtd.share)} · YTD ${wan(x.manager.ytd.sale)}/${rate(x.manager.ytd.share)} · KA ${x.manager.ka_count}`).join('　|　')}</div>` : ''}`;
-    return;
-  }
+        <span class="nm">${esc(x.name)}${x.sub ? `<i class="sb"> · ${esc(x.sub)}</i>` : ''}</span>
+        <span class="rt ${rc(x[period].rate)}">${rate(x[period].rate)}</span>
+        <span class="sub">${wan(x[period].sale)} / ${wan(x[period].target)}</span>
+        <span class="lrb"><i class="${barC(x[period].rate)}" style="width:${Math.min(100, (x[period].rate || 0) * 100)}%"></i></span>
+      </div>`).join('') : `<div class="empty">${t('none')}</div>`}</div>`;
+  };
 
-  const rows = (D.people || []).filter(p => !PERSON || p.id === PERSON);
-  $('#teamChips').innerHTML = '';
-  $('#buChips').innerHTML = '';
-  box.innerHTML = `<table class="ptab"><thead><tr>
-    <th>${t('person')}<span>LABEL / UV</span></th>
-    <th>LABEL<span>${t('mtd')}</span></th><th>LABEL<span>${t('ytd')}</span></th>
-    <th>UV<span>${t('mtd')}</span></th><th>UV<span>${t('ytd')}</span></th></tr></thead><tbody>
-    ${rows.map(p => {
-      const cell = v => `<td class="pv ${rc(v.rate)}">${rate(v.rate)}<small>${wan(v.sale)} / ${wan(v.target)}</small></td>`;
-      const badge = p.role && p.role !== 'SALES' ? `<b class="tag">${t('mgr')}</b>` : '';
-      return `<tr><td>${esc(p.name)}${badge}${p.ka ? `<small>KA ${p.ka}</small>` : `<small>${esc(tn(p.team) || '—')}</small>`}</td>
-        ${cell(p.label.mtd)}${cell(p.label.ytd)}${cell(p.uv.mtd)}${cell(p.uv.ytd)}</tr>`;
-    }).join('')}
-    </tbody></table>`;
+  const kas = BOARD === 'TEAM' ? (D.teams || []).filter(x => x.manager) : [];
+  box.innerHTML = `<div class="lg2">${panel('mtd', t('mtd'))}${panel('ytd', t('ytd'))}</div>
+    ${kas.length ? `<div class="ka">${t('mgrKa')}：${kas.map(x =>
+      `<b>${esc(x.manager.name)}</b> MTD ${wan(x.manager.mtd.sale)}/${rate(x.manager.mtd.share)} · YTD ${wan(x.manager.ytd.sale)}/${rate(x.manager.ytd.share)} · KA ${x.manager.ka_count}`).join(' ｜ ')}</div>` : ''}`;
 }
 
 /* ---------- 2 客户 ---------- */
 function renderCustomer() {
   $('#h2').textContent = t('sec2');
-  $('#n2').textContent = VIEW === 'team' ? t('team') : t('person');
-  const pick = BUKEY === 'LABEL' ? [0] : BUKEY === 'UV_SYSTEM' ? [1] : [0, 1];
-  $('#cust').className = 'duo' + (pick.length === 1 ? ' solo' : '');
-  $('#cust').innerHTML = pick.map(i => {
+  $('#n2').textContent = 'LABEL + UV';
+  $('#cust').className = 'duo';
+  $('#cust').innerHTML = [0, 1].map(i => {
     const bu = i ? 'UV_SYSTEM' : 'LABEL';
     const b = D.customer[i ? 'uv' : 'label'];
+    const base = Math.max(1, ...b.funnel.map(f => f.count));
     const fu = b.funnel.map(f => `<div class="fr"><span>${st(f.stage)}</span>
-      <div class="bar"><i style="background:${SCOL[f.stage]};width:${Math.min(100, (f.count / Math.max(1, b.funnel[0].count + 1)) * 100)}%"></i></div>
+      <div class="bar"><i style="background:${SCOL[f.stage]};width:${Math.min(100, (f.count / base) * 100)}%"></i></div>
       <b>${f.count}</b><u>${wan(f.cny)}</u></div>`).join('');
-    const tot = b.industry.reduce((a, x) => a + x.count, 0) || 1;
-    const stack = b.industry.map((x, k) =>
-      `<i style="background:${ICOL[k % ICOL.length]};width:${(x.count / tot) * 100}%"></i>`).join('');
+    const tot = b.industry.reduce((a, x) => a + x.share, 0) || 1;
+    let acc = 0;
+    const segs = b.industry.map((x, k) => {
+      const from = acc; acc += x.share / tot;
+      return `${ICOL[k % ICOL.length]} ${Math.round(from * 360)}deg ${Math.round(acc * 360)}deg`;
+    }).join(',');
     const list = b.industry.length ? b.industry.map((x, k) =>
       `<div class="indl"><i style="background:${ICOL[k % ICOL.length]}"></i><span>${esc(ind(x.name))}</span>
-        <b>${x.count} · ${Math.round(x.share * 100)}%</b></div>`).join('')
+        <b>${Math.round(x.share * 100)}% · ${wan(x.cny)}</b></div>`).join('')
       : `<div class="empty">${t('nocust')}</div>`;
     return `<div class="bu">
       <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
         <span class="cnt">${custN(b.customers)}</span></div>
       <div class="fn">${fu}</div>
-      <div class="ind"><div class="stack">${stack}</div>
-        <div style="font-size:9px;color:var(--ink3);margin-top:5px">${t('ind')}</div>${list}</div>
+      <div class="ind"><div class="pie" style="background:conic-gradient(${segs || '#eef1f5 0deg 360deg'})"></div>
+        <div class="leg"><div class="lt">${t('ind')}</div>${list}</div></div>
     </div>`;
   }).join('');
 }
@@ -513,10 +455,9 @@ function renderCustomer() {
 /* ---------- 3 商机 ---------- */
 function renderPipeline() {
   $('#h3').textContent = t('sec3');
-  $('#n3').textContent = VIEW === 'team' ? t('team') : t('person');
-  const pick = BUKEY === 'LABEL' ? [0] : BUKEY === 'UV_SYSTEM' ? [1] : [0, 1];
-  $('#pipe').className = 'duo' + (pick.length === 1 ? ' solo' : '');
-  $('#pipe').innerHTML = pick.map(i => {
+  $('#n3').textContent = 'LABEL + UV';
+  $('#pipe').className = 'duo';
+  $('#pipe').innerHTML = [0, 1].map(i => {
     const bu = i ? 'UV_SYSTEM' : 'LABEL';
     const b = D.pipeline[i ? 'uv' : 'label'];
     const stg = b.stages.map(x => `<div><b>${x.count}</b>${st(x.stage)}</div>`).join('');
@@ -580,16 +521,8 @@ function render() {
   if (!D) return;
   const sc = D.scope || {};
   $('#subAsOf').textContent = 'as of ' + D.as_of;
-  $('#subScope').innerHTML = VIEW === 'team'
-    ? `<b>${esc(TEAM || t('allTeams'))}</b>`
-    : `<b>${esc(D.user && D.user.name || '')}</b>`;
-  if (sc.can_see_all === false) {
-    $('#scopeBar').style.display = 'flex';
-    $('#scopeBar').innerHTML = `${t('myTeam')} · <b>${esc((D.teams[0] || {}).name || sc.team || '')}</b>` +
-      (VIEW === 'person' ? ` · ${t('myData')}` : '');
-  } else if (VIEW === 'person') {
-    $('#scopeBar').style.display = 'none';
-  }
+  $('#subScope').innerHTML = `<b>${esc((D.teams || [])[0] && sc.can_see_all === false
+    ? (D.teams[0].name || sc.team || '') : t('allTeams'))}</b>`;
   $('#foot').textContent = t('source');
   renderPerf(); renderCustomer(); renderPipeline(); renderCredit(); renderTabbar();
 }
@@ -598,6 +531,7 @@ renderLang(); renderTabs(); fetchData();
 </script>
 </body>
 </html>
+
 
 
 
