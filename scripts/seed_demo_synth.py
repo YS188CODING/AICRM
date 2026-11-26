@@ -385,11 +385,20 @@ def main() -> None:
                       "OVERSEA_LABEL": 90000, "UV": 70000}
         team_year = {"CN_LABEL": 2600000, "ASIA_LABEL": 1400000,
                      "OVERSEA_LABEL": 1100000, "UV": 900000}
+        # 团队目标要能按业务线拆开看：ALL＝LABEL＋UV 两份之和，切 LABEL/UV 才不会没分母
+        team_split = {"CN_LABEL": (190000, 30000), "ASIA_LABEL": (110000, 10000),
+                      "OVERSEA_LABEL": (85000, 5000), "UV": (10000, 60000)}
         for team, amt in team_month.items():
             s.add(SalesTarget(period=month_key, granularity="month", business_unit="ALL",
                               team=team, country="ALL", amount=Decimal(str(amt))))
             s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit="ALL",
                               team=team, country="ALL", amount=Decimal(str(team_year[team]))))
+            for bu, share in (("LABEL", team_split[team][0]), ("UV_SYSTEM", team_split[team][1])):
+                s.add(SalesTarget(period=month_key, granularity="month", business_unit=bu,
+                                  team=team, country="ALL", amount=Decimal(str(share))))
+                s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit=bu,
+                                  team=team, country="ALL",
+                                  amount=Decimal(str(int(team_year[team] * share / amt)))))
         person = {1: ("LABEL", 80000, 700000), 2: ("LABEL", 70000, 600000),
                   3: ("LABEL", 60000, 500000), 4: ("UV_SYSTEM", 50000, 450000),
                   5: ("LABEL", 50000, 400000), 6: ("UV_SYSTEM", 40000, 350000),

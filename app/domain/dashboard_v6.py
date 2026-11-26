@@ -87,7 +87,7 @@ def _target(rows, *, period: str, team: str | None, user_id: int | None,
 def summary(engine, *, view: str = "team", team: str | None = None,
             user_id: int | None = None, today: date | None = None,
             actor_role: str = "ADMIN", actor_team: str | None = None,
-            actor_name: str | None = None) -> dict:
+            actor_name: str | None = None, bu: str = "ALL") -> dict:
     """权限：ADMIN/BOSS 看全公司；SALES_MANAGER 只看本团队；
     SALES 只看本团队汇总 + 自己的个人数据（看不到同事的金额）。
 
@@ -146,6 +146,10 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     else:
         in_scope = [p for p in projects
                     if p.account_id in accounts and (not team or team_of(p) == team)]
+    # 授信/回款不随业务线切：账期是客户层面的钱，切 UV 不能把 LABEL 的应收藏掉
+    base_scope = in_scope
+    if bu != "ALL":
+        in_scope = [p for p in in_scope if p.business_unit == bu]
 
     # ---- 1A 团队业绩：四个团队 MTD / YTD（不分业务线，团队总口径）
     team_rows = []
@@ -159,8 +163,10 @@ def summary(engine, *, view: str = "team", team: str | None = None,
         ytd = sum((to_cny(p.value_amount, p.currency) for p in ps
                    if p.stage == "100" and won_date(p) and ytd_start <= won_date(p) <= today),
                   Decimal("0"))
-        mtd_t = _target(targets, period=month_key, team=code, user_id=None, bu=None)
-        ytd_t = _target(targets, period=year_key, team=code, user_id=None, bu=None)
+        mtd_t = _target(targets, period=month_key, team=code, user_id=None,
+                        bu=None if bu == "ALL" else bu)
+        ytd_t = _target(targets, period=year_key, team=code, user_id=None,
+                        bu=None if bu == "ALL" else bu)
         # 经理兼 KA：团队数字必须含经理本人（否则漏单），但要单独拆出来，
         # 否则「团队 118%」看不出是团队打的还是经理一个人打的
         mgr = next((u for u in users.values()
@@ -305,8 +311,8 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     pipeline_block = {"label": forecast_of("LABEL"), "uv": forecast_of("UV_SYSTEM")}
 
     # ---- 4 CREDIT：授信占用 / 逾期 / 7 天内到期
-    scoped_pids = {p.id for p in in_scope}
-    scoped_accs = {p.account_id for p in in_scope}
+    scoped_pids = {p.id for p in base_scope}
+    scoped_accs = {p.account_id for p in base_scope}
     pays = [x for x in payments if x.project_id in scoped_pids]
     limit_total = sum((to_cny(accounts[a].credit_limit, "CNY") for a in scoped_accs
                        if accounts.get(a) and accounts[a].credit_limit), Decimal("0"))
@@ -319,7 +325,7 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     upcoming = [x for x in open_pays if x.due_date and today <= x.due_date <= today + timedelta(days=7)]
 
     def pay_row(x: Payment) -> dict:
-        p = next((q for q in in_scope if q.id == x.project_id), None)
+        p = next((q for q in base_scope if q.id == x.project_id), None)
         a = accounts.get(p.account_id) if p else None
         return {"account": a.name if a else "—",
                 "project": (p.name or p.code) if p else "—",
@@ -346,6 +352,7 @@ def summary(engine, *, view: str = "team", team: str | None = None,
         "as_of": today.isoformat(),
         "view": view,
         "team": team,
+        "bu": bu,
         "scope": {"role": actor_role, "can_see_all": full, "team": me.team if me else None,
                   "teams": visible_teams, "me": me.id if me else None},
         "user": {"id": user_id, "name": users[user_id].name if user_id in users else None},

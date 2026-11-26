@@ -98,6 +98,7 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* 漏斗 + 行业 */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.duo.solo{grid-template-columns:1fr}
 .bu{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fcfdff;min-width:0;overflow:hidden}
 .bu .bt{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;margin-bottom:2px}
 .bu .bt .dot{width:7px;height:7px;border-radius:2px}
@@ -179,6 +180,7 @@ html,body{max-width:100%;overflow-x:hidden}
     <div class="hd"><h2 id="h1a"></h2><span class="n" id="n1a"></span></div>
     <div class="hint" id="h1b"></div>
     <div class="scope" id="scopeBar" style="display:none"></div>
+    <div class="chips" id="buChips"></div>
     <div class="chips" id="teamChips"></div>
     <div id="perf"></div>
   </div>
@@ -316,6 +318,9 @@ let VIEW = 'team';
 const urlView = new URLSearchParams(location.search).get('view');
 if (urlView === 'person' || urlView === 'team') VIEW = urlView;
 let TEAM = '';
+let BUKEY = 'ALL';
+const urlBu = new URLSearchParams(location.search).get('bu');
+if (['LABEL', 'UV_SYSTEM'].includes(urlBu)) BUKEY = urlBu;
 let PERSON = null;
 let D = null;
 
@@ -365,7 +370,7 @@ document.querySelectorAll('.vt').forEach(el => el.onclick = () => {
 $('#personSel').onchange = e => { PERSON = Number(e.target.value); fetchData(); };
 
 async function fetchData() {
-  const q = new URLSearchParams({view: VIEW});
+  const q = new URLSearchParams({view: VIEW, bu: BUKEY});
   if (VIEW === 'team' && TEAM) q.set('team', TEAM);
   if (VIEW === 'person' && PERSON) q.set('user_id', PERSON);
   try {
@@ -393,6 +398,11 @@ function renderPerf() {
 
   if (VIEW === 'team') {
     const can = !D.scope || D.scope.can_see_all;
+    $('#buChips').innerHTML = [['ALL', 'ALL'], ['LABEL', 'LABEL'], ['UV_SYSTEM', 'UV']].map(([k, n]) =>
+      `<div class="chip ${k === BUKEY ? 'on' : ''}" data-b="${k}">${n}</div>`).join('');
+    $('#buChips').querySelectorAll('.chip').forEach(el => el.onclick = () => {
+      BUKEY = el.dataset.b; TEAM = ''; fetchData();
+    });
     $('#teamChips').innerHTML = can ? ['', ...(D.teams || []).map(x => x.code)].map(c =>
       `<div class="chip ${c === TEAM ? 'on' : ''}" data-t="${c}">${c ? esc((D.teams.find(x => x.code === c) || {}).name || c) : t('allTeams')}</div>`).join('') : '';
     $('#teamChips').querySelectorAll('.chip').forEach(el => el.onclick = () => { TEAM = el.dataset.t; fetchData(); });
@@ -427,9 +437,11 @@ function renderPerf() {
         }).join('') : `<tr><td colspan="4" style="text-align:center;color:#9aa6b2;padding:8px 0">${t('none')}</td></tr>`}
         </tbody></table></div>`;
     };
+    const boards = BUKEY === 'LABEL' ? board('label', 'LABEL ' + t('salesBoard'), '#0B47A8')
+      : BUKEY === 'UV_SYSTEM' ? board('uv', 'UV ' + t('salesBoard'), '#237A35')
+      : board('label', 'LABEL ' + t('salesBoard'), '#0B47A8') + board('uv', 'UV ' + t('salesBoard'), '#237A35');
     box.innerHTML = `<div class="lg2">${table('mtd', t('mtd'))}${table('ytd', t('ytd'))}</div>
-      ${board('label', 'LABEL ' + t('salesBoard'), '#0B47A8')}
-      ${board('uv', 'UV ' + t('salesBoard'), '#237A35')}
+      ${boards}
       ${kas.length ? `<div class="ka">${t('mgrKa')}<br>${kas.map(x =>
         `<b>${esc(x.manager.name)}</b>（${esc(x.name)}）MTD ${wan(x.manager.mtd.sale)}/${rate(x.manager.mtd.share)} · YTD ${wan(x.manager.ytd.sale)}/${rate(x.manager.ytd.share)} · KA ${x.manager.ka_count}`).join('　|　')}</div>` : ''}`;
     return;
@@ -437,6 +449,7 @@ function renderPerf() {
 
   const rows = (D.people || []).filter(p => !PERSON || p.id === PERSON);
   $('#teamChips').innerHTML = '';
+  $('#buChips').innerHTML = '';
   box.innerHTML = `<table class="ptab"><thead><tr>
     <th>${t('person')}<span>LABEL / UV</span></th>
     <th>LABEL<span>${t('mtd')}</span></th><th>LABEL<span>${t('ytd')}</span></th>
@@ -454,7 +467,10 @@ function renderPerf() {
 function renderCustomer() {
   $('#h2').textContent = t('sec2');
   $('#n2').textContent = VIEW === 'team' ? t('team') : t('person');
-  $('#cust').innerHTML = ['LABEL', 'UV_SYSTEM'].map((bu, i) => {
+  const pick = BUKEY === 'LABEL' ? [0] : BUKEY === 'UV_SYSTEM' ? [1] : [0, 1];
+  $('#cust').className = 'duo' + (pick.length === 1 ? ' solo' : '');
+  $('#cust').innerHTML = pick.map(i => {
+    const bu = i ? 'UV_SYSTEM' : 'LABEL';
     const b = D.customer[i ? 'uv' : 'label'];
     const fu = b.funnel.map(f => `<div class="fr"><span>${st(f.stage)}</span>
       <div class="bar"><i style="background:${SCOL[f.stage]};width:${Math.min(100, (f.count / Math.max(1, b.funnel[0].count + 1)) * 100)}%"></i></div>
@@ -467,7 +483,7 @@ function renderCustomer() {
         <b>${x.count} · ${Math.round(x.share * 100)}%</b></div>`).join('')
       : `<div class="empty">${t('nocust')}</div>`;
     return `<div class="bu">
-      <div class="bt"><span class="dot" style="background:${i ? '#237A35' : '#0B47A8'}"></span>${BU[bu]}
+      <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
         <span class="cnt">${custN(b.customers)}</span></div>
       <div class="fn">${fu}</div>
       <div class="ind"><div class="stack">${stack}</div>
@@ -480,7 +496,10 @@ function renderCustomer() {
 function renderPipeline() {
   $('#h3').textContent = t('sec3');
   $('#n3').textContent = VIEW === 'team' ? t('team') : t('person');
-  $('#pipe').innerHTML = ['LABEL', 'UV_SYSTEM'].map((bu, i) => {
+  const pick = BUKEY === 'LABEL' ? [0] : BUKEY === 'UV_SYSTEM' ? [1] : [0, 1];
+  $('#pipe').className = 'duo' + (pick.length === 1 ? ' solo' : '');
+  $('#pipe').innerHTML = pick.map(i => {
+    const bu = i ? 'UV_SYSTEM' : 'LABEL';
     const b = D.pipeline[i ? 'uv' : 'label'];
     const stg = b.stages.map(x => `<div><b>${x.count}</b>${st(x.stage)}</div>`).join('');
     const months = b.months.map(m => `<div class="mc"><div class="m">${monTxt(m.month)}</div>
@@ -488,7 +507,7 @@ function renderPipeline() {
     const s = (ttl, o) => `<div class="s2"><div class="k">${ttl}</div>
       <div class="v">${wan(o.cny)}</div><div class="w">${t('weighted')} ${wan(o.weighted)} · ${o.count} ${t('count')}</div></div>`;
     return `<div class="bu">
-      <div class="bt"><span class="dot" style="background:${i ? '#237A35' : '#0B47A8'}"></span>${BU[bu]}
+      <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
         <span class="cnt">${t('open')} ${b.stages.reduce((a, x) => a + x.count, 0)}</span></div>
       <div class="stg">${stg}</div>
       <div class="mrow">${months}</div>
@@ -553,3 +572,5 @@ renderLang(); renderTabs(); fetchData();
 </script>
 </body>
 </html>
+
+

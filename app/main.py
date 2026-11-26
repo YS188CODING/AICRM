@@ -223,17 +223,18 @@ async def dashboard_summary(request: Request,
 
 @app.get("/api/dashboard/v6")
 async def dashboard_v6(request: Request, view: str = "team", team: str | None = None,
-                       user_id: int | None = None,
+                       user_id: int | None = None, bu: str = "ALL",
                        actor_id: str = Depends(require_login_read)) -> dict:
     """DASHBOARD v6：业绩完成 / 客户漏斗与行业 / 商机总结 / CREDIT。
 
     view=team 看四个团队（team 可再筛一个队）；view=person 看单个销售（user_id）。
+    bu=ALL/LABEL/UV_SYSTEM：业绩段按业务线切，团队榜与销售榜跟着变。
     权限：ADMIN/BOSS 全公司；SALES_MANAGER 本团队；SALES 本团队汇总 + 只看自己。
     """
     from app.domain.dashboard_v6 import summary as _summary_v6
     actor = await current_actor(request)
     return _summary_v6(engine, view=view, team=team,
-                       user_id=user_id if view == "person" else None,
+                       user_id=user_id if view == "person" else None, bu=bu,
                        actor_role=actor.role, actor_team=actor.team,
                        actor_name=actor.name)
 
