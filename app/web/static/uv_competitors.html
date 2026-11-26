@@ -8,7 +8,7 @@
 <style>
 :root{--brand:#083090;--blue:#0B47A8;--green:#237A35;--line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink3:#7B8794}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:64px}
+body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:64px;max-width:100vw;overflow-x:hidden}
 .wrap{max-width:560px;margin:0 auto}
 .head{background:var(--brand);color:#fff;padding:12px 14px 11px}
 .head .t{font-size:16px;font-weight:800;letter-spacing:.5px}
@@ -40,7 +40,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .empty{padding:24px 10px;text-align:center;color:var(--ink3)}
 .bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:9px 12px calc(9px + env(safe-area-inset-bottom));
   background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(8,48,144,.1);z-index:50;max-width:100vw}
-.bar .tx{flex:1;font-size:10.5px;color:#7B8794}
+.bar .tx{flex:1;min-width:0;font-size:10.5px;color:#7B8794;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .tx b{color:#083090}
 .btn{background:var(--brand);color:#fff;border:none;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:800}
 .btn:disabled{background:#c8d2e0}
@@ -89,8 +89,6 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
     <div id="cmpBody"></div>
   </div>
 </div>
-
-<nav data-tabbar="visits"></nav>
 
 <script>
 const $ = s => document.querySelector(s);
