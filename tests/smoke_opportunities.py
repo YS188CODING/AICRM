@@ -3,6 +3,9 @@
 import os, sys
 os.environ["DATABASE_URL"] = "sqlite:///./_smoke_opp.db"
 os.environ["DEMO_MODE"] = "true"
+# 每次从干净库起跑，否则上一次留下的客户名会撞 name_norm 唯一键
+if os.path.exists("_smoke_opp.db"):
+    os.remove("_smoke_opp.db")
 sys.path.insert(0, ".")
 
 from decimal import Decimal
