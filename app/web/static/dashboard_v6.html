@@ -134,8 +134,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .crone b.bad{color:var(--bad)} .crone b.warn{color:var(--warn)}
 .ct{font-size:8px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36%}
 .ct u{text-decoration:none;color:var(--ink3)}
-.call{font-size:8px;color:#fff;background:var(--c1);border-radius:9px;padding:1px 6px;
-  text-decoration:none;font-weight:800;white-space:nowrap}
+.meta{width:100%;flex:0 0 100%;font-size:8px;color:var(--ink3);margin:2px 0 1px 0;line-height:1.45}
+.call{font-size:8.5px;color:#fff;background:var(--c1);border-radius:10px;padding:2px 7px;
+  text-decoration:none;font-weight:800;white-space:nowrap;margin-left:2px}
 
 /* 商机总结 */
 .mrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:6px}
@@ -241,7 +242,7 @@ const L = {
     sales: '成交', stage: '阶段', lost: '关闭', ind: '行业占比', nocust: '暂无客户',
     sec3: '三、商机总结 · 未来 6 个月',
     open: '在谈', next3: '未来 3 个月', next46: '第 4–6 个月', next6: '未来 6 个月合计',
-    weighted: '加权', oppCount: '未来 6 个月商机数', oppAmount: '未来 6 个月销售额', unitP: '条', call: '拨号', limitS: '授信 ', usedS: '占用 ', odS: '逾期 ', upS: '7 天内 ', nobody: '无预计成交月的在谈商机', count: '条',
+    weighted: '加权', oppCount: '未来 6 个月商机数', oppAmount: '未来 6 个月销售额', unitP: '条', call: '拨打', terms: '账期', limitS: '授信 ', usedS: '占用 ', odS: '逾期 ', upS: '7 天内 ', nobody: '无预计成交月的在谈商机', count: '条',
     sec4: '四、CREDIT · 授信与账期',
     limit: '授信总额', used: '已占用', overdue: '逾期金额', up7: '7 天内到期',
     usedRate: '占用率', odCount: '笔逾期', upCount: '笔将到期',
@@ -267,7 +268,7 @@ const L = {
     sales: 'Won', stage: 'Stage', lost: 'Closed', ind: 'Industry share', nocust: 'No customers yet',
     sec3: '3. Opportunity summary · next 6 months',
     open: 'Open', next3: 'Next 3 months', next46: 'Months 4–6', next6: 'Next 6 months',
-    weighted: 'weighted', oppCount: 'Open deals, next 6 months', oppAmount: 'Sales, next 6 months', unitP: 'deals', call: 'Call', limitS: 'Limit ', usedS: 'Used ', odS: 'Overdue ', upS: 'Due 7d ', nobody: 'Open deals without an expected close month', count: 'deals',
+    weighted: 'weighted', oppCount: 'Open deals, next 6 months', oppAmount: 'Sales, next 6 months', unitP: 'deals', call: 'Call', terms: 'Terms', limitS: 'Limit ', usedS: 'Used ', odS: 'Overdue ', upS: 'Due 7d ', nobody: 'Open deals without an expected close month', count: 'deals',
     sec4: '4. CREDIT · limit & terms',
     limit: 'Credit limit', used: 'Used', overdue: 'Overdue', up7: 'Due in 7 days',
     usedRate: 'Utilization', odCount: 'overdue', upCount: 'due soon',
@@ -293,7 +294,7 @@ const L = {
     sales: 'ปิดการขาย', stage: 'ขั้น', lost: 'ปิด', ind: 'สัดส่วนอุตสาหกรรม', nocust: 'ยังไม่มีลูกค้า',
     sec3: '3. สรุปโอกาส · 6 เดือนข้างหน้า',
     open: 'อยู่ระหว่าง', next3: '3 เดือนข้างหน้า', next46: 'เดือนที่ 4–6', next6: 'รวม 6 เดือน',
-    weighted: 'ถ่วงน้ำหนัก', oppCount: 'จำนวนดีล 6 เดือน', oppAmount: 'ยอดขาย 6 เดือน', unitP: 'ดีล', call: 'โทร', limitS: 'วงเงิน ', usedS: 'ใช้ไป ', odS: 'ค้าง ', upS: 'ครบ 7 วัน ', nobody: 'โอกาสที่ยังไม่มีเดือนคาดปิด', count: 'รายการ',
+    weighted: 'ถ่วงน้ำหนัก', oppCount: 'จำนวนดีล 6 เดือน', oppAmount: 'ยอดขาย 6 เดือน', unitP: 'ดีล', call: 'โทร', terms: 'เครดิต', limitS: 'วงเงิน ', usedS: 'ใช้ไป ', odS: 'ค้าง ', upS: 'ครบ 7 วัน ', nobody: 'โอกาสที่ยังไม่มีเดือนคาดปิด', count: 'รายการ',
     sec4: '4. CREDIT · วงเงินและเครดิตเทอม',
     limit: 'วงเงินรวม', used: 'ใช้ไป', overdue: 'ค้างชำระ', up7: 'ครบกำหนดใน 7 วัน',
     usedRate: 'อัตราการใช้', odCount: 'รายการค้าง', upCount: 'รายการใกล้ครบ',
@@ -319,7 +320,7 @@ const L = {
     sales: 'Đã chốt', stage: 'Giai đoạn', lost: 'Đóng', ind: 'Tỷ trọng ngành', nocust: 'Chưa có khách',
     sec3: '3. Tổng hợp cơ hội · 6 tháng tới',
     open: 'Đang mở', next3: '3 tháng tới', next46: 'Tháng 4–6', next6: 'Tổng 6 tháng',
-    weighted: 'có trọng số', oppCount: 'Số cơ hội 6 tháng', oppAmount: 'Doanh số 6 tháng', unitP: 'cơ hội', call: 'Gọi', limitS: 'Hạn mức ', usedS: 'Đã dùng ', odS: 'Quá hạn ', upS: '7 ngày ', nobody: 'Cơ hội chưa có tháng dự kiến chốt', count: 'cơ hội',
+    weighted: 'có trọng số', oppCount: 'Số cơ hội 6 tháng', oppAmount: 'Doanh số 6 tháng', unitP: 'cơ hội', call: 'Gọi', terms: 'Kỳ hạn', limitS: 'Hạn mức ', usedS: 'Đã dùng ', odS: 'Quá hạn ', upS: '7 ngày ', nobody: 'Cơ hội chưa có tháng dự kiến chốt', count: 'cơ hội',
     sec4: '4. CREDIT · hạn mức & công nợ',
     limit: 'Hạn mức', used: 'Đã dùng', overdue: 'Quá hạn', up7: 'Đến hạn trong 7 ngày',
     usedRate: 'Tỷ lệ dùng', odCount: 'khoản quá hạn', upCount: 'khoản sắp đến hạn',
@@ -517,14 +518,13 @@ function renderCredit() {
     </div>`;
   const rows = (arr, empty, withFollow) => arr.length ? arr.map(r => `<div class="cri">
       <div class="nm">${esc(r.account)}</div>
-      ${r.phone ? `<a class="call" href="tel:${esc(r.phone)}">${t('call')}</a>` : ''}
-      <div class="ct">${r.contact ? esc(r.contact) : '—'}${r.phone ? ` <u>${esc(r.phone)}</u>` : ''}</div>
+      ${r.phone ? `<a class="call" href="tel:${esc(r.phone)}">☎ ${t('call')}</a>` : ''}
       <div class="am">${wan(r.amount)}</div>
       <div class="dd ${r.days != null && r.days < 0 ? 'r' : ''}">${r.due ? r.due.slice(5) : '—'}<i>${dayTxt(r.days)}</i></div>
-      ${withFollow ? `<div class="fu ${r.follow_days == null || r.follow_days > 7 ? 'bad' : ''}">${esc(r.owner)} · ${
+      <div class="meta">${r.contact ? esc(r.contact) : t('none')}${r.contact_role ? ' · ' + esc(r.contact_role) : ''}${r.phone ? ' · ' + esc(r.phone) : ''}${r.terms ? ' · ' + t('terms') + ' ' + esc(r.terms) : ''}${r.owner ? ' · ' + t('owner') + ' ' + esc(r.owner) : ''}</div>
+      ${withFollow ? `<div class="fu ${r.follow_days == null || r.follow_days > 7 ? 'bad' : ''}">${
         r.follow_days == null ? t('notFollowed')
-        : `${r.follow_days}${t('daysAgo')}${t('followed')}${r.follow_note ? ' · ' + esc(r.follow_note) : ''}`}</div>`
-      : `<div class="fu">${esc(r.owner)}</div>`}
+        : `${r.follow_days}${t('daysAgo')}${t('followed')}${r.follow_note ? ' · ' + esc(r.follow_note) : ''}`}</div>` : ''}
     </div>`).join('') : `<div class="empty">${empty}</div>`;
   $('#crList').innerHTML = `<div class="trk">
       <span>${t('worstDays')} <b>${c.overdue.worst_days}</b> ${t('daysUnit')}</span>
@@ -558,6 +558,7 @@ renderLang(); renderTabs(); fetchData();
 </script>
 </body>
 </html>
+
 
 
 

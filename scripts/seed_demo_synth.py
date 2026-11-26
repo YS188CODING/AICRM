@@ -98,7 +98,8 @@ def main() -> None:
         ]
         for i, (n, c, t, life) in enumerate(accounts, 1):
             s.add(Account(id=i, name=n, name_norm=n, country=c, team=t, lifecycle=life,
-                          currency={"CN": "CNY", "VN": "VND", "TH": "THB"}[c]))
+                          currency={"CN": "CNY", "VN": "VND", "TH": "THB"}[c],
+                          payment_terms="NET%d" % (30 if i < 4 else 60)))
             s.add(Contact(id=i, account_id=i, name="王工", role="技术", is_primary=True,
                                 phone="138%04d000%d" % (i, i % 10)))
 
@@ -303,7 +304,7 @@ def main() -> None:
         for aid, name, c, team, ind in extra_acc:
             if not s.get(Account, aid):
                 s.add(Account(id=aid, name=name, name_norm=name, country=c, team=team,
-                              industry=ind, lifecycle="ACTIVE", currency="CNY",
+                              industry=ind, lifecycle="ACTIVE", currency="CNY", payment_terms="NET60",
                               credit_limit=Decimal(str(LIMIT.get(aid, 200000)))))
                 s.add(Contact(id=aid, account_id=aid, name="李经理", role="采购", is_primary=True,
                                 phone="139%04d000%d" % (aid, aid % 10)))
@@ -436,5 +437,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 
 
