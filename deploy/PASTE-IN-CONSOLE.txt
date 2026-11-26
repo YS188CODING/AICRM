@@ -1,27 +1,23 @@
 腾讯云轻量 43.142.166.28 —— 在「OrcaTerm 网页终端」里整段粘贴执行（Ubuntu）
 
+当前版本：CNB main = e7db59a（干净版：旧项目看板、旧项目详情已从仓库删除）
+
 ============================================================
-第 1 段：把最新代码（CNB main = 19b928a）放上去并一键部署
+第 1 段：清掉旧目录 → 放新代码 → 一键部署
 ============================================================
 
-curl -fsSL -o /tmp/crm.tar.gz https://aka.doubaocdn.com/s/P26myVlMoT \
- && sudo mkdir -p /opt/etia-crm \
- && sudo tar xzf /tmp/crm.tar.gz -C /opt/etia-crm \
- && cd /opt/etia-crm \
- && sudo APP_USER=ubuntu bash deploy/demo-lite.sh
+sudo systemctl stop etia-crm 2>/dev/null
+sudo fuser -k 8000/tcp 2>/dev/null
+sudo rm -rf /opt/etia-crm
+curl -fsSL -o /tmp/crm.tar.gz https://aka.doubaocdn.com/s/zfOGtzdSV9
+sudo mkdir -p /opt/etia-crm
+sudo tar xzf /tmp/crm.tar.gz -C /opt/etia-crm
+cd /opt/etia-crm && sudo APP_USER=ubuntu bash deploy/demo-lite.sh
 
 说明：
-- 这段会：装 python3-venv、建 .venv、装依赖（清华源）、建 sqlite 演示库并灌 10 人/10 客户/24 商机、
-  写 systemd 服务 etia-crm、启动、做健康检查（要求 /api/dashboard/summary 返回 200）。
-- 全程约 3~5 分钟，最后会打印 4 个页面地址。
-
-============================================================
-如果第 1 段报 "Address already in use"（8000 被旧进程占着）
-============================================================
-
-sudo systemctl stop etia-crm 2>/dev/null || true
-sudo fuser -k 8000/tcp 2>/dev/null || true
-# 再重跑第 1 段
+- `rm -rf /opt/etia-crm` 只删这一个应用目录，不碰 MySQL 容器、不碰 /opt 的其它东西。
+  目的是让「旧页面文件」彻底消失，而不是被新包覆盖一层、留下 index.html / project.html 这种旧界面。
+- 生产 MySQL 容器（etia-crm-db-1）和真实业务数据完全不受影响；演示库是 sqlite，重建一次即可。
 
 ============================================================
 第 2 段：验收（看到 200 和 34 个 PASS 就成）
@@ -31,14 +27,27 @@ sudo systemctl status etia-crm --no-pager | head -12
 curl -s -o /dev/null -w 'summary=%{http_code}\n' http://127.0.0.1:8000/api/dashboard/summary
 for p in / /accounts /opportunities /visits; do printf '%s ' $p; curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000$p; done
 
+# 旧实现必须 404 或跳转，不能还在
+echo "--- 旧接口应 404："; curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/api/dashboard
+echo "--- 旧页面应 307 到商机详情："; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "http://127.0.0.1:8000/project.html?id=1"
+
 cd /opt/etia-crm && set -a && . ./.env && set +a \
  && .venv/bin/python tests/verify_spec_leads.py http://127.0.0.1:8000 | tail -3 \
  && .venv/bin/python scripts/seed_demo_synth.py --reset
 
 ============================================================
-最后一步：腾讯云控制台 → 轻量应用服务器 → 防火墙 → 放行 TCP 8000
 访问 http://43.142.166.28:8000/
+（8000 端口已放行，不用再去控制台）
 ============================================================
 
 日志：tail -f /var/log/etia-crm.log
 重启：sudo systemctl restart etia-crm
+回滚（不留旧代码）：sudo systemctl stop etia-crm && sudo systemctl disable etia-crm
+
+============================================================
+没删、但也不该再被当成新页面的东西（留档，不进代码）
+============================================================
+
+- docs/PRODUCT-REGISTER.md / product-register.html：产品总册，状态与任务号
+- FUNCTION-LIST.md / .png：11-25 的定稿清单，作为历史记录保留
+- 仓库根目录的 product-architecture.html、FUNCTION-CARDS.html：设计文档，不是页面
