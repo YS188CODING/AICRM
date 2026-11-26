@@ -99,7 +99,8 @@ def main() -> None:
         for i, (n, c, t, life) in enumerate(accounts, 1):
             s.add(Account(id=i, name=n, name_norm=n, country=c, team=t, lifecycle=life,
                           currency={"CN": "CNY", "VN": "VND", "TH": "THB"}[c]))
-            s.add(Contact(id=i, account_id=i, name="王工", role="技术", is_primary=True))
+            s.add(Contact(id=i, account_id=i, name="王工", role="技术", is_primary=True,
+                                phone="138%04d000%d" % (i, i % 10)))
 
         # pid, aid, owner, bu, stage, 阶段进入距今天数, 金额, 币种, 关闭原因, 商机名, 下一步
         rows = [
@@ -304,7 +305,8 @@ def main() -> None:
                 s.add(Account(id=aid, name=name, name_norm=name, country=c, team=team,
                               industry=ind, lifecycle="ACTIVE", currency="CNY",
                               credit_limit=Decimal(str(LIMIT.get(aid, 200000)))))
-                s.add(Contact(id=aid, account_id=aid, name="李经理", role="采购", is_primary=True))
+                s.add(Contact(id=aid, account_id=aid, name="李经理", role="采购", is_primary=True,
+                                phone="139%04d000%d" % (aid, aid % 10)))
 
         # 海外 + UV 的六条商机（id 25 起），负责人按队分，阶段铺开
         extra_rows = [
@@ -434,4 +436,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 

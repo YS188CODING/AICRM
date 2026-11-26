@@ -22,7 +22,7 @@ from decimal import Decimal
 from sqlmodel import Session, select
 
 from app.domain.leaderboard import to_cny
-from app.domain.models import (Account, Payment, Project, SalesTarget,
+from app.domain.models import (Account, Contact, Payment, Project, SalesTarget,
                                StageTransitionLog, User)
 
 STAGES = ["START", "30", "60", "90", "100"]
@@ -114,6 +114,12 @@ def summary(engine, *, view: str = "team", team: str | None = None,
         targets = s.exec(select(SalesTarget)).all()
         payments = s.exec(select(Payment)).all()
         transitions = s.exec(select(StageTransitionLog)).all()
+        contacts = s.exec(select(Contact)).all()
+    # 一户取一个主联系人（没有主联系人就拿第一个），用于逾期催收一键拨号
+    phone_of: dict[int, dict] = {}
+    for c in sorted(contacts, key=lambda z: (not z.is_primary, z.id or 0)):
+        if c.account_id and c.account_id not in phone_of:
+            phone_of[c.account_id] = {"name": c.name, "role": c.role, "phone": c.phone}
 
     won_at = _won_dates(transitions)
 
@@ -350,13 +356,18 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     def pay_row(x: Payment) -> dict:
         p = next((q for q in credit_scope if q.id == x.project_id), None)
         a = accounts.get(p.account_id) if p else None
+        ct = phone_of.get(a.id, {}) if a else {}
         return {"account": a.name if a else "—",
+                "account_id": a.id if a else None,
                 "project": (p.name or p.code) if p else "—",
                 "team": team_of(p) if p else "",
                 "amount": _f(outstanding(x)),
                 "due": x.due_date.isoformat() if x.due_date else None,
                 "days": (x.due_date - today).days if x.due_date else None,
                 "owner": users.get(p.owner_id).name if p and users.get(p.owner_id) else "—",
+                "contact": ct.get("name"),
+                "contact_role": ct.get("role"),
+                "phone": ct.get("phone"),
                 "follow_up": x.follow_up_at.isoformat() if x.follow_up_at else None,
                 "follow_days": (today - x.follow_up_at).days if x.follow_up_at else None,
                 "follow_note": x.follow_up_note,

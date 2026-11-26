@@ -57,6 +57,7 @@ def main() -> int:
     chk("管理员 CREDIT 是全公司", d["credit"]["scope"] == "ALL")
     chk("逾期有追踪字段", all("follow_up" in r and "follow_note" in r
                              for r in d["credit"]["overdue"]["rows"]))
+    chk("7 天内到期带联系人电话", all(r.get("phone") for r in d["credit"]["upcoming"]["rows"]))
 
     # 经理兼 KA：团队数字要能拆出经理本人
     with_mgr = [x for x in d["teams"] if x.get("manager")]

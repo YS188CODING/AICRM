@@ -120,6 +120,22 @@ html,body{max-width:100%;overflow-x:hidden}
 .pie{width:74px;height:74px;border-radius:50%;flex:0 0 74px;box-shadow:inset 0 0 0 1px rgba(8,48,144,.08)}
 .leg{flex:1;min-width:0}
 .leg .lt{font-size:8.5px;color:var(--ink3);margin-bottom:3px}
+.bc2{display:flex;align-items:baseline;gap:4px;font-size:9px;color:var(--ink2);margin-top:6px;font-weight:800}
+.bc2 em{margin-left:auto;font-style:normal;font-weight:500;font-size:8px;color:var(--ink3)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:60px;margin-top:3px}
+.bars .bw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bars .bv{font-size:6.8px;color:var(--ink3);line-height:1.1;white-space:nowrap}
+.bars .bi{width:66%;border-radius:3px 3px 0 0;min-height:2px;margin:1px 0}
+.bars .bm{font-size:6.4px;color:var(--ink3);white-space:nowrap;overflow:hidden}
+.crone{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:8.8px;color:var(--ink3);
+  background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:5px 7px}
+.crone b{font-size:10px;color:var(--ink);font-variant-numeric:tabular-nums;margin:0 1px}
+.crone em{font-style:normal;font-size:8px;color:var(--ink3)}
+.crone b.bad{color:var(--bad)} .crone b.warn{color:var(--warn)}
+.ct{font-size:8px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36%}
+.ct u{text-decoration:none;color:var(--ink3)}
+.call{font-size:8px;color:#fff;background:var(--c1);border-radius:9px;padding:1px 6px;
+  text-decoration:none;font-weight:800;white-space:nowrap}
 
 /* 商机总结 */
 .mrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:6px}
@@ -137,7 +153,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .stg b{display:block;font-size:10px;color:var(--ink)}
 
 /* CREDIT */
-.cr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.cr{display:block}
 .cb{border:1px solid var(--line);border-radius:9px;padding:6px 7px;background:#fff}
 .cb .k{font-size:9.5px;color:var(--ink3)}
 .cb .v{font-size:15px;font-weight:800;margin-top:1px;font-variant-numeric:tabular-nums}
@@ -225,7 +241,7 @@ const L = {
     sales: '成交', stage: '阶段', lost: '关闭', ind: '行业占比', nocust: '暂无客户',
     sec3: '三、商机总结 · 未来 3–6 个月预估新增',
     open: '在谈', next3: '未来 3 个月', next46: '第 4–6 个月', next6: '未来 6 个月合计',
-    weighted: '加权', nobody: '无预计成交月的在谈商机', count: '条',
+    weighted: '加权', oppCount: '未来 6 个月商机数', oppAmount: '未来 6 个月销售额', unitP: '条', call: '拨号', limitS: '授信 ', usedS: '占用 ', odS: '逾期 ', upS: '7 天内 ', nobody: '无预计成交月的在谈商机', count: '条',
     sec4: '四、CREDIT · 授信与账期',
     limit: '授信总额', used: '已占用', overdue: '逾期金额', up7: '7 天内到期',
     usedRate: '占用率', odCount: '笔逾期', upCount: '笔将到期',
@@ -251,7 +267,7 @@ const L = {
     sales: 'Won', stage: 'Stage', lost: 'Closed', ind: 'Industry share', nocust: 'No customers yet',
     sec3: '3. Opportunity summary · next 3–6 months new sales',
     open: 'Open', next3: 'Next 3 months', next46: 'Months 4–6', next6: 'Next 6 months',
-    weighted: 'weighted', nobody: 'Open deals without an expected close month', count: 'deals',
+    weighted: 'weighted', oppCount: 'Open deals, next 6 months', oppAmount: 'Sales, next 6 months', unitP: 'deals', call: 'Call', limitS: 'Limit ', usedS: 'Used ', odS: 'Overdue ', upS: 'Due 7d ', nobody: 'Open deals without an expected close month', count: 'deals',
     sec4: '4. CREDIT · limit & terms',
     limit: 'Credit limit', used: 'Used', overdue: 'Overdue', up7: 'Due in 7 days',
     usedRate: 'Utilization', odCount: 'overdue', upCount: 'due soon',
@@ -277,7 +293,7 @@ const L = {
     sales: 'ปิดการขาย', stage: 'ขั้น', lost: 'ปิด', ind: 'สัดส่วนอุตสาหกรรม', nocust: 'ยังไม่มีลูกค้า',
     sec3: '3. สรุปโอกาส · ยอดขายใหม่คาดการณ์ 3–6 เดือน',
     open: 'อยู่ระหว่าง', next3: '3 เดือนข้างหน้า', next46: 'เดือนที่ 4–6', next6: 'รวม 6 เดือน',
-    weighted: 'ถ่วงน้ำหนัก', nobody: 'โอกาสที่ยังไม่มีเดือนคาดปิด', count: 'รายการ',
+    weighted: 'ถ่วงน้ำหนัก', oppCount: 'จำนวนดีล 6 เดือน', oppAmount: 'ยอดขาย 6 เดือน', unitP: 'ดีล', call: 'โทร', limitS: 'วงเงิน ', usedS: 'ใช้ไป ', odS: 'ค้าง ', upS: 'ครบ 7 วัน ', nobody: 'โอกาสที่ยังไม่มีเดือนคาดปิด', count: 'รายการ',
     sec4: '4. CREDIT · วงเงินและเครดิตเทอม',
     limit: 'วงเงินรวม', used: 'ใช้ไป', overdue: 'ค้างชำระ', up7: 'ครบกำหนดใน 7 วัน',
     usedRate: 'อัตราการใช้', odCount: 'รายการค้าง', upCount: 'รายการใกล้ครบ',
@@ -303,7 +319,7 @@ const L = {
     sales: 'Đã chốt', stage: 'Giai đoạn', lost: 'Đóng', ind: 'Tỷ trọng ngành', nocust: 'Chưa có khách',
     sec3: '3. Tóm tắt cơ hội · doanh số mới dự kiến 3–6 tháng',
     open: 'Đang mở', next3: '3 tháng tới', next46: 'Tháng 4–6', next6: 'Tổng 6 tháng',
-    weighted: 'có trọng số', nobody: 'Cơ hội chưa có tháng dự kiến chốt', count: 'cơ hội',
+    weighted: 'có trọng số', oppCount: 'Số cơ hội 6 tháng', oppAmount: 'Doanh số 6 tháng', unitP: 'cơ hội', call: 'Gọi', limitS: 'Hạn mức ', usedS: 'Đã dùng ', odS: 'Quá hạn ', upS: '7 ngày ', nobody: 'Cơ hội chưa có tháng dự kiến chốt', count: 'cơ hội',
     sec4: '4. CREDIT · hạn mức & công nợ',
     limit: 'Hạn mức', used: 'Đã dùng', overdue: 'Quá hạn', up7: 'Đến hạn trong 7 ngày',
     usedRate: 'Tỷ lệ dùng', odCount: 'khoản quá hạn', upCount: 'khoản sắp đến hạn',
@@ -453,6 +469,19 @@ function renderCustomer() {
 }
 
 /* ---------- 3 商机 ---------- */
+const BCOL_C = ['#0B47A8', '#237A35', '#EA7C1F', '#6D28D9', '#1D6FD0', '#B8C2CE'];
+const BCOL_A = ['#083090', '#1D6FD0', '#237A35', '#8CD456', '#EA7C1F', '#DC2626'];
+function bars6(months, field, colors, fmt) {
+  const max = Math.max(1, ...months.map(m => m[field] || 0));
+  return months.map((m, k) => {
+    const v = m[field] || 0;
+    const h = Math.max(2, Math.round((v / max) * 46));
+    return `<div class="bw"><div class="bv">${fmt(v)}</div>
+      <div class="bi" style="height:${h}px;background:${colors[k % colors.length]}"></div>
+      <div class="bm">${monTxt(m.month)}</div></div>`;
+  }).join('');
+}
+
 function renderPipeline() {
   $('#h3').textContent = t('sec3');
   $('#n3').textContent = 'LABEL + UV';
@@ -461,16 +490,14 @@ function renderPipeline() {
     const bu = i ? 'UV_SYSTEM' : 'LABEL';
     const b = D.pipeline[i ? 'uv' : 'label'];
     const stg = b.stages.map(x => `<div><b>${x.count}</b>${st(x.stage)}</div>`).join('');
-    const months = b.months.map(m => `<div class="mc"><div class="m">${monTxt(m.month)}</div>
-      <div class="v">${wan(m.cny)}</div><div class="c">${m.count}</div></div>`).join('');
-    const s = (ttl, o) => `<div class="s2"><div class="k">${ttl}</div>
-      <div class="v">${wan(o.cny)}</div><div class="w">${t('weighted')} ${wan(o.weighted)} · ${o.count} ${t('count')}</div></div>`;
     return `<div class="bu">
       <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
         <span class="cnt">${t('open')} ${b.stages.reduce((a, x) => a + x.count, 0)}</span></div>
       <div class="stg">${stg}</div>
-      <div class="mrow">${months}</div>
-      <div class="sum2">${s(t('next3'), b.next3)}${s(t('next6'), b.next6)}</div>
+      <div class="bc2"><span>${t('oppCount')}</span><em>${t('unitP')}</em></div>
+      <div class="bars">${bars6(b.months, 'count', BCOL_C, v => v)}</div>
+      <div class="bc2"><span>${t('oppAmount')}</span><em>${t('unit')}</em></div>
+      <div class="bars">${bars6(b.months, 'cny', BCOL_A, wan)}</div>
       <div style="font-size:8.5px;color:var(--ink3);margin-top:5px">${t('nobody')} ${b.no_date.count}${t('count')} · ${wan(b.no_date.cny)}</div>
     </div>`;
   }).join('');
@@ -482,22 +509,22 @@ function renderCredit() {
   const scopeTxt = c.scope === 'SELF' ? t('scopeSelf') : c.scope === 'TEAM' ? t('scopeTeam') : t('scopeAll');
   $('#h4').textContent = t('sec4');
   $('#n4').textContent = scopeTxt;
-  $('#crTiles').innerHTML = `
-    <div class="cb"><div class="k">${t('limit')}</div><div class="v">${wan(c.limit)}</div>
-      <div class="x">${t('unit')}</div></div>
-    <div class="cb"><div class="k">${t('used')}</div><div class="v">${wan(c.used)}</div>
-      <div class="x">${t('usedRate')} ${rate(c.used_rate)}</div></div>
-    <div class="cb"><div class="k">${t('overdue')}</div><div class="v ${c.overdue.amount ? 'bad' : ''}">${wan(c.overdue.amount)}</div>
-      <div class="x">${c.overdue.count} ${t('odCount')} · ${c.overdue.customers}${t('custShort')}</div></div>
-    <div class="cb"><div class="k">${t('up7')}</div><div class="v ${c.upcoming.amount ? 'warn' : ''}">${wan(c.upcoming.amount)}</div>
-      <div class="x">${c.upcoming.count} ${t('upCount')}</div></div>`;
+  $('#crTiles').innerHTML = `<div class="crone">
+      <span>${t('limitS')}<b>${wan(c.limit)}</b></span>
+      <span>${t('usedS')}<b>${wan(c.used)}</b><em>${rate(c.used_rate)}</em></span>
+      <span>${t('odS')}<b class="bad">${wan(c.overdue.amount)}</b><em>${c.overdue.count}${t('countUnit')}</em></span>
+      <span>${t('upS')}<b class="warn">${wan(c.upcoming.amount)}</b><em>${c.upcoming.count}${t('countUnit')}</em></span>
+    </div>`;
   const rows = (arr, empty, withFollow) => arr.length ? arr.map(r => `<div class="cri">
-      <div class="nm">${esc(r.account)}</div><div class="ow">${esc(r.owner)}</div>
+      <div class="nm">${esc(r.account)}</div>
+      ${r.phone ? `<a class="call" href="tel:${esc(r.phone)}">${t('call')}</a>` : ''}
+      <div class="ct">${r.contact ? esc(r.contact) : '—'}${r.phone ? ` <u>${esc(r.phone)}</u>` : ''}</div>
       <div class="am">${wan(r.amount)}</div>
       <div class="dd ${r.days != null && r.days < 0 ? 'r' : ''}">${r.due ? r.due.slice(5) : '—'}<i>${dayTxt(r.days)}</i></div>
-      ${withFollow ? `<div class="fu ${r.follow_days == null || r.follow_days > 7 ? 'bad' : ''}">${
+      ${withFollow ? `<div class="fu ${r.follow_days == null || r.follow_days > 7 ? 'bad' : ''}">${esc(r.owner)} · ${
         r.follow_days == null ? t('notFollowed')
-        : `${r.follow_days}${t('daysAgo')}${t('followed')}${r.follow_note ? ' · ' + esc(r.follow_note) : ''}`}</div>` : ''}
+        : `${r.follow_days}${t('daysAgo')}${t('followed')}${r.follow_note ? ' · ' + esc(r.follow_note) : ''}`}</div>`
+      : `<div class="fu">${esc(r.owner)}</div>`}
     </div>`).join('') : `<div class="empty">${empty}</div>`;
   $('#crList').innerHTML = `<div class="trk">
       <span>${t('worstDays')} <b>${c.overdue.worst_days}</b> ${t('daysUnit')}</span>
@@ -531,6 +558,8 @@ renderLang(); renderTabs(); fetchData();
 </script>
 </body>
 </html>
+
+
 
 
 
