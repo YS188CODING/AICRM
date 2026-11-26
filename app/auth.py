@@ -93,6 +93,47 @@ def is_allowed(userid: str, wecom_user_info: dict | None = None) -> bool:
     return userid in AUTH.allowed
 
 
+# ---------------- 邮箱 + 密码登录（2026-11 新增） ----------------
+# LOGIN_USERS 形如 "sun.kai@etia-tech.com:<sha256hex>;lin.wei@etia-tech.com:<sha256hex>"
+# 没配 LOGIN_USERS 时退化为「域名邮箱 + 统一口令 LOGIN_PASSWORD」，两边都没配就一律拒绝（fail-closed）。
+
+LOGIN_DOMAIN = os.getenv("LOGIN_EMAIL_DOMAIN", "etia-tech.com").strip().lower()
+
+
+def _sha256(pwd: str) -> str:
+    return hashlib.sha256(pwd.encode("utf-8")).hexdigest()
+
+
+def _login_users() -> dict[str, str]:
+    raw = os.getenv("LOGIN_USERS", "")
+    out: dict[str, str] = {}
+    for part in raw.replace("\n", ";").split(";"):
+        part = part.strip()
+        if not part or ":" not in part:
+            continue
+        email, h = part.rsplit(":", 1)
+        out[email.strip().lower()] = h.strip().lower()
+    return out
+
+
+def check_password(email: str | None, password: str | None) -> bool:
+    """邮箱 + 密码校验。任何异常一律判失败，不给「半放行」。"""
+    em = (email or "").strip().lower()
+    pw = password or ""
+    if not em or not pw or "@" not in em:
+        return False
+    users = _login_users()
+    if users:
+        h = users.get(em)
+        return bool(h) and hmac.compare_digest(h, _sha256(pw))
+    shared = os.getenv("LOGIN_PASSWORD", "")
+    if not shared:
+        return False
+    if LOGIN_DOMAIN and not em.endswith("@" + LOGIN_DOMAIN):
+        return False
+    return hmac.compare_digest(shared, pw)
+
+
 # ---------------- FastAPI 依赖 ----------------
 
 async def require_login(request: _Req) -> str:

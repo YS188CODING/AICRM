@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ETIA CRM 登录</title>
+<style>
+:root{--brand:#083090;--blue:#0B47A8;--green:#237A35;--line:#e3e9f1;--ink:#17222D;--ink3:#7B8794}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#f2f5f9;color:var(--ink);font:400 13px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:100%;max-width:360px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(8,48,144,.10);overflow:hidden}
+.top{background:linear-gradient(135deg,#083090,#0B47A8);color:#fff;padding:22px 22px 18px}
+.logo{font-size:15px;font-weight:800;letter-spacing:1px}
+.logo span{color:#8CD456}
+.top .sub{font-size:11px;opacity:.85;margin-top:4px}
+.body{padding:20px 22px 22px}
+label{display:block;font-size:11px;color:var(--ink3);margin:0 0 5px}
+input{width:100%;font-size:13px;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;margin-bottom:12px}
+input:focus{outline:none;border-color:var(--blue);background:#fff}
+button{width:100%;font-size:13px;font-weight:800;padding:11px;border:none;border-radius:9px;background:var(--brand);color:#fff;letter-spacing:.5px}
+button:active{background:#0B47A8}
+.err{background:#fdeceb;color:#B42318;font-size:11px;padding:8px 10px;border-radius:8px;margin-bottom:12px}
+.ok{background:#eef8e7;color:#237A35;font-size:11px;padding:8px 10px;border-radius:8px;margin-bottom:12px}
+.tip{font-size:10px;color:var(--ink3);margin-top:14px;line-height:1.7}
+.tip b{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="logo">ETIA <span>CRM</span></div>
+    <div class="sub">内部系统 · 邮箱 + 密码登录</div>
+  </div>
+  <div class="body">
+    <div id="msg"></div>
+    <form method="post" action="/auth/login">
+      <label>公司邮箱</label>
+      <input name="email" type="email" placeholder="name@etia-tech.com" autocomplete="username" required>
+      <label>密码</label>
+      <input name="password" type="password" placeholder="密码" autocomplete="current-password" required>
+      <input type="hidden" name="next" id="next" value="/">
+      <button type="submit">登 录</button>
+    </form>
+    <div class="tip">仅限 <b>@etia-tech.com</b> 邮箱。忘记密码联系孙凯重置。<br>登录后 12 小时内免重复登录。</div>
+  </div>
+</div>
+<script>
+const p = new URLSearchParams(location.search);
+document.getElementById('next').value = p.get('next') || '/';
+const msg = document.getElementById('msg');
+if (p.get('err')) msg.innerHTML = '<div class="err">邮箱或密码不对，请重试。</div>';
+if (p.get('bye')) msg.innerHTML = '<div class="ok">已退出登录。</div>';
+</script>
+</body>
+</html>

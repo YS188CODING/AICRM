@@ -55,6 +55,10 @@ async def current_actor(request: Request) -> AuthzContext:
         return AuthzContext(userid="demo", name=DEMO_NAME, team="华东组", role="ADMIN")
 
     userid = await require_login(request)
+    # 邮箱登录（userid 里带 @）：当前演示库没有真实组织架构，登录者一律按 ADMIN 放开看全公司
+    # 真实权限（按团队/销售收紧）等 ERP 组织同步、用户表建档后再接管
+    if "@" in userid:
+        return AuthzContext(userid=userid, name=userid.split("@")[0], team=None, role="ADMIN")
     # 真实环境：userid → 本地用户表 → 角色。userid 与 User.name 的映射在建档时写入
     try:
         from sqlmodel import Session, select

@@ -11,8 +11,8 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlmodel import Session, SQLModel, create_engine, select
@@ -43,6 +43,56 @@ def _engine():
 engine = _engine()
 app = FastAPI(title="ETIA CRM API", version="0.2.0")
 app.mount("/static", StaticFiles(directory="app/web/static"), name="static")
+
+# ---------------- 登录闸门（TASK v13-01） ----------------
+# 对外只开：登录页、登录提交、静态资源、企微校验文件、企微 OAuth 回调。
+# 其余一切（页面 + /api/*）都要有有效 etia_session；未登录的网页请求 302 到 /login，
+# 未登录的接口请求返回 401 JSON（前端会跳到登录页），不在公网裸奔任何客户与授信数据。
+_OPEN_PREFIX = ("/login", "/auth/", "/static/", "/WW_verify_", "/wecom/", "/robots.txt", "/favicon.ico")
+
+
+@app.middleware("http")
+async def auth_gate(request: Request, call_next):
+    path = request.url.path
+    if AUTH.demo_mode or path.startswith(_OPEN_PREFIX):
+        return await call_next(request)
+    if verify_session(request.cookies.get("etia_session")):
+        return await call_next(request)
+    if request.method == "GET" and "text/html" in request.headers.get("accept", ""):
+        from urllib.parse import quote
+        return RedirectResponse("/login?next=" + quote(path), status_code=303)
+    return JSONResponse({"detail": "请先登录", "login": "/login"}, status_code=401)
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots():
+    from fastapi.responses import PlainTextResponse
+    return PlainTextResponse("User-agent: *\nDisallow: /\n")
+
+
+@app.get("/login", include_in_schema=False)
+def page_login():
+    return FileResponse("app/web/static/login.html", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/auth/login", include_in_schema=False)
+async def do_login(email: str = Form(...), password: str = Form(...), next: str = Form("/")):
+    from urllib.parse import quote
+    from app.auth import check_password
+    if not check_password(email, password):
+        return RedirectResponse("/login?err=1&next=" + quote(next or "/"), status_code=303)
+    resp = RedirectResponse(next or "/", status_code=303)
+    resp.set_cookie("etia_session", make_session(email.strip().lower()), max_age=AUTH.session_hours * 3600,
+                    httponly=True, samesite="lax", secure=True, path="/")
+    return resp
+
+
+@app.get("/auth/logout", include_in_schema=False)
+def do_logout():
+    resp = RedirectResponse("/login?bye=1", status_code=303)
+    resp.delete_cookie("etia_session", path="/")
+    return resp
+
 
 # 企微可信域名校验文件（WW_verify_xxx.txt）必须放在根路径，放在 app/web/verify/ 直接可访问
 @app.get("/WW_verify_{code}.txt", include_in_schema=False)
@@ -139,7 +189,8 @@ def page_opportunity():
 
 @app.get("/library")
 def page_library():
-    return FileResponse("app/web/static/library.html")
+    """LABEL 竞品对位（全量 8 品牌 924 型号，静态数据 label_products.json）。"""
+    return FileResponse("app/web/static/label_competitors.html")
 
 
 @app.get("/account.html")
