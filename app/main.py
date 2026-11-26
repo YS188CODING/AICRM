@@ -55,10 +55,14 @@ def wecom_verify_file(code: str):
 
 
 # ---- 页面路由（企微 H5 自建应用的菜单指向这里）----
+V6_HTML = "app/web/static/dashboard_v6.html"
+# 企微内置浏览器缓存极顽固：页面本身一律 no-store，避免手机上看到旧版
+NO_CACHE = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"}
+
 @app.get("/")
 def page_index():
     """首页＝DASHBOARD v6（业绩完成 / 客户漏斗行业 / 商机总结 / CREDIT）。"""
-    return FileResponse("app/web/static/dashboard_v6.html")
+    return FileResponse(V6_HTML, headers=NO_CACHE)
 
 @app.get("/visits")
 def page_visits():
@@ -68,7 +72,7 @@ def page_visits():
 @app.get("/dashboard")
 def page_dashboard():
     """DASHBOARD v6，手机竖屏；旧版停在 /dashboard-v5 供回滚比对。"""
-    return FileResponse("app/web/static/dashboard_v6.html")
+    return FileResponse(V6_HTML, headers=NO_CACHE)
 
 
 @app.get("/dashboard-v5")
@@ -1063,7 +1067,7 @@ def me(response: Response, code: str | None = None,
 @app.get("/wecom/done")
 def wecom_done(code: str):
     """OAuth 回调：种下身份 cookie 后回看板（演示版简化处理）"""
-    return FileResponse("app/web/static/dashboard_v6.html")
+    return FileResponse(V6_HTML, headers=NO_CACHE)
 
 
 @app.get("/api/wecom/jsconfig")
