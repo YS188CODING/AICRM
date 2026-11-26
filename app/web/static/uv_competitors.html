@@ -60,7 +60,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 <div class="wrap">
   <div class="head">
     <div class="t">UV 竞品对位</div>
-    <div class="s">输入一个型号 → 列出各品牌的对应机型；每个品牌可下拉换型号</div>
+    <div class="s">选任一型号（输入或下拉）→ 其他品牌全部列出对应机型</div>
   </div>
 
   <div class="filt">
@@ -173,41 +173,29 @@ function renderRows(){
   $('#rows').innerHTML = brandBest.map(({b, best}) => {
     const it = group().items[best.i];
     const pct = best.s.pct;
+    /* 每个品牌都给下拉（只有一台的品牌也下拉，只是只有一项）；选了任何一个型号，整张表以它为基准重算 */
     const optsAll = idxsOfBrand(b).map(i => `<option value="${i}" ${i===best.i?'selected':''}>${esc(group().items[i].model||('#'+i))}</option>`).join('');
-    const single = idxsOfBrand(b).length === 1;
     return `<div class="brow">
       <div class="bh">
         <b>${esc(b)}</b>
         <span class="sc ${pct!=null && pct>=75 ? '' : 'low'}">${pct!=null?('对位 '+pct+'%'):'参数不全'}</span>
         <span class="tg" data-tg="${best.i}">全部参数 ›</span>
       </div>
-      <div class="sel">
-        ${single ? `<div style="font-size:11.5px;padding:6px 8px;color:#17222D">${esc(it.model||'')}</div>`
-                 : `<select data-b="${esc(b)}">${optsAll}</select>`}
-      </div>
+      <div class="sel"><select data-b="${esc(b)}">${optsAll}</select></div>
       <div class="kv" id="kv-${best.i}">${keyLines(it).map(esc).join(' · ')}</div>
       <div class="det" id="det-${best.i}">${it.params.map(p=>`<div class="prow"><div class="k">${esc(p.k)}</div><div class="v">${esc(p.v||'—')}</div></div>`).join('')}</div>
     </div>`;
   }).join('');
 }
 
-/* 换品牌内的型号：只重画这一行 */
-function rerenderBrand(b){
-  const base = group().items[BASE_IDX];
-  const sel = document.querySelector(`select[data-b="${CSS.escape(b)}"]`);
-  const idx = Number(sel.value);
+/* 用任意一台机型当基准：全表重算 */
+function setBase(idx){
+  BASE_IDX = idx;
   const it = group().items[idx];
-  const s = scoreOf(base, it);
-  const pct = s.pct;
-  const row = sel.closest('.brow');
-  row.querySelector('.sc').textContent = pct!=null ? ('对位 '+pct+'%') : '参数不全';
-  row.querySelector('.sc').className = 'sc ' + (pct!=null && pct>=75 ? '' : 'low');
-  const kv = row.querySelector('.kv');
-  kv.textContent = keyLines(it).join(' · ');
-  const det = row.querySelector('.det');
-  det.innerHTML = it.params.map(p=>`<div class="prow"><div class="k">${esc(p.k)}</div><div class="v">${esc(p.v||'—')}</div></div>`).join('');
-  const tg = row.querySelector('.tg');
-  tg.dataset.tg = idx;
+  $('#q').value = label(it);
+  $('#sug').classList.remove('on');
+  renderBase(); renderRows();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function suggest(kw){
@@ -230,23 +218,33 @@ $('#tabs').addEventListener('click', e => {
   G = Number(el.dataset.g); BASE_IDX = 0; $('#q').value = '';
   renderTabs(); renderBase(); renderRows();
 });
-$('#q').addEventListener('input', e => suggest(e.target.value));
+$('#q').addEventListener('input', e => {
+  const kw = e.target.value;
+  suggest(kw);
+  /* 边输入边出结果：一旦能匹配到某台机型，立刻以它为基准重算整表 */
+  const k = kw.trim().toLowerCase();
+  if(!k) return;
+  const hit = group().items.map((it,i)=>({it,i})).find(o => label(o.it).toLowerCase().includes(k));
+  if(hit && hit.i !== BASE_IDX){
+    BASE_IDX = hit.i;
+    renderBase(); renderRows();
+  }
+});
 $('#q').addEventListener('keydown', e => {
   if(e.key !== 'Enter') return;
   const k = e.target.value.trim().toLowerCase();
   const hit = group().items.map((it,i)=>({it,i})).find(o => label(o.it).toLowerCase().includes(k));
-  if(hit){ BASE_IDX = hit.i; renderBase(); renderRows(); $('#sug').classList.remove('on'); }
+  if(hit){ e.target.value = label(hit.it); setBase(hit.i); }
 });
 $('#sug').addEventListener('click', e => {
   const el = e.target.closest('[data-i]'); if(!el) return;
-  BASE_IDX = Number(el.dataset.i);
-  $('#q').value = label(group().items[BASE_IDX]);
-  $('#sug').classList.remove('on');
-  renderBase(); renderRows();
+  setBase(Number(el.dataset.i));
 });
 document.addEventListener('click', e => { if(!e.target.closest('.qwrap')) $('#sug').classList.remove('on'); });
 $('#rows').addEventListener('change', e => {
-  const sel = e.target.closest('select[data-b]'); if(sel) rerenderBrand(sel.dataset.b);
+  /* 任何品牌下拉里选了型号 = 以它为基准，其他品牌全部重列 */
+  const sel = e.target.closest('select[data-b]');
+  if(sel) setBase(Number(sel.value));
 });
 $('#rows').addEventListener('click', e => {
   const tg = e.target.closest('[data-tg]'); if(!tg) return;
