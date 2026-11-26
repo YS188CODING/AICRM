@@ -41,6 +41,7 @@
 .tools .th b{color:var(--ink2);font-weight:700}
 .tools .th .r{margin-left:auto}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .tool{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px}
 .tool b{display:block;font-size:11.5px}
 .tool span{font-size:9.5px;color:var(--ink3);line-height:1.35;display:block;margin-top:2px}
@@ -160,11 +161,10 @@
     </div>
 
     <div class="tools">
-      <div class="th"><b>销售工具</b><span>&nbsp;· 标签</span><span class="r">只放本线</span></div>
-      <div class="tgrid">
-        <div class="tool" onclick="location='/library'"><b>竞品对照</b><span>Brady / Avery / Zebra 型号对位</span></div>
-        <div class="tool" onclick="location='/quote'"><b>产品选择</b><span>材料 · 型号 · SKU 价格</span></div>
-        <div class="tool" onclick="location='/library'"><b>行业 PPT</b><span>PCB / 医疗 / 汽车 / 线缆</span></div>
+      <div class="th"><b>竞品对照</b><span>&nbsp;· 只留两条线</span></div>
+      <div class="tgrid2">
+        <div class="tool" onclick="location='/library'"><b>LABEL 竞品对照</b><span>Brady / Avery / Zebra 型号对位</span></div>
+        <div class="tool" onclick="location='/uv-competitors'"><b>UV 竞品对照</b><span>汞灯 / LED 点光源 参数对照</span></div>
       </div>
     </div>
 
@@ -179,18 +179,6 @@
         <span class="tx" id="stTx">全部 · 六个阶段一起看 · — 站</span>
         <span class="ar" id="stNext">›</span>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="ch"><b>五类协作</b><span class="r">写记录时用</span></div>
-      <div class="note2">产品 / 报价 / 方案 / 生产 / 售后：点一类就自动带出客户和对口同事，你只写要什么。记录卡上按「需要支持」以文字列出，不占按钮位置。</div>
-    </div>
-
-    <div class="tool" style="background:linear-gradient(135deg,#0B47A8,#1D6FD0);color:#fff" onclick="location='/library'">
-      <div class="tic">⌕</div><div><b>材料选型 · LABEL</b><span>耐温 / 耐化学 / 厚度 → 候选材料</span></div><div class="ar">›</div>
-    </div>
-    <div class="tool" style="background:linear-gradient(135deg,#083090,#0B47A8);color:#fff" onclick="location='/quote'">
-      <div class="tic">◈</div><div><b>设备选型 · UV</b><span>波段 / 功率密度 / 幅宽 → 灯头配置</span></div><div class="ar">›</div>
     </div>
 
     <div class="note2" style="text-align:center;color:#9aa7b4">
