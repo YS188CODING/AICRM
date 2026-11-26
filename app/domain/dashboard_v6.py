@@ -69,10 +69,12 @@ def _target(rows, *, period: str, team: str | None, user_id: int | None,
         if t.team != "ALL" and t.team != team:
             continue
         if t.business_unit != "ALL":
-            if bu is None:
+            if bu is None or t.business_unit != bu:
                 continue
-            if t.business_unit != bu:
-                continue
+        elif bu is not None:
+            # 不分业务线的目标（ALL）不能拿来算单条业务线的达成率：
+            # 否则一条 10 万的全公司目标会同时变成 LABEL 和 UV 的分母，两列都假
+            continue
         score = 8 if t.user_id else 0
         score += 4 if t.team != "ALL" else 0
         score += 2 if t.business_unit != "ALL" else 0

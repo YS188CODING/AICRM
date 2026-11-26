@@ -391,8 +391,8 @@ def main() -> None:
             s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit="ALL",
                               team=team, country="ALL", amount=Decimal(str(team_year[team]))))
         person = {1: ("LABEL", 80000, 700000), 2: ("LABEL", 70000, 600000),
-                  3: ("LABEL", 60000, 500000), 4: ("UV", 50000, 450000),
-                  5: ("LABEL", 50000, 400000), 6: ("UV", 40000, 350000),
+                  3: ("LABEL", 60000, 500000), 4: ("UV_SYSTEM", 50000, 450000),
+                  5: ("LABEL", 50000, 400000), 6: ("UV_SYSTEM", 40000, 350000),
                   7: ("LABEL", 40000, 350000), 8: ("LABEL", 45000, 400000),
                   9: ("LABEL", 45000, 380000), 10: ("LABEL", 40000, 320000)}
         for uid, (bu, m, y) in person.items():
@@ -400,15 +400,15 @@ def main() -> None:
                               team="ALL", country="ALL", user_id=uid, amount=Decimal(str(m))))
             s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit=bu,
                               team="ALL", country="ALL", user_id=uid, amount=Decimal(str(y))))
-            # 跨卖：LABEL 的人也给一条小的 UV 目标，UV 的人也给一条小的 LABEL 目标，
-            # 个人表四列才不会三列全是「—」
-            other = "UV_SYSTEM" if bu == "LABEL" else "LABEL"
-            s.add(SalesTarget(period=month_key, granularity="month", business_unit=other,
-                              team="ALL", country="ALL", user_id=uid,
-                              amount=Decimal(str(int(m * 0.3)))))
-            s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit=other,
-                              team="ALL", country="ALL", user_id=uid,
-                              amount=Decimal(str(int(y * 0.3)))))
+            # 跨卖只给真的带 UV 单的两个人（孙凯、周敏），别给所有人发一条 0 目标，
+            # 否则 UV 销售榜会挂 10 行 0%，看不出谁在卖设备
+            cross = {1: ("UV_SYSTEM", 24000, 210000), 2: ("UV_SYSTEM", 21000, 180000)}
+            if uid in cross:
+                ob, om, oy = cross[uid]
+                s.add(SalesTarget(period=month_key, granularity="month", business_unit=ob,
+                                  team="ALL", country="ALL", user_id=uid, amount=Decimal(str(om))))
+                s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit=ob,
+                                  team="ALL", country="ALL", user_id=uid, amount=Decimal(str(oy))))
 
         s.commit()
 
@@ -421,3 +421,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
