@@ -65,11 +65,11 @@ ACC-10,加速器,A3 运维与交付,主数据模板与校验,选品库 / 竞品�
 ACC-12,加速器,A3 运维与交付,一键推送,push 到 CNB main，remote 已内嵌令牌,scripts/push_to_cnb.sh,T-00,完成,提交信息带任务号
 ACC-13,加速器,A3 运维与交付,线上体检,不用 SSH，对公网地址验四页三接口，可顺手截图,deploy/verify-live.ps1,D-05,完成,对线上旧版跑出 4 项失败，说明脚本有效
 ACC-14,加速器,A3 运维与交付,部署演练,在云主机 Ubuntu 22.04 从零跑通部署脚本，暴露并修掉 3.10 依赖问题,deploy/demo-lite.sh,D-02,完成,7 步全绿，34/18/13 全 PASS
-DEP-01,部署,D1 演示上线,演示版一键部署,sqlite + systemd + 8000，装依赖、灌种子、健康检查一条命令,deploy/demo-lite.sh,D-02,补,脚本已演练通过；旧编号 T-15，线上仍是旧版
+DEP-01,部署,D1 演示上线,演示版一键部署,sqlite + systemd + 8000，装依赖、灌种子、健康检查一条命令,deploy/demo-lite.sh,D-02,完成,线上 43.142.166.28:8000 已 7 步跑通；旧编号 T-15
 DEP-05,部署,D1 演示上线,线上体检,四页 + 三接口 + 截图，部署完与演示前各跑一次,deploy/verify-live.ps1,D-05,完成,当前线上 4 项失败＝旧版证据
 DEP-06,部署,D1 演示上线,端口与防火墙,22 通、8000 通、80/443 未通；8000 外网可访问,腾讯云控制台防火墙,D-06,完成,8000 已实测可达，无需再放行
-DEP-07,部署,D1 演示上线,SSH 通道,etia_deploy 私钥带口令（bcrypt），非交互 ssh 一律 publickey 拒绝；服务器已认这把公钥,C:\Users\inner\.ssh\etia_deploy,D-01,阻塞,需 ssh-agent 解锁或提供口令
-DEP-08,部署,D1 演示上线,服务器代码版本,线上跑旧版：无 /dashboard、无 /opportunities、无 /api/dashboard/summary,43.142.166.28:8000,D-02,阻塞,依赖 DEP-07，解封后一条脚本更新
+DEP-07,部署,D1 演示上线,SSH 通道,etia_deploy 私钥带口令（bcrypt），非交互 ssh 一律 publickey 拒绝；服务器已认这把公钥,C:\Users\inner\.ssh\etia_deploy,D-01,阻塞,走 OrcaTerm 网页终端粘贴可绕过；要自动化仍需 ssh-agent 或口令
+DEP-08,部署,D1 演示上线,服务器代码版本,线上已换成 e7db59a：首页 DASHBOARD、四页 200、summary 200；旧 docker 容器 etia-crm-app-1 已停并取消自启,43.142.166.28:8000,D-02,完成,外网体检 7 项全过
 DEP-02,部署,D2 生产与集成,生产版 compose,Docker + MySQL + Caddy 单机部署，含域名证书模式,docker-compose.yml · deploy/bootstrap.sh,D-03,未跑,演示过了再切，别提前动
 DEP-03,部署,D2 生产与集成,更新流程,备份 → ff-only 拉取 → 重建 → 健康检查,deploy/update.sh,D-04,未跑,依赖生产版先跑起来
 DEP-04,部署,D2 生产与集成,备份,库 + 上传目录打包留存,deploy/backup.sh,D-04,未跑,上生产前必须先验一次

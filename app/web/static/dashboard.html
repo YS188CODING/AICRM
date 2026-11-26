@@ -334,7 +334,7 @@ function render(d) {
     `<i style="width:${b.share * 100}%;background:${CM[b.key]}"></i>`).join('');
   const lostReasons = (mix.lost.top_reasons || []).map(x => x.reason + ' ' + x.count).join(' · ');
   $('#custNote').innerHTML = `覆盖 ${Math.round(mix.coverage.ratio * 100)}%（${mix.coverage.visited}/${mix.total}）`
-    + ` · 流失 ${mix.lost.count} 条 ${mix.lost.cny == null ? '—' : w(mix.lost.cny) + ' 万'}`
+    + ` · 流失商机 ${mix.lost.count} 条 ${mix.lost.cny == null ? '—' : w(mix.lost.cny) + ' 万'}`
     + (lostReasons ? `<br>流失原因 ${esc(lostReasons)}` : '');
 
   /* 漏斗 */

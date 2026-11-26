@@ -203,15 +203,15 @@ add("ACC-14", AC, A2, "部署演练", "在云主机 Ubuntu 22.04 从零跑通部
 # ---------------- 部署 ----------------
 D0 = "D1 演示上线"
 add("DEP-01", DP, D0, "演示版一键部署", "sqlite + systemd + 8000，装依赖、灌种子、健康检查一条命令",
-    "deploy/demo-lite.sh", "D-02", "补", "脚本已演练通过；旧编号 T-15，线上仍是旧版")
+    "deploy/demo-lite.sh", "D-02", "完成", "线上 43.142.166.28:8000 已 7 步跑通；旧编号 T-15")
 add("DEP-05", DP, D0, "线上体检", "四页 + 三接口 + 截图，部署完与演示前各跑一次",
     "deploy/verify-live.ps1", "D-05", "完成", "当前线上 4 项失败＝旧版证据")
 add("DEP-06", DP, D0, "端口与防火墙", "22 通、8000 通、80/443 未通；8000 外网可访问",
     "腾讯云控制台防火墙", "D-06", "完成", "8000 已实测可达，无需再放行")
 add("DEP-07", DP, D0, "SSH 通道", "etia_deploy 私钥带口令（bcrypt），非交互 ssh 一律 publickey 拒绝；服务器已认这把公钥",
-    "C:\\Users\\inner\\.ssh\\etia_deploy", "D-01", "阻塞", "需 ssh-agent 解锁或提供口令")
-add("DEP-08", DP, D0, "服务器代码版本", "线上跑旧版：无 /dashboard、无 /opportunities、无 /api/dashboard/summary",
-    "43.142.166.28:8000", "D-02", "阻塞", "依赖 DEP-07，解封后一条脚本更新")
+    "C:\\Users\\inner\\.ssh\\etia_deploy", "D-01", "阻塞", "走 OrcaTerm 网页终端粘贴可绕过；要自动化仍需 ssh-agent 或口令")
+add("DEP-08", DP, D0, "服务器代码版本", "线上已换成 e7db59a：首页 DASHBOARD、四页 200、summary 200；旧 docker 容器 etia-crm-app-1 已停并取消自启",
+    "43.142.166.28:8000", "D-02", "完成", "外网体检 7 项全过")
 
 D1 = "D2 生产与集成"
 add("DEP-02", DP, D1, "生产版 compose", "Docker + MySQL + Caddy 单机部署，含域名证书模式",
