@@ -5,6 +5,7 @@ F0-3,功能,M0 基础,底栏四项导航,看板 / 客户 / 商机 / 拜访，当
 F0-4,功能,M0 基础,租户配置下发,业务线、阶段措辞、品牌色、币种、市场全由配置决定，换公司不改前端,GET /api/tenant · config/tenant.yaml,T-00,完成,换客户只换 yaml
 F0-5,功能,M0 基础,多语言,中 / 英 / 越 / 泰 一套字典，按人存语言偏好,static/i18n.dict.js · /api/i18n/{lang} · /api/me/lang,T-00,完成,字典 65KB
 F0-6,功能,M0 基础,身份与鉴权,企微 code 换身份 + HttpOnly 签名 cookie；企微外打开给 401 指引,/api/me · app/auth.py,T-16,补,演示可用，真企微未验
+F0-7,功能,M0 基础,单一入口：旧页面退役,旧「项目看板」与「项目详情」两份实现已删；/project.html 只做 307 跳商机详情，旧书签不 404,main.py /project.html 307 · 删 index.html / project.html,T-23,完成,客户/我的/报价/语音 7 处链接已直连 /opportunity
 F1-1,功能,M1 看板,五筛 + 四 KPI,业务线 / 国家 / 团队 / 销售 / 时间 → 销售额（目标·达成·GAP）、回款、在谈、拜访,dashboard.html · /api/dashboard/summary · app/domain/dashboard.py,T-02,完成,口径文档见 DATA-ARCHITECTURE §6
 F1-2,功能,M1 看板,销售排行三列,本月 / MTD / YTD 各用对应口径目标；只列有成交或有目标的人，最多 4 行,dashboard.py rank · dashboard.html topRows(),T-02,完成,个人排行不拿公司目标
 F1-3,功能,M1 看板,客户结构 · 商机漏斗,四桶（潜在/接洽/成交/流失）+ 五段漏斗；流失条数＝CLOSE 商机数,dashboard.py customer_mix / funnel,T-02,完成,已修「流失 0 条 / 6 万」矛盾

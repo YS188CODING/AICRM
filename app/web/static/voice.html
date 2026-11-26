@@ -339,7 +339,7 @@ function renderVisit(d, rawText, pid) {
     <button class="btn primary" onclick='commitNote(${JSON.stringify(JSON.stringify(dr))}, ${JSON.stringify(rawText)}, ${pid || 'null'})'>
       确认写入跟进
     </button>
-    <button class="btn ghost" onclick="location='/project.html?id=${pid || ''}'" data-i18n="voice_gotoproj">去项目页看时间线</button>
+    <button class="btn ghost" onclick="location='/opportunity?id=${pid || ''}'" data-i18n="voice_gotoproj">去项目页看时间线</button>
     <div class="hint" data-i18n="voice_written_note">写入后原文与中文摘要都会保留；AI 不改阶段，只给建议</div>
   </div>`;
   window._lastNote = { d, rawText, pid };
@@ -359,7 +359,7 @@ async function commitNote(draftJson, rawText, pid) {
     <div class="hint">跟进 #${r.committed.interaction_id}${r.committed.stage_signal ?
       ' · AI 判断可推进到 ' + r.committed.stage_signal + ' 阶段，请到项目页确认' : ''}</div>
     <button class="btn primary" onclick="location.reload()" data-i18n="voice_continue">继续录入</button>
-    <button class="btn ghost" onclick="location='/project.html?id=${pid}'" data-i18n="voice_viewproj">查看项目</button>
+    <button class="btn ghost" onclick="location='/opportunity?id=${pid}'" data-i18n="voice_viewproj">查看项目</button>
   </div>`;
 }
 
@@ -403,7 +403,7 @@ async function commitLead(draftJson, text) {
     <div style="font-weight:750;margin-top:6px" data-i18n="voice_created">已建档</div>
     <div class="hint">客户 #${r.committed.account_id} · 项目 #${r.committed.project_id} · START 阶段</div>
     <button class="btn primary" onclick="location.reload()" data-i18n="voice_continue">继续录入</button>
-    <button class="btn ghost" onclick="location='/project.html?id=${r.committed.project_id}'" data-i18n="voice_openproj">打开项目</button>
+    <button class="btn ghost" onclick="location='/opportunity?id=${r.committed.project_id}'" data-i18n="voice_openproj">打开项目</button>
   </div>`;
 }
 

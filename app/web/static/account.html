@@ -177,7 +177,7 @@ async function load(){
     const c = STAGE_C[p.stage] || '#8794a3';
     const idx = STEPS.indexOf(p.stage);
     const od = p.days_in_stage > 45 && p.stage !== '100' && p.stage !== 'CLOSE';
-    return `<a class="pj" href="/project.html?id=${p.project_id}" style="--c:${c}">
+    return `<a class="pj" href="/opportunity?id=${p.project_id}" style="--c:${c}">
       <div class="hd">
         <div class="ap">${esc(p.application_point || '—')}</div>
         <span class="st" style="background:${c}">${ETIA.stageLabel(p.stage)}</span>

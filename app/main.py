@@ -70,8 +70,16 @@ def page_data_admin():
     return FileResponse("app/web/static/data_admin.html")
 
 @app.get("/project.html")
-def page_project():
-    return FileResponse("app/web/static/project.html")
+def page_project(id: int | None = None):
+    """旧「项目详情」页已退役：同一个东西只留一个入口，一律转到商机详情页。
+
+    保留这个 URL 只为吃住历史链接（客户档案、报价页、我的、语音页都指向它），
+    免得旧书签 404；页面本体不再有两份实现。
+    """
+    from fastapi.responses import RedirectResponse
+    if id:
+        return RedirectResponse(url=f"/opportunity?id={id}", status_code=307)
+    return RedirectResponse(url="/opportunities", status_code=307)
 
 
 @app.get("/quote")
@@ -188,95 +196,6 @@ class TransitionIn(BaseModel):
     evidence: dict = {}
     close_reason: sm.CloseReason | None = None
     note: str | None = None
-
-
-@app.get("/api/dashboard")
-def dashboard(actor_id: str = Depends(require_login_read),
-              business_unit: str | None = None, country: str | None = None,
-              team: str | None = None) -> dict:
-    """首页数据：三级下拉筛选 → 柱状图（客户数/潜在销售额）+ 阶段泳道卡片"""
-    with Session(engine) as s:
-        q = select(Project)
-        if business_unit:
-            q = q.where(Project.business_unit == business_unit)
-        projects = s.exec(q).all()
-        accounts = {a.id: a for a in s.exec(select(Account)).all()}
-        users = {u.id: u for u in s.exec(select(User)).all()}
-        if country:
-            projects = [p for p in projects if accounts[p.account_id].country == country]
-        if team:
-            projects = [p for p in projects if accounts[p.account_id].team == team]
-
-    lanes: dict[str, dict] = {}
-    for st in sm.Stage:
-        lanes[st.value] = {"stage": st.value, "count": 0, "pipeline_value": 0.0, "cards": []}
-    for p in projects:
-        lane = lanes[p.stage]
-        lane["count"] += 1
-        # 折 CNY 再累加：越南盾/泰铢直接相加会把管线金额算成 1.2 亿这种假数
-        lane["pipeline_value"] += float(to_cny(p.value_amount, p.currency))
-        acc = accounts[p.account_id]
-        owner = users.get(p.owner_id) if p.owner_id else None
-        # 未填金额的显式标记，不用 0 冒充（这是原表 100% 空缺带来的坑）
-        value = float(to_cny(p.value_amount, p.currency)) if p.value_amount is not None else None
-        lane["cards"].append({
-            "project_id": p.id,
-            "account": acc.name,
-            "business_unit": p.business_unit,
-            "stage": p.stage,
-            "country": acc.country,
-            "region": acc.region_bucket,
-            "owner": owner.name if owner else None,     # 卡片第二行要显示，别在前端拼空串
-            "next_action": p.next_action,
-            "value": value,
-            "value_missing": value is None,
-            "days_in_stage": (sm.date.today() - p.stage_entered_at).days,
-        })
-    for lane in lanes.values():
-        lane["cards"].sort(key=lambda c: (c["value_missing"], -(c["value"] or 0)))
-
-    # ---- PIPELINE 健康度 ----
-    # WIN RATE = 90 客户数 ÷ 30 客户数（按客户去重：一个客户多个项目只算一次）
-    # 口径随 BU：LABEL 30=送样；UV_SYSTEM 30=客户选型咨询/设备测试
-    n30 = len({p.account_id for p in projects if p.stage == "30"})
-    n90 = len({p.account_id for p in projects if p.stage == "90"})
-    # CYCLE TIME = 30 → 90 的天数，以阶段转移日志为准（每项目取首次进入 30 / 首次进入 90）
-    from statistics import median
-    cycle_samples: list[int] = []
-    if projects:
-        with Session(engine) as s2:
-            rows = s2.exec(select(StageTransitionLog).where(
-                StageTransitionLog.project_id.in_([p.id for p in projects]))).all()
-        t_first: dict[int, dict[str, datetime]] = {}
-        for r in rows:
-            if r.to_stage not in ("30", "90"):
-                continue
-            d = t_first.setdefault(r.project_id, {})
-            k = r.to_stage
-            if k not in d or r.occurred_at < d[k]:
-                d[k] = r.occurred_at
-        for p in projects:
-            d = t_first.get(p.id) or {}
-            if d.get("30") and d.get("90"):
-                cycle_samples.append(max((d["90"] - d["30"]).days, 0))
-    kpis = {
-        "win_rate": {
-            "n30": n30, "n90": n90,
-            "rate": round(n90 / n30, 3) if n30 else None,
-        },
-        "cycle_time": {
-            "median_days": int(median(cycle_samples)) if cycle_samples else None,
-            "avg_days": round(sum(cycle_samples) / len(cycle_samples), 1) if cycle_samples else None,
-            "samples": len(cycle_samples),
-        },
-    }
-    return {
-        "filters": {"business_unit": business_unit, "country": country, "team": team},
-        "lanes": list(lanes.values()),
-        "kpis": kpis,
-        "amount_missing_ratio": round(
-            sum(1 for p in projects if p.value_amount is None) / len(projects), 3) if projects else 0,
-    }
 
 
 @app.get("/api/dashboard/summary")
@@ -1111,7 +1030,7 @@ def me(response: Response, code: str | None = None,
 @app.get("/wecom/done")
 def wecom_done(code: str):
     """OAuth 回调：种下身份 cookie 后回看板（演示版简化处理）"""
-    return FileResponse("app/web/static/index.html")
+    return FileResponse("app/web/static/dashboard.html")
 
 
 @app.get("/api/wecom/jsconfig")

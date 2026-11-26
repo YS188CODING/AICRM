@@ -157,7 +157,7 @@ async function load() {
       <a href="/voice" style="color:var(--brand2)">${ETIA.T.t('voice')} →</a></div>`;
   } else {
     $('#mylist').innerHTML = items.map(i => `
-      <div class="mylist" onclick="location='/project.html?id=${i.id}'">
+      <div class="mylist" onclick="location='/opportunity?id=${i.id}'">
         <span class="st">${ETIA.esc(i.stage)}</span>
         <div class="nm">${ETIA.esc(i.account)}</div>
         <div class="m">${ETIA.esc(ETIA.buLabel(i.business_unit))}

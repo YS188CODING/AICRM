@@ -177,7 +177,7 @@ async function loadProject(){
   $('#pctx').hidden = false;
   $('#pctx').innerHTML = `给 <b>${esc(acc)}</b> 报价
     <span style="opacity:.7">· ${esc(d.project.application_point || '未填应用点')}</span>
-    <a href="/project.html?id=${PID}">返回项目</a>`;
+    <a href="/opportunity?id=${PID}">返回项目</a>`;
   $('#savebar').hidden = false;
   // 已有报价则提示版本号，避免销售以为自己在改第一版
   const n = (d.quotes || []).length;
@@ -263,7 +263,7 @@ async function saveToProject(){
   }
   btn.textContent = `已存为 v${r.d.quote.version}`;
   btn.className = 'btn primary';
-  setTimeout(() => { location.href = `/project.html?id=${PID}`; }, 900);
+  setTimeout(() => { location.href = `/opportunity?id=${PID}`; }, 900);
 }
 
 $('#btn').addEventListener('click', calc);

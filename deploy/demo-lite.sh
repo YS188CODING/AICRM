@@ -25,6 +25,11 @@ die(){  printf "\033[1;31m[x] %s\033[0m\n" "$*" >&2; exit 1; }
 cd "$REPO_DIR"
 
 blue "0/7 环境检查"
+# 退役页面清场：解包不会删旧文件，这两个页面已从版本库删除，
+# 但老目录里如果还躺着，访问到就是旧界面，必须就地清掉。
+for f in app/web/static/index.html app/web/static/project.html; do
+  if [ -f "$f" ]; then rm -f "$f" && warn "移除退役页面 $f"; fi
+done
 command -v python3 >/dev/null || die "缺 python3"
 python3 -c 'import sys; sys.exit(0 if sys.version_info>=(3,10) else 1)' || die "python3 需要 3.10+（Ubuntu 22.04 自带 3.10 够用）"
 ok "python3 $(python3 -V 2>&1 | awk '{print $2}')"

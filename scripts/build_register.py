@@ -45,6 +45,8 @@ add("F0-5", FN, M0, "多语言", "中 / 英 / 越 / 泰 一套字典，按人存
     "static/i18n.dict.js · /api/i18n/{lang} · /api/me/lang", "T-00", "完成", "字典 65KB")
 add("F0-6", FN, M0, "身份与鉴权", "企微 code 换身份 + HttpOnly 签名 cookie；企微外打开给 401 指引",
     "/api/me · app/auth.py", "T-16", "补", "演示可用，真企微未验")
+add("F0-7", FN, M0, "单一入口：旧页面退役", "旧「项目看板」与「项目详情」两份实现已删；/project.html 只做 307 跳商机详情，旧书签不 404",
+    "main.py /project.html 307 · 删 index.html / project.html", "T-23", "完成", "客户/我的/报价/语音 7 处链接已直连 /opportunity")
 
 # ---------------- M1 看板 ----------------
 M1 = "M1 看板"
