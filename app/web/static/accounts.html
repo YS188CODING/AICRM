@@ -236,6 +236,9 @@ const DICT = {
 };
 const LANGS = [['zh','中'],['en','EN'],['th','ไทย'],['vi','VI']];
 let LANG = localStorage.getItem('etia_lang') || 'zh';
+/* 支持 ?lang=en / th / vi，方便分享链接时直接指定语言 */
+const QLANG = new URLSearchParams(location.search).get('lang');
+if(QLANG && DICT[QLANG]) LANG = QLANG;
 const t = (k,v) => { let s = (DICT[LANG]&&DICT[LANG][k]) || DICT.zh[k] || k;
   Object.entries(v||{}).forEach(([a,b]) => s = s.split('{'+a+'}').join(b)); return s; };
 
@@ -293,6 +296,8 @@ function setLang(l){
   if(!DICT[l]) return;
   LANG = l; localStorage.setItem('etia_lang', l);
   document.documentElement.lang = l;
+  /* 同步给全局 i18n，底部导航等公共组件跟着切 */
+  if(window.ETIA && ETIA.T) { try { ETIA.T.lang = l; ETIA.T.apply(); window.dispatchEvent(new CustomEvent('etia:lang',{detail:l})); } catch(e){} }
   langBar(); applyStatic(); render();
 }
 
@@ -439,7 +444,8 @@ $('#tabs').addEventListener('click', e => {
 });
 $('#flowBar').onclick = () => alert(t('flowAlert'));
 
-langBar(); applyStatic(); loadAll();
+if(QLANG){ setLang(QLANG); } else { langBar(); applyStatic(); }
+loadAll();
 </script>
 </body>
 </html>
