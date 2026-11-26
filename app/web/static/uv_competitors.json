@@ -1,0 +1,2600 @@
+{
+ "groups": [
+  {
+   "id": "lamp",
+   "items": [
+    {
+     "brand": "OmniCure",
+     "model": "OmniCure S2000 Standard",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200 W Hg"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "up to 30W/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "2000 hours guaranteed"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "open lamp door at side of unit"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$495"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "320-500, 250-450, 365, 320-390, 400- 500, no filter"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "relative iris adjustment in 1% increments via front panel"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Closed-Loop Feedback"
+      },
+      {
+       "k": "StepCure™",
+       "v": "Yes (via PC)"
+      },
+      {
+       "k": "Calibration",
+       "v": "with EXFO R2000 Radiometer (with LED indicator)"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "combined shutter iris/wheel, tested to 6 million activations"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes (with LED indicator)"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Yes"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "Yes"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Standard"
+      },
+      {
+       "k": "Remote operation",
+       "v": "15-pin I/0 / analog jack"
+      },
+      {
+       "k": "PC software",
+       "v": "RS232 communication including PC software and commands"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "13.3\" x 7.1\" x 7.9\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "9.9"
+      },
+      {
+       "k": "Approvals",
+       "v": "CE, CSA NRTL/C"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$5295 Optional Filter $5350"
+      }
+     ]
+    },
+    {
+     "brand": "OmniCure",
+     "model": "OmniCure S2000 Surface Curing",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200 W Hg"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "up to30W/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "2000 hours (typical) 1000 hours guaranteed"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "open lamp door at side of unit"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$595"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "no filter"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "relative iris adjustment in 1% increments via front panel"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Closed-Loop Feedback"
+      },
+      {
+       "k": "StepCure™",
+       "v": "Yes (via PC)"
+      },
+      {
+       "k": "Calibration",
+       "v": "with EXFO R2000 Radiometer (with LED indicator)"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "combined shutter iris/wheel, tested to 6 million activations"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes (with LED indicator)"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Yes"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "Yes"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Standard"
+      },
+      {
+       "k": "Remote operation",
+       "v": "15-pin I/0 / analog jack"
+      },
+      {
+       "k": "PC software",
+       "v": "RS232 communication including PC software and commands"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "13.3\" x 7.1\" x 7.9\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "9.9"
+      },
+      {
+       "k": "Approvals",
+       "v": "CE, CSA NRTL/C"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$5,795"
+      }
+     ]
+    },
+    {
+     "brand": "Dymax",
+     "model": "BlueWave 200",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200 W mercury lamp (Ushio)"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "40W/cm2 280-450nm"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "2000 hours"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Remove Cover"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$330"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "Cool blue filter (320- 390nm)"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "No adjustment"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "No feedback"
+      },
+      {
+       "k": "StepCure™",
+       "v": "No"
+      },
+      {
+       "k": "Calibration",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Remote contact-closure shutter control"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Cooling fan"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "No"
+      },
+      {
+       "k": "Remote operation",
+       "v": "contact closure (footpedal)"
+      },
+      {
+       "k": "PC software",
+       "v": "No"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "11.5\" x 11.5\" x 6.5\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "11.7lbs"
+      },
+      {
+       "k": "Approvals",
+       "v": "CE CSA"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$4,125"
+      }
+     ]
+    },
+    {
+     "brand": "Honle",
+     "model": "Bluepoint 4",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "150W High Pressure Mercury Lamp"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "17,000mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "guaranteed 2000, typical 3000"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "open top cover"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "n/a"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "no filter"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "1% increments from 60% to 100%"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Optional Optical Feedback (integrated into housing)"
+      },
+      {
+       "k": "StepCure™",
+       "v": "no filter"
+      },
+      {
+       "k": "Calibration",
+       "v": "Yes with Honle UV meter"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Shutter"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "n/a"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Yes with Honle UV meter"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "n/a"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Standard"
+      },
+      {
+       "k": "Remote operation",
+       "v": "RS232"
+      },
+      {
+       "k": "PC software",
+       "v": "RS 232 and PLC relay contact with selectable function"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "155mm x 450mm x310mm"
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "9.5kg"
+      },
+      {
+       "k": "Approvals",
+       "v": "ISO 90001 CE, CSA"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$5950, $6375 with Radiometer"
+      }
+     ]
+    },
+    {
+     "brand": "Hamamatsu",
+     "model": "LC8",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200W mercury Xenon Lamp"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "7500mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "3000 Hour Guarantee"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Lamp replacement port \"Easy Replacement\" Front or Rear Replacement"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$495"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "Not Replaceable but units can have 300- 400, 240-400nm, 400-700nm Spectral distribution"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "Adjust % intensity via front panel key pad with LCD display. Turns wheel with variable mesh openings"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Optional Feedback Module"
+      },
+      {
+       "k": "StepCure™",
+       "v": "Yes"
+      },
+      {
+       "k": "Calibration",
+       "v": "Only at 365nm - Optional feedback"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Rotary wheel. Stepper motor controlled"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "No"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Cooling fan, not thermally controlled"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Yes"
+      },
+      {
+       "k": "Remote operation",
+       "v": "RS232/USB"
+      },
+      {
+       "k": "PC software",
+       "v": "RS232 with PC and PLC software"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "12.4\" x 6.4\" x 9\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "6.4kg"
+      },
+      {
+       "k": "Approvals",
+       "v": "CE ISO"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$4280 (without Feedback)"
+      }
+     ]
+    },
+    {
+     "brand": "Hoya Candeo",
+     "model": "EXECURE 4000",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200 W Mercury -Xenon Lamp"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "4000mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "3000 hours average"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "open lamp door on the side"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "n /a"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "400-500nm, <300, 300- 400"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "Min and Max - Mechanical Iris"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "with Motor"
+      },
+      {
+       "k": "StepCure™",
+       "v": "No"
+      },
+      {
+       "k": "Calibration",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Shutter-OPEN/CLOSE monitor"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "No"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Yes"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "Alarm Outs"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Standard"
+      },
+      {
+       "k": "Remote operation",
+       "v": "15-pin I/O and USB"
+      },
+      {
+       "k": "PC software",
+       "v": "Yes - RS485 Communication including PC Software and functions with USB converter"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "145W X 300H X 245D (mm)"
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "8.5"
+      },
+      {
+       "k": "Approvals",
+       "v": "n/a"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "~$3500"
+      }
+     ]
+    },
+    {
+     "brand": "Jeil UV",
+     "model": "Inno-Cure™ 200",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200 W High Pressure Mercury Lamp"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "10.5W/cm2 at 320- 500nm"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "2500-3000 hours (typical)"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "open cover (easy lamp exchange)"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "n/a"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "no filter"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "Mechanical shutter ty pe (0-100%)"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Working mode memorization and auto-return"
+      },
+      {
+       "k": "StepCure™",
+       "v": "n/a"
+      },
+      {
+       "k": "Calibration",
+       "v": "n/a"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Foot switch for shutter on/off"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "n/a"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "n/a"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "Automatic power off feature when cover opened or overheated during sy stem operation"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "n/a"
+      },
+      {
+       "k": "Remote operation",
+       "v": "Microprocessor Control"
+      },
+      {
+       "k": "PC software",
+       "v": "RS-232C Serial Communication option"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "280 x 230 x 270 (mm)"
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "19.8"
+      },
+      {
+       "k": "Approvals",
+       "v": "n/a"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$3,500"
+      }
+     ]
+    },
+    {
+     "brand": "Loctite",
+     "model": "Zeta 7760",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200W Mercury Arc Lamp"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "20W/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "1,000 hours of expected UV lamp life with proper handling and maintenance"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Remove the four screws from the sides of the housing and lift off the cover."
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$495"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "no filter but enhanced UVC light guides & UVC enhanced filter. (Optional purchase)."
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "no"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "no"
+      },
+      {
+       "k": "StepCure™",
+       "v": "no"
+      },
+      {
+       "k": "Calibration",
+       "v": "no"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Foot switch"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Set screw locks light guide in after balancing"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "n/a"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "no"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Standard"
+      },
+      {
+       "k": "Remote operation",
+       "v": ""
+      },
+      {
+       "k": "PC software",
+       "v": "no"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "11\"x12.5\"x7.6\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "18"
+      },
+      {
+       "k": "Approvals",
+       "v": "n/a"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$3,795"
+      }
+     ]
+    },
+    {
+     "brand": "Lumatec",
+     "model": "SUV-DC",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200W DC Super Pressure Short Arc Mercury"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "4000mW"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "1000-2000 Hours Typical"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "remove top cover"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": ""
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "Yes - UVB, UVA, Blue, White"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "no"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "no"
+      },
+      {
+       "k": "StepCure™",
+       "v": "no"
+      },
+      {
+       "k": "Calibration",
+       "v": "no"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Foot switch"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes - automatic shutter"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": ""
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "Automatic power off when cover opened"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Standard"
+      },
+      {
+       "k": "Remote operation",
+       "v": "no"
+      },
+      {
+       "k": "PC software",
+       "v": "no"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "340mm x 160mm x 310mm"
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "16.5"
+      },
+      {
+       "k": "Approvals",
+       "v": "CE, EMI FCC Class B"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "n/a"
+      }
+     ]
+    },
+    {
+     "brand": "Panasonic",
+     "model": "ANUJ5010 Series LED Spot Type",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "LED 365nm"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "3200mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "20,000 hours, 85% output setting"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "at the head"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$2,800"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "no"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "digital intensity and irradiation control"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Feedback control"
+      },
+      {
+       "k": "StepCure™",
+       "v": "Program Patterns (10)"
+      },
+      {
+       "k": "Calibration",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "manual or electronically controlled shutter"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "No"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Yes"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "N/A"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Standard"
+      },
+      {
+       "k": "Remote operation",
+       "v": "Parallel I/O RS232C"
+      },
+      {
+       "k": "PC software",
+       "v": "RS232 Communication, with Utility Software"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "Head: 12mm Diameter, 50mm Head"
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "8kg"
+      },
+      {
+       "k": "Approvals",
+       "v": "Class-3B UV LED"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$ 6,950.00"
+      }
+     ]
+    },
+    {
+     "brand": "Panasonic",
+     "model": "ANUP5204 UV Spot Cure",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200W mercury-xenon"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "4000mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "3000 Hours, Guarantee 2000 hrs at 70%"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "remove top door \"one touch replacement\""
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": ""
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "Heat ray cut filter, short range and long range"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "programmable UV Intensity."
+      },
+      {
+       "k": "Intensity Control",
+       "v": "UV control by optical feedback. Automatic compensation for decay in UV intensity"
+      },
+      {
+       "k": "StepCure™",
+       "v": "Program Patterns (10)"
+      },
+      {
+       "k": "Calibration",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Electronically controlled shutter, control manually or via timer"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "No"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Yes"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "N/A"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Standard"
+      },
+      {
+       "k": "Remote operation",
+       "v": "Foot Pedal"
+      },
+      {
+       "k": "PC software",
+       "v": "No"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "165 x 210 x 410mm"
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "8kg"
+      },
+      {
+       "k": "Approvals",
+       "v": "N/A"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$ 2,200.00"
+      }
+     ]
+    },
+    {
+     "brand": "Lesco",
+     "model": "SuperSpot Max",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200 watt mercury lamp"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "40W/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "Guaranteed 1000 hours ($200 US) Bi-level Power Supply for extended bulb life."
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Remove cover."
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$475 ($150 reflector replaced every 2-3 lamps)"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "IR Filter , needs to be replaced every 2-3 lamps ($65 US)"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "Program Intensity - voltage adjusted"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Feedback control - based on lamp voltage"
+      },
+      {
+       "k": "StepCure™",
+       "v": "No"
+      },
+      {
+       "k": "Calibration",
+       "v": "with Handheld radiometer"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Robotic shutter interface"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Cooling fan, not thermally controlled"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Yes"
+      },
+      {
+       "k": "Remote operation",
+       "v": "485 connector"
+      },
+      {
+       "k": "PC software",
+       "v": "Data Max Software for full process validation."
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "11\" x 13.25\" x 8.5\" Stainless Steel"
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "20"
+      },
+      {
+       "k": "Approvals",
+       "v": "CE, CSA"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$ 6,250.00"
+      }
+     ]
+    },
+    {
+     "brand": "Matsushita",
+     "model": "Aicure5255V2",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "250 W"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "5000mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "3000 typical (2000 guaranteed)"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Remove Side Cover"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$400"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "Heat ray cutoff filter"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "UV intensity digitally using optical feedback control"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "when feedback is on +/- 1.5%"
+      },
+      {
+       "k": "StepCure™",
+       "v": "No"
+      },
+      {
+       "k": "Calibration",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Manual or timer-based Control"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Yes - cooling fan"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "Yes"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Yes"
+      },
+      {
+       "k": "Remote operation",
+       "v": "RS232"
+      },
+      {
+       "k": "PC software",
+       "v": ""
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "210mm X 270mm X 250mm"
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "9kg"
+      },
+      {
+       "k": "Approvals",
+       "v": "CE, UL/CSA"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$ 4,028.57"
+      }
+     ]
+    },
+    {
+     "brand": "Dr. Honle",
+     "model": "Bluepoint 3",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "250 watt mercury arc"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "12000 mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "2000 hours"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Remove cover"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$400"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": ""
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "\"adjustable\" from 7600 to 12000 mW/cm2"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Optional (integrated into the housing)"
+      },
+      {
+       "k": "StepCure™",
+       "v": "No"
+      },
+      {
+       "k": "Calibration",
+       "v": "built-in radiometer"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Gravity driven"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Cooling fan, not thermally controlled"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "Yes"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Yes"
+      },
+      {
+       "k": "Remote operation",
+       "v": "PLC Interface"
+      },
+      {
+       "k": "PC software",
+       "v": "No"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "17\" x 10.2\" x 4.8\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "14.3"
+      },
+      {
+       "k": "Approvals",
+       "v": "CE approved"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$5,949.76 (no radiometer) $6,374.74 (with radiometer)"
+      }
+     ]
+    },
+    {
+     "brand": "Electro-Lite",
+     "model": "ELC-800",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200 watt short arc DC mercury vapour"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": ">7W/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "2000 hours (average)"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Remove Cover"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$293"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "400-500"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "Select Intensity. Microprocessor controlled"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Built-in radiometer"
+      },
+      {
+       "k": "StepCure™",
+       "v": "No"
+      },
+      {
+       "k": "Calibration",
+       "v": "Built-in Photodiode"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Rotary electro- magnetic"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Cooling fan, not thermally controlled"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Yes"
+      },
+      {
+       "k": "Remote operation",
+       "v": "RS232 connector"
+      },
+      {
+       "k": "PC software",
+       "v": "Optional Windows based software"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "13.5\" x 13.5\" x 6.5\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "17"
+      },
+      {
+       "k": "Approvals",
+       "v": "UL, CSA, TUV, CE"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$ 4,527.00"
+      }
+     ]
+    },
+    {
+     "brand": "USHIO",
+     "model": "SP-7",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "250W HG"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "5W/cm2 (10mm)"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "2000 hours to 80% of original intensity"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Replacement door on both sides"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": ""
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "available with standard and deep UV reflectors"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "Iris adjustment in 1% increments via front panel"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "No"
+      },
+      {
+       "k": "StepCure™",
+       "v": "Yes"
+      },
+      {
+       "k": "Calibration",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "motorized"
+      },
+      {
+       "k": "LG Interlock",
+       "v": ""
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Cooling fan, not thermally controlled"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Yes"
+      },
+      {
+       "k": "Remote operation",
+       "v": "21 pin I/O port"
+      },
+      {
+       "k": "PC software",
+       "v": "No"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "14\" x 6\" x 9.5\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "19"
+      },
+      {
+       "k": "Approvals",
+       "v": "N/A"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$ 3,600.00"
+      }
+     ]
+    },
+    {
+     "brand": "Hamamatsu",
+     "model": "Lightningcure LC6",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200W mercury-xenon lamp"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "7500mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "3000 hours (typical), guaranteed 2000 hours"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "Lamp replacement port \"Easy Replacement\" Front or Rear Replacement"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": "$495"
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "Not Replaceable but units can have 300-400, 240- 400nm, 400-700nm Spectral distribution"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "Adjust % intensity via front panel key pad with LCD display. Turns wheel with variable mesh openings"
+      },
+      {
+       "k": "Intensity Control",
+       "v": "Optional Feedback Module"
+      },
+      {
+       "k": "StepCure™",
+       "v": "Yes"
+      },
+      {
+       "k": "Calibration",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": "Rotary wheel. Stepper motor controlled"
+      },
+      {
+       "k": "LG Interlock",
+       "v": "No"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Cooling fan, not thermally controlled"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Yes"
+      },
+      {
+       "k": "Remote operation",
+       "v": "15 pin I/O port"
+      },
+      {
+       "k": "PC software",
+       "v": "No"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "12.4\" x 6.4\" x 9\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "14.3"
+      },
+      {
+       "k": "Approvals",
+       "v": "NO CSA or CE"
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "$ 4,280.00"
+      }
+     ]
+    },
+    {
+     "brand": "Hoya Candeo",
+     "model": "Execure 3000",
+     "params": [
+      {
+       "k": "Lamp Type",
+       "v": "200W mercury-xenon lamp"
+      },
+      {
+       "k": "Power Output (320-500nm)",
+       "v": "5500mW/cm2"
+      },
+      {
+       "k": "Bulb Life",
+       "v": "3000 hours"
+      },
+      {
+       "k": "Lamp Replacement",
+       "v": "replace cover"
+      },
+      {
+       "k": "Lamp cost (USD)",
+       "v": ""
+      },
+      {
+       "k": "Internal Replaceable Filters",
+       "v": "none"
+      },
+      {
+       "k": "Intensity Adjustment",
+       "v": "Adjust % intensity via front panel key pad with LCD display."
+      },
+      {
+       "k": "Intensity Control",
+       "v": "No Feedback"
+      },
+      {
+       "k": "StepCure™",
+       "v": "No"
+      },
+      {
+       "k": "Calibration",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Mechanism",
+       "v": ""
+      },
+      {
+       "k": "LG Interlock",
+       "v": "Yes"
+      },
+      {
+       "k": "Thermally Controlled Cooling",
+       "v": "Cooling fan, not thermally controlled"
+      },
+      {
+       "k": "Hot Strike Safe",
+       "v": "No"
+      },
+      {
+       "k": "Shutter Verification",
+       "v": "Yes"
+      },
+      {
+       "k": "Remote operation",
+       "v": "15 pin I/O port"
+      },
+      {
+       "k": "PC software",
+       "v": "No"
+      },
+      {
+       "k": "Dimensions (LxWx H)",
+       "v": "9\" x 12\" x 9\""
+      },
+      {
+       "k": "Weight (lbs)",
+       "v": "21.6"
+      },
+      {
+       "k": "Approvals",
+       "v": ""
+      },
+      {
+       "k": "List Price (USD)",
+       "v": "n/a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "led",
+   "items": [
+    {
+     "brand": "OmniCure",
+     "model": "LX500",
+     "params": [
+      {
+       "k": "LED Stability (output)",
+       "v": "Intelli Lamp LED (+/-5%)"
+      },
+      {
+       "k": "Data Management",
+       "v": "Micro SD. (Programming and Error logging)"
+      },
+      {
+       "k": "LED Management (Protection)",
+       "v": "Intelli Lamp (Lifetime hours & temperature)"
+      },
+      {
+       "k": "Step Programming",
+       "v": "StepCure2.0. Customized multi-phase programming"
+      },
+      {
+       "k": "Light Source Calibration",
+       "v": "Yes - Calibration of irradiance to a set point (W/cm2)."
+      },
+      {
+       "k": "Technical Specifications",
+       "v": ""
+      },
+      {
+       "k": "Number of Channels",
+       "v": "2 & 4"
+      },
+      {
+       "k": "Display",
+       "v": "2.4\" Full Colour LCD"
+      },
+      {
+       "k": "Modes",
+       "v": "Count Up / Count Down"
+      },
+      {
+       "k": "Timer Settings",
+       "v": "999.9 to .01/s (interval 0.1s)"
+      },
+      {
+       "k": "Intensity Setting",
+       "v": "Relative 5-100% (1% increments) Absolute W/cm2 -(.01 W/cm2 increments)"
+      },
+      {
+       "k": "Emission Start/Stop",
+       "v": "Push Button"
+      },
+      {
+       "k": "Power On/Off",
+       "v": "Toggle"
+      },
+      {
+       "k": "Alarms / Errors Indication",
+       "v": "On screen messages / icons"
+      },
+      {
+       "k": "LED Heads",
+       "v": ""
+      },
+      {
+       "k": "Wavelengths",
+       "v": "365|385|400nm"
+      },
+      {
+       "k": "Irradiance (W/cm2)",
+       "v": "14|16|9.5"
+      },
+      {
+       "k": "Dimensions",
+       "v": ""
+      },
+      {
+       "k": "Controller (inches)",
+       "v": "(H) 5.5 (W) 3.5 (D) 5.5"
+      },
+      {
+       "k": "LED Head",
+       "v": "55mm & 125mm"
+      },
+      {
+       "k": "Cable Length",
+       "v": "1m"
+      },
+      {
+       "k": "Control Options",
+       "v": ""
+      },
+      {
+       "k": "Front Panel",
+       "v": "Standard (4 way membrane control)"
+      },
+      {
+       "k": "PLC",
+       "v": "Standard"
+      },
+      {
+       "k": "Foot Pedal",
+       "v": "Standard"
+      },
+      {
+       "k": "RS232",
+       "v": "None"
+      },
+      {
+       "k": "USB",
+       "v": "Standard"
+      },
+      {
+       "k": "Warranty",
+       "v": ""
+      },
+      {
+       "k": "Controller",
+       "v": "1 year"
+      },
+      {
+       "k": "Heads",
+       "v": "10,000 hrs or 3 years. Whichever come first"
+      },
+      {
+       "k": "Options / Accessories",
+       "v": ""
+      },
+      {
+       "k": "Lens Options",
+       "v": "3|6|8|10|12 mm"
+      },
+      {
+       "k": "Cable Extensions",
+       "v": "Yes"
+      }
+     ]
+    },
+    {
+     "brand": "Panasonic",
+     "model": "UJ30/35",
+     "params": [
+      {
+       "k": "LED Stability (output)",
+       "v": "Yes - Temperature feedback"
+      },
+      {
+       "k": "Data Management",
+       "v": "None"
+      },
+      {
+       "k": "LED Management (Protection)",
+       "v": "Yes - Temperature monitoring"
+      },
+      {
+       "k": "Step Programming",
+       "v": "Yes"
+      },
+      {
+       "k": "Light Source Calibration",
+       "v": "Yes"
+      },
+      {
+       "k": "Technical Specifications",
+       "v": ""
+      },
+      {
+       "k": "Number of Channels",
+       "v": "4"
+      },
+      {
+       "k": "Display",
+       "v": "7 segment"
+      },
+      {
+       "k": "Modes",
+       "v": "Manual Mode(CU) , Timer Mode (CD)"
+      },
+      {
+       "k": "Timer Settings",
+       "v": "0.1-99.9 (CU) , 999.9 - 1"
+      },
+      {
+       "k": "Intensity Setting",
+       "v": "0-100%"
+      },
+      {
+       "k": "Emission Start/Stop",
+       "v": "Push Button"
+      },
+      {
+       "k": "Power On/Off",
+       "v": "Key"
+      },
+      {
+       "k": "Alarms / Errors Indication",
+       "v": ""
+      },
+      {
+       "k": "LED Heads",
+       "v": ""
+      },
+      {
+       "k": "Wavelengths",
+       "v": "365 | 385 | 405 nm"
+      },
+      {
+       "k": "Irradiance (W/cm2)",
+       "v": "17|19.5|20 (high output)"
+      },
+      {
+       "k": "Dimensions",
+       "v": ""
+      },
+      {
+       "k": "Controller (inches)",
+       "v": "(H) 5 x (W) 3 x (D) 5.5"
+      },
+      {
+       "k": "LED Head",
+       "v": "50mm"
+      },
+      {
+       "k": "Cable Length",
+       "v": "0.2m(cable adapter needed)"
+      },
+      {
+       "k": "Control Options",
+       "v": ""
+      },
+      {
+       "k": "Front Panel",
+       "v": "Yes"
+      },
+      {
+       "k": "PLC",
+       "v": "Yes(UJ30)"
+      },
+      {
+       "k": "Foot Pedal",
+       "v": "No"
+      },
+      {
+       "k": "RS232",
+       "v": "Yes(UJ35)"
+      },
+      {
+       "k": "USB",
+       "v": "No"
+      },
+      {
+       "k": "Warranty",
+       "v": ""
+      },
+      {
+       "k": "Controller",
+       "v": "3 years"
+      },
+      {
+       "k": "Heads",
+       "v": "NA"
+      },
+      {
+       "k": "Options / Accessories",
+       "v": ""
+      },
+      {
+       "k": "Lens Options",
+       "v": "3| 4| 6 | 8| 10 mm"
+      },
+      {
+       "k": "Cable Extensions",
+       "v": "Yes"
+      }
+     ]
+    },
+    {
+     "brand": "Hamamatsu",
+     "model": "LC-L1V3",
+     "params": [
+      {
+       "k": "LED Stability (output)",
+       "v": "Yes (80%)"
+      },
+      {
+       "k": "Data Management",
+       "v": "No"
+      },
+      {
+       "k": "LED Management (Protection)",
+       "v": "Temperature monitoring"
+      },
+      {
+       "k": "Step Programming",
+       "v": "Yes (3 step programs)"
+      },
+      {
+       "k": "Light Source Calibration",
+       "v": "Radiometer - Measure Only"
+      },
+      {
+       "k": "Technical Specifications",
+       "v": ""
+      },
+      {
+       "k": "Number of Channels",
+       "v": "4"
+      },
+      {
+       "k": "Display",
+       "v": "7 segment"
+      },
+      {
+       "k": "Modes",
+       "v": "Count down"
+      },
+      {
+       "k": "Timer Settings",
+       "v": "NA"
+      },
+      {
+       "k": "Intensity Setting",
+       "v": "0-100%"
+      },
+      {
+       "k": "Emission Start/Stop",
+       "v": "None (external control)"
+      },
+      {
+       "k": "Power On/Off",
+       "v": "Toggle Switch"
+      },
+      {
+       "k": "Alarms / Errors Indication",
+       "v": "NA"
+      },
+      {
+       "k": "LED Heads",
+       "v": ""
+      },
+      {
+       "k": "Wavelengths",
+       "v": "365 | 385nm"
+      },
+      {
+       "k": "Irradiance (W/cm2)",
+       "v": "14"
+      },
+      {
+       "k": "Dimensions",
+       "v": ""
+      },
+      {
+       "k": "Controller (inches)",
+       "v": "(H) 1 X (W) 6 X (D) 4"
+      },
+      {
+       "k": "LED Head",
+       "v": "55mm"
+      },
+      {
+       "k": "Cable Length",
+       "v": "1.5m"
+      },
+      {
+       "k": "Control Options",
+       "v": ""
+      },
+      {
+       "k": "Front Panel",
+       "v": "No"
+      },
+      {
+       "k": "PLC",
+       "v": "Yes"
+      },
+      {
+       "k": "Foot Pedal",
+       "v": "Yes"
+      },
+      {
+       "k": "RS232",
+       "v": "Yes(must select)"
+      },
+      {
+       "k": "USB",
+       "v": "Yes(must select)"
+      },
+      {
+       "k": "Warranty",
+       "v": ""
+      },
+      {
+       "k": "Controller",
+       "v": "1 Year"
+      },
+      {
+       "k": "Heads",
+       "v": "NA"
+      },
+      {
+       "k": "Options / Accessories",
+       "v": ""
+      },
+      {
+       "k": "Lens Options",
+       "v": "3 | 6 | 8 | 12 | angle | linear"
+      },
+      {
+       "k": "Cable Extensions",
+       "v": "NA"
+      }
+     ]
+    },
+    {
+     "brand": "Honle",
+     "model": "Bluepoint",
+     "params": [
+      {
+       "k": "LED Stability (output)",
+       "v": "None"
+      },
+      {
+       "k": "Data Management",
+       "v": "Up to 6 memory locations"
+      },
+      {
+       "k": "LED Management (Protection)",
+       "v": "LED and Machine hours are logged"
+      },
+      {
+       "k": "Step Programming",
+       "v": "No"
+      },
+      {
+       "k": "Light Source Calibration",
+       "v": "Radiomter - Measure Only"
+      },
+      {
+       "k": "Technical Specifications",
+       "v": ""
+      },
+      {
+       "k": "Number of Channels",
+       "v": "4"
+      },
+      {
+       "k": "Display",
+       "v": "LCD"
+      },
+      {
+       "k": "Modes",
+       "v": "Count Down"
+      },
+      {
+       "k": "Timer Settings",
+       "v": "0.1-999.9 sec"
+      },
+      {
+       "k": "Intensity Setting",
+       "v": "10-100% (1%)"
+      },
+      {
+       "k": "Emission Start/Stop",
+       "v": "Push Button"
+      },
+      {
+       "k": "Power On/Off",
+       "v": "Push Button"
+      },
+      {
+       "k": "Alarms / Errors Indication",
+       "v": "Unit Error Alarms"
+      },
+      {
+       "k": "LED Heads",
+       "v": ""
+      },
+      {
+       "k": "Wavelengths",
+       "v": "365 | 385 | 405nm"
+      },
+      {
+       "k": "Irradiance (W/cm2)",
+       "v": "7.1 | 11 | 14"
+      },
+      {
+       "k": "Dimensions",
+       "v": ""
+      },
+      {
+       "k": "Controller (inches)",
+       "v": "(H) 5.7 x (W) 9 x (D) 6"
+      },
+      {
+       "k": "LED Head",
+       "v": "NA"
+      },
+      {
+       "k": "Cable Length",
+       "v": "NA"
+      },
+      {
+       "k": "Control Options",
+       "v": ""
+      },
+      {
+       "k": "Front Panel",
+       "v": "Yes"
+      },
+      {
+       "k": "PLC",
+       "v": "Yes"
+      },
+      {
+       "k": "Foot Pedal",
+       "v": "Yes"
+      },
+      {
+       "k": "RS232",
+       "v": "Yes"
+      },
+      {
+       "k": "USB",
+       "v": "No"
+      },
+      {
+       "k": "Warranty",
+       "v": ""
+      },
+      {
+       "k": "Controller",
+       "v": "NA"
+      },
+      {
+       "k": "Heads",
+       "v": "NA"
+      },
+      {
+       "k": "Options / Accessories",
+       "v": ""
+      },
+      {
+       "k": "Lens Options",
+       "v": "2 | 3 | 7 | 10 | 12mm"
+      },
+      {
+       "k": "Cable Extensions",
+       "v": "NA"
+      }
+     ]
+    },
+    {
+     "brand": "Dymax",
+     "model": "QX4",
+     "params": [
+      {
+       "k": "LED Stability (output)",
+       "v": "None"
+      },
+      {
+       "k": "Data Management",
+       "v": "None"
+      },
+      {
+       "k": "LED Management (Protection)",
+       "v": "Temperature monitoring"
+      },
+      {
+       "k": "Step Programming",
+       "v": "Variable"
+      },
+      {
+       "k": "Light Source Calibration",
+       "v": "Radiometer to measure only"
+      },
+      {
+       "k": "Technical Specifications",
+       "v": ""
+      },
+      {
+       "k": "Number of Channels",
+       "v": "4"
+      },
+      {
+       "k": "Display",
+       "v": "LCD"
+      },
+      {
+       "k": "Modes",
+       "v": "Count Down"
+      },
+      {
+       "k": "Timer Settings",
+       "v": "0.1 to 999.9 s"
+      },
+      {
+       "k": "Intensity Setting",
+       "v": "10% - 100% (1%)"
+      },
+      {
+       "k": "Emission Start/Stop",
+       "v": "Push Button"
+      },
+      {
+       "k": "Power On/Off",
+       "v": "Toggle"
+      },
+      {
+       "k": "Alarms / Errors Indication",
+       "v": "Errors"
+      },
+      {
+       "k": "LED Heads",
+       "v": ""
+      },
+      {
+       "k": "Wavelengths",
+       "v": "365 | 385 | 405nm"
+      },
+      {
+       "k": "Irradiance (W/cm2)",
+       "v": "7.4 | 7.4 | 8.4"
+      },
+      {
+       "k": "Dimensions",
+       "v": ""
+      },
+      {
+       "k": "Controller (inches)",
+       "v": "(H) 5.6 x (W) 3.5 x (D) 5.5"
+      },
+      {
+       "k": "LED Head",
+       "v": "120mm"
+      },
+      {
+       "k": "Cable Length",
+       "v": "1.5m"
+      },
+      {
+       "k": "Control Options",
+       "v": ""
+      },
+      {
+       "k": "Front Panel",
+       "v": "Yes"
+      },
+      {
+       "k": "PLC",
+       "v": "Yes"
+      },
+      {
+       "k": "Foot Pedal",
+       "v": "Yes"
+      },
+      {
+       "k": "RS232",
+       "v": "Yes ( diagnostic use)"
+      },
+      {
+       "k": "USB",
+       "v": "No"
+      },
+      {
+       "k": "Warranty",
+       "v": ""
+      },
+      {
+       "k": "Controller",
+       "v": "1 year"
+      },
+      {
+       "k": "Heads",
+       "v": "1 Year"
+      },
+      {
+       "k": "Options / Accessories",
+       "v": ""
+      },
+      {
+       "k": "Lens Options",
+       "v": "3 | 5 | 8"
+      },
+      {
+       "k": "Cable Extensions",
+       "v": "Yes"
+      }
+     ]
+    },
+    {
+     "brand": "Omron",
+     "model": "ZUV Series",
+     "params": [
+      {
+       "k": "LED Stability (output)",
+       "v": "None"
+      },
+      {
+       "k": "Data Management",
+       "v": "No"
+      },
+      {
+       "k": "LED Management (Protection)",
+       "v": "Temperature Monitoring"
+      },
+      {
+       "k": "Step Programming",
+       "v": "Yes (Multi-function model)"
+      },
+      {
+       "k": "Light Source Calibration",
+       "v": "Yes (Multi-function model)"
+      },
+      {
+       "k": "Technical Specifications",
+       "v": ""
+      },
+      {
+       "k": "Number of Channels",
+       "v": "4"
+      },
+      {
+       "k": "Display",
+       "v": "7 segment(basic) LCD(multi-function)"
+      },
+      {
+       "k": "Modes",
+       "v": ""
+      },
+      {
+       "k": "Timer Settings",
+       "v": "99.9 s(Basic) 999.9(multi-function)"
+      },
+      {
+       "k": "Intensity Setting",
+       "v": "0-100%"
+      },
+      {
+       "k": "Emission Start/Stop",
+       "v": "Push Button"
+      },
+      {
+       "k": "Power On/Off",
+       "v": "Key"
+      },
+      {
+       "k": "Alarms / Errors Indication",
+       "v": "Error"
+      },
+      {
+       "k": "LED Heads",
+       "v": ""
+      },
+      {
+       "k": "Wavelengths",
+       "v": "365 | 385nm"
+      },
+      {
+       "k": "Irradiance (W/cm2)",
+       "v": "up 13.2 W/cm2"
+      },
+      {
+       "k": "Dimensions",
+       "v": ""
+      },
+      {
+       "k": "Controller (inches)",
+       "v": "(H) 4.9 x (W) 3.5 x (D) 5.7"
+      },
+      {
+       "k": "LED Head",
+       "v": "55mm (w/lens)"
+      },
+      {
+       "k": "Cable Length",
+       "v": "2m"
+      },
+      {
+       "k": "Control Options",
+       "v": ""
+      },
+      {
+       "k": "Front Panel",
+       "v": "Yes"
+      },
+      {
+       "k": "PLC",
+       "v": "Yes"
+      },
+      {
+       "k": "Foot Pedal",
+       "v": "Yes"
+      },
+      {
+       "k": "RS232",
+       "v": "Yes"
+      },
+      {
+       "k": "USB",
+       "v": "Yes(Multi-function)"
+      },
+      {
+       "k": "Warranty",
+       "v": ""
+      },
+      {
+       "k": "Controller",
+       "v": "1 year"
+      },
+      {
+       "k": "Heads",
+       "v": "1 year"
+      },
+      {
+       "k": "Options / Accessories",
+       "v": ""
+      },
+      {
+       "k": "Lens Options",
+       "v": "3 | 4 | 6 | 8 | 10mm"
+      },
+      {
+       "k": "Cable Extensions",
+       "v": "NA"
+      }
+     ]
+    },
+    {
+     "brand": "Loctite",
+     "model": "CL25",
+     "params": [
+      {
+       "k": "LED Stability (output)",
+       "v": "None"
+      },
+      {
+       "k": "Data Management",
+       "v": "No"
+      },
+      {
+       "k": "LED Management (Protection)",
+       "v": "Temperature Monitoring"
+      },
+      {
+       "k": "Step Programming",
+       "v": "7 step profile (PLC controlled)"
+      },
+      {
+       "k": "Light Source Calibration",
+       "v": "Radiometer to measure only"
+      },
+      {
+       "k": "Technical Specifications",
+       "v": ""
+      },
+      {
+       "k": "Number of Channels",
+       "v": "4"
+      },
+      {
+       "k": "Display",
+       "v": "7 segment"
+      },
+      {
+       "k": "Modes",
+       "v": "Count down"
+      },
+      {
+       "k": "Timer Settings",
+       "v": "0-999.9 /s"
+      },
+      {
+       "k": "Intensity Setting",
+       "v": "0-100%"
+      },
+      {
+       "k": "Emission Start/Stop",
+       "v": "Push Button"
+      },
+      {
+       "k": "Power On/Off",
+       "v": "Key"
+      },
+      {
+       "k": "Alarms / Errors Indication",
+       "v": "Error"
+      },
+      {
+       "k": "LED Heads",
+       "v": ""
+      },
+      {
+       "k": "Wavelengths",
+       "v": "365 | 405nm"
+      },
+      {
+       "k": "Irradiance (W/cm2)",
+       "v": "20 W/cm2 | 18 W/cm2"
+      },
+      {
+       "k": "Dimensions",
+       "v": ""
+      },
+      {
+       "k": "Controller (inches)",
+       "v": "(H) 5.0 x (W) 3.15 (D) 5.5"
+      },
+      {
+       "k": "LED Head",
+       "v": "50mm"
+      },
+      {
+       "k": "Cable Length",
+       "v": ".2 m + 1.7 or 3m extension"
+      },
+      {
+       "k": "Control Options",
+       "v": ""
+      },
+      {
+       "k": "Front Panel",
+       "v": "Yes"
+      },
+      {
+       "k": "PLC",
+       "v": "Yes"
+      },
+      {
+       "k": "Foot Pedal",
+       "v": "Yes"
+      },
+      {
+       "k": "RS232",
+       "v": "Yes"
+      },
+      {
+       "k": "USB",
+       "v": "No"
+      },
+      {
+       "k": "Warranty",
+       "v": ""
+      },
+      {
+       "k": "Controller",
+       "v": "3 years"
+      },
+      {
+       "k": "Heads",
+       "v": "NA"
+      },
+      {
+       "k": "Options / Accessories",
+       "v": ""
+      },
+      {
+       "k": "Lens Options",
+       "v": "6mm | 10mm"
+      },
+      {
+       "k": "Cable Extensions",
+       "v": "NA"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

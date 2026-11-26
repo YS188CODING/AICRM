@@ -125,6 +125,12 @@ def page_opportunities():
     return FileResponse("app/web/static/opportunities.html")
 
 
+@app.get("/uv-competitors")
+def page_uv_competitors():
+    """UV 点光源竞品对照（汞灯 + LED 两组，数据来自 点光源竞品比对.xlsx）。"""
+    return FileResponse("app/web/static/uv_competitors.html")
+
+
 @app.get("/opportunity")
 def page_opportunity():
     """商机详情页（FUNCTION-LEADS-02，?id=）。"""
