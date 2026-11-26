@@ -1,6 +1,6 @@
 腾讯云轻量 43.142.166.28 —— 在「OrcaTerm 网页终端」里整段粘贴执行（Ubuntu）
 
-当前版本：CNB main = e7db59a（干净版：旧项目看板、旧项目详情已从仓库删除）
+当前版本：CNB main = f632c64（干净版：旧项目看板、旧项目详情已从仓库删除）
 
 ============================================================
 第 1 段：清掉旧目录 → 放新代码 → 一键部署
@@ -9,7 +9,7 @@
 sudo systemctl stop etia-crm 2>/dev/null
 sudo fuser -k 8000/tcp 2>/dev/null
 sudo rm -rf /opt/etia-crm
-curl -fsSL -o /tmp/crm.tar.gz https://aka.doubaocdn.com/s/zfOGtzdSV9
+curl -fsSL -o /tmp/crm.tar.gz https://aka.doubaocdn.com/s/aYffQs4C1T
 sudo mkdir -p /opt/etia-crm
 sudo tar xzf /tmp/crm.tar.gz -C /opt/etia-crm
 cd /opt/etia-crm && sudo APP_USER=ubuntu bash deploy/demo-lite.sh
@@ -51,3 +51,4 @@ cd /opt/etia-crm && set -a && . ./.env && set +a \
 - docs/PRODUCT-REGISTER.md / product-register.html：产品总册，状态与任务号
 - FUNCTION-LIST.md / .png：11-25 的定稿清单，作为历史记录保留
 - 仓库根目录的 product-architecture.html、FUNCTION-CARDS.html：设计文档，不是页面
+

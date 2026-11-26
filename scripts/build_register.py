@@ -210,8 +210,8 @@ add("DEP-06", DP, D0, "端口与防火墙", "22 通、8000 通、80/443 未通�
     "腾讯云控制台防火墙", "D-06", "完成", "8000 已实测可达，无需再放行")
 add("DEP-07", DP, D0, "SSH 通道", "etia_deploy 私钥带口令（bcrypt），非交互 ssh 一律 publickey 拒绝；服务器已认这把公钥",
     "C:\\Users\\inner\\.ssh\\etia_deploy", "D-01", "阻塞", "走 OrcaTerm 网页终端粘贴可绕过；要自动化仍需 ssh-agent 或口令")
-add("DEP-08", DP, D0, "服务器代码版本", "线上已换成 e7db59a：首页 DASHBOARD、四页 200、summary 200；旧 docker 容器 etia-crm-app-1 已停并取消自启",
-    "43.142.166.28:8000", "D-02", "完成", "外网体检 7 项全过")
+add("DEP-08", DP, D0, "服务器代码版本", "线上＝f632c64 干净装机：summary 200、/project.html 307 跳商机详情、旧 /api/dashboard 404、首页 DASHBOARD",
+    "43.142.166.28:8000", "D-02", "完成", "外网四项判据全对；旧目录整目录重建，无残留")
 
 D1 = "D2 生产与集成"
 add("DEP-02", DP, D1, "生产版 compose", "Docker + MySQL + Caddy 单机部署，含域名证书模式",
@@ -226,6 +226,8 @@ add("DEP-10", DP, D1, "企微 OAuth", "CORP_ID / AGENT_ID / SECRET + 可信域�
     "app/wecom · /api/me", "T-16", "待办", "三个参数未提供")
 add("DEP-11", DP, D1, "COS 对象存储", "桶 306090-1303055923 · ap-shanghai · 私有读",
     "app/storage · routes_files presign", "D-07", "待办", "缺 SecretId / SecretKey")
+add("DEP-13", DP, D0, "旧容器与镜像清理", "旧 Docker 版 etia-crm-app-1 已删容器、删镜像（约 250MB），只剩 mysql 容器；8000 由 systemd 独占",
+    "docker rm/rmi · docker ps -a", "D-02", "完成", "镜像列表仅剩 mysql:8.0")
 add("DEP-12", DP, D1, "生产 MySQL", "容器 etia-crm-db-1，只在 3306 内网",
     "docker-compose.yml", "D-03", "未验", "环境已有，迁移脚本尚未在真库跑")
 
@@ -308,10 +310,10 @@ def build_md():
               ""]
 
     lines += ["## 五、现在卡在哪（按影响排序）", "",
-              "1. **DEP-07 SSH 通道**：私钥 `etia_deploy` 带口令，非交互解不开；服务器侧已认这把公钥。解开后 DEP-08 一条脚本就更新。",
-              "2. **DEP-08 线上旧版**：8000 端口通、能打开，但跑的是几天前的代码（首页还是旧「项目看板」，商机与看板接口 404）。",
-              "3. **F3-x 客户档案三件套**（档案四档差异、潜在池与建档、LOST 表单）：全是从零，工作量最大的一块。",
-              "4. **外部参数**：企微三件套（DEP-10）、COS 密钥（DEP-11）、域名 DNS（DEP-09）。",
+              "1. **DEP-07 SSH 自动化通道**：私钥带口令，非交互解不开。部署本身已用 OrcaTerm 粘贴跑通，所以只影响「我能不能一条命令帮你更新」，不影响明天演示。",
+              "2. **F3-x 客户档案三件套**（档案四档差异、潜在池与建档、LOST 表单）：全是从零，是产品上最大的一块欠账。",
+              "3. **外部参数**：企微三件套（DEP-10）、COS 密钥（DEP-11）、域名 DNS（DEP-09）。这三项不阻塞演示，但决定「企微里能不能直接点开」和「文件能不能存云上」。",
+              "4. **生产库**：MySQL 容器在、但迁移脚本没在真库跑过（DEP-12），切真数据前必须先演练一次。",
               "",
               "## 六、怎么用这张表跑进程", "",
               "1. 每天开工先跑 `python scripts/build_register.py`，看状态分布有没有变。",
