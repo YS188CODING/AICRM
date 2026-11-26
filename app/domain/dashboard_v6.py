@@ -1,0 +1,356 @@
+# -*- coding: utf-8 -*-
+"""DASHBOARD v6：业绩完成 / 客户漏斗与行业 / 商机总结 / CREDIT 四段。
+
+口径（与 DATA-ARCHITECTURE.md §6 一致）：
+1. 算不出返回 None，界面显示「—」，不用 0 冒充（0 会让达成率变成假 0%）。
+2. 金额一律折 CNY 再比（to_cny）。
+3. 团队归属看「商机负责人所在团队」：UV 设备跨区域卖，客户所在团队和卖设备的团队
+   可以是两队，按客户团队算团队业绩会漏单。
+
+四段的数据源：
+- 业绩：Project 首次进 100 的日期（StageTransitionLog）→ MTD / YTD 成交额；SalesTarget 取目标。
+- 客户：Project 阶段 → 漏斗；Project → Account.industry → 行业比例。
+- 商机：在谈商机（START/30/60/90）+ expected_close_date → 未来 3/6 个月预估。
+- CREDIT：Payment 未收部分（amount_due - amount_paid）+ due_date → 逾期 / 7 天内到期。
+"""
+from __future__ import annotations
+
+from collections import Counter
+from datetime import date, timedelta
+from decimal import Decimal
+
+from sqlmodel import Session, select
+
+from app.domain.leaderboard import to_cny
+from app.domain.models import (Account, Payment, Project, SalesTarget,
+                               StageTransitionLog, User)
+
+STAGES = ["START", "30", "60", "90", "100"]
+PROB = {"START": 0.05, "30": 0.15, "60": 0.35, "90": 0.65, "100": 0.95}
+TEAMS = [("CN_LABEL", "CHINA LABEL"), ("ASIA_LABEL", "ASIA LABEL"),
+         ("OVERSEA_LABEL", "OVERSEA LABEL"), ("UV", "UV")]
+
+
+def _f(v) -> float | None:
+    return None if v is None else round(float(v), 2)
+
+
+def _rate(a: float | None, t: float | None) -> float | None:
+    if a is None or t is None or t == 0:
+        return None
+    return round(a / t, 4)
+
+
+def _won_dates(transitions) -> dict[int, date]:
+    """商机第一次进 100 的日期：成交月份以审计为准，缺失才退回 stage_entered_at。"""
+    first: dict[int, date] = {}
+    for tr in transitions:
+        if tr.to_stage != "100" or not tr.occurred_at:
+            continue
+        d = tr.occurred_at.date()
+        if tr.project_id not in first or d < first[tr.project_id]:
+            first[tr.project_id] = d
+    return first
+
+
+def _target(rows, *, period: str, team: str | None, user_id: int | None,
+            bu: str | None) -> float | None:
+    """取目标：个人 > 团队 > 全公司；bu=None 表示不分业务线（接受 ALL）。"""
+    best: tuple[int, float] | None = None
+    for t in rows:
+        if t.period != period:
+            continue
+        if bu is not None and t.business_unit != "ALL" and t.business_unit != bu:
+            continue
+        if t.user_id is not None and t.user_id != user_id:
+            continue
+        if t.user_id is None and user_id is not None:
+            continue
+        if t.team != "ALL" and t.team != team:
+            continue
+        if t.business_unit != "ALL":
+            if bu is None:
+                continue
+            if t.business_unit != bu:
+                continue
+        score = 8 if t.user_id else 0
+        score += 4 if t.team != "ALL" else 0
+        score += 2 if t.business_unit != "ALL" else 0
+        amt = float(to_cny(t.amount, t.currency))
+        if best is None or score > best[0]:
+            best = (score, round(amt, 2))
+    return best[1] if best else None
+
+
+def summary(engine, *, view: str = "team", team: str | None = None,
+            user_id: int | None = None, today: date | None = None,
+            actor_role: str = "ADMIN", actor_team: str | None = None,
+            actor_name: str | None = None) -> dict:
+    """权限：ADMIN/BOSS 看全公司；SALES_MANAGER 只看本团队；
+    SALES 只看本团队汇总 + 自己的个人数据（看不到同事的金额）。
+
+    演示模式是 ADMIN，四个团队都能看到；真实登录的销售会被收窄到本团队。
+    """
+    today = today or date.today()
+    full = actor_role in ("ADMIN", "BOSS")
+    if full:
+        pass
+    elif actor_role == "SALES_MANAGER":
+        team = actor_team or team
+    else:
+        team = actor_team or team                      # 销售：团队汇总固定为本团队
+        user_id = None                                  # 个人视图稍后强制为自己
+    mtd_start = date(today.year, today.month, 1)
+    ytd_start = date(today.year, 1, 1)
+    month_key = f"{today.year}-{today.month:02d}"
+    year_key = f"{today.year}"
+
+    with Session(engine) as s:
+        accounts = {a.id: a for a in s.exec(select(Account)).all()}
+        users = {u.id: u for u in s.exec(select(User)).all()}
+        projects = s.exec(select(Project)).all()
+        targets = s.exec(select(SalesTarget)).all()
+        payments = s.exec(select(Payment)).all()
+        transitions = s.exec(select(StageTransitionLog)).all()
+
+    won_at = _won_dates(transitions)
+
+    me = next((u for u in users.values() if actor_name and u.name == actor_name), None)
+    if not full:
+        team = (me.team if me else team) or team
+        if view == "person":
+            user_id = me.id if me else None
+        else:
+            user_id = None
+    # 销售只能看自己；团队经理看本团队；ADMIN 看全公司
+    allowed_people = None if full else (
+        {u.id for u in users.values() if me and u.team == me.team}
+        if actor_role == "SALES_MANAGER" else ({me.id} if me else set()))
+    visible_teams = [code for code, _ in TEAMS] if full else \
+        [code for code, _ in TEAMS if me and code == me.team]
+
+    def won_date(p: Project) -> date | None:
+        if p.id in won_at:
+            return won_at[p.id]
+        return p.stage_entered_at if p.stage == "100" else None
+
+    def team_of(p: Project) -> str:  # noqa: ANN001
+        u = users.get(p.owner_id) if p.owner_id else None
+        return (u.team if u and u.team else "") or "UNASSIGNED"
+
+    # 团队视角：team 为空＝全公司；个人视角：只看这个人的商机
+    if view == "person":
+        in_scope = [p for p in projects if p.owner_id == user_id]
+    else:
+        in_scope = [p for p in projects
+                    if p.account_id in accounts and (not team or team_of(p) == team)]
+
+    # ---- 1A 团队业绩：四个团队 MTD / YTD（不分业务线，团队总口径）
+    team_rows = []
+    for code, name in TEAMS:
+        if code not in visible_teams:
+            continue
+        ps = [p for p in in_scope if team_of(p) == code]
+        mtd = sum((to_cny(p.value_amount, p.currency) for p in ps
+                   if p.stage == "100" and won_date(p) and mtd_start <= won_date(p) <= today),
+                  Decimal("0"))
+        ytd = sum((to_cny(p.value_amount, p.currency) for p in ps
+                   if p.stage == "100" and won_date(p) and ytd_start <= won_date(p) <= today),
+                  Decimal("0"))
+        mtd_t = _target(targets, period=month_key, team=code, user_id=None, bu=None)
+        ytd_t = _target(targets, period=year_key, team=code, user_id=None, bu=None)
+        # 经理兼 KA：团队数字必须含经理本人（否则漏单），但要单独拆出来，
+        # 否则「团队 118%」看不出是团队打的还是经理一个人打的
+        mgr = next((u for u in users.values()
+                    if (u.team or "") == code and u.role in ("SALES_MANAGER", "ADMIN", "BOSS")),
+                   None)
+        mine = [p for p in ps if mgr and p.owner_id == mgr.id]
+        my_mtd = sum((to_cny(p.value_amount, p.currency) for p in mine
+                      if p.stage == "100" and won_date(p) and mtd_start <= won_date(p) <= today),
+                     Decimal("0"))
+        my_ytd = sum((to_cny(p.value_amount, p.currency) for p in mine
+                      if p.stage == "100" and won_date(p) and ytd_start <= won_date(p) <= today),
+                     Decimal("0"))
+        my_pipe = sum((to_cny(p.value_amount, p.currency) for p in mine
+                       if p.stage in ("START", "30", "60", "90")), Decimal("0"))
+        ka_ids = {p.account_id for p in mine
+                  if accounts.get(p.account_id) and accounts[p.account_id].is_ka}
+        team_rows.append({
+            "code": code, "name": name,
+            "members": [u.name for u in users.values() if (u.team or "") == code],
+            "mtd": {"sale": _f(mtd), "target": mtd_t, "rate": _rate(float(mtd), mtd_t)},
+            "ytd": {"sale": _f(ytd), "target": ytd_t, "rate": _rate(float(ytd), ytd_t)},
+            "pipeline": _f(sum((to_cny(p.value_amount, p.currency) for p in ps
+                               if p.stage in ("START", "30", "60", "90")), Decimal("0"))),
+            "manager": ({"id": mgr.id, "name": mgr.name, "ka_count": len(ka_ids),
+                         "mtd": {"sale": _f(my_mtd),
+                                 "share": _rate(float(my_mtd), float(mtd))},
+                         "ytd": {"sale": _f(my_ytd),
+                                 "share": _rate(float(my_ytd), float(ytd))},
+                         "pipeline": _f(my_pipe)} if mgr else None),
+        })
+
+    # ---- 1B 个人业绩：LABEL / UV 两套 MTD / YTD 达成率
+    person_rows = []
+    for uid, u in sorted(users.items(), key=lambda kv: kv[0]):
+        if allowed_people is not None and uid not in allowed_people:
+            continue
+        ps = [p for p in projects if p.owner_id == uid]
+        if not ps and not any(t.user_id == uid for t in targets):
+            continue
+        row = {"id": uid, "name": u.name, "team": u.team or "", "role": u.role or "SALES"}
+        row["ka"] = len({p.account_id for p in ps
+                         if accounts.get(p.account_id) and accounts[p.account_id].is_ka})
+        for bu, key in (("LABEL", "label"), ("UV_SYSTEM", "uv")):
+            bps = [p for p in ps if p.business_unit == bu]
+            mtd = sum((to_cny(p.value_amount, p.currency) for p in bps
+                       if p.stage == "100" and won_date(p) and mtd_start <= won_date(p) <= today),
+                      Decimal("0"))
+            ytd = sum((to_cny(p.value_amount, p.currency) for p in bps
+                       if p.stage == "100" and won_date(p) and ytd_start <= won_date(p) <= today),
+                      Decimal("0"))
+            mtd_t = _target(targets, period=month_key, team=u.team, user_id=uid, bu=bu)
+            ytd_t = _target(targets, period=year_key, team=u.team, user_id=uid, bu=bu)
+            row[key] = {
+                "mtd": {"sale": _f(mtd), "target": mtd_t, "rate": _rate(float(mtd), mtd_t)},
+                "ytd": {"sale": _f(ytd), "target": ytd_t, "rate": _rate(float(ytd), ytd_t)},
+                "open": _f(sum((to_cny(p.value_amount, p.currency) for p in bps
+                                if p.stage in ("START", "30", "60", "90")), Decimal("0"))),
+            }
+        row["pipeline"] = _f(sum((to_cny(p.value_amount, p.currency) for p in ps
+                                  if p.stage in ("START", "30", "60", "90")), Decimal("0")))
+        person_rows.append(row)
+
+    if view == "person" and user_id is not None:
+        person_rows = [r for r in person_rows if r["id"] == user_id]
+
+    # ---- 2 客户漏斗 + 行业比例（分 LABEL / UV）
+    def funnel_of(bu: str) -> list[dict]:
+        bps = [p for p in in_scope if p.business_unit == bu]
+        out = []
+        for st in STAGES:
+            rows = [p for p in bps if p.stage == st]
+            out.append({"stage": st, "count": len(rows),
+                        "cny": _f(sum((to_cny(p.value_amount, p.currency) for p in rows),
+                                      Decimal("0")))})
+        closed = [p for p in bps if p.stage == "CLOSE"]
+        out.append({"stage": "CLOSE", "count": len(closed),
+                    "cny": _f(sum((to_cny(p.value_amount, p.currency) for p in closed),
+                                  Decimal("0")))})
+        return out
+
+    def industry_of(bu: str) -> list[dict]:
+        bps = [p for p in in_scope if p.business_unit == bu]
+        seen: dict[int, str] = {}
+        for p in bps:
+            a = accounts.get(p.account_id)
+            if a:
+                seen[a.id] = a.industry or "未分类"
+        cnt = Counter(seen.values())
+        total = sum(cnt.values()) or 1
+        return [{"name": k, "count": v, "share": round(v / total, 4)}
+                for k, v in cnt.most_common()]
+
+    customer_block = {
+        "label": {"funnel": funnel_of("LABEL"), "industry": industry_of("LABEL"),
+                  "customers": len({p.account_id for p in in_scope
+                                    if p.business_unit == "LABEL"})},
+        "uv": {"funnel": funnel_of("UV_SYSTEM"), "industry": industry_of("UV_SYSTEM"),
+               "customers": len({p.account_id for p in in_scope
+                                 if p.business_unit == "UV_SYSTEM"})},
+    }
+
+    # ---- 3 商机总结：在谈漏斗 + 未来 3/6 个月预估新增（含加权）
+    def forecast_of(bu: str) -> dict:
+        openp = [p for p in in_scope
+                 if p.business_unit == bu and p.stage in ("START", "30", "60", "90")]
+        months = []
+        for k in range(1, 7):
+            y = today.year + (today.month - 1 + k) // 12
+            m = (today.month - 1 + k) % 12 + 1
+            mk = f"{y}-{m:02d}"
+            rows = [p for p in openp if p.expected_close_date
+                    and f"{p.expected_close_date.year}-{p.expected_close_date.month:02d}" == mk]
+            amt = sum((to_cny(p.value_amount, p.currency) for p in rows), Decimal("0"))
+            wamt = sum((to_cny(p.value_amount, p.currency) * Decimal(str(PROB.get(p.stage, 0.1)))
+                        for p in rows), Decimal("0"))
+            months.append({"month": mk, "count": len(rows), "cny": _f(amt),
+                           "weighted": _f(wamt)})
+        no_date = [p for p in openp if not p.expected_close_date]
+        stages = []
+        for st in ("START", "30", "60", "90"):
+            rows = [p for p in openp if p.stage == st]
+            stages.append({"stage": st, "count": len(rows),
+                           "cny": _f(sum((to_cny(p.value_amount, p.currency) for p in rows),
+                                         Decimal("0")))})
+        return {
+            "months": months,
+            "next3": {"count": sum(x["count"] for x in months[:3]),
+                      "cny": round(sum(x["cny"] or 0 for x in months[:3]), 2),
+                      "weighted": round(sum(x["weighted"] or 0 for x in months[:3]), 2)},
+            "next4_6": {"count": sum(x["count"] for x in months[3:]),
+                        "cny": round(sum(x["cny"] or 0 for x in months[3:]), 2),
+                        "weighted": round(sum(x["weighted"] or 0 for x in months[3:]), 2)},
+            "next6": {"count": sum(x["count"] for x in months),
+                      "cny": round(sum(x["cny"] or 0 for x in months), 2),
+                      "weighted": round(sum(x["weighted"] or 0 for x in months), 2)},
+            "stages": stages,
+            "no_date": {"count": len(no_date),
+                        "cny": _f(sum((to_cny(p.value_amount, p.currency) for p in no_date),
+                                      Decimal("0")))},
+        }
+
+    pipeline_block = {"label": forecast_of("LABEL"), "uv": forecast_of("UV_SYSTEM")}
+
+    # ---- 4 CREDIT：授信占用 / 逾期 / 7 天内到期
+    scoped_pids = {p.id for p in in_scope}
+    scoped_accs = {p.account_id for p in in_scope}
+    pays = [x for x in payments if x.project_id in scoped_pids]
+    limit_total = sum((to_cny(accounts[a].credit_limit, "CNY") for a in scoped_accs
+                       if accounts.get(a) and accounts[a].credit_limit), Decimal("0"))
+
+    def outstanding(x: Payment) -> Decimal:
+        return to_cny((x.amount_due or 0) - (x.amount_paid or 0), x.currency)
+
+    open_pays = [x for x in pays if outstanding(x) > 0]
+    overdue = [x for x in open_pays if x.due_date and x.due_date < today]
+    upcoming = [x for x in open_pays if x.due_date and today <= x.due_date <= today + timedelta(days=7)]
+
+    def pay_row(x: Payment) -> dict:
+        p = next((q for q in in_scope if q.id == x.project_id), None)
+        a = accounts.get(p.account_id) if p else None
+        return {"account": a.name if a else "—",
+                "project": (p.name or p.code) if p else "—",
+                "team": team_of(p) if p else "",
+                "amount": _f(outstanding(x)),
+                "due": x.due_date.isoformat() if x.due_date else None,
+                "days": (x.due_date - today).days if x.due_date else None,
+                "owner": users.get(p.owner_id).name if p and users.get(p.owner_id) else "—"}
+
+    credit_block = {
+        "limit": _f(limit_total),
+        "used": _f(sum((outstanding(x) for x in open_pays), Decimal("0"))),
+        "used_rate": _rate(float(sum((outstanding(x) for x in open_pays), Decimal("0"))),
+                           float(limit_total) if limit_total else None),
+        "overdue": {"count": len(overdue),
+                    "amount": _f(sum((outstanding(x) for x in overdue), Decimal("0"))),
+                    "rows": [pay_row(x) for x in sorted(overdue, key=lambda z: z.due_date or today)[:6]]},
+        "upcoming": {"count": len(upcoming),
+                     "amount": _f(sum((outstanding(x) for x in upcoming), Decimal("0"))),
+                     "rows": [pay_row(x) for x in sorted(upcoming, key=lambda z: z.due_date or today)]},
+    }
+
+    return {
+        "as_of": today.isoformat(),
+        "view": view,
+        "team": team,
+        "scope": {"role": actor_role, "can_see_all": full, "team": me.team if me else None,
+                  "teams": visible_teams, "me": me.id if me else None},
+        "user": {"id": user_id, "name": users[user_id].name if user_id in users else None},
+        "period": {"mtd": month_key, "ytd": year_key},
+        "teams": team_rows,
+        "people": person_rows,
+        "customer": customer_block,
+        "pipeline": pipeline_block,
+        "credit": credit_block,
+    }

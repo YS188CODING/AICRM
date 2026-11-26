@@ -47,8 +47,8 @@ app.mount("/static", StaticFiles(directory="app/web/static"), name="static")
 # ---- 页面路由（企微 H5 自建应用的菜单指向这里）----
 @app.get("/")
 def page_index():
-    """首页＝DASHBOARD（定稿版）。旧的「项目看板」页面已退役，别再抢 '/'。"""
-    return FileResponse("app/web/static/dashboard.html")
+    """首页＝DASHBOARD v6（业绩完成 / 客户漏斗行业 / 商机总结 / CREDIT）。"""
+    return FileResponse("app/web/static/dashboard_v6.html")
 
 @app.get("/visits")
 def page_visits():
@@ -57,7 +57,12 @@ def page_visits():
 
 @app.get("/dashboard")
 def page_dashboard():
-    """DASHBOARD：业绩 / 商机 / 客户 / 拜访四块汇总，手机竖屏。"""
+    """DASHBOARD v6，手机竖屏；旧版停在 /dashboard-v5 供回滚比对。"""
+    return FileResponse("app/web/static/dashboard_v6.html")
+
+
+@app.get("/dashboard-v5")
+def page_dashboard_v5():
     return FileResponse("app/web/static/dashboard.html")
 
 @app.get("/import")
@@ -214,6 +219,23 @@ async def dashboard_summary(request: Request,
     return _summary(engine, business_unit=business_unit, country=country, team=team,
                     sales=sales, period=time, actor_name=actor.name,
                     actor_is_manager=actor.is_manager)
+
+
+@app.get("/api/dashboard/v6")
+async def dashboard_v6(request: Request, view: str = "team", team: str | None = None,
+                       user_id: int | None = None,
+                       actor_id: str = Depends(require_login_read)) -> dict:
+    """DASHBOARD v6：业绩完成 / 客户漏斗与行业 / 商机总结 / CREDIT。
+
+    view=team 看四个团队（team 可再筛一个队）；view=person 看单个销售（user_id）。
+    权限：ADMIN/BOSS 全公司；SALES_MANAGER 本团队；SALES 本团队汇总 + 只看自己。
+    """
+    from app.domain.dashboard_v6 import summary as _summary_v6
+    actor = await current_actor(request)
+    return _summary_v6(engine, view=view, team=team,
+                       user_id=user_id if view == "person" else None,
+                       actor_role=actor.role, actor_team=actor.team,
+                       actor_name=actor.name)
 
 
 @app.get("/api/accounts")
@@ -1030,7 +1052,7 @@ def me(response: Response, code: str | None = None,
 @app.get("/wecom/done")
 def wecom_done(code: str):
     """OAuth 回调：种下身份 cookie 后回看板（演示版简化处理）"""
-    return FileResponse("app/web/static/dashboard.html")
+    return FileResponse("app/web/static/dashboard_v6.html")
 
 
 @app.get("/api/wecom/jsconfig")

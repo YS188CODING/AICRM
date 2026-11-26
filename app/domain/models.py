@@ -27,6 +27,9 @@ class Account(SQLModel, table=True):
     lifecycle: str = Field(default="POTENTIAL", description="POTENTIAL/ACTIVE/DORMANT/LOST")
     currency: str = "CNY"
     payment_terms: str | None = None
+    industry: str | None = Field(default=None, description="行业：电子/日化/食品/医药/工业/汽车，客户结构圆环按它分")
+    is_ka: bool = Field(default=False, description="KA 客户：经理亲自带的重点客户，团队业绩里单独拆出来看")
+    credit_limit: Decimal | None = Field(default=None, description="授信额度（折 CNY），CREDIT 板块算占用率")
     created_at: datetime = Field(default_factory=utcnow)
 
 

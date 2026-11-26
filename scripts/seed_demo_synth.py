@@ -69,19 +69,19 @@ def main() -> None:
 
         # wecom_userid 是「演示态 actor='demo'」落到具体人的唯一钩子：
         # 没有它，销售在企微里打卡生成的计划 owner 为空，"我的拜访"就筛不到人。
-        for i, (n, w, t, r) in enumerate([("孙凯", "sun.kai", "华东组", "ADMIN"),
-                                          ("周敏", "zhou.min", "华东组", "SALES"),
-                                          ("林伟", "lin.wei", "华南组", "SALES"),
+        for i, (n, w, t, r) in enumerate([("孙凯", "sun.kai", "CN_LABEL", "ADMIN"),
+                                          ("周敏", "zhou.min", "CN_LABEL", "SALES"),
+                                          ("林伟", "lin.wei", "ASIA_LABEL", "SALES_MANAGER"),
                                           # 演示账号自己也要有业绩：否则「我的排名」把演示用户显示成 —，
                                           # 客户第一眼会以为系统没数据
-                                          ("演示用户", "demo", "华东组", "SALES"),
+                                          ("演示用户", "demo", "UV", "SALES"),
                                           # 销售 A–J 共 10 人（用户在商机页定下的口径）；每人至少一条商机
-                                          ("陈立", "chen.li", "华东组", "SALES"),
-                                          ("黄凯", "huang.kai", "华南组", "SALES"),
-                                          ("许敏", "xu.min", "华东组", "SALES"),
-                                          ("郑楠", "zheng.nan", "华南组", "SALES"),
-                                          ("吴斌", "wu.bin", "华东组", "SALES"),
-                                          ("罗晨", "luo.chen", "华南组", "SALES")], 1):
+                                          ("陈立", "chen.li", "CN_LABEL", "SALES"),
+                                          ("黄凯", "huang.kai", "UV", "SALES_MANAGER"),
+                                          ("许敏", "xu.min", "CN_LABEL", "SALES"),
+                                          ("郑楠", "zheng.nan", "OVERSEA_LABEL", "SALES_MANAGER"),
+                                          ("吴斌", "wu.bin", "OVERSEA_LABEL", "SALES"),
+                                          ("罗晨", "luo.chen", "ASIA_LABEL", "SALES")], 1):
             s.add(User(id=i, name=n, wecom_userid=w, team=t, role=r))
 
         accounts = [
@@ -254,6 +254,162 @@ def main() -> None:
         s.add(Payment(project_id=10, order_code="SO-26-0002-1", amount_due=Decimal("50000"),
                       amount_paid=Decimal("50000"), currency="CNY",
                       due_date=today - timedelta(days=3), paid_at=today - timedelta(days=4)))
+
+        # ================================================================
+        # v6 看板所需：四个团队 / 行业 / 授信与账期 / 未来 3-6 个月预计成交
+        # 这一段只改「维度字段」和「补数据」，不动前面已经对好的金额与阶段，
+        # 免得老截图和自查里的数字全变。
+        # ================================================================
+        TEAMS = {"CN_LABEL": "CHINA LABEL", "ASIA_LABEL": "ASIA LABEL",
+                 "OVERSEA_LABEL": "OVERSEA LABEL", "UV": "UV"}
+        # 人归队：LABEL 三个团队按区域，UV 独立一队；允许 LABEL 的人卖 UV（跨卖，个人业绩会分开算）
+        for uid, team in {1: "CN_LABEL", 2: "CN_LABEL", 5: "CN_LABEL", 7: "CN_LABEL",
+                          3: "ASIA_LABEL", 10: "ASIA_LABEL",
+                          8: "OVERSEA_LABEL", 9: "OVERSEA_LABEL",
+                          4: "UV", 6: "UV"}.items():
+            u = s.get(User, uid)
+            if u:
+                u.team = team
+                s.add(u)
+
+        # 客户：行业 + 授信额度（折 CNY）+ 团队，和它的商机负责人保持一队
+        IND = {1: "电子", 2: "日化", 3: "食品", 4: "医药", 5: "工业",
+               6: "电子", 7: "日化", 8: "食品", 9: "电子", 10: "工业",
+               11: "医药", 12: "食品", 13: "电子", 14: "食品"}
+        TEAM_OF_ACC = {1: "CN_LABEL", 2: "CN_LABEL", 3: "CN_LABEL", 4: "CN_LABEL",
+                       5: "CN_LABEL", 6: "ASIA_LABEL", 7: "ASIA_LABEL", 8: "ASIA_LABEL",
+                       9: "CN_LABEL", 10: "CN_LABEL", 11: "OVERSEA_LABEL", 12: "OVERSEA_LABEL",
+                       13: "OVERSEA_LABEL", 14: "CN_LABEL"}
+        LIMIT = {1: 600000, 2: 300000, 3: 250000, 4: 200000, 5: 180000,
+                 6: 400000, 7: 300000, 8: 350000, 9: 200000, 10: 150000,
+                 11: 500000, 12: 450000, 13: 300000, 14: 220000}
+        for aid, ind in IND.items():
+            a = s.get(Account, aid)
+            if a:
+                a.industry = ind
+                a.team = TEAM_OF_ACC.get(aid, a.team)
+                a.credit_limit = Decimal(str(LIMIT.get(aid, 200000)))
+                a.is_ka = aid in (1, 6, 11)      # 经理亲自带的 KA，团队业绩里要单独拆
+                s.add(a)
+
+        # 补三家海外客户 + UV 客户，否则 OVERSEA LABEL 与 UV 两队是空壳
+        extra_acc = [
+            (11, "德国莱茵标签", "DE", "OVERSEA_LABEL", "医药"),
+            (12, "美国太平洋包装", "US", "OVERSEA_LABEL", "食品"),
+            (13, "新加坡联合印刷", "SG", "OVERSEA_LABEL", "电子"),
+            (14, "上海紫江彩印", "CN", "UV", "食品"),
+        ]
+        for aid, name, c, team, ind in extra_acc:
+            if not s.get(Account, aid):
+                s.add(Account(id=aid, name=name, name_norm=name, country=c, team=team,
+                              industry=ind, lifecycle="ACTIVE", currency="CNY",
+                              credit_limit=Decimal(str(LIMIT.get(aid, 200000)))))
+                s.add(Contact(id=aid, account_id=aid, name="李经理", role="采购", is_primary=True))
+
+        # 海外 + UV 的六条商机（id 25 起），负责人按队分，阶段铺开
+        extra_rows = [
+            # pid, aid, owner, bu, stage, days_ago, 金额, 币种, 商机名, 下一步
+            (25, 11, 8, "LABEL", "90", 9, 320000, "CNY", "德国医药标年度框架", "谈 60 天账期与首批量"),
+            (26, 12, 9, "LABEL", "60", 18, 280000, "CNY", "美国食品标二线", "等 FDA 材质确认"),
+            (27, 13, 8, "LABEL", "30", 6, 150000, "CNY", "新加坡电子标打样", "寄样并约视频评审"),
+            (28, 14, 4, "UV_SYSTEM", "60", 12, 210000, "CNY", "紫江彩印固化改造", "出功率密度方案"),
+            (29, 9, 6, "UV_SYSTEM", "90", 5, 260000, "CNY", "永联灯头年度单", "谈备件年度价"),
+            (30, 10, 6, "UV_SYSTEM", "START", 3, 90000, "CNY", "三益产线试机", "约现场测能量"),
+        ]
+        for pid, aid, owner, bu, st, days_ago, amt, cur, name, nxt in extra_rows:
+            if s.get(Project, pid):
+                continue
+            s.add(Project(id=pid, account_id=aid, owner_id=owner, business_unit=bu, stage=st,
+                          code=f"OPP-{'L' if bu == 'LABEL' else 'U'}-{today:%y%m}-{pid:04d}",
+                          stage_entered_at=today - timedelta(days=days_ago),
+                          value_amount=Decimal(str(amt)), currency=cur, name=name,
+                          next_action=nxt, application_point=nxt,
+                          value_basis="年用量×单价", value_confidence="MEDIUM"))
+            prev = {"30": "START", "60": "30", "90": "60", "100": "90"}.get(st)
+            if prev:
+                s.add(StageTransitionLog(project_id=pid, from_stage=prev, to_stage=st,
+                                         actor_id=owner, note="演示：按门禁推进",
+                                         occurred_at=datetime.combine(
+                                             today - timedelta(days=days_ago),
+                                             datetime.min.time()).replace(tzinfo=timezone.utc)))
+
+        # 负责人归队：LABEL 商机归客户所在团队的人，UV 商机归 UV 队（设备跨区域卖）。
+        # 少留两条「LABEL 的人卖 UV」的跨卖单，个人表 LABEL/UV 两列都有数。
+        UV_CROSS = {11: 2, 24: 1}
+        TEAM_MEMBERS = {"CN_LABEL": [1, 2, 5, 7], "ASIA_LABEL": [3, 10],
+                        "OVERSEA_LABEL": [8, 9]}
+        uv_seq = [4, 6]
+        seq_by_acc: dict[int, list[int]] = {}
+        for p in sorted(s.exec(select(Project)).all(), key=lambda x: x.id):
+            if p.business_unit == "UV_SYSTEM":
+                if p.id in UV_CROSS:
+                    owner = UV_CROSS[p.id]
+                else:
+                    owner = uv_seq[len(seq_by_acc.setdefault(-1, [])) % 2]
+                    seq_by_acc[-1].append(1)
+            else:
+                team = TEAM_OF_ACC.get(p.account_id, "CN_LABEL")
+                members = TEAM_MEMBERS[team]
+                k = len(seq_by_acc.setdefault(p.account_id, []))
+                owner = members[k % len(members)]
+                seq_by_acc[p.account_id].append(1)
+            p.owner_id = owner
+            s.add(p)
+
+
+        MONTH_AHEAD = {"90": 1, "60": 2, "30": 4, "START": 6}
+        for p in s.exec(select(Project)).all():
+            if p.stage in MONTH_AHEAD and not p.expected_close_date:
+                p.expected_close_date = today + timedelta(days=30 * MONTH_AHEAD[p.stage])
+                s.add(p)
+
+        # 账期与授信：两笔已逾期、两笔 7 天内到期、一笔正常，CREDIT 板块才有话可说
+        pay_plan = [
+            # project, order, 应收, 已收, 到期日, 收款日
+            (25, "SO-26-0011-1", 160000, 60000, today - timedelta(days=21), None),   # 逾期
+            (26, "SO-26-0012-1", 140000, 40000, today - timedelta(days=9), None),    # 逾期
+            (27, "SO-26-0013-1", 150000, 0, today + timedelta(days=3), None),        # 一周内到期
+            (28, "SO-26-0014-1", 105000, 0, today + timedelta(days=6), None),        # 一周内到期
+            (29, "SO-26-0015-1", 130000, 30000, today + timedelta(days=35), None),   # 未到期
+            (30, "SO-26-0016-1", 45000, 45000, today - timedelta(days=2),
+             today - timedelta(days=3)),                                            # 已结清
+        ]
+        for pid, code, due, paid_amt, due_date, paid_at in pay_plan:
+            if not s.exec(select(Payment).where(Payment.order_code == code)).first():
+                s.add(Payment(project_id=pid, order_code=code, amount_due=Decimal(str(due)),
+                              amount_paid=Decimal(str(paid_amt)), currency="CNY",
+                              due_date=due_date, paid_at=paid_at))
+
+        # 目标：团队 × 业务线（月/年），个人 × 业务线（月/年）——个人 LABEL/UV 四个百分比要有分母
+        team_month = {"CN_LABEL": 220000, "ASIA_LABEL": 120000,
+                      "OVERSEA_LABEL": 90000, "UV": 70000}
+        team_year = {"CN_LABEL": 2600000, "ASIA_LABEL": 1400000,
+                     "OVERSEA_LABEL": 1100000, "UV": 900000}
+        for team, amt in team_month.items():
+            s.add(SalesTarget(period=month_key, granularity="month", business_unit="ALL",
+                              team=team, country="ALL", amount=Decimal(str(amt))))
+            s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit="ALL",
+                              team=team, country="ALL", amount=Decimal(str(team_year[team]))))
+        person = {1: ("LABEL", 80000, 700000), 2: ("LABEL", 70000, 600000),
+                  3: ("LABEL", 60000, 500000), 4: ("UV", 50000, 450000),
+                  5: ("LABEL", 50000, 400000), 6: ("UV", 40000, 350000),
+                  7: ("LABEL", 40000, 350000), 8: ("LABEL", 45000, 400000),
+                  9: ("LABEL", 45000, 380000), 10: ("LABEL", 40000, 320000)}
+        for uid, (bu, m, y) in person.items():
+            s.add(SalesTarget(period=month_key, granularity="month", business_unit=bu,
+                              team="ALL", country="ALL", user_id=uid, amount=Decimal(str(m))))
+            s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit=bu,
+                              team="ALL", country="ALL", user_id=uid, amount=Decimal(str(y))))
+            # 跨卖：LABEL 的人也给一条小的 UV 目标，UV 的人也给一条小的 LABEL 目标，
+            # 个人表四列才不会三列全是「—」
+            other = "UV_SYSTEM" if bu == "LABEL" else "LABEL"
+            s.add(SalesTarget(period=month_key, granularity="month", business_unit=other,
+                              team="ALL", country="ALL", user_id=uid,
+                              amount=Decimal(str(int(m * 0.3)))))
+            s.add(SalesTarget(period=f"{today.year}", granularity="year", business_unit=other,
+                              team="ALL", country="ALL", user_id=uid,
+                              amount=Decimal(str(int(y * 0.3)))))
+
         s.commit()
 
     with Session(e) as s:
