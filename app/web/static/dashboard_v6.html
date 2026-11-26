@@ -39,15 +39,15 @@ html,body{max-width:100%;overflow-x:hidden}
 .hint{font-size:9.5px;color:var(--ink3);line-height:1.5;margin:-2px 0 7px}
 
 /* 业绩：联赛榜（MTD / YTD 两张四队表） */
-.lg2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.lg{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:#fcfdff;min-width:0}
-.lgt{display:flex;align-items:baseline;gap:4px;font-size:10px;font-weight:800;margin-bottom:4px}
-.lgt em{margin-left:auto;font-style:normal;font-size:8.5px;color:var(--ink3);font-weight:500}
-.lr{display:grid;grid-template-columns:12px 1fr auto;gap:4px;align-items:center;padding:3px 0;
+.lg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.lg{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:#fcfdff;min-width:0;overflow:hidden}
+.lgt{display:flex;align-items:baseline;gap:4px;font-size:10px;font-weight:800;margin-bottom:4px;min-width:0}
+.lgt em{margin-left:auto;font-style:normal;font-size:8.5px;color:var(--ink3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px;align-items:center;padding:3px 0;
   border-top:1px solid #f0f3f7;font-size:9.5px}
 .lr:first-of-type{border-top:0}
 .lr .rk{font-size:9px;font-weight:800;color:var(--ink3);text-align:center}
-.lr .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lr .rt{font-weight:800;font-variant-numeric:tabular-nums;font-size:10px}
 .lr .rt.g{color:var(--ok)} .lr .rt.w{color:var(--warn)} .lr .rt.r{color:var(--bad)} .lr .rt.z{color:#b8c2ce}
 .lr .sub{grid-column:2 / 4;display:flex;gap:4px;font-size:8px;color:var(--ink3);margin-top:-1px}
@@ -177,11 +177,18 @@ html,body{max-width:100%;overflow-x:hidden}
 .cri .dd.r{color:var(--bad);font-weight:700}
 .empty{font-size:10px;color:var(--ink3);padding:6px 0}
 .err{font-size:11px;color:var(--bad);padding:10px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);z-index:9}
-.tabbar a{flex:1;text-align:center;padding:8px 0 9px;font-size:10px;color:var(--ink3);text-decoration:none}
+.tabbar{position:fixed;left:0;right:auto;width:100vw;box-sizing:border-box;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);z-index:60;box-shadow:0 -2px 8px rgba(8,48,144,.12);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{flex:1 1 0;min-width:0;text-align:center;padding:9px 0 10px;font-size:10.5px;color:var(--ink3);text-decoration:none;line-height:1.25}
 .tabbar a.on{color:var(--c2);font-weight:800}
-.tabbar a i{display:block;font-size:15px;font-style:normal;line-height:1.2}
+.tabbar a i{display:block;font-size:16px;font-style:normal;line-height:1.25;margin-bottom:1px}
 .foot{text-align:center;font-size:9px;color:#9aa6b2;margin-top:10px}
+/* 窄屏（iPhone 13/14 这类 390pt）：两栏排行压缩到能放下，避免右侧被截断、底部导航被挤出去 */
+@media (max-width:420px){
+  .lg2{gap:6px} .lg{padding:6px 6px}
+  .lr{font-size:9px;grid-template-columns:10px minmax(0,1fr) auto;gap:3px}
+  .lr .rt{font-size:9.5px} .lgt em{display:none}
+  .duo{gap:8px} .card{padding:9px 9px}
+}
 </style>
 </head>
 <body>
@@ -554,7 +561,7 @@ function render() {
   renderPerf(); renderCustomer(); renderPipeline(); renderCredit(); renderTabbar();
 }
 
-renderLang(); renderTabs(); fetchData();
+renderLang(); renderTabs(); renderTabbar(); fetchData();
 </script>
 </body>
 </html>

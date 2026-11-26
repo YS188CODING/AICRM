@@ -77,7 +77,15 @@ def page_dashboard():
 
 @app.get("/dashboard-v5")
 def page_dashboard_v5():
-    return FileResponse("app/web/static/dashboard.html")
+    """旧版已下线：任何旧链接/旧书签一律跳回新版，避免再看到没改好的看板。"""
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/", status_code=301)
+
+
+@app.get("/dashboard.html")
+def page_dashboard_legacy():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/", status_code=301)
 
 @app.get("/import")
 def page_import():
