@@ -1,0 +1,44 @@
+腾讯云轻量 43.142.166.28 —— 在「OrcaTerm 网页终端」里整段粘贴执行（Ubuntu）
+
+============================================================
+第 1 段：把最新代码（CNB main = 19b928a）放上去并一键部署
+============================================================
+
+curl -fsSL -o /tmp/crm.tar.gz https://aka.doubaocdn.com/s/P26myVlMoT \
+ && sudo mkdir -p /opt/etia-crm \
+ && sudo tar xzf /tmp/crm.tar.gz -C /opt/etia-crm \
+ && cd /opt/etia-crm \
+ && sudo APP_USER=ubuntu bash deploy/demo-lite.sh
+
+说明：
+- 这段会：装 python3-venv、建 .venv、装依赖（清华源）、建 sqlite 演示库并灌 10 人/10 客户/24 商机、
+  写 systemd 服务 etia-crm、启动、做健康检查（要求 /api/dashboard/summary 返回 200）。
+- 全程约 3~5 分钟，最后会打印 4 个页面地址。
+
+============================================================
+如果第 1 段报 "Address already in use"（8000 被旧进程占着）
+============================================================
+
+sudo systemctl stop etia-crm 2>/dev/null || true
+sudo fuser -k 8000/tcp 2>/dev/null || true
+# 再重跑第 1 段
+
+============================================================
+第 2 段：验收（看到 200 和 34 个 PASS 就成）
+============================================================
+
+sudo systemctl status etia-crm --no-pager | head -12
+curl -s -o /dev/null -w 'summary=%{http_code}\n' http://127.0.0.1:8000/api/dashboard/summary
+for p in / /accounts /opportunities /visits; do printf '%s ' $p; curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000$p; done
+
+cd /opt/etia-crm && set -a && . ./.env && set +a \
+ && .venv/bin/python tests/verify_spec_leads.py http://127.0.0.1:8000 | tail -3 \
+ && .venv/bin/python scripts/seed_demo_synth.py --reset
+
+============================================================
+最后一步：腾讯云控制台 → 轻量应用服务器 → 防火墙 → 放行 TCP 8000
+访问 http://43.142.166.28:8000/
+============================================================
+
+日志：tail -f /var/log/etia-crm.log
+重启：sudo systemctl restart etia-crm
