@@ -3,58 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>UV 竞品对照 · ETIA</title>
+<title>UV 竞品对位 · ETIA</title>
 <link rel="stylesheet" href="/static/common.css">
 <style>
 :root{--brand:#083090;--blue:#0B47A8;--green:#237A35;--line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink3:#7B8794}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:64px;max-width:100vw;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:20px;max-width:100vw;overflow-x:hidden}
 .wrap{max-width:560px;margin:0 auto}
 .head{background:var(--brand);color:#fff;padding:12px 14px 11px}
 .head .t{font-size:16px;font-weight:800;letter-spacing:.5px}
 .head .s{font-size:10.5px;opacity:.85;margin-top:3px}
-.filt{background:#fff;padding:8px 12px;border-bottom:1px solid var(--line)}
+.filt{background:#fff;padding:8px 12px 10px;border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:6px;margin-bottom:7px}
 .tab{flex:1;text-align:center;font-size:11px;padding:6px 0;border-radius:8px;border:1px solid var(--line);background:#fff;color:#3d4a5a}
 .tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:800}
-.sbox{display:flex;gap:6px;align-items:center}
-.sbox input{flex:1;min-width:0;font-size:11.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe}
-.brs{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.br{font-size:10px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#3d4a5a}
-.br.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.qwrap{position:relative}
+.qwrap input{width:100%;font-size:12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+.qwrap input:focus{outline:none;border-color:var(--blue);background:#fff}
+.sug{position:absolute;left:0;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:9px;
+  box-shadow:0 6px 16px rgba(8,48,144,.12);max-height:210px;overflow:auto;display:none;z-index:40}
+.sug.on{display:block}
+.sug div{padding:7px 10px;font-size:11px;border-bottom:1px solid #f3f6fa;cursor:pointer}
+.sug div:last-child{border-bottom:none}
+.sug div:hover{background:#f6f9fe}
+.sug b{color:#083090}
 .body{padding:9px 12px}
-.item{background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;overflow:hidden}
-.ih{display:flex;gap:8px;align-items:center;padding:9px 11px;cursor:pointer}
-.ih .lf{flex:1;min-width:0}
-.ih b{font-size:12.5px;font-weight:800;display:block}
-.ih .md{font-size:10px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ih .kv{font-size:9.5px;color:#3d4a5a;margin-top:4px;line-height:1.5}
-.cmp{flex:none;font-size:9.5px;padding:3px 7px;border-radius:6px;border:1px solid var(--line);color:#3d4a5a;background:#fbfcfe}
-.cmp.on{background:#eef8e7;border-color:#bfe0a8;color:#237A35;font-weight:800}
-.detail{display:none;border-top:1px solid #eff2f6;padding:2px 0}
-.detail.on{display:block}
-.prow{display:flex;gap:8px;padding:5px 11px;border-bottom:1px dashed #f0f3f7;font-size:10px;line-height:1.45}
+.base{background:linear-gradient(135deg,#083090,#0B47A8);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:9px}
+.base .lb{font-size:9.5px;opacity:.8}
+.base select{width:100%;margin-top:5px;font-size:12px;font-weight:700;padding:6px 8px;border-radius:8px;border:none;
+  background:rgba(255,255,255,.16);color:#fff;appearance:none}
+.base select option{color:#17222D;background:#fff}
+.base .kv{font-size:9.5px;opacity:.9;margin-top:6px;line-height:1.5}
+.sect{font-size:10px;color:var(--ink3);margin:2px 2px 6px}
+.brow{background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;overflow:hidden}
+.bh{display:flex;align-items:center;gap:7px;padding:9px 11px 6px}
+.bh b{font-size:12.5px;font-weight:800;color:#083090}
+.bh .sc{font-size:9.5px;padding:2px 7px;border-radius:999px;background:#eef8e7;color:#237A35;font-weight:800}
+.bh .sc.low{background:#f1f4f8;color:#7B8794}
+.bh .tg{margin-left:auto;font-size:9.5px;color:#7B8794}
+.brow .sel{padding:0 11px 8px}
+.brow select{width:100%;font-size:11.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;color:#17222D}
+.brow .kv{padding:0 11px 9px;font-size:9.5px;color:#3d4a5a;line-height:1.55;word-break:break-word}
+.brow .det{display:none;border-top:1px solid #eff2f6}
+.brow .det.on{display:block}
+.prow{display:flex;gap:8px;padding:5px 11px;border-bottom:1px dashed #f0f3f7;font-size:10px}
 .prow:last-child{border-bottom:none}
 .prow .k{flex:0 0 42%;color:var(--ink3)}
-.prow .v{flex:1;color:#17222D;word-break:break-word}
-.empty{padding:24px 10px;text-align:center;color:var(--ink3)}
-.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:9px 12px calc(9px + env(safe-area-inset-bottom));
-  background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(8,48,144,.1);z-index:50;max-width:100vw}
-.bar .tx{flex:1;min-width:0;font-size:10.5px;color:#7B8794;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .tx b{color:#083090}
-.btn{background:var(--brand);color:#fff;border:none;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:800}
-.btn:disabled{background:#c8d2e0}
-.cmpwrap{display:none;position:fixed;inset:0;background:rgba(9,20,40,.55);z-index:80;padding:22px 12px}
-.cmpwrap.on{display:flex;align-items:flex-end}
-.cmpbox{background:#fff;border-radius:14px;width:100%;max-height:82vh;overflow:auto;padding:12px 12px 14px}
-.cmpbox .ct{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.cmpbox .ct b{font-size:13px}
-.cmpbox .ct .x{margin-left:auto;font-size:16px;color:#7B8794;padding:0 6px}
-.ctab{width:100%;border-collapse:collapse;font-size:10px}
-.ctab th,.ctab td{border-bottom:1px solid #eff2f6;padding:5px 4px;vertical-align:top;text-align:left}
-.ctab th{background:#f6f9fe;color:#083090;font-weight:800;position:sticky;top:0}
-.ctab th:first-child,.ctab td:first-child{width:32%;color:#7B8794}
-.hint{font-size:9px;color:#7B8794;padding:2px 2px 10px}
+.prow .v{flex:1;word-break:break-word}
+.empty{padding:22px;text-align:center;color:var(--ink3)}
+.hint{font-size:9px;color:#7B8794;line-height:1.6;padding:4px 2px 8px}
 </style>
 <script src="/static/i18n.dict.js"></script>
 <script src="/static/i18n.js"></script>
@@ -62,158 +59,200 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 <body>
 <div class="wrap">
   <div class="head">
-    <div class="t">UV 竞品对照</div>
-    <div class="s">汞灯 + LED 点光源 · 按参数直查，支持并排对比</div>
+    <div class="t">UV 竞品对位</div>
+    <div class="s">输入一个型号 → 列出各品牌的对应机型；每个品牌可下拉换型号</div>
   </div>
 
   <div class="filt">
     <div class="tabs" id="tabs"></div>
-    <div class="sbox"><input id="q" placeholder="搜品牌 / 型号 / 参数，如 Phoseon、365、200W"></div>
-    <div class="brs" id="brands"></div>
+    <div class="qwrap">
+      <input id="q" placeholder="输入型号，如 S2000、QX4、Bluepoint 4" autocomplete="off">
+      <div class="sug" id="sug"></div>
+    </div>
   </div>
 
   <div class="body">
-    <div id="list"></div>
-    <div class="hint" id="hint"></div>
-  </div>
-</div>
-
-<div class="bar">
-  <div class="tx" id="barTx">勾选 2–3 台可并排对比</div>
-  <button class="btn" id="btnCmp" disabled>对比</button>
-</div>
-
-<div class="cmpwrap" id="cmpwrap">
-  <div class="cmpbox">
-    <div class="ct"><b>并排对比</b><span class="x" id="cmpX">✕</span></div>
-    <div id="cmpBody"></div>
+    <div class="base" id="base"></div>
+    <div class="sect" id="sect">各品牌对位</div>
+    <div id="rows"></div>
+    <div class="hint">对位度按 功率密度 / 寿命 / 价格 三项比值算出，仅作选型参考；缺参数的机型会标注「参数不全」。</div>
   </div>
 </div>
 
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let DATA = null, G = 0, BRAND = '', KEY = '', SEL = [];
+let DATA = null, G = 0, BASE_IDX = 0;
 
-/* 每组卡片上展示的三个关键参数（找不到就顺延） */
-const KEYROWS = {
-  lamp: ['Power Output (320-500nm)', 'Bulb Life', 'List Price (USD)'],
-  led:  ['Irradiance (W/cm2)', 'Wavelengths', 'Warranty']
-};
+/* ---------- 参数数值化（用于算对位度） ---------- */
+function numPower(s){
+  const m = String(s||'').match(/([\d.,]+)\s*(m?W)\s*\/?\s*(cm|cm²)?/i);
+  if(!m) return null;
+  let v = parseFloat(m[1].replace(/,/g,''));
+  if(!isFinite(v) || !v) return null;
+  if(m[2].toLowerCase() === 'mw') v = v/1000;
+  return v;                       /* W/cm2 */
+}
+function numHours(s){
+  const m = String(s||'').match(/([\d,]{3,})\s*(hours?|hrs?|小时)/i);
+  if(!m) return null;
+  const v = parseFloat(m[1].replace(/,/g,''));
+  return isFinite(v) && v ? v : null;
+}
+function numPrice(s){
+  const m = String(s||'').match(/\$\s*([\d,.]+)/);
+  if(!m) return null;
+  const v = parseFloat(m[1].replace(/,/g,''));
+  return isFinite(v) && v ? v : null;
+}
+function dimsOf(it){
+  const find = re => (it.params.find(p => re.test(p.k)) || {}).v || '';
+  return {
+    power: numPower(find(/power|irradiance|output/i)),
+    hours: numHours(find(/life|warranty/i)),
+    price: numPrice(find(/price/i))
+  };
+}
+function pairScore(a,b){              /* 单项：比值越接近 1 越高分 */
+  if(!a || !b) return null;
+  const r = Math.abs(Math.log(a/b));
+  return 1/(1+r*0.85);
+}
+function scoreOf(base, cand){
+  const A = dimsOf(base), B = dimsOf(cand);
+  const parts = [pairScore(A.power,B.power), pairScore(A.hours,B.hours), pairScore(A.price,B.price)].filter(x => x!=null);
+  if(!parts.length) return {pct:null, missing:true};
+  const avg = parts.reduce((x,y)=>x+y,0)/parts.length;
+  return {pct: Math.round(avg*100), missing: parts.length < 3};
+}
 
-function groups(){ return DATA.groups; }
+/* ---------- 数据 ---------- */
+function group(){ return DATA.groups[G]; }
+function itemOf(g,idx){ return DATA.groups[g].items[idx]; }
+function label(it){ return `${it.brand||'—'} ${it.model||''}`.trim(); }
+function brands(){ return [...new Set(group().items.map(x=>x.brand).filter(Boolean))]; }
+function idxsOfBrand(b){ return group().items.map((x,i)=>({x,i})).filter(o=>o.x.brand===b).map(o=>o.i); }
 
+function keyLines(it){
+  const rows = G===0
+    ? ['Power Output (320-500nm)','Bulb Life','List Price (USD)']
+    : ['Irradiance (W/cm2)','Wavelengths','Warranty'];
+  return rows.map(k => {
+    const p = it.params.find(x => x.k === k && x.v);
+    return p ? `${k.replace(/\s*\(.*\)/,'')}: ${p.v}` : '';
+  }).filter(Boolean);
+}
+
+/* ---------- 渲染 ---------- */
 function renderTabs(){
-  $('#tabs').innerHTML = groups().map((g,i) => {
-    const name = g.id==='lamp' ? '汞灯 MERCURY' : 'LED · UV LED';
-    return `<div class="tab ${i===G?'on':''}" data-g="${i}">${name} <span style="opacity:.7">${g.items.length}</span></div>`;
+  $('#tabs').innerHTML = DATA.groups.map((g,i) =>
+    `<div class="tab ${i===G?'on':''}" data-g="${i}">${g.id==='lamp'?'汞灯 MERCURY':'LED · UV LED'} <span style="opacity:.7">${g.items.length}</span></div>`).join('');
+}
+
+function renderBase(){
+  const its = group().items;
+  const opts = its.map((it,i) => `<option value="${i}" ${i===BASE_IDX?'selected':''}>${esc(label(it))}</option>`).join('');
+  const base = its[BASE_IDX];
+  $('#base').innerHTML = `
+    <div class="lb">基准机型（客户现在用的 / 要替代的）</div>
+    <select id="baseSel">${opts}</select>
+    <div class="kv">${keyLines(base).map(esc).join(' · ')}</div>`;
+  $('#baseSel').onchange = e => { BASE_IDX = Number(e.target.value); renderBase(); renderRows(); };
+}
+
+function renderRows(){
+  const base = group().items[BASE_IDX];
+  /* 各品牌取最接近的一台，按对位度从高到低排，最接近的排最上面 */
+  const brandBest = brands().map(b => {
+    const cand = idxsOfBrand(b).map(i => ({ i, s: scoreOf(base, group().items[i]) }))
+      .sort((x,y) => (y.s.pct==null?-1:y.s.pct) - (x.s.pct==null?-1:x.s.pct));
+    return { b, best: cand[0] };
+  }).sort((x,y) => (y.best.s.pct==null?-1:y.best.s.pct) - (x.best.s.pct==null?-1:x.best.s.pct));
+
+  $('#sect').textContent = `各品牌对位（基准：${label(base)}）`;
+  $('#rows').innerHTML = brandBest.map(({b, best}) => {
+    const it = group().items[best.i];
+    const pct = best.s.pct;
+    const optsAll = idxsOfBrand(b).map(i => `<option value="${i}" ${i===best.i?'selected':''}>${esc(group().items[i].model||('#'+i))}</option>`).join('');
+    const single = idxsOfBrand(b).length === 1;
+    return `<div class="brow">
+      <div class="bh">
+        <b>${esc(b)}</b>
+        <span class="sc ${pct!=null && pct>=75 ? '' : 'low'}">${pct!=null?('对位 '+pct+'%'):'参数不全'}</span>
+        <span class="tg" data-tg="${best.i}">全部参数 ›</span>
+      </div>
+      <div class="sel">
+        ${single ? `<div style="font-size:11.5px;padding:6px 8px;color:#17222D">${esc(it.model||'')}</div>`
+                 : `<select data-b="${esc(b)}">${optsAll}</select>`}
+      </div>
+      <div class="kv" id="kv-${best.i}">${keyLines(it).map(esc).join(' · ')}</div>
+      <div class="det" id="det-${best.i}">${it.params.map(p=>`<div class="prow"><div class="k">${esc(p.k)}</div><div class="v">${esc(p.v||'—')}</div></div>`).join('')}</div>
+    </div>`;
   }).join('');
 }
 
-function renderBrands(){
-  const items = groups()[G].items;
-  const seen = [...new Set(items.map(x=>x.brand).filter(Boolean))];
-  $('#brands').innerHTML = [`<div class="br ${BRAND===''?'on':''}" data-b="">全部品牌</div>`]
-    .concat(seen.map(b => `<div class="br ${BRAND===b?'on':''}" data-b="${esc(b)}">${esc(b)}</div>`)).join('');
+/* 换品牌内的型号：只重画这一行 */
+function rerenderBrand(b){
+  const base = group().items[BASE_IDX];
+  const sel = document.querySelector(`select[data-b="${CSS.escape(b)}"]`);
+  const idx = Number(sel.value);
+  const it = group().items[idx];
+  const s = scoreOf(base, it);
+  const pct = s.pct;
+  const row = sel.closest('.brow');
+  row.querySelector('.sc').textContent = pct!=null ? ('对位 '+pct+'%') : '参数不全';
+  row.querySelector('.sc').className = 'sc ' + (pct!=null && pct>=75 ? '' : 'low');
+  const kv = row.querySelector('.kv');
+  kv.textContent = keyLines(it).join(' · ');
+  const det = row.querySelector('.det');
+  det.innerHTML = it.params.map(p=>`<div class="prow"><div class="k">${esc(p.k)}</div><div class="v">${esc(p.v||'—')}</div></div>`).join('');
+  const tg = row.querySelector('.tg');
+  tg.dataset.tg = idx;
 }
 
-function filtered(){
-  const items = groups()[G].items;
-  const k = KEY.trim().toLowerCase();
-  return items.filter(it => {
-    if(BRAND && it.brand !== BRAND) return false;
-    if(!k) return true;
-    const hay = (it.brand+' '+it.model+' '+it.params.map(p=>p.k+' '+p.v).join(' ')).toLowerCase();
-    return hay.includes(k);
-  });
+function suggest(kw){
+  const k = kw.trim().toLowerCase();
+  if(!k) { $('#sug').classList.remove('on'); return; }
+  const hits = group().items.map((it,i)=>({it,i})).filter(o =>
+    (label(o.it)+' '+o.it.params.map(p=>p.v).join(' ')).toLowerCase().includes(k)).slice(0,8);
+  if(!hits.length){ $('#sug').classList.remove('on'); return; }
+  $('#sug').innerHTML = hits.map(o => `<div data-i="${o.i}"><b>${esc(o.it.brand||'')}</b> ${esc(o.it.model||'')}</div>`).join('');
+  $('#sug').classList.add('on');
 }
 
-function keyVals(it){
-  const rows = KEYROWS[groups()[G].id] || [];
-  return rows.map(k => {
-    const p = it.params.find(x => x.k === k && x.v);
-    return p ? `${k.split('(')[0].trim()}: ${p.v}` : '';
-  }).filter(Boolean).slice(0,3);
-}
-
-function renderList(){
-  const rows = filtered();
-  $('#list').innerHTML = rows.length ? rows.map((it,idx) => {
-    const id = `${G}-${groups()[G].items.indexOf(it)}`;
-    const on = SEL.includes(id);
-    return `<div class="item" data-id="${id}">
-      <div class="ih" data-toggle="${id}">
-        <div class="lf">
-          <b>${esc(it.brand||'—')}</b>
-          <div class="md">${esc(it.model||'')}</div>
-          <div class="kv">${keyVals(it).map(esc).join(' · ')}</div>
-        </div>
-        <div class="cmp ${on?'on':''}" data-sel="${id}">${on?'已选':'对比'}</div>
-      </div>
-      <div class="detail" id="d-${id}">
-        ${it.params.map(p => `<div class="prow"><div class="k">${esc(p.k)}</div><div class="v">${esc(p.v||'—')}</div></div>`).join('')}
-      </div>
-    </div>`;
-  }).join('') : '<div class="empty">没有匹配的机型，换个关键词</div>';
-  $('#hint').textContent = `共 ${rows.length} 台（${groups()[G].id==='lamp'?'汞灯':'LED'}），点机型展开全部参数`;
-  updateBar();
-}
-
-function updateBar(){
-  $('#barTx').innerHTML = SEL.length
-    ? `已选 <b>${SEL.length}</b> 台${SEL.length<2?'，再选 1 台对比':''}`
-    : '勾选 2–3 台可并排对比';
-  $('#btnCmp').disabled = SEL.length < 2;
-}
-
-function toggleDetail(id){ const d = $('#d-'+id); if(d) d.classList.toggle('on'); }
-
-function toggleSel(id){
-  const i = SEL.indexOf(id);
-  if(i>-1) SEL.splice(i,1);
-  else { if(SEL.length>=3){ alert('最多选 3 台'); return; } SEL.push(id); }
-  renderList();
-}
-
-function itemById(id){
-  const [g, idx] = id.split('-');
-  return groups()[Number(g)].items[Number(idx)] || null;
-}
-
-function openCompare(){
-  const its = SEL.map(itemById).filter(Boolean);
-  const keys = [...new Set(its.flatMap(it => it.params.map(p=>p.k)))];
-  $('#cmpBody').innerHTML = `<table class="ctab">
-    <thead><tr><th>参数</th>${its.map(it=>`<th>${esc(it.brand||'')}<br><span style="font-weight:600;color:#3d4a5a">${esc(it.model||'')}</span></th>`).join('')}</tr></thead>
-    <tbody>${keys.map(k => `<tr><td>${esc(k)}</td>${its.map(it=>`<td>${esc((it.params.find(p=>p.k===k)||{}).v||'—')}</td>`).join('')}</tr>`).join('')}</tbody>
-  </table>`;
-  $('#cmpwrap').classList.add('on');
-}
-
+/* ---------- 事件 ---------- */
 fetch('/static/uv_competitors.json').then(r=>r.json()).then(d => {
-  DATA = d;
-  renderTabs(); renderBrands(); renderList();
-}).catch(()=>{ $('#list').innerHTML = '<div class="empty">数据加载失败</div>'; });
+  DATA = d; renderTabs(); renderBase(); renderRows();
+}).catch(()=>{ $('#rows').innerHTML = '<div class="empty">数据加载失败</div>'; });
 
 $('#tabs').addEventListener('click', e => {
   const el = e.target.closest('[data-g]'); if(!el) return;
-  G = Number(el.dataset.g); BRAND = ''; SEL = [];
-  renderTabs(); renderBrands(); renderList();
+  G = Number(el.dataset.g); BASE_IDX = 0; $('#q').value = '';
+  renderTabs(); renderBase(); renderRows();
 });
-$('#brands').addEventListener('click', e => {
-  const el = e.target.closest('[data-b]'); if(!el) return;
-  BRAND = el.dataset.b; renderBrands(); renderList();
+$('#q').addEventListener('input', e => suggest(e.target.value));
+$('#q').addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  const k = e.target.value.trim().toLowerCase();
+  const hit = group().items.map((it,i)=>({it,i})).find(o => label(o.it).toLowerCase().includes(k));
+  if(hit){ BASE_IDX = hit.i; renderBase(); renderRows(); $('#sug').classList.remove('on'); }
 });
-$('#q').addEventListener('input', e => { KEY = e.target.value; renderList(); });
-$('#list').addEventListener('click', e => {
-  const sel = e.target.closest('[data-sel]');
-  if(sel){ e.stopPropagation(); toggleSel(sel.dataset.sel); return; }
-  const tog = e.target.closest('[data-toggle]');
-  if(tog){ toggleDetail(tog.dataset.toggle); }
+$('#sug').addEventListener('click', e => {
+  const el = e.target.closest('[data-i]'); if(!el) return;
+  BASE_IDX = Number(el.dataset.i);
+  $('#q').value = label(group().items[BASE_IDX]);
+  $('#sug').classList.remove('on');
+  renderBase(); renderRows();
 });
-$('#btnCmp').onclick = openCompare;
-$('#cmpX').onclick = () => $('#cmpwrap').classList.remove('on');
-$('#cmpwrap').onclick = e => { if(e.target.id==='cmpwrap') $('#cmpwrap').classList.remove('on'); };
+document.addEventListener('click', e => { if(!e.target.closest('.qwrap')) $('#sug').classList.remove('on'); });
+$('#rows').addEventListener('change', e => {
+  const sel = e.target.closest('select[data-b]'); if(sel) rerenderBrand(sel.dataset.b);
+});
+$('#rows').addEventListener('click', e => {
+  const tg = e.target.closest('[data-tg]'); if(!tg) return;
+  const det = document.getElementById('det-' + tg.dataset.tg);
+  if(det) det.classList.toggle('on');
+});
 </script>
 </body>
 </html>
