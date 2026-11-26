@@ -50,6 +50,13 @@ def main() -> int:
     chk("销售团队口径只有本队", len(s["teams"]) == 1)
     chk("销售个人口径只有自己", len(s["people"]) == 1 and s["people"][0]["name"] == "演示用户")
     chk("销售看不到同事金额", all(p["name"] == "演示用户" for p in s["people"]))
+    chk("销售 CREDIT 只算自己客户", s["credit"]["scope"] == "SELF")
+    chk("销售授信额度小于全公司", s["credit"]["limit"] < d["credit"]["limit"])
+    m2 = summary(engine, actor_role="SALES_MANAGER", actor_team="UV", actor_name="黄凯")
+    chk("经理 CREDIT 是本团队", m2["credit"]["scope"] == "TEAM")
+    chk("管理员 CREDIT 是全公司", d["credit"]["scope"] == "ALL")
+    chk("逾期有追踪字段", all("follow_up" in r and "follow_note" in r
+                             for r in d["credit"]["overdue"]["rows"]))
 
     # 经理兼 KA：团队数字要能拆出经理本人
     with_mgr = [x for x in d["teams"] if x.get("manager")]

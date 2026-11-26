@@ -142,13 +142,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .crlist{margin-top:8px}
 .crh{font-size:9.5px;color:var(--ink3);margin:6px 0 3px;display:flex}
 .crh b{margin-left:auto;color:var(--ink2)}
-.cri{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px 0;border-top:1px dashed #f0f3f7}
+.cri{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px 0;border-top:1px dashed #f0f3f7;flex-wrap:wrap}
 .cri .nm{font-weight:700;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cri .ow{font-size:9px;color:var(--ink3)}
 .cri .am{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
 .cri .dd{width:64px;flex:0 0 64px;text-align:right;font-size:8.5px;color:var(--ink3);white-space:nowrap;line-height:1.3}
 .cri .dd i{display:block;font-style:normal;font-size:7.5px;color:var(--ink3)}
 .cri .dd.r i{color:var(--bad)}
+.cri .fu{width:100%;flex:0 0 100%;font-size:8px;color:var(--ink3);line-height:1.4;margin:1px 0 3px 0}
+.cri .fu.bad{color:var(--bad)}
+.trk{display:flex;gap:8px;font-size:8.5px;color:var(--ink3);margin-top:7px;flex-wrap:wrap}
+.trk b{color:var(--bad);font-weight:800}
 .cri .dd.r{color:var(--bad);font-weight:700}
 .empty{font-size:10px;color:var(--ink3);padding:6px 0}
 .err{font-size:11px;color:var(--bad);padding:10px}
@@ -218,7 +222,7 @@ const L = {
     sec1p: 'LABEL / UV 分别对各自目标算达成率；没有目标显示「—」，不拿 0 充数',
     tmed: '团队业绩（四个团队）', pm: '个人业绩（LABEL / UV 分开算）',
     mtd: 'MTD', ytd: 'YTD', sale: '成交', target: '目标', rate: '达成', pipe: '在谈',
-    mgrKa: '经理本人 KA', share: '占团队', mgr: '经理', rankByRate: '按达成率排名', salesBoard: '销售榜', who: '销售',
+    mgrKa: '经理本人 KA', share: '占团队', mgr: '经理', rankByRate: '按达成率排名', salesBoard: '销售榜', salesBoardAll: '全体销售榜', who: '销售',
     myTeam: '本团队可见', myData: '个人视角只显示你自己', allTeams: '全部团队',
     sec2: '二、客户漏斗与行业比例', cust: '个客户',
     sales: '成交', stage: '阶段', lost: '关闭', ind: '行业占比', nocust: '暂无客户',
@@ -230,6 +234,9 @@ const L = {
     usedRate: '占用率', odCount: '笔逾期', upCount: '笔将到期',
     odList: '已逾期', upList: '未来一周到期', due: '到期', days: '天数',
     daysAgo: '天前', daysLeft: '天后', today: '今天',
+    scopeAll: '全公司', scopeTeam: '本团队', scopeSelf: '我的客户', custShort: '个客户',
+    notFollowed: '超过 7 天未跟进', followed: '已跟进', worstDays: '最长逾期',
+    daysUnit: '天', untracked: '超 7 天没跟', countUnit: '笔',
     noOverdue: '没有逾期', noUp: '未来一周没有到期的账', owner: '负责',
     unit: '万元', none: '—', source: '数据来自 /api/dashboard/v6',
     st: {START: '线索', '30': '送样', '60': '谈判', '90': '订单', '100': '成交', CLOSE: '关闭'},
@@ -241,7 +248,7 @@ const L = {
     sec1p: 'LABEL and UV attainment are measured against their own targets. No target shows “—”, never 0',
     tmed: 'Team performance (4 teams)', pm: 'Individual performance (LABEL / UV)',
     mtd: 'MTD', ytd: 'YTD', sale: 'Won', target: 'Target', rate: 'Attain', pipe: 'Open',
-    mgrKa: 'Manager own KA', share: 'of team', mgr: 'Manager', rankByRate: 'ranked by attainment', salesBoard: 'sales board', who: 'Sales',
+    mgrKa: 'Manager own KA', share: 'of team', mgr: 'Manager', rankByRate: 'ranked by attainment', salesBoard: 'sales board', salesBoardAll: 'all-business sales board', who: 'Sales',
     myTeam: 'Your team only', myData: 'Person view shows only you', allTeams: 'All teams',
     sec2: '2. Customer funnel & industry mix', cust: ' customers',
     sales: 'Won', stage: 'Stage', lost: 'Closed', ind: 'Industry share', nocust: 'No customers yet',
@@ -253,6 +260,9 @@ const L = {
     usedRate: 'Utilization', odCount: 'overdue', upCount: 'due soon',
     odList: 'Overdue', upList: 'Due within a week', due: 'Due', days: 'days',
     daysAgo: 'd overdue', daysLeft: 'd left', today: 'today',
+    scopeAll: 'company', scopeTeam: 'my team', scopeSelf: 'my customers', custShort: ' cust.',
+    notFollowed: 'no follow-up >7d', followed: 'last follow-up', worstDays: 'oldest overdue',
+    daysUnit: 'days', untracked: 'not followed >7d', countUnit: 'items',
     noOverdue: 'No overdue credit', noUp: 'Nothing due this week', owner: 'Owner',
     unit: 'K CNY', none: '—', source: 'Source: /api/dashboard/v6',
     st: {START: 'Lead', '30': 'Sample', '60': 'Negotiate', '90': 'Order', '100': 'Won', CLOSE: 'Closed'},
@@ -264,7 +274,7 @@ const L = {
     sec1p: 'LABEL และ UV คิดเทียบเป้าของแต่ละสายงาน; ไม่มีเป้าแสดง “—” ไม่ใช้ 0 แทน',
     tmed: 'ผลงานทีม (4 ทีม)', pm: 'ผลงานรายคน (LABEL / UV)',
     mtd: 'MTD', ytd: 'YTD', sale: 'ปิดการขาย', target: 'เป้า', rate: 'บรรลุ', pipe: 'อยู่ระหว่าง',
-    mgrKa: 'KA ของหัวหน้าทีม', share: 'ของทีม', mgr: 'หัวหน้าทีม', rankByRate: 'เรียงตามอัตราบรรลุ', salesBoard: 'อันดับขาย', who: 'พนักงานขาย',
+    mgrKa: 'KA ของหัวหน้าทีม', share: 'ของทีม', mgr: 'หัวหน้าทีม', rankByRate: 'เรียงตามอัตราบรรลุ', salesBoard: 'อันดับขาย', salesBoardAll: 'อันดับขายรวม', who: 'พนักงานขาย',
     myTeam: 'เห็นเฉพาะทีมคุณ', myData: 'มุมมองรายคนเห็นเฉพาะคุณ', allTeams: 'ทุกทีม',
     sec2: '2. กรวยลูกค้าและสัดส่วนอุตสาหกรรม', cust: ' ราย',
     sales: 'ปิดการขาย', stage: 'ขั้น', lost: 'ปิด', ind: 'สัดส่วนอุตสาหกรรม', nocust: 'ยังไม่มีลูกค้า',
@@ -276,6 +286,9 @@ const L = {
     usedRate: 'อัตราการใช้', odCount: 'รายการค้าง', upCount: 'รายการใกล้ครบ',
     odList: 'ค้างชำระ', upList: 'ครบกำหนดในสัปดาห์นี้', due: 'ครบกำหนด', days: 'วัน',
     daysAgo: ' วันที่แล้ว', daysLeft: ' วันข้างหน้า', today: 'วันนี้',
+    scopeAll: 'ทั้งบริษัท', scopeTeam: 'ทีมของฉัน', scopeSelf: 'ลูกค้าของฉัน', custShort: ' ราย',
+    notFollowed: 'ไม่ได้ติดตามเกิน 7 วัน', followed: 'ติดตามล่าสุด', worstDays: 'ค้างนานสุด',
+    daysUnit: 'วัน', untracked: 'ไม่ติดตามเกิน 7 วัน', countUnit: 'รายการ',
     noOverdue: 'ไม่มีหนี้ค้าง', noUp: 'สัปดาห์นี้ไม่มีรายการครบกำหนด', owner: 'ผู้รับผิดชอบ',
     unit: 'หมื่น CNY', none: '—', source: 'ข้อมูลจาก /api/dashboard/v6',
     st: {START: 'ลีด', '30': 'ส่งตัวอย่าง', '60': 'เจรจา', '90': 'สั่งซื้อ', '100': 'ปิดการขาย', CLOSE: 'ปิด'},
@@ -287,7 +300,7 @@ const L = {
     sec1p: 'LABEL và UV tính theo chỉ tiêu riêng. Không có chỉ tiêu hiển thị “—”, không dùng 0',
     tmed: 'Kết quả đội (4 đội)', pm: 'Kết quả cá nhân (LABEL / UV)',
     mtd: 'MTD', ytd: 'YTD', sale: 'Đã chốt', target: 'Chỉ tiêu', rate: 'Đạt', pipe: 'Đang mở',
-    mgrKa: 'KA của trưởng đội', share: 'của đội', mgr: 'Trưởng đội', rankByRate: 'xếp theo tỷ lệ đạt', salesBoard: 'bảng xếp hạng', who: 'Nhân viên',
+    mgrKa: 'KA của trưởng đội', share: 'của đội', mgr: 'Trưởng đội', rankByRate: 'xếp theo tỷ lệ đạt', salesBoard: 'bảng xếp hạng', salesBoardAll: 'bảng xếp hạng tổng hợp', who: 'Nhân viên',
     myTeam: 'Chỉ thấy đội của bạn', myData: 'Góc cá nhân chỉ hiện bạn', allTeams: 'Tất cả đội',
     sec2: '2. Phễu khách hàng & tỷ trọng ngành', cust: ' khách',
     sales: 'Đã chốt', stage: 'Giai đoạn', lost: 'Đóng', ind: 'Tỷ trọng ngành', nocust: 'Chưa có khách',
@@ -299,6 +312,9 @@ const L = {
     usedRate: 'Tỷ lệ dùng', odCount: 'khoản quá hạn', upCount: 'khoản sắp đến hạn',
     odList: 'Quá hạn', upList: 'Đến hạn trong tuần', due: 'Đến hạn', days: 'ngày',
     daysAgo: ' ngày trước', daysLeft: ' ngày nữa', today: 'hôm nay',
+    scopeAll: 'toàn công ty', scopeTeam: 'đội của tôi', scopeSelf: 'khách của tôi', custShort: ' khách',
+    notFollowed: 'chưa theo dõi >7 ngày', followed: 'theo dõi lần cuối', worstDays: 'quá hạn lâu nhất',
+    daysUnit: 'ngày', untracked: 'chưa theo dõi >7 ngày', countUnit: 'mục',
     noOverdue: 'Không có nợ quá hạn', noUp: 'Tuần này không có khoản đến hạn', owner: 'Phụ trách',
     unit: 'vạn CNY', none: '—', source: 'Nguồn: /api/dashboard/v6',
     st: {START: 'Tiềm năng', '30': 'Gửi mẫu', '60': 'Đàm phán', '90': 'Đơn hàng', '100': 'Đã chốt', CLOSE: 'Đóng'},
@@ -328,6 +344,7 @@ const t = k => (L[LANG][k] != null ? L[LANG][k] : k);
 const st = k => (L[LANG].st[k] || k);
 const ind = n => (L[LANG].indMap[n] || n);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const tn = c => ((D && D.teams || []).find(x => x.code === c) || {}).name || c || '';
 const wan = v => (v == null ? t('none') : (Math.round(v / 1000) / 10).toFixed(1));
 const rate = r => (r == null ? t('none') : Math.round(r * 100) + '%');
 const rc = r => (r == null ? 'z' : r >= 1 ? 'g' : r >= 0.7 ? '' : r >= 0.5 ? 'w' : 'r');
@@ -359,7 +376,7 @@ function renderTabs() {
     const list = D.people || [];
     const cur = PERSON || list[0]?.id;
     $('#personSel').innerHTML = list.map(p =>
-      `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${esc(p.name)} · ${esc(p.team)}</option>`).join('');
+      `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${esc(p.name)} · ${esc(tn(p.team))}</option>`).join('');
     PERSON = cur;
   }
 }
@@ -403,8 +420,9 @@ function renderPerf() {
     $('#buChips').querySelectorAll('.chip').forEach(el => el.onclick = () => {
       BUKEY = el.dataset.b; TEAM = ''; fetchData();
     });
-    $('#teamChips').innerHTML = can ? ['', ...(D.teams || []).map(x => x.code)].map(c =>
+    $('#teamChips').innerHTML = (VIEW === 'person' && can) ? ['', ...(D.teams || []).map(x => x.code)].map(c =>
       `<div class="chip ${c === TEAM ? 'on' : ''}" data-t="${c}">${c ? esc((D.teams.find(x => x.code === c) || {}).name || c) : t('allTeams')}</div>`).join('') : '';
+    $('#teamChips').style.display = (VIEW === 'person' && can) ? 'flex' : 'none';
     $('#teamChips').querySelectorAll('.chip').forEach(el => el.onclick = () => { TEAM = el.dataset.t; fetchData(); });
     $('#scopeBar').style.display = can ? 'none' : 'flex';
     if (!can) $('#scopeBar').innerHTML = `${t('myTeam')} · <b>${esc((D.teams[0] || {}).name || '')}</b>`;
@@ -431,7 +449,7 @@ function renderPerf() {
         <table class="lbt"><thead><tr><th>#</th><th>${t('who')}</th>
           <th>${t('mtd')}</th><th>${t('ytd')}</th></tr></thead><tbody>
         ${rows.length ? rows.map((p, i) => {
-          return `<tr><td>${i + 1}</td><td>${esc(p.name)}${p.role && p.role !== 'SALES' ? `<b class="tag">${t('mgr')}</b>` : ''}<small>${esc(p.team || '')}</small></td>
+          return `<tr><td>${i + 1}</td><td>${esc(p.name)}${p.role && p.role !== 'SALES' ? `<b class="tag">${t('mgr')}</b>` : ''}<small>${esc(tn(p.team))}</small></td>
             <td class="rt ${rc(p[key].mtd.rate)}">${rate(p[key].mtd.rate)}<span class="am">${wan(p[key].mtd.sale)} / ${wan(p[key].mtd.target)}</span></td>
             <td class="rt ${rc(p[key].ytd.rate)}">${rate(p[key].ytd.rate)}<span class="am">${wan(p[key].ytd.sale)} / ${wan(p[key].ytd.target)}</span></td></tr>`;
         }).join('') : `<tr><td colspan="4" style="text-align:center;color:#9aa6b2;padding:8px 0">${t('none')}</td></tr>`}
@@ -439,7 +457,7 @@ function renderPerf() {
     };
     const boards = BUKEY === 'LABEL' ? board('label', 'LABEL ' + t('salesBoard'), '#0B47A8')
       : BUKEY === 'UV_SYSTEM' ? board('uv', 'UV ' + t('salesBoard'), '#237A35')
-      : board('label', 'LABEL ' + t('salesBoard'), '#0B47A8') + board('uv', 'UV ' + t('salesBoard'), '#237A35');
+      : board('all', t('salesBoardAll'), '#083090');
     box.innerHTML = `<div class="lg2">${table('mtd', t('mtd'))}${table('ytd', t('ytd'))}</div>
       ${boards}
       ${kas.length ? `<div class="ka">${t('mgrKa')}<br>${kas.map(x =>
@@ -457,7 +475,7 @@ function renderPerf() {
     ${rows.map(p => {
       const cell = v => `<td class="pv ${rc(v.rate)}">${rate(v.rate)}<small>${wan(v.sale)} / ${wan(v.target)}</small></td>`;
       const badge = p.role && p.role !== 'SALES' ? `<b class="tag">${t('mgr')}</b>` : '';
-      return `<tr><td>${esc(p.name)}${badge}${p.ka ? `<small>KA ${p.ka}</small>` : `<small>${esc(p.team || '—')}</small>`}</td>
+      return `<tr><td>${esc(p.name)}${badge}${p.ka ? `<small>KA ${p.ka}</small>` : `<small>${esc(tn(p.team) || '—')}</small>`}</td>
         ${cell(p.label.mtd)}${cell(p.label.ytd)}${cell(p.uv.mtd)}${cell(p.uv.ytd)}</tr>`;
     }).join('')}
     </tbody></table>`;
@@ -520,26 +538,34 @@ function renderPipeline() {
 /* ---------- 4 CREDIT ---------- */
 function renderCredit() {
   const c = D.credit;
+  const scopeTxt = c.scope === 'SELF' ? t('scopeSelf') : c.scope === 'TEAM' ? t('scopeTeam') : t('scopeAll');
   $('#h4').textContent = t('sec4');
-  $('#n4').textContent = VIEW === 'team' ? t('team') : t('person');
+  $('#n4').textContent = scopeTxt;
   $('#crTiles').innerHTML = `
     <div class="cb"><div class="k">${t('limit')}</div><div class="v">${wan(c.limit)}</div>
       <div class="x">${t('unit')}</div></div>
     <div class="cb"><div class="k">${t('used')}</div><div class="v">${wan(c.used)}</div>
       <div class="x">${t('usedRate')} ${rate(c.used_rate)}</div></div>
     <div class="cb"><div class="k">${t('overdue')}</div><div class="v ${c.overdue.amount ? 'bad' : ''}">${wan(c.overdue.amount)}</div>
-      <div class="x">${c.overdue.count} ${t('odCount')}</div></div>
+      <div class="x">${c.overdue.count} ${t('odCount')} · ${c.overdue.customers}${t('custShort')}</div></div>
     <div class="cb"><div class="k">${t('up7')}</div><div class="v ${c.upcoming.amount ? 'warn' : ''}">${wan(c.upcoming.amount)}</div>
       <div class="x">${c.upcoming.count} ${t('upCount')}</div></div>`;
-  const rows = (arr, empty) => arr.length ? arr.map(r => `<div class="cri">
+  const rows = (arr, empty, withFollow) => arr.length ? arr.map(r => `<div class="cri">
       <div class="nm">${esc(r.account)}</div><div class="ow">${esc(r.owner)}</div>
       <div class="am">${wan(r.amount)}</div>
       <div class="dd ${r.days != null && r.days < 0 ? 'r' : ''}">${r.due ? r.due.slice(5) : '—'}<i>${dayTxt(r.days)}</i></div>
+      ${withFollow ? `<div class="fu ${r.follow_days == null || r.follow_days > 7 ? 'bad' : ''}">${
+        r.follow_days == null ? t('notFollowed')
+        : `${r.follow_days}${t('daysAgo')}${t('followed')}${r.follow_note ? ' · ' + esc(r.follow_note) : ''}`}</div>` : ''}
     </div>`).join('') : `<div class="empty">${empty}</div>`;
-  $('#crList').innerHTML = `<div class="crh">${t('odList')}<b>${c.overdue.count} · ${wan(c.overdue.amount)}</b></div>
-    ${rows(c.overdue.rows, t('noOverdue'))}
+  $('#crList').innerHTML = `<div class="trk">
+      <span>${t('worstDays')} <b>${c.overdue.worst_days}</b> ${t('daysUnit')}</span>
+      <span>${t('untracked')} <b>${c.overdue.untracked}</b> ${t('countUnit')}</span>
+    </div>
+    <div class="crh">${t('odList')}<b>${c.overdue.count} · ${wan(c.overdue.amount)}</b></div>
+    ${rows(c.overdue.rows, t('noOverdue'), true)}
     <div class="crh">${t('upList')}<b>${c.upcoming.count} · ${wan(c.upcoming.amount)}</b></div>
-    ${rows(c.upcoming.rows, t('noUp'))}`;
+    ${rows(c.upcoming.rows, t('noUp'), false)}`;
 }
 
 function renderTabbar() {
@@ -572,5 +598,6 @@ renderLang(); renderTabs(); fetchData();
 </script>
 </body>
 </html>
+
 
 

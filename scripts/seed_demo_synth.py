@@ -365,20 +365,24 @@ def main() -> None:
 
         # 账期与授信：两笔已逾期、两笔 7 天内到期、一笔正常，CREDIT 板块才有话可说
         pay_plan = [
-            # project, order, 应收, 已收, 到期日, 收款日
-            (25, "SO-26-0011-1", 160000, 60000, today - timedelta(days=21), None),   # 逾期
-            (26, "SO-26-0012-1", 140000, 40000, today - timedelta(days=9), None),    # 逾期
-            (27, "SO-26-0013-1", 150000, 0, today + timedelta(days=3), None),        # 一周内到期
-            (28, "SO-26-0014-1", 105000, 0, today + timedelta(days=6), None),        # 一周内到期
-            (29, "SO-26-0015-1", 130000, 30000, today + timedelta(days=35), None),   # 未到期
+            # project, order, 应收, 已收, 到期日, 收款日, 最近跟进, 跟进结果
+            (25, "SO-26-0011-1", 160000, 60000, today - timedelta(days=21), None,
+             today - timedelta(days=2), "财务总监出差，承诺本周五付 4 万"),
+            (26, "SO-26-0012-1", 140000, 40000, today - timedelta(days=9), None,
+             today - timedelta(days=6), "对方要求先补交期说明才付款"),
+            (27, "SO-26-0013-1", 150000, 0, today + timedelta(days=3), None,
+             today - timedelta(days=1), "已提醒，等采购走付款流程"),
+            (28, "SO-26-0014-1", 105000, 0, today + timedelta(days=6), None, None, None),
+            (29, "SO-26-0015-1", 130000, 30000, today + timedelta(days=35), None, None, None),
             (30, "SO-26-0016-1", 45000, 45000, today - timedelta(days=2),
-             today - timedelta(days=3)),                                            # 已结清
+             today - timedelta(days=3), None, None),
         ]
-        for pid, code, due, paid_amt, due_date, paid_at in pay_plan:
+        for pid, code, due, paid_amt, due_date, paid_at, fua, note in pay_plan:
             if not s.exec(select(Payment).where(Payment.order_code == code)).first():
                 s.add(Payment(project_id=pid, order_code=code, amount_due=Decimal(str(due)),
                               amount_paid=Decimal(str(paid_amt)), currency="CNY",
-                              due_date=due_date, paid_at=paid_at))
+                              due_date=due_date, paid_at=paid_at,
+                              follow_up_at=fua, follow_up_note=note))
 
         # 目标：团队 × 业务线（月/年），个人 × 业务线（月/年）——个人 LABEL/UV 四个百分比要有分母
         team_month = {"CN_LABEL": 220000, "ASIA_LABEL": 120000,

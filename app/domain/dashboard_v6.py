@@ -148,6 +148,16 @@ def summary(engine, *, view: str = "team", team: str | None = None,
                     if p.account_id in accounts and (not team or team_of(p) == team)]
     # 授信/回款不随业务线切：账期是客户层面的钱，切 UV 不能把 LABEL 的应收藏掉
     base_scope = in_scope
+    # CREDIT 按角色再收一层：销售只看自己名下客户的账，经理看本团队，管理员看全公司。
+    # 回收率是敏感数据，销售能看到同事的欠款等于把别人的提成摊在桌上。
+    credit_scope = base_scope
+    if actor_role not in ("ADMIN", "BOSS") and me:
+        if actor_role == "SALES":
+            credit_scope = [p for p in base_scope if p.owner_id == me.id]
+        else:
+            credit_scope = [p for p in base_scope
+                            if (users.get(p.owner_id).team if users.get(p.owner_id) else None)
+                            == me.team]
     if bu != "ALL":
         in_scope = [p for p in in_scope if p.business_unit == bu]
 
@@ -227,6 +237,15 @@ def summary(engine, *, view: str = "team", team: str | None = None,
             }
         row["pipeline"] = _f(sum((to_cny(p.value_amount, p.currency) for p in ps
                                   if p.stage in ("START", "30", "60", "90")), Decimal("0")))
+        # 合计（ALL）：LABEL + UV 合并，目标按两线之和（缺一条就按另一条）
+        def _sum2(period):
+            vals = [row[k][period]["sale"] for k in ("label", "uv")]
+            tg = [row[k][period]["target"] for k in ("label", "uv") if row[k][period]["target"]]
+            s = float(sum(vals))
+            return {"sale": round(s, 2), "target": round(float(sum(tg)), 2) if tg else None,
+                    "rate": _rate(s, float(sum(tg))) if tg else None}
+        row["all"] = {"mtd": _sum2("mtd"), "ytd": _sum2("ytd"),
+                      "open": round(float(row["label"]["open"] + row["uv"]["open"]), 2)}
         person_rows.append(row)
 
     if view == "person" and user_id is not None:
@@ -311,8 +330,8 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     pipeline_block = {"label": forecast_of("LABEL"), "uv": forecast_of("UV_SYSTEM")}
 
     # ---- 4 CREDIT：授信占用 / 逾期 / 7 天内到期
-    scoped_pids = {p.id for p in base_scope}
-    scoped_accs = {p.account_id for p in base_scope}
+    scoped_pids = {p.id for p in credit_scope}
+    scoped_accs = {p.account_id for p in credit_scope}
     pays = [x for x in payments if x.project_id in scoped_pids]
     limit_total = sum((to_cny(accounts[a].credit_limit, "CNY") for a in scoped_accs
                        if accounts.get(a) and accounts[a].credit_limit), Decimal("0"))
@@ -325,7 +344,7 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     upcoming = [x for x in open_pays if x.due_date and today <= x.due_date <= today + timedelta(days=7)]
 
     def pay_row(x: Payment) -> dict:
-        p = next((q for q in base_scope if q.id == x.project_id), None)
+        p = next((q for q in credit_scope if q.id == x.project_id), None)
         a = accounts.get(p.account_id) if p else None
         return {"account": a.name if a else "—",
                 "project": (p.name or p.code) if p else "—",
@@ -333,8 +352,17 @@ def summary(engine, *, view: str = "team", team: str | None = None,
                 "amount": _f(outstanding(x)),
                 "due": x.due_date.isoformat() if x.due_date else None,
                 "days": (x.due_date - today).days if x.due_date else None,
-                "owner": users.get(p.owner_id).name if p and users.get(p.owner_id) else "—"}
+                "owner": users.get(p.owner_id).name if p and users.get(p.owner_id) else "—",
+                "follow_up": x.follow_up_at.isoformat() if x.follow_up_at else None,
+                "follow_days": (today - x.follow_up_at).days if x.follow_up_at else None,
+                "follow_note": x.follow_up_note,
+                "pay_id": x.id}
 
+    def acc_of(x: Payment):
+        p = next((q for q in credit_scope if q.id == x.project_id), None)
+        return p.account_id if p else None
+
+    over_sorted = sorted(overdue, key=lambda z: (z.due_date or today))
     credit_block = {
         "limit": _f(limit_total),
         "used": _f(sum((outstanding(x) for x in open_pays), Decimal("0"))),
@@ -342,10 +370,18 @@ def summary(engine, *, view: str = "team", team: str | None = None,
                            float(limit_total) if limit_total else None),
         "overdue": {"count": len(overdue),
                     "amount": _f(sum((outstanding(x) for x in overdue), Decimal("0"))),
-                    "rows": [pay_row(x) for x in sorted(overdue, key=lambda z: z.due_date or today)[:6]]},
+                    "customers": len({acc_of(x) for x in overdue if acc_of(x)}),
+                    "worst_days": max([(today - x.due_date).days for x in overdue
+                                       if x.due_date] or [0]),
+                    "untracked": len([x for x in overdue
+                                      if not x.follow_up_at
+                                      or (today - x.follow_up_at).days > 7]),
+                    "rows": [pay_row(x) for x in over_sorted[:6]]},
         "upcoming": {"count": len(upcoming),
                      "amount": _f(sum((outstanding(x) for x in upcoming), Decimal("0"))),
                      "rows": [pay_row(x) for x in sorted(upcoming, key=lambda z: z.due_date or today)]},
+        "scope": ("ALL" if actor_role in ("ADMIN", "BOSS") else
+                  "SELF" if actor_role == "SALES" else "TEAM"),
     }
 
     return {

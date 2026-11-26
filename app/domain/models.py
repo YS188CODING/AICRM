@@ -394,6 +394,8 @@ class Payment(SQLModel, table=True):
     currency: str = "CNY"
     due_date: date | None = None
     paid_at: date | None = Field(default=None, index=True)
+    follow_up_at: date | None = Field(default=None, description="最近一次催收/跟进日期，逾期的关键是有人追")
+    follow_up_note: str | None = Field(default=None, description="催收结果：客户承诺哪天付、卡在谁那里")
     note: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
 
