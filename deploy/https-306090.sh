@@ -69,6 +69,13 @@ server {
     gzip on;
     gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
 
+    # 企微可信域名校验文件：把 WW_verify_xxx.txt 丢进 /opt/etia-crm/verify/ 即可在域名根路径访问
+    location ~ ^/WW_verify_[A-Za-z0-9]+\.txt\$ {
+        root /opt/etia-crm/verify;
+        default_type text/plain;
+        try_files \$uri =404;
+    }
+
     location / {
         proxy_pass http://$UPSTREAM;
         proxy_http_version 1.1;
@@ -82,7 +89,10 @@ server {
     }
 }
 EOF
-ln -sf "/etc/nginx/sites-available/$DOMAIN.conf" "/etc/nginx/sites-enabled/$DOMAIN.conf"
+mkdir -p /opt/etia-crm/verify
+# 注意：sites-enabled 里可能是「实体文件」而不是软链，先删再链，否则改动不生效
+rm -f "/etc/nginx/sites-enabled/$DOMAIN.conf"
+ln -s "/etc/nginx/sites-available/$DOMAIN.conf" "/etc/nginx/sites-enabled/$DOMAIN.conf"
 rm -f /etc/nginx/sites-enabled/default
 ok "站点配置已写入（80→443 跳转 + 443 反代 $UPSTREAM）"
 

@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlmodel import Session, SQLModel, create_engine, select
@@ -43,6 +43,16 @@ def _engine():
 engine = _engine()
 app = FastAPI(title="ETIA CRM API", version="0.2.0")
 app.mount("/static", StaticFiles(directory="app/web/static"), name="static")
+
+# 企微可信域名校验文件（WW_verify_xxx.txt）必须放在根路径，放在 app/web/verify/ 直接可访问
+@app.get("/WW_verify_{code}.txt", include_in_schema=False)
+def wecom_verify_file(code: str):
+    from pathlib import Path
+    f = Path("app/web/verify") / f"WW_verify_{code}.txt"
+    if not f.is_file():
+        return JSONResponse({"detail": "not found"}, status_code=404)
+    return FileResponse(f, media_type="text/plain")
+
 
 # ---- 页面路由（企微 H5 自建应用的菜单指向这里）----
 @app.get("/")
