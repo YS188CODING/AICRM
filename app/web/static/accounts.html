@@ -17,7 +17,10 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .vhead .n{font-size:10.5px;font-weight:500;opacity:.85}
 .vhead .sub{font-size:10.5px;opacity:.82;margin-top:3px}
 .vhead .vis{float:right;font-size:9.5px;opacity:.7;margin-top:-14px}
-.bl{background:#fff;display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #e8ecf2;align-items:center}
+.lang{display:flex;gap:3px;margin-left:auto;align-self:center;flex:none}
+.lang b{font-size:9.5px;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.35);cursor:pointer;font-weight:600}
+.lang b.on{background:#fff;color:#083090;font-weight:800}
+.bl{background:#fff;display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #e8ecf2;align-items:center;flex-wrap:wrap}
 .bl .lbl{font-size:10px;color:var(--ink3)}
 .pill{font-size:10.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2)}
 .pill.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
@@ -26,12 +29,12 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .ch{display:flex;align-items:center;margin-bottom:7px}
 .ch b{font-size:12px}
 .ch .r{margin-left:auto;font-size:9.5px;color:var(--ink3)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:9px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 7px}
 .kpi .v{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
 .kpi .k{font-size:9px;color:var(--ink3);margin-top:2px}
 .kpi .k i{font-style:normal;color:var(--green);font-weight:700}
-.dual{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+.dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:9px}
 .funnel i{display:block;color:#fff;font:700 10px/20px ui-sans-serif;text-align:center;border-radius:4px;margin:0 auto 3px}
 .lostbar{border:1px dashed #E4B4B4;background:#FDECEC;color:#B91C1C;font:700 9.5px/19px ui-sans-serif;
   text-align:center;border-radius:4px}
@@ -73,25 +76,43 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .st-CLOSE{background:#EAF5EA;color:var(--green)}
 .st-LOST{background:#FDECEC;color:var(--red)}
 .empty{padding:22px 10px;text-align:center;color:var(--ink3);font-size:10.5px}
-</style>
+/* 窄屏（iPhone 390-440pt）：整体收一档，避免右侧被截断 */
+@media (max-width:470px){
+  .vhead{padding:10px 12px 9px}
+  .vhead .t{font-size:15.5px;gap:5px}
+  .kpis{gap:4px}.kpi{padding:6px 5px}.kpi .v{font-size:13.5px}.kpi .k{font-size:8.5px}
+  .dual{gap:6px}.card{padding:9px 9px}
+  .donut{width:82px;height:82px}.donut .hole{inset:22px}.donut .hole b{font-size:14px}
+  .dleg s{font-size:8.5px}
+  .funnel i{font-size:9px;line-height:18px}
+  .note{font-size:8.5px}
+  .tab{font-size:9px;padding:4px 2px}
+  .gradbar .ic{display:none}
+  .gradbar b{font-size:10.5px}
+  .crow{padding:8px 9px;gap:6px}
+  .crow .rt{width:80px}
+  .crow .nm{font-size:11.5px}
+  .bl{gap:5px;padding:7px 10px}
+}
+</style></style>
 <script src="/static/i18n.dict.js"></script>
 <script src="/static/i18n.js"></script>
 </head>
 <body>
 <div class="wrap">
   <div class="vhead">
-    <div class="t">客户 <span class="n" id="hn">—</span></div>
+    <div class="t"><span id="hTitle">客户</span> <span class="n" id="hn">—</span><div class="lang" id="langBar"></div></div>
     <div class="sub" id="hsub">—</div>
-    <div class="vis">演示数据</div>
+    <div class="vis" id="hdemo">演示数据</div>
   </div>
   <div class="bl">
-    <span class="lbl">业务线</span>
+    <span class="lbl" id="lBu">业务线</span>
     <span class="pill on" data-bu="">ALL</span>
     <span class="pill" data-bu="LABEL">LABEL</span>
     <span class="pill" data-bu="UV_SYSTEM">UV</span>
-    <span class="lbl" style="margin-left:auto">国家</span>
+    <span class="lbl" id="lCountry" style="margin-left:auto">国家</span>
     <select id="f-country" style="font-size:10.5px;border:1px solid var(--line);border-radius:7px;padding:3px 5px;background:#fff">
-      <option>全部</option><option>CN</option><option>VN</option><option>TH</option><option>OTHER</option>
+      <option value="">全部</option><option value="CN">CN</option><option value="VN">VN</option><option value="TH">TH</option><option value="OTHER">OTHER</option>
     </select>
   </div>
 
@@ -100,20 +121,20 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 
     <div class="dual">
       <div class="card">
-        <div class="ch"><b>客户状态</b><span class="r">漏斗</span></div>
+        <div class="ch"><b id="cStatus">客户状态</b><span class="r" id="cFunnel">漏斗</span></div>
         <div class="funnel" id="funnel"></div>
-        <div class="note">POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）</div>
+        <div class="note" id="noteFunnel">POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）</div>
       </div>
       <div class="card">
-        <div class="ch"><b>业务线比例</b><span class="r">实/目标</span></div>
+        <div class="ch"><b id="cMix">业务线比例</b><span class="r" id="cMixR">实/目标</span></div>
         <div id="donutBox"></div>
-        <div class="note">按客户在跑商机所属线分；灰淡＝还没商机。</div>
+        <div class="note" id="noteMix">按客户在跑商机所属线分；灰淡＝还没商机。</div>
       </div>
     </div>
 
     <div class="gradbar" id="flowBar">
       <div class="ic">⇄</div>
-      <div><b>客户流转流程图</b><span>POTENTIAL → 判定 → 客户 ID → 商机 → CLOSE / LOST</span></div>
+      <div><b id="flowT">客户流转流程图</b><span id="flowS">POTENTIAL → 判定 → 客户 ID → 商机 → CLOSE / LOST</span></div>
       <div class="ar">›</div>
     </div>
 
@@ -126,26 +147,120 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 <nav data-tabbar="accounts"></nav>
 
 <script>
-const CN_NAMES = {CN:'中国', VN:'越南', TH:'泰国', OTHER:'海外'};
+/* ---------- 本页四语言词表（缺键回落中文） ---------- */
+const DICT = {
+  zh:{
+    title:'客户', demo:'演示数据', bu:'业务线', country:'国家', all:'全部',
+    cStatus:'客户状态', cFunnel:'漏斗', cMix:'业务线比例', cMixR:'实/目标',
+    noteFunnel:'POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）',
+    noteMix:'按客户在跑商机所属线分；灰淡＝还没商机。',
+    flowT:'客户流转流程图', flowS:'POTENTIAL → 判定 → 客户 ID → 商机 → CLOSE / LOST',
+    kLe:'YEARLY LE', kGoal:'2026 目标',
+    hdr:'{n} 家 / 年目标 {t}', line:'{bu} 线 · {c}', allC:'全部国家',
+    bypass:'旁路', stages:'段商机', none:'无商机',
+    empty:'这一档还没有客户', loadFail:'加载失败，刷新重试',
+    early:'有商机但停在早期', nodeal:'未开商机', waitOpen:'待开商机', openGo:'开商机 ›', noDeal:'无商机',
+    stag:'停滞 {n} 天', next:'下一步 {x}', oppN:'商机 {n} 个 · 在谈 {v}', openAmt:'在谈额', maxD:'最长 {n} 天',
+    running:'客户在跑 {n} 个商机', orders:'订单 {n} 单', coop:'状态 合作中', ordered:'已下单', openX:'在谈 {v}',
+    closedNR:'关闭 · 原因未记录', rivalNR:'对手 未记录', stay:'停留 {n} 天', lost:'丢单',
+    nP:'只有 P- 临时号；产品 / 供应 / 价格三项全 OK 才发客户 ID。已建档但未开商机的也留在这里。',
+    nA:'只跑到 START / 30 / 60 的客户，全部在这里。',
+    nC:'有商机到 90 或 100 的客户（商务谈判与已成交）；复购与耗材单挂在他们身上。',
+    nL:'LOST 必须写原因：分类 + 说明 + 对手 + 能否复活。原因进归因分析，不写就不算闭环。',
+    flowAlert:'客户流转：POTENTIAL 潜在池 → 产品/供应/价格三项判定 → 发客户 ID（建档）→ 开 START 商机 → 逐级 30/60/90 → CLOSE 成交 或 LOST 流失（必须写原因）',
+    cCN:'中国', cVN:'越南', cTH:'泰国', cOT:'海外'
+  },
+  en:{
+    title:'Customers', demo:'Demo data', bu:'Business', country:'Country', all:'All',
+    cStatus:'Account status', cFunnel:'Funnel', cMix:'Split by line', cMixR:'act/target',
+    noteFunnel:'POTENTIAL = pool · APPROACH = contact & negotiation · CLOSE = won · LOST = lost (excluded from funnel narrowing)',
+    noteMix:'Split by the line of the accounts\' active deals; faded = no deal yet.',
+    flowT:'Account flow', flowS:'POTENTIAL → qualify → Account ID → Deal → CLOSE / LOST',
+    kLe:'YEARLY LE', kGoal:'2026 target',
+    hdr:'{n} accounts / target {t}', line:'{bu} line · {c}', allC:'all countries',
+    bypass:'bypass', stages:'deals', none:'no deal',
+    empty:'No accounts in this bucket', loadFail:'Failed to load, please refresh',
+    early:'has deals, still early', nodeal:'no deal yet', waitOpen:'to open', openGo:'open deal ›', noDeal:'no deal',
+    stag:'stuck {n} d', next:'Next: {x}', oppN:'{n} deals · open {v}', openAmt:'open amount', maxD:'max {n} d',
+    running:'{n} deals running', orders:'{n} orders', coop:'active', ordered:'won', openX:'open {v}',
+    closedNR:'closed · reason missing', rivalNR:'rival missing', stay:'stuck {n} d', lost:'lost',
+    nP:'Only a P- temp number; account ID is issued when product / supply / price all pass. Archived but no deal yet stays here.',
+    nA:'Accounts whose deals only reached START / 30 / 60.',
+    nC:'Accounts with a deal at 90 or 100 (negotiation and won); repeat and consumable orders sit under them.',
+    nL:'LOST must record: category + note + competitor + recoverable. Otherwise the loop is not closed.',
+    flowAlert:'Account flow: POTENTIAL pool → product/supply/price qualification → issue Account ID → open START deal → 30/60/90 → CLOSE or LOST (reason required)',
+    cCN:'China', cVN:'Vietnam', cTH:'Thailand', cOT:'Overseas'
+  },
+  th:{
+    title:'ลูกค้า', demo:'ข้อมูลตัวอย่าง', bu:'สายธุรกิจ', country:'ประเทศ', all:'ทั้งหมด',
+    cStatus:'สถานะลูกค้า', cFunnel:'กรวย', cMix:'สัดส่วนสายธุรกิจ', cMixR:'จริง/เป้า',
+    noteFunnel:'POTENTIAL = กลุ่มเป้าหมาย · APPROACH = ติดต่อเจรจา · CLOSE = ปิดการขาย · LOST = สูญเสีย (ไม่นับในกรวย)',
+    noteMix:'แบ่งตามสายธุรกิจของดีลที่ลูกค้าเดินอยู่ สีจาง = ยังไม่มีดีล',
+    flowT:'ขั้นตอนลูกค้า', flowS:'POTENTIAL → คัดกรอง → รหัสลูกค้า → ดีล → CLOSE / LOST',
+    kLe:'YEARLY LE', kGoal:'เป้า 2026',
+    hdr:'{n} ราย / เป้าปี {t}', line:'สาย {bu} · {c}', allC:'ทุกประเทศ',
+    bypass:'ทางเบี่ยง', stages:'ดีล', none:'ไม่มีดีล',
+    empty:'ยังไม่มีลูกค้าในกลุ่มนี้', loadFail:'โหลดไม่สำเร็จ กรุณารีเฟรช',
+    early:'มีดีลแต่ยังอยู่ช่วงต้น', nodeal:'ยังไม่เปิดดีล', waitOpen:'รอเปิดดีล', openGo:'เปิดดีล ›', noDeal:'ไม่มีดีล',
+    stag:'ค้าง {n} วัน', next:'ขั้นต่อไป {x}', oppN:'{n} ดีล · กำลังเจรจา {v}', openAmt:'ยอดเจรจา', maxD:'นานสุด {n} วัน',
+    running:'กำลังเดิน {n} ดีล', orders:'{n} ออเดอร์', coop:'กำลังร่วมงาน', ordered:'สั่งแล้ว', openX:'เจรจา {v}',
+    closedNR:'ปิด · ไม่ได้บันทึกเหตุผล', rivalNR:'ไม่ได้บันทึกคู่แข่ง', stay:'ค้าง {n} วัน', lost:'เสียดีล',
+    nP:'มีเพียงเลขชั่วคราว P- ; จะออก Account ID เมื่อสินค้า/การส่งของ/ราคาผ่านทั้งสามข้อ',
+    nA:'ลูกค้าที่ดีลไปถึงเพียง START / 30 / 60',
+    nC:'ลูกค้าที่มีดีลถึง 90 หรือ 100 (เจรจาและปิดการขายแล้ว)',
+    nL:'LOST ต้องบันทึก: ประเภท + คำอธิบาย + คู่แข่ง + ฟื้นได้หรือไม่',
+    flowAlert:'ขั้นตอนลูกค้า: POTENTIAL → คัดกรองสินค้า/ส่งของ/ราคา → ออกรหัสลูกค้า → เปิดดีล START → 30/60/90 → CLOSE หรือ LOST (ต้องระบุเหตุผล)',
+    cCN:'จีน', cVN:'เวียดนาม', cTH:'ไทย', cOT:'ต่างประเทศ'
+  },
+  vi:{
+    title:'Khách hàng', demo:'Dữ liệu demo', bu:'Dòng SP', country:'Quốc gia', all:'Tất cả',
+    cStatus:'Trạng thái KH', cFunnel:'Phễu', cMix:'Tỷ trọng dòng SP', cMixR:'TT/mục tiêu',
+    noteFunnel:'POTENTIAL = nguồn tiềm năng · APPROACH = tiếp cận & đàm phán · CLOSE = đã chốt · LOST = mất (không tính vào phễu)',
+    noteMix:'Chia theo dòng SP của cơ hội mà KH đang chạy; nhạt = chưa có cơ hội',
+    flowT:'Luồng khách hàng', flowS:'POTENTIAL → thẩm định → mã KH → cơ hội → CLOSE / LOST',
+    kLe:'YEARLY LE', kGoal:'Mục tiêu 2026',
+    hdr:'{n} KH / mục tiêu năm {t}', line:'dòng {bu} · {c}', allC:'tất cả quốc gia',
+    bypass:'nhánh phụ', stages:'cơ hội', none:'chưa có cơ hội',
+    empty:'Chưa có khách hàng trong nhóm này', loadFail:'Tải thất bại, vui lòng tải lại',
+    early:'có cơ hội nhưng còn sớm', nodeal:'chưa mở cơ hội', waitOpen:'chờ mở cơ hội', openGo:'mở cơ hội ›', noDeal:'không có cơ hội',
+    stag:'đứng {n} ngày', next:'Bước tiếp: {x}', oppN:'{n} cơ hội · đang đàm {v}', openAmt:'giá trị đàm phán', maxD:'lâu nhất {n} ngày',
+    running:'đang chạy {n} cơ hội', orders:'{n} đơn hàng', coop:'đang hợp tác', ordered:'đã đặt', openX:'đàm phán {v}',
+    closedNR:'đã đóng · thiếu lý do', rivalNR:'thiếu đối thủ', stay:'đứng {n} ngày', lost:'mất cơ hội',
+    nP:'Chỉ có mã tạm P-; cấp mã KH khi sản phẩm / cung ứng / giá đều đạt.',
+    nA:'Khách hàng có cơ hội chỉ tới START / 30 / 60.',
+    nC:'Khách hàng có cơ hội ở 90 hoặc 100 (đàm phán và đã chốt).',
+    nL:'LOST bắt buộc ghi: phân loại + giải thích + đối thủ + có thể hồi phục.',
+    flowAlert:'Luồng khách hàng: POTENTIAL → thẩm định SP/cung ứng/giá → cấp mã KH → mở cơ hội START → 30/60/90 → CLOSE hoặc LOST (bắt buộc ghi lý do)',
+    cCN:'Trung Quốc', cVN:'Việt Nam', cTH:'Thái Lan', cOT:'Nước ngoài'
+  }
+};
+const LANGS = [['zh','中'],['en','EN'],['th','ไทย'],['vi','VI']];
+let LANG = localStorage.getItem('etia_lang') || 'zh';
+const t = (k,v) => { let s = (DICT[LANG]&&DICT[LANG][k]) || DICT.zh[k] || k;
+  Object.entries(v||{}).forEach(([a,b]) => s = s.split('{'+a+'}').join(b)); return s; };
+
 const STAGE_COLOR = {START:'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35',CLOSE:'#DC2626'};
 const state = {bu:'', country:'', tab:'POTENTIAL'};
 let ACCOUNTS = [], SUM = null;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function wan(v){ v = Number(v||0); return v>=10000 ? (v/10000).toFixed(v>=100000?0:1)+'万' : Math.round(v)+'元'; }
+/* 金额：中文用万/元，其他语言用 K/M */
+function wan(v){
+  v = Number(v||0);
+  if(LANG === 'zh') return v>=10000 ? (v/10000).toFixed(v>=100000?0:1)+'万' : Math.round(v)+'元';
+  if(v>=1e6) return (v/1e6).toFixed(1)+'M';
+  if(v>=1e3) return Math.round(v/1e3)+'K';
+  return String(Math.round(v));
+}
 function cid(a){ return 'C-26-'+String(a.account_id).padStart(4,'0'); }
 function buOf(a){ return (a.projects||[]).map(p=>p.business_unit).filter(Boolean); }
-
-// 状态判定（按商机阶段，不看生命周期标签）：
-// START/30/60 → APPROACH；90/100 → CLOSE；CLOSE（关闭）→ LOST；没有任何商机 → POTENTIAL
 function stateOf(a){
   if(a.stage === 'CLOSE') return 'LOST';
   if(a.stage === '90' || a.stage === '100') return 'CLOSE';
   if(!a.project_count) return 'POTENTIAL';
   return 'APPROACH';
 }
-
 function filtered(){
   return ACCOUNTS.filter(a => {
     if(state.bu && !buOf(a).includes(state.bu)) return false;
@@ -154,18 +269,44 @@ function filtered(){
   });
 }
 
+function applyStatic(){
+  $('#hTitle').textContent = t('title');
+  $('#hdemo').textContent = t('demo');
+  $('#lBu').textContent = t('bu');
+  $('#lCountry').textContent = t('country');
+  $('#f-country').options[0].text = t('all');
+  $('#cStatus').textContent = t('cStatus');
+  $('#cFunnel').textContent = t('cFunnel');
+  $('#cMix').textContent = t('cMix');
+  $('#cMixR').textContent = t('cMixR');
+  $('#noteFunnel').textContent = t('noteFunnel');
+  $('#noteMix').textContent = t('noteMix');
+  $('#flowT').textContent = t('flowT');
+  $('#flowS').textContent = t('flowS');
+}
+
+function langBar(){
+  $('#langBar').innerHTML = LANGS.map(([k,l]) =>
+    `<b data-lang="${k}" class="${LANG===k?'on':''}">${l}</b>`).join('');
+}
+function setLang(l){
+  if(!DICT[l]) return;
+  LANG = l; localStorage.setItem('etia_lang', l);
+  document.documentElement.lang = l;
+  langBar(); applyStatic(); render();
+}
+
 function loadAll(){
   Promise.all([
     fetch('/api/accounts').then(r=>r.json()),
     fetch('/api/dashboard/summary').then(r=>r.json()).catch(()=>null)
   ]).then(([a, s]) => {
     ACCOUNTS = a.accounts || []; SUM = s;
-  // 默认落在有客户的那一档，避免打开就是空页
-  const probe = {POTENTIAL:0, APPROACH:0, CLOSE:0, LOST:0};
-  ACCOUNTS.forEach(x => probe[stateOf(x)]++);
-  state.tab = probe.POTENTIAL ? 'POTENTIAL' : probe.APPROACH ? 'APPROACH' : probe.CLOSE ? 'CLOSE' : 'LOST';
-  render();
-  }).catch(()=>{ $('#list').innerHTML = '<div class="empty">加载失败，刷新重试</div>'; });
+    const probe = {POTENTIAL:0, APPROACH:0, CLOSE:0, LOST:0};
+    ACCOUNTS.forEach(x => probe[stateOf(x)]++);
+    state.tab = probe.POTENTIAL ? 'POTENTIAL' : probe.APPROACH ? 'APPROACH' : probe.CLOSE ? 'CLOSE' : 'LOST';
+    render();
+  }).catch(()=>{ $('#list').innerHTML = '<div class="empty">'+t('loadFail')+'</div>'; });
 }
 
 function render(){
@@ -181,31 +322,28 @@ function render(){
   const pipeW = SUM ? SUM.kpi.pipeline.weighted : null;
   const le = (ytd!=null && pipeW!=null) ? ytd + pipeW : null;
 
-  $('#hn').textContent = `${nAll} 家` + (target ? ' / 年目标 ' + wan(target) : '');
-  $('#hsub').textContent = (state.bu==='UV_SYSTEM'?'UV':state.bu||'LABEL') + ' 线'
-    + (state.country ? ' · ' + (CN_NAMES[state.country]||state.country) : ' · 全部国家');
+  $('#hn').textContent = target ? t('hdr',{n:nAll, t:wan(target)}) : (nAll + '');
+  const cn = {CN:t('cCN'),VN:t('cVN'),TH:t('cTH'),OTHER:t('cOT')};
+  $('#hsub').textContent = t('line', {bu:(state.bu==='UV_SYSTEM'?'UV':state.bu||'LABEL'), c:(state.country ? (cn[state.country]||state.country) : t('allC'))});
 
   const pct = (a,b) => (a!=null && b) ? Math.round(a/b*100)+'%' : '—';
   $('#kpis').innerHTML = [
     ['MTD', mtd, pct(mtd,mtdT)],
     ['YTD', ytd, pct(ytd,target)],
-    ['YEARLY LE', le, pct(le,target)],
-    ['2026 目标', target, '']
+    [t('kLe'), le, pct(le,target)],
+    [t('kGoal'), target, '']
   ].map(([k,v,p]) => `<div class="kpi"><div class="v">${v==null?'—':wan(v)}</div>
       <div class="k">${k}${p?` <i>${p}</i>`:''}</div></div>`).join('');
 
-  // 漏斗：按真实客户状态计数，宽度只表达占比，不做假比例
   const n = k => st[k].length;
-  const tot = Math.max(1, n('POTENTIAL')+n('APPROACH')+n('CLOSE'));
   $('#funnel').innerHTML = `
     <i style="width:100%;background:#64748B">POTENTIAL ${n('POTENTIAL')}</i>
     <i style="width:78%;background:#0B47A8">APPROACH ${n('APPROACH')}</i>
     <i style="width:56%;background:#237A35">CLOSE ${n('CLOSE')}</i>
-    <div class="lostbar">LOST ${n('LOST')} · 旁路</div>`;
+    <div class="lostbar">LOST ${n('LOST')} · ${t('bypass')}</div>`;
 
-  // 业务线圆环
-  const segs = [['LABEL','#0B47A8'], ['UV_SYSTEM','#237A35'], ['无商机','#94A3B8']].map(([k,c]) => ({
-    k, c, act: cs.filter(a => k==='无商机' ? !buOf(a).length : buOf(a).includes(k)).length
+  const segs = [['LABEL','#0B47A8'], ['UV_SYSTEM','#237A35'], ['none','#94A3B8']].map(([k,c]) => ({
+    k, c, act: cs.filter(a => k==='none' ? !buOf(a).length : buOf(a).includes(k)).length
   }));
   const sum = segs.reduce((x,s)=>x+s.act,0);
   let acc = 0; const stops = segs.filter(s=>s.act).map(s => {
@@ -214,20 +352,15 @@ function render(){
   }).join(',');
   $('#donutBox').innerHTML = `
     <div class="donut" style="background:${stops?`conic-gradient(${stops})`:'#E6EBF1'}">
-      <div class="hole"><b>${sum}</b><span>段商机</span></div></div>
-    <div class="dleg">${segs.map(s=>`<s><em style="background:${s.c};${s.act?'':'opacity:.35'}"></em>${s.k==='UV_SYSTEM'?'UV':s.k}
+      <div class="hole"><b>${sum}</b><span>${t('stages')}</span></div></div>
+    <div class="dleg">${segs.map(s=>`<s><em style="background:${s.c};${s.act?'':'opacity:.35'}"></em>${s.k==='UV_SYSTEM'?'UV':s.k==='none'?t('none'):s.k}
       <span style="margin-left:auto;color:${s.act?'#17222D':'#9AA7B4'}">${s.act}</span></s>`).join('')}</div>`;
 
   $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST'].map(k =>
     `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${k} ${n(k)}</div>`).join('');
   const rows = st[state.tab];
-  $('#list').innerHTML = rows.length ? rows.map(crow).join('') : '<div class="empty">这一档还没有客户</div>';
-  $('#lnote').textContent = {
-    POTENTIAL:'只有 P- 临时号；产品 / 供应 / 价格三项全 OK 才发客户 ID。已建档但未开商机的也留在这里。',
-    APPROACH:'只跑到 START / 30 / 60 的客户，全部在这里。',
-    CLOSE:'有商机到 90 或 100 的客户（商务谈判与已成交）；复购与耗材单挂在他们身上。',
-    LOST:'LOST 必须写原因：分类 + 说明 + 对手 + 能否复活。原因进归因分析，不写就不算闭环。'
-  }[state.tab];
+  $('#list').innerHTML = rows.length ? rows.map(crow).join('') : '<div class="empty">'+t('empty')+'</div>';
+  $('#lnote').textContent = {POTENTIAL:t('nP'), APPROACH:t('nA'), CLOSE:t('nC'), LOST:t('nL')}[state.tab];
 }
 
 function crow(a){
@@ -245,11 +378,11 @@ function crow(a){
   if(s === 'POTENTIAL'){
     return `<div class="crow" onclick="location='/opportunities'">
       <div class="lf">${head}
-        <div class="meta"><span class="cid">${cid(a)}</span> · ${a.project_count?'有商机但停在早期':'未开商机'}</div>
-        <div class="tags"><b class="q">待开商机</b>${cx.name?`<b>${esc(cx.name)}</b>`:''}${a.team?`<b>${esc(a.team)}</b>`:''}</div>
+        <div class="meta"><span class="cid">${cid(a)}</span> · ${a.project_count?t('early'):t('nodeal')}</div>
+        <div class="tags"><b class="q">${t('waitOpen')}</b>${cx.name?`<b>${esc(cx.name)}</b>`:''}${a.team?`<b>${esc(a.team)}</b>`:''}</div>
       </div>
-      <div class="rt">${a.project_count?`<i>停滞 ${maxDays} 天</i>`:'<i style="color:#9AA7B4">无商机</i>'}
-        <i style="color:#0B47A8;font-weight:700;display:block">开商机 ›</i></div></div>`;
+      <div class="rt">${a.project_count?`<i>${t('stag',{n:maxDays})}</i>`:`<i style="color:#9AA7B4">${t('noDeal')}</i>`}
+        <i style="color:#0B47A8;font-weight:700;display:block">${t('openGo')}</i></div></div>`;
   }
 
   if(s === 'APPROACH'){
@@ -260,33 +393,33 @@ function crow(a){
     const next = ps.filter(p=>['START','30','60'].includes(p.stage)).map(p=>p.next_action).filter(Boolean)[0];
     return `<div class="crow">
       <div class="lf">${head}
-        <div class="meta"><span class="cid">${cid(a)}</span> · 商机 ${a.project_count} 个 · 在谈 ${wan(open)}</div>
+        <div class="meta"><span class="cid">${cid(a)}</span> · ${t('oppN',{n:a.project_count, v:wan(open)})}</div>
         <div class="tags">${st3}</div>
-        ${next?`<div class="tags"><b class="q">下一步 ${esc(next)}</b></div>`:''}
+        ${next?`<div class="tags"><b class="q">${t('next',{x:esc(next)})}</b></div>`:''}
       </div>
-      <div class="rt"><b>${wan(open)}</b><br><i>在谈额</i><br><i>最长 ${maxDays} 天</i></div></div>`;
+      <div class="rt"><b>${wan(open)}</b><br><i>${t('openAmt')}</i><br><i>${t('maxD',{n:maxDays})}</i></div></div>`;
   }
 
   if(s === 'CLOSE'){
     const c90 = cnt('90'), c100 = cnt('100');
     return `<div class="crow">
       <div class="lf">${head}
-        <div class="meta"><span class="cid">${cid(a)}</span> · 客户在跑 ${a.project_count} 个商机</div>
+        <div class="meta"><span class="cid">${cid(a)}</span> · ${t('running',{n:a.project_count})}</div>
         <div class="tags">
           <b style="background:${STAGE_COLOR['90']}1f;color:${STAGE_COLOR['90']};${c90?'':'opacity:.42'}">90 ${c90}</b>
           <b style="background:${STAGE_COLOR['100']}1f;color:${STAGE_COLOR['100']};${c100?'':'opacity:.42'}">100 ${c100}</b>
         </div>
-        <div class="tags"><b>订单 ${c100} 单</b><b class="on">状态 合作中</b></div>
+        <div class="tags"><b>${t('orders',{n:c100})}</b><b class="on">${t('coop')}</b></div>
       </div>
-      <div class="rt"><b>${wan(won)}</b><br><i>已下单</i><br><i>在谈 ${wan(open)}</i></div></div>`;
+      <div class="rt"><b>${wan(won)}</b><br><i>${t('ordered')}</i><br><i>${t('openX',{v:wan(open)})}</i></div></div>`;
   }
 
   return `<div class="crow">
     <div class="lf">${head}
-      <div class="tags"><b class="no">关闭 · 原因未记录</b><b>对手 未记录</b></div>
-      <div class="meta"><span class="cid">${cid(a)}</span> · 停留 ${maxDays} 天 · ${esc(cx.name||'')}</div>
+      <div class="tags"><b class="no">${t('closedNR')}</b><b>${t('rivalNR')}</b></div>
+      <div class="meta"><span class="cid">${cid(a)}</span> · ${t('stay',{n:maxDays})} · ${esc(cx.name||'')}</div>
     </div>
-    <div class="rt"><i>丢单 <b style="color:#B91C1C">${wan(all)}</b></i><br><i>停留 ${maxDays} 天</i></div></div>`;
+    <div class="rt"><i>${t('lost')} <b style="color:#B91C1C">${wan(all)}</b></i><br><i>${t('stay',{n:maxDays})}</i></div></div>`;
 }
 
 document.querySelector('.bl').addEventListener('click', e => {
@@ -295,14 +428,18 @@ document.querySelector('.bl').addEventListener('click', e => {
   document.querySelectorAll('[data-bu]').forEach(x => x.classList.toggle('on', x===el));
   render();
 });
-$('#f-country').onchange = e => { state.country = e.target.value==='全部' ? '' : e.target.value; render(); };
+$('#langBar').addEventListener('click', e => {
+  const el = e.target.closest('[data-lang]'); if(!el) return;
+  setLang(el.dataset.lang);
+});
+$('#f-country').onchange = e => { state.country = e.target.value; render(); };
 $('#tabs').addEventListener('click', e => {
   const el = e.target.closest('[data-tab]'); if(!el) return;
   state.tab = el.dataset.tab; render();
 });
-$('#flowBar').onclick = () => alert('客户流转：POTENTIAL 潜在池 → 产品/供应/价格三项判定 → 发客户 ID（建档）→ 开 START 商机 → 逐级 30/60/90 → CLOSE 成交 或 LOST 流失（必须写原因）');
+$('#flowBar').onclick = () => alert(t('flowAlert'));
 
-loadAll();
+langBar(); applyStatic(); loadAll();
 </script>
 </body>
 </html>
