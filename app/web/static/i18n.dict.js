@@ -1778,3 +1778,8 @@ Object.assign(window.ETIA_DICT.vi, {
   vst_pu_5: 'Đàm phán giá', vst_pu_6: 'Thúc đẩy ký', vst_pu_7: 'Xử lý sự cố', vst_pu_8: 'Thăm định kỳ',
   vst_tag_cons: 'Thống nhất', vst_tag_next: 'Bước tiếp', vst_tag_sup: 'Hỗ trợ'
 });
+
+/* __VST_EXTRA3__ 底部导航与单位补词 */
+Object.assign(window.ETIA_DICT.th, { opps: 'โอกาส' });
+Object.assign(window.ETIA_DICT.vi, { opps: 'Cơ hội' });
+Object.assign(window.ETIA_DICT.en, { vst_station: '{n} stops' });

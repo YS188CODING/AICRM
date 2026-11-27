@@ -165,6 +165,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .stg{display:flex;gap:2px;margin-top:5px}
 .stg div{flex:1;text-align:center;font-size:8.5px;color:var(--ink3)}
 .stg b{display:block;font-size:10px;color:var(--ink)}
+.stg i{display:block;font-style:normal;font-size:7px;color:#9aa7b4;white-space:nowrap;overflow:hidden}
 
 /* CREDIT */
 .cr{display:block}
@@ -521,7 +522,7 @@ function renderPipeline() {
   $('#pipe').innerHTML = [0, 1].map(i => {
     const bu = i ? 'UV_SYSTEM' : 'LABEL';
     const b = D.pipeline[i ? 'uv' : 'label'];
-    const stg = b.stages.map(x => `<div><b>${x.count}</b>${x.stage === 'START' ? 'START' : x.stage + '·' + st(x.stage)}</div>`).join('');
+    const stg = b.stages.map(x => `<div><b>${x.count}</b>${x.stage}<i>${st(x.stage)}</i></div>`).join('');
     return `<div class="bu">
       <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
         <span class="cnt">${t('open')} ${b.stages.reduce((a, x) => a + x.count, 0)}</span></div>

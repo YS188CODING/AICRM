@@ -997,7 +997,8 @@ document.addEventListener('click', async e => {
 /* ---------------- 初始化 ---------------- */
 (function initFilters(){
   fetch('/api/visits/week').then(r=>r.json()).then(d=>{
-    $('#f-team').innerHTML = [`<option value="__ALL__">${TR('vst_all')}</option>`, ...(d.teams||[])].map(t=>`<option value="${t==='__ALL__'?'__ALL__':esc(t)}">${esc(t==='__ALL__'?TR('vst_all'):t)}</option>`).join('');
+    $('#f-team').innerHTML = `<option value="__ALL__">${TR('vst_all')}</option>`
+      + (d.teams||[]).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
     $('#f-sales').innerHTML = `<option value="__ALL__">${TR('vst_all')}</option>`
       + (d.owners||[]).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
   }).catch(()=>{});

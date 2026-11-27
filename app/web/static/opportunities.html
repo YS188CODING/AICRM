@@ -282,7 +282,7 @@ async function load(){
   const owners = [...new Map(items.map(o => [o.owner_id, o.owner_name||('#'+o.owner_id)])).entries()]
     .filter(([id]) => id != null);
   const cur = state.owner;
-  $('#f-owner').innerHTML = '<option value="">全部</option>' + owners.slice(0,10).map(([id,nm],i) =>
+  $('#f-owner').innerHTML = `<option value="">${t('all')}</option>` + owners.slice(0,10).map(([id,nm],i) =>
     `<option value="${id}" ${String(id)===String(cur)?'selected':''}>销售${'ABCDEFGHIJ'[i]} · ${esc(nm)}</option>`).join('');
 
   // 没手动点过阶段时，落在第一个有商机的阶段，避免打开就是空列表
