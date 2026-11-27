@@ -30,7 +30,8 @@ from app.core.config import settings
 from app.domain import stage_machine as sm
 from app.domain.leaderboard import to_cny
 from app.domain.models import (Account, CompetitorProduct, Contact, ImportBatch, Interaction,
-                               Product, Project, Quote, SKUObservation, StageTransitionLog, User)
+                               Payment, Product, Project, Quote, SKUObservation, StageTransitionLog,
+                               User, VisitPlan, VisitRecord)
 from app.importer.parser import parse_file
 from app.wecom import wecom
 
@@ -202,6 +203,12 @@ def page_opportunity():
 def page_library():
     """LABEL 竞品对位（全量 8 品牌 924 型号，静态数据 label_products.json）。"""
     return FileResponse("app/web/static/label_competitors.html")
+
+
+@app.get("/account")
+def page_account_clean():
+    """客户档案页（?id=）。历史链接写的是 /account.html，两个都留，老链接不断。"""
+    return FileResponse("app/web/static/account.html")
 
 
 @app.get("/account.html")
@@ -397,6 +404,7 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
         cn = primary_contact.get(acc.id)
         out.append({
             "account_id": acc.id,
+            "code": acc.code or f"C-{acc.id:04d}",
             "name": acc.name,
             "country": acc.country,
             "region": acc.region_bucket,
@@ -675,6 +683,12 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
                          .order_by(Interaction.occurred_at.desc())).all() if ids else [])
         trans = (s.exec(select(StageTransitionLog).where(StageTransitionLog.project_id.in_(ids))
                         .order_by(StageTransitionLog.occurred_at.desc())).all() if ids else [])
+        visits = (s.exec(select(VisitRecord).where(
+            (VisitRecord.account_id == account_id) | (VisitRecord.project_id.in_(ids))
+            if ids else (VisitRecord.account_id == account_id))
+            .order_by(VisitRecord.created_at.desc())).all())
+        pays = (s.exec(select(Payment).where(Payment.project_id.in_(ids))
+                       .order_by(Payment.created_at.desc())).all() if ids else [])
         pmap = {p.id: p for p in plist}
 
     timeline = []
@@ -713,9 +727,43 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
             "credit_code": acc.credit_code, "payment_terms": acc.payment_terms,
             "owner": owner.name if owner else None,
             "created_at": acc.created_at.isoformat() if acc.created_at else None,
+            # v17 客户档案分区
+            "code": acc.code or f"C-{str(acc.id).rjust(4, '0')}",
+            "industry": acc.industry, "address": acc.address,
+            "industry_trend": acc.industry_trend, "company_dev": acc.company_dev,
+            "competitor_names": acc.competitor_names, "competitor_products": acc.competitor_products,
+            "financial_strength": acc.financial_strength, "payment_ability": acc.payment_ability,
+            "credit_limit": float(acc.credit_limit) if acc.credit_limit is not None else None,
+            "credit_note": acc.credit_note, "order_nos": acc.order_nos,
+            "rating_sales": acc.rating_sales, "rating_finance": acc.rating_finance,
+            "notes": acc.notes,
         },
-        "contacts": [{"name": c.name, "role": c.role, "phone": c.phone,
-                      "email": c.email, "is_primary": c.is_primary} for c in contacts],
+        "contacts": [{"id": c.id, "name": c.name, "role": c.role, "phone": c.phone,
+                      "email": c.email, "is_primary": c.is_primary,
+                      "role_type": c.role_type, "motivators": c.motivators,
+                      "detail": c.detail} for c in contacts],
+        # 每次拜访自动挂在这个客户下面，不用另开页面去翻
+        "visits": [{
+            "id": v.id,
+            "at": (v.created_at or v.updated_at).isoformat() if (v.created_at or v.updated_at) else None,
+            "project_id": v.project_id,
+            "product": v.product,
+            "company_update": v.company_update, "people_update": v.people_update,
+            "price_update": v.price_update,
+            "cust_commit": v.cust_commit, "our_commit": v.our_commit,
+            "next_step": v.next_step, "next_at": v.next_at.isoformat() if v.next_at else None,
+            "attendees": v.attendees, "author": users.get(v.author_id).name if (v.author_id and users.get(v.author_id)) else None,
+            "status": v.status,
+        } for v in visits[:30]],
+        "orders": [{
+            "order_code": p.order_code,
+            "project_id": p.project_id,
+            "amount_due": float(p.amount_due or 0),
+            "amount_paid": float(p.amount_paid or 0),
+            "currency": p.currency,
+            "due_date": p.due_date.isoformat() if p.due_date else None,
+            "paid_at": p.paid_at.isoformat() if p.paid_at else None,
+        } for p in pays[:20]],
         "projects": [{
             "project_id": p.id, "stage": p.stage, "business_unit": p.business_unit,
             "application_point": p.application_point, "competitor": p.competitor,
@@ -731,6 +779,183 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
                   "won": sum(1 for p in plist if p.stage == "100"),
                   "completeness": round(sum(checks) / len(checks), 2)},
     }
+
+
+# =====================================================================
+# v17 客户档案：建档 / 改档 / 删档 + 联系人（人员与关系）
+# 客户 ID 规则用户还没给，code 先手填；留空发 C-YY-序号 的临时号，
+# 等规则定了只改 _issue_account_code 一个函数，历史数据不用动。
+# =====================================================================
+
+class AccountIn(BaseModel):
+    name: str
+    code: str | None = None
+    country: str | None = None
+    industry: str | None = None
+    customer_type: str | None = None
+    team: str | None = None
+    owner_id: int | None = None
+    lifecycle: str | None = None
+    currency: str | None = None
+    payment_terms: str | None = None
+    credit_limit: Decimal | None = None
+    address: str | None = None
+    industry_trend: str | None = None
+    company_dev: str | None = None
+    competitor_names: str | None = None
+    competitor_products: str | None = None
+    financial_strength: str | None = None
+    payment_ability: str | None = None
+    credit_note: str | None = None
+    order_nos: str | None = None
+    notes: str | None = None
+
+
+class AccountPatch(BaseModel):
+    name: str | None = None
+    code: str | None = None
+    country: str | None = None
+    industry: str | None = None
+    customer_type: str | None = None
+    team: str | None = None
+    owner_id: int | None = None
+    lifecycle: str | None = None
+    currency: str | None = None
+    payment_terms: str | None = None
+    credit_limit: Decimal | None = None
+    address: str | None = None
+    industry_trend: str | None = None
+    company_dev: str | None = None
+    competitor_names: str | None = None
+    competitor_products: str | None = None
+    financial_strength: str | None = None
+    payment_ability: str | None = None
+    credit_note: str | None = None
+    order_nos: str | None = None
+    notes: str | None = None
+    rating_sales: str | None = None
+    rating_finance: str | None = None
+
+
+class ContactIn(BaseModel):
+    name: str
+    role: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    is_primary: bool | None = None
+    role_type: str | None = None
+    motivators: str | None = None
+    detail: str | None = None
+
+
+def _norm_name(name: str) -> str:
+    """重名判定用的归一化：全半角、空格、括号统一，避免同一家建两张档。"""
+    s = (name or "").strip().lower()
+    s = re.sub(r"[\s\-（）()【】\[\]·.,，。&]", "", s)
+    return s
+
+
+def _issue_account_code(s: Session) -> str:
+    """临时客户 ID：C-YY-####，按现有最大 id 递增。规则定了就换这一个函数。"""
+    n = max((a.id or 0) for a in s.exec(select(Account)).all()) + 1
+    return f"C-{sm.date.today().year % 100:02d}-{n:04d}"
+
+
+@app.post("/api/accounts")
+def account_create(body: AccountIn, actor_id: str = Depends(require_login_write)) -> dict:
+    name = (body.name or "").strip()
+    if not name:
+        raise HTTPException(400, "客户名称必填")
+    with Session(engine) as s:
+        norm = _norm_name(name)
+        if s.exec(select(Account).where(Account.name_norm == norm)).first():
+            raise HTTPException(409, "同名客户已存在，先搜一下再建档")
+        data = body.model_dump(exclude_none=True)
+        acc = Account(name=name, name_norm=norm,
+                      country=body.country or "CN", currency=body.currency or "CNY",
+                      **{k: v for k, v in data.items() if k not in ("name", "country", "currency")})
+        acc.code = body.code or _issue_account_code(s)
+        s.add(acc); s.commit(); s.refresh(acc)
+        return {"ok": True, "id": acc.id, "code": acc.code}
+
+
+@app.patch("/api/accounts/{account_id}")
+def account_patch(account_id: int, body: AccountPatch,
+                  actor_id: str = Depends(require_login_write)) -> dict:
+    with Session(engine) as s:
+        acc = s.get(Account, account_id)
+        if not acc:
+            raise HTTPException(404, "account not found")
+        data = body.model_dump(exclude_unset=True)
+        if "name" in data and data["name"]:
+            acc.name = data["name"].strip()
+            acc.name_norm = _norm_name(acc.name)
+        for k, v in data.items():
+            if k in ("name", "id", "name_norm"):
+                continue
+            setattr(acc, k, v)
+        s.add(acc); s.commit()
+        return {"ok": True}
+
+
+@app.delete("/api/accounts/{account_id}")
+def account_delete(account_id: int, actor_id: str = Depends(require_login_write)) -> dict:
+    """删客户：只有「空档」能删。
+
+    有商机、有拜访、有回款的客户一律 409——删掉等于把商机与历史拜访从系统里抹掉，
+    这类客户应该改成 DORMANT/LOST，而不是消失。
+    """
+    with Session(engine) as s:
+        acc = s.get(Account, account_id)
+        if not acc:
+            raise HTTPException(404, "account not found")
+        if s.exec(select(Project).where(Project.account_id == account_id)).first():
+            raise HTTPException(409, "这个客户名下还有商机，不能删；要停合作请把生命周期改成 DORMANT/LOST")
+        if s.exec(select(VisitRecord).where(VisitRecord.account_id == account_id)).first():
+            raise HTTPException(409, "这个客户已有拜访记录，不能删")
+        for c in s.exec(select(Contact).where(Contact.account_id == account_id)).all():
+            s.delete(c)
+        s.delete(acc); s.commit()
+        return {"ok": True, "deleted": account_id}
+
+
+@app.post("/api/accounts/{account_id}/contacts")
+def contact_create(account_id: int, body: ContactIn,
+                   actor_id: str = Depends(require_login_write)) -> dict:
+    if not (body.name or "").strip():
+        raise HTTPException(400, "人名必填")
+    with Session(engine) as s:
+        if not s.get(Account, account_id):
+            raise HTTPException(404, "account not found")
+        c = Contact(account_id=account_id, name=body.name.strip(),
+                    role=body.role, phone=body.phone, email=body.email,
+                    is_primary=bool(body.is_primary), role_type=body.role_type,
+                    motivators=body.motivators, detail=body.detail)
+        s.add(c); s.commit(); s.refresh(c)
+        return {"ok": True, "id": c.id}
+
+
+@app.patch("/api/contacts/{contact_id}")
+def contact_patch(contact_id: int, body: ContactIn,
+                  actor_id: str = Depends(require_login_write)) -> dict:
+    with Session(engine) as s:
+        c = s.get(Contact, contact_id)
+        if not c:
+            raise HTTPException(404, "contact not found")
+        for k, v in body.model_dump(exclude_unset=True).items():
+            setattr(c, k, v)
+        s.add(c); s.commit()
+        return {"ok": True}
+
+
+@app.delete("/api/contacts/{contact_id}")
+def contact_delete(contact_id: int, actor_id: str = Depends(require_login_write)) -> dict:
+    with Session(engine) as s:
+        c = s.get(Contact, contact_id)
+        if not c:
+            raise HTTPException(404, "contact not found")
+        s.delete(c); s.commit()
+        return {"ok": True}
 
 
 # =====================================================================

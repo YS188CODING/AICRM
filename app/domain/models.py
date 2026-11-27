@@ -34,6 +34,19 @@ class Account(SQLModel, table=True):
     address: str | None = Field(default=None, description="详细地址，逆地址解析后回填")
     lat: Decimal | None = Field(default=None, description="客户坐标纬度")
     lng: Decimal | None = Field(default=None, description="客户坐标经度")
+    # v17：客户档案分区。客户 ID 的编码规则还没定，code 先手填，留空由后端发临时号
+    code: str | None = Field(default=None, index=True, description="客户 ID / 客户编号，规则待定，先手填")
+    industry_trend: str | None = Field(default=None, description="行业趋势（这条线在往哪走）")
+    company_dev: str | None = Field(default=None, description="公司发展（这家公司自己在怎么变）")
+    competitor_names: str | None = Field(default=None, description="竞品：对手是谁")
+    competitor_products: str | None = Field(default=None, description="竞品：对手卖什么、什么价位")
+    financial_strength: str | None = Field(default=None, description="财务能力：体量、盈利能力")
+    payment_ability: str | None = Field(default=None, description="付款能力：准时率、习惯")
+    credit_note: str | None = Field(default=None, description="信贷信息说明，额度另存 credit_limit")
+    order_nos: str | None = Field(default=None, description="订单号，逗号分隔；接 ERP 后由系统回填")
+    rating_sales: str | None = Field(default=None, description="销售评级，v17 先占位，后续自动化打分")
+    rating_finance: str | None = Field(default=None, description="财务评级，v17 先占位")
+    notes: str | None = Field(default=None, description="详细资料：其它要记住的事")
     created_at: datetime = Field(default_factory=utcnow)
 
 
@@ -46,6 +59,10 @@ class Contact(SQLModel, table=True):
     phone: str | None = None
     email: str | None = None
     is_primary: bool = False
+    # v17：关系建立。一个人在这单里是什么角色，他图什么
+    role_type: str | None = Field(default=None, description="DECISION 决策人 / INFLUENCER 影响人 / BLOCKER 反对者 / EXECUTOR 执行人")
+    motivators: str | None = Field(default=None, description="他图什么：SAFETY 安全 / ACHIEVE 成就 / MONEY 挣钱 / RESPECT 尊重，逗号分隔")
+    detail: str | None = Field(default=None, description="详细资料：脾气、忌讳、谁的人、怎么搭上话")
 
 
 class Project(SQLModel, table=True):

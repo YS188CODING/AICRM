@@ -12,6 +12,8 @@
 body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
   padding-bottom:58px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:520px;margin:0 auto}
+/* 电脑上要放得下 4 列客户卡，整页放宽；手机仍保持单列阅读宽度 */
+@media (min-width:860px){.wrap{max-width:1180px}}
 .vhead{background:var(--brand);color:#fff;padding:12px 14px 10px}
 .vhead .t{font-size:17px;font-weight:750;letter-spacing:.4px;display:flex;align-items:baseline;gap:7px}
 .vhead .n{font-size:10.5px;font-weight:500;opacity:.85}
@@ -76,6 +78,52 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .st-CLOSE{background:#EAF5EA;color:var(--green)}
 .st-LOST{background:#FDECEC;color:var(--red)}
 .empty{padding:22px 10px;text-align:center;color:var(--ink3);font-size:10.5px}
+/* ---- v17 客户卡：手机 2 列 / 电脑 4 列，卡底三按钮 ---- */
+.nbtn{margin-left:auto;flex:none;background:#fff;color:var(--brand);border:1px solid rgba(255,255,255,.5);
+  border-radius:8px;padding:4px 9px;font-size:10.5px;font-weight:750;cursor:pointer;font-family:inherit}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+@media (min-width:860px){.cgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}}
+.ccard{background:#fff;border:1px solid var(--line);border-left:4px solid #94A3B8;border-radius:10px;
+  padding:8px 9px;display:flex;flex-direction:column;cursor:pointer}
+.ccard .nm{font-size:12px;font-weight:750;line-height:1.3;word-break:break-word}
+.ccard .id{font-family:ui-monospace,monospace;font-size:9px;color:#5A6472;margin-top:2px}
+.ccard .mt{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.ccard .mt b{font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:4px;background:#F1F4F8;color:#5A6472}
+.ccard .amt{font-size:11.5px;font-weight:750;margin-top:5px;font-variant-numeric:tabular-nums}
+.ccard .amt i{font-style:normal;font-size:8.5px;color:var(--ink3);font-weight:600;margin-left:3px}
+.ccard .ft{margin-top:auto;padding-top:5px;font-size:9px;color:var(--ink3)}
+.obtn{display:flex;gap:4px;margin-top:6px}
+.obtn button{flex:1;border:1px solid #d5deea;background:#fff;border-radius:6px;padding:4px 2px;
+  font-size:10px;font-weight:750;color:#3d4a5c;line-height:1.4;font-family:inherit}
+.obtn .ed{border-color:#cfd9ea;background:#f4f7fc;color:var(--blue)}
+.obtn .dl{border-color:#f0cdd2;color:#b02a37}
+/* ---- 建档/改档抽屉 ---- */
+#mask{position:fixed;inset:0;background:rgba(15,25,40,.42);opacity:0;pointer-events:none;transition:.18s;z-index:60}
+#mask.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#fff;
+  border-radius:16px 16px 0 0;padding:14px 14px 22px;transform:translateY(102%);transition:.22s;z-index:61;
+  max-width:640px;margin:0 auto}
+#sheet.on{transform:none}
+#sheet h3{font-size:15px;font-weight:800}
+#sheet .who{font-size:10px;color:var(--ink3);margin-top:3px;line-height:1.5}
+.fld{margin-top:9px}
+.fld label{display:block;font-size:10px;color:var(--ink3);margin-bottom:3px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid #dbe2ec;border-radius:8px;padding:7px 9px;
+  font:400 12px/1.5 inherit;background:#fff;color:var(--ink)}
+.fld textarea{min-height:52px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#A9B5C4}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sechd{font-size:11px;font-weight:800;color:var(--brand);margin:14px 0 0;padding-top:10px;
+  border-top:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.sechd em{font-style:normal;font-weight:600;color:var(--ink3);font-size:9.5px}
+.sbtns{display:flex;gap:7px;margin-top:14px}
+.sbtns button{flex:1;border:none;border-radius:9px;padding:11px;font:750 13px/1 inherit;font-family:inherit}
+.sbtns .ok{background:var(--brand);color:#fff}
+.sbtns .no{background:#eef1f5;color:var(--ink2)}
+#toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,10px);background:#0d1b2e;color:#fff;
+  font-size:12px;padding:8px 14px;border-radius:9px;opacity:0;transition:.2s;z-index:70;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 /* 窄屏（iPhone 390-440pt）：整体收一档，避免右侧被截断 */
 @media (max-width:470px){
   .vhead{padding:10px 12px 9px}
@@ -101,7 +149,9 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 <body>
 <div class="wrap">
   <div class="vhead">
-    <div class="t"><span id="hTitle">客户</span> <span class="n" id="hn">—</span><div class="lang" id="langBar"></div></div>
+    <div class="t"><span id="hTitle">客户</span> <span class="n" id="hn">—</span>
+      <button class="nbtn" id="btnNew">+ 新建客户</button>
+      <div class="lang" id="langBar"></div></div>
     <div class="sub" id="hsub">—</div>
     <div class="vis" id="hdemo">演示数据</div>
   </div>
@@ -146,12 +196,73 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 
 <nav data-tabbar="accounts"></nav>
 
+<div id="mask"></div>
+<div id="sheet">
+  <h3 id="shTitle">新建客户</h3>
+  <div class="who" id="shWho">先填名称，客户 ID 留空由系统发临时号；行业趋势、公司发展这些不确定就先空着，拜访时再补。</div>
+
+  <div class="sechd">基本信息 <em>名称 / 客户 ID / 行业趋势 / 公司发展</em></div>
+  <div class="fld"><div class="row2">
+    <div><label>客户名称 *</label><input id="f-name" placeholder="如 Bangkok Pack Co."></div>
+    <div><label>客户 ID</label><input id="f-code" placeholder="留空自动发 C-26-0001"></div>
+  </div></div>
+  <div class="fld"><div class="row3">
+    <div><label>国家</label><select id="f-country2">
+      <option value="CN">中国</option><option value="TH">泰国</option><option value="VN">越南</option>
+      <option value="OTHER">海外其它</option></select></div>
+    <div><label>行业</label><input id="f-industry" placeholder="食品/日化/医药…"></div>
+    <div><label>客户类型</label><select id="f-type">
+      <option value="UNKNOWN">未判定</option><option value="CONVERTER">加工厂</option>
+      <option value="CHANNEL">渠道商</option><option value="END_USER">终端</option>
+      <option value="INTEGRATOR">集成商</option></select></div>
+  </div></div>
+  <div class="fld"><div class="row3">
+    <div><label>团队</label><input id="f-team" placeholder="如 LABEL-TH"></div>
+    <div><label>生命周期</label><select id="f-life">
+      <option value="POTENTIAL">潜在</option><option value="ACTIVE">合作中</option>
+      <option value="DORMANT">休眠</option><option value="LOST">流失</option></select></div>
+    <div><label>币种</label><select id="f-cur">
+      <option value="CNY">CNY</option><option value="THB">THB</option><option value="VND">VND</option>
+      <option value="USD">USD</option><option value="MYR">MYR</option></select></div>
+  </div></div>
+  <div class="fld"><label>行业趋势（这条线在往哪走）</label><textarea id="f-trend" placeholder="材料法规、价格走势、客户在升级什么"></textarea></div>
+  <div class="fld"><label>公司发展（这家公司自己在怎么变）</label><textarea id="f-dev" placeholder="扩产、换线、易主、上新品类"></textarea></div>
+
+  <div class="sechd">业务信息 <em>商机与产品在档案页自动汇总，这里只填默认币种与账期</em></div>
+  <div class="fld"><div class="row2">
+    <div><label>付款条件（账期）</label><input id="f-terms" placeholder="如 T/T 30 天"></div>
+    <div><label>授信额度（折 CNY）</label><input id="f-limit" inputmode="decimal" placeholder="留空为未授信"></div>
+  </div></div>
+
+  <div class="sechd">竞品信息 <em>对手是谁、卖什么价位</em></div>
+  <div class="fld"><label>竞品对手（几个、分别是谁）</label><textarea id="f-rivals" placeholder="如 3 家：Brady、本地 A 厂、进口 B"></textarea></div>
+  <div class="fld"><label>竞品产品 / 价位</label><textarea id="f-rivalprod" placeholder="如 Brady B359，¥18/㎡，比我们低 8%"></textarea></div>
+
+  <div class="sechd">财务信息 <em>有没有钱、付不付得动</em></div>
+  <div class="fld"><label>财务能力（体量、盈利）</label><textarea id="f-fin" placeholder="年营收、利润率、负债、是否在扩产"></textarea></div>
+  <div class="fld"><label>付款能力（准时率、习惯）</label><textarea id="f-pay" placeholder="历史是否拖款、卡在谁那里、票据习惯"></textarea></div>
+
+  <div class="sechd">订单与信贷 <em>订单号接 ERP 后自动回填，这里可先手记</em></div>
+  <div class="fld"><label>订单号（逗号分隔）</label><input id="f-orders" placeholder="如 SO-2026-0101, SO-2026-0112"></div>
+  <div class="fld"><label>信贷信息说明</label><textarea id="f-credit" placeholder="授信背景、担保方式、逾期记录"></textarea></div>
+
+  <div class="sechd">详细资料 <em>其它要记住的事</em></div>
+  <div class="fld"><textarea id="f-notes" placeholder="谁介绍的、忌讳什么、厂房在哪、几点上班"></textarea></div>
+
+  <div class="sbtns">
+    <button class="no" id="shCancel">取消</button>
+    <button class="ok" id="shSave">保存</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+
 <script>
 /* ---------- 本页四语言词表（缺键回落中文） ---------- */
 const DICT = {
   zh:{
     title:'客户', demo:'演示数据', bu:'业务线', country:'国家', all:'全部',
-    cStatus:'客户状态', cFunnel:'漏斗', cMix:'业务线比例', cMixR:'实/目标',
+    cStatus:'客户漏斗', cFunnel:'漏斗', cMix:'业务线比例', cMixR:'实/目标',
     noteFunnel:'POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）',
     noteMix:'按客户在跑商机所属线分；灰淡＝还没商机。',
     flowT:'客户流转流程图', flowS:'POTENTIAL → 判定 → 客户 ID → 商机 → CLOSE / LOST',
@@ -172,7 +283,7 @@ const DICT = {
   },
   en:{
     title:'Customers', demo:'Demo data', bu:'Business', country:'Country', all:'All',
-    cStatus:'Account status', cFunnel:'Funnel', cMix:'Split by line', cMixR:'act/target',
+    cStatus:'Customer funnel', cFunnel:'Funnel', cMix:'Split by line', cMixR:'act/target',
     noteFunnel:'POTENTIAL = pool · APPROACH = contact & negotiation · CLOSE = won · LOST = lost (excluded from funnel narrowing)',
     noteMix:'Split by the line of the accounts\' active deals; faded = no deal yet.',
     flowT:'Account flow', flowS:'POTENTIAL → qualify → Account ID → Deal → CLOSE / LOST',
@@ -193,7 +304,7 @@ const DICT = {
   },
   th:{
     title:'ลูกค้า', demo:'ข้อมูลตัวอย่าง', bu:'สายธุรกิจ', country:'ประเทศ', all:'ทั้งหมด',
-    cStatus:'สถานะลูกค้า', cFunnel:'กรวย', cMix:'สัดส่วนสายธุรกิจ', cMixR:'จริง/เป้า',
+    cStatus:'กรวยลูกค้า', cFunnel:'กรวย', cMix:'สัดส่วนสายธุรกิจ', cMixR:'จริง/เป้า',
     noteFunnel:'POTENTIAL = กลุ่มเป้าหมาย · APPROACH = ติดต่อเจรจา · CLOSE = ปิดการขาย · LOST = สูญเสีย (ไม่นับในกรวย)',
     noteMix:'แบ่งตามสายธุรกิจของดีลที่ลูกค้าเดินอยู่ สีจาง = ยังไม่มีดีล',
     flowT:'ขั้นตอนลูกค้า', flowS:'POTENTIAL → คัดกรอง → รหัสลูกค้า → ดีล → CLOSE / LOST',
@@ -214,7 +325,7 @@ const DICT = {
   },
   vi:{
     title:'Khách hàng', demo:'Dữ liệu demo', bu:'Dòng SP', country:'Quốc gia', all:'Tất cả',
-    cStatus:'Trạng thái KH', cFunnel:'Phễu', cMix:'Tỷ trọng dòng SP', cMixR:'TT/mục tiêu',
+    cStatus:'Phễu KH', cFunnel:'Phễu', cMix:'Tỷ trọng dòng SP', cMixR:'TT/mục tiêu',
     noteFunnel:'POTENTIAL = nguồn tiềm năng · APPROACH = tiếp cận & đàm phán · CLOSE = đã chốt · LOST = mất (không tính vào phễu)',
     noteMix:'Chia theo dòng SP của cơ hội mà KH đang chạy; nhạt = chưa có cơ hội',
     flowT:'Luồng khách hàng', flowS:'POTENTIAL → thẩm định → mã KH → cơ hội → CLOSE / LOST',
@@ -364,7 +475,9 @@ function render(){
   $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST'].map(k =>
     `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${k} ${n(k)}</div>`).join('');
   const rows = st[state.tab];
-  $('#list').innerHTML = rows.length ? rows.map(crow).join('') : '<div class="empty">'+t('empty')+'</div>';
+  $('#list').innerHTML = rows.length
+    ? '<div class="cgrid">' + rows.map(ccard).join('') + '</div>'
+    : '<div class="empty">'+t('empty')+'</div>';
   $('#lnote').textContent = {POTENTIAL:t('nP'), APPROACH:t('nA'), CLOSE:t('nC'), LOST:t('nL')}[state.tab];
 }
 
@@ -427,6 +540,130 @@ function crow(a){
     <div class="rt"><i>${t('lost')} <b style="color:#B91C1C">${wan(all)}</b></i><br><i>${t('stay',{n:maxDays})}</i></div></div>`;
 }
 
+/* ---------- v17 客户卡与建档 ---------- */
+const STAGE_CN = {START:'需求','30':'测试送样','60':'谈判','90':'订单','100':'复购',CLOSE:'已关闭'};
+const STAGE_BAR = {START:'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9',CLOSE:'#64748B'};
+
+function ccard(a){
+  const s = stateOf(a), ps = a.projects || [], c = a.contact || {};
+  const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
+  const cny = p => Number(p.value||0) * (FX[p.currency||a.currency||'CNY'] || 1);
+  const open = ps.reduce((x,p)=> x + (['START','30','60','90'].includes(p.stage) ? cny(p) : 0), 0);
+  const cn = {CN:t('cCN'),VN:t('cVN'),TH:t('cTH'),OTHER:t('cOT')};
+  const bar = STAGE_BAR[a.stage] || '#94A3B8';
+  return `<div class="ccard" data-aid="${a.account_id}" style="border-left-color:${bar}">
+    <div class="nm">${esc(a.name)}</div>
+    <div class="id">${esc(a.code || cid(a))}</div>
+    <div class="mt">
+      <b style="background:${bar}1f;color:${bar}">${ps.length ? (STAGE_CN[a.stage]||a.stage) : '未开商机'}</b>
+      ${a.country?`<b>${esc(cn[a.country]||a.country)}</b>`:''}
+      ${a.team?`<b>${esc(a.team)}</b>`:''}
+    </div>
+    <div class="amt">${ps.length ? wan(open) : '—'}<i>${ps.length ? `在谈 · ${ps.length} 个商机` : '还没有商机'}</i></div>
+    <div class="ft">${c.name ? esc(c.name) + (c.role ? ' · ' + esc(c.role) : '') : '还没有联系人'}${a.last_contact ? ' · ' + String(a.last_contact).slice(5,10) : ''}</div>
+    <div class="obtn">
+      <button class="ed" data-act="edit" data-aid="${a.account_id}">编辑</button>
+      <button class="dl" data-act="del" data-aid="${a.account_id}">删除</button>
+      <button data-act="detail" data-aid="${a.account_id}">详情</button>
+    </div>
+  </div>`;
+}
+
+function toast(m){
+  const el = $('#toast'); el.textContent = m; el.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('on'), 2200);
+}
+
+let EDIT_AID = null;
+const FIELDS = ['f-name','f-code','f-country2','f-industry','f-type','f-team','f-life','f-cur',
+                'f-trend','f-dev','f-terms','f-limit','f-rivals','f-rivalprod','f-fin','f-pay',
+                'f-orders','f-credit','f-notes'];
+
+function sheetOpen(){ $('#mask').classList.add('on'); $('#sheet').classList.add('on'); }
+function sheetClose(){ $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); }
+
+function openNew(){
+  EDIT_AID = null;
+  $('#shTitle').textContent = '新建客户';
+  $('#shWho').textContent = '先填名称，客户 ID 留空由系统发临时号；行业趋势、公司发展这些不确定就先空着，拜访时再补。';
+  FIELDS.forEach(k => { const el = $('#'+k); if(!el) return; el.value = ''; });
+  $('#f-country2').value = 'CN'; $('#f-type').value = 'UNKNOWN';
+  $('#f-life').value = 'POTENTIAL'; $('#f-cur').value = 'CNY';
+  sheetOpen(); setTimeout(()=>$('#f-name').focus(), 260);
+}
+
+async function openEdit(aid){
+  const d = await fetch('/api/accounts/' + aid).then(r => r.json()).catch(() => null);
+  if(!d || !d.account){ toast('读取客户失败'); return; }
+  const a = d.account;
+  EDIT_AID = aid;
+  $('#shTitle').textContent = '编辑客户档案';
+  $('#shWho').textContent = `${a.name} · ${a.code || ''} · 改完保存即生效`;
+  const map = {'f-name':a.name,'f-code':a.code,'f-country2':a.country,'f-industry':a.industry,
+               'f-type':a.customer_type,'f-team':a.team,'f-life':a.lifecycle,'f-cur':a.currency,
+               'f-trend':a.industry_trend,'f-dev':a.company_dev,'f-terms':a.payment_terms,
+               'f-limit':a.credit_limit,'f-rivals':a.competitor_names,'f-rivalprod':a.competitor_products,
+               'f-fin':a.financial_strength,'f-pay':a.payment_ability,'f-orders':a.order_nos,
+               'f-credit':a.credit_note,'f-notes':a.notes};
+  FIELDS.forEach(k => { const el = $('#'+k); if(el) el.value = map[k] == null ? '' : map[k]; });
+  sheetOpen();
+}
+
+async function saveSheet(){
+  const name = $('#f-name').value.trim();
+  if(!name){ toast('客户名称必填'); $('#f-name').focus(); return; }
+  const body = {
+    name, code: $('#f-code').value.trim() || null,
+    country: $('#f-country2').value, industry: $('#f-industry').value.trim() || null,
+    customer_type: $('#f-type').value, team: $('#f-team').value.trim() || null,
+    lifecycle: $('#f-life').value, currency: $('#f-cur').value,
+    industry_trend: $('#f-trend').value.trim() || null,
+    company_dev: $('#f-dev').value.trim() || null,
+    payment_terms: $('#f-terms').value.trim() || null,
+    credit_limit: $('#f-limit').value ? Number($('#f-limit').value) : null,
+    competitor_names: $('#f-rivals').value.trim() || null,
+    competitor_products: $('#f-rivalprod').value.trim() || null,
+    financial_strength: $('#f-fin').value.trim() || null,
+    payment_ability: $('#f-pay').value.trim() || null,
+    order_nos: $('#f-orders').value.trim() || null,
+    credit_note: $('#f-credit').value.trim() || null,
+    notes: $('#f-notes').value.trim() || null,
+  };
+  const r = await fetch(EDIT_AID ? '/api/accounts/' + EDIT_AID : '/api/accounts', {
+    method: EDIT_AID ? 'PATCH' : 'POST',
+    headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok){ toast(d.detail || ('保存失败 ' + r.status), 3200); return; }
+  sheetClose(); toast(EDIT_AID ? '档案已更新' : '客户已建档');
+  await loadAll();
+  if(!EDIT_AID && d.id) location = '/account?id=' + d.id;     // 新建后直接进档案页
+}
+
+$('#btnNew').onclick = openNew;
+$('#shCancel').onclick = sheetClose;
+$('#shSave').onclick = saveSheet;
+$('#mask').onclick = sheetClose;
+$('#list').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]');
+  if(btn){
+    e.stopPropagation();
+    const aid = btn.dataset.aid;
+    if(btn.dataset.act === 'detail'){ location = '/account?id=' + aid; return; }
+    if(btn.dataset.act === 'edit'){ openEdit(aid); return; }
+    if(btn.dataset.act === 'del'){
+      const a = ACCOUNTS.find(x => String(x.account_id) === String(aid));
+      if(!confirm(`删除客户「${a ? a.name : ''}」？\n名下有商机或拜访记录的客户会被系统拒绝，那种情况请改成休眠/流失。`)) return;
+      const r = await fetch('/api/accounts/' + aid, {method:'DELETE'});
+      const d = await r.json().catch(()=>({}));
+      if(!r.ok){ toast(d.detail || ('删除失败 ' + r.status), 3600); return; }
+      toast('客户已删除'); await loadAll();
+      return;
+    }
+  }
+  const card = e.target.closest('.ccard'); if(!card) return;
+  location = '/account?id=' + card.dataset.aid;
+});
+
 document.querySelector('.bl').addEventListener('click', e => {
   const el = e.target.closest('[data-bu]'); if(!el) return;
   state.bu = el.dataset.bu;
@@ -446,6 +683,9 @@ $('#flowBar').onclick = () => alert(t('flowAlert'));
 
 if(QLANG){ setLang(QLANG); } else { langBar(); applyStatic(); }
 loadAll();
+/* 档案页的「编辑」跳回本页并自动打开抽屉，表单只有这一份 */
+const QEDIT = new URLSearchParams(location.search).get('edit');
+if(QEDIT) setTimeout(() => openEdit(QEDIT), 400);
 </script>
 </body>
 </html>

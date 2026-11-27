@@ -9,7 +9,7 @@
 window.ETIA_DICT = {
   zh: {
     /* 导航 */
-    board: '项目看板', board_short: '看板', accounts: '客户状态', rank: '排行榜', visits: '拜访计划', opps: '商机', voice: '语音录入',
+    board: '项目看板', board_short: '看板', accounts: '客户', rank: '排行榜', visits: '拜访计划', opps: '商机', voice: '语音录入',
     import: '导入', me: '我的',
     /* 通用 */
     pipeline: '管线金额', missing: '金额待补', overdue: '超期', more: '详情',
@@ -21,11 +21,11 @@ window.ETIA_DICT = {
     idx_asof: '截至', idx_funnel_dist: '各阶段项目数', idx_click_col: '点列跳到泳道',
     idx_thisquarter: '本季', idx_count: '项目数', idx_total: '项目总数',
     idx_stuck: '停留超期', idx_rank_detail: '详情',
-    acc_title: '客户状态', acc_sub: '全部客户 · 按阶段左右滑动', acc_search: '搜客户名',
+    acc_title: '客户', acc_sub: '全部客户 · 按阶段左右滑动', acc_search: '搜客户名',
     acc_unit: '家', acc_proj_unit: '个', acc_none: '这一列暂时没有客户',
     acc_overdue: '超期', acc_more_n: '还有 {n} 个项目 →', acc_last: '最近联系',
     acc_nocontact: '暂无跟进记录', acc_open: '打开客户',
-    acc_back: '← 客户状态', acc_profile: '客户档案', acc_projects: '项目（点击进项目页）',
+    acc_back: '← 客户', acc_profile: '客户档案', acc_projects: '项目（点击进项目页）',
     acc_contacts: '联系人', acc_timeline: '跟进时间线', acc_tl_all: '全部',
     acc_tl_visit: '拜访记录', acc_tl_stage: '阶段变更', acc_call: '拨打',
     acc_active: '在跟', acc_won: '已稳定', acc_has_order: '已成交',
@@ -307,11 +307,11 @@ window.ETIA_DICT = {
     idx_asof: 'ข้อมูล ณ', idx_funnel_dist: 'จำนวนโครงการตามขั้น', idx_click_col: 'แตะแท่งเพื่อไปยังขั้น',
     idx_thisquarter: 'ไตรมาสนี้', idx_count: 'โครงการ', idx_total: 'โครงการทั้งหมด',
     idx_stuck: 'ค้างเกิน 45 วัน', idx_rank_detail: 'รายละเอียด',
-    acc_title: 'สถานะลูกค้า', acc_sub: 'ลูกค้าทั้งหมด · เลื่อนตามสเตจ', acc_search: 'ค้นหาลูกค้า',
+    acc_title: 'ลูกค้า', acc_sub: 'ลูกค้าทั้งหมด · เลื่อนตามสเตจ', acc_search: 'ค้นหาลูกค้า',
     acc_unit: 'ราย', acc_proj_unit: 'โครงการ', acc_none: 'ยังไม่มีลูกค้าในสเตจนี้',
     acc_overdue: 'เกินกำหนด', acc_more_n: 'อีก {n} โครงการ →', acc_last: 'ติดต่อล่าสุด',
     acc_nocontact: 'ยังไม่มีบันทึก', acc_open: 'เปิด',
-    acc_back: '← สถานะลูกค้า', acc_profile: 'ข้อมูลลูกค้า', acc_projects: 'โครงการ (แตะเพื่อเปิด)',
+    acc_back: '← ลูกค้า', acc_profile: 'ข้อมูลลูกค้า', acc_projects: 'โครงการ (แตะเพื่อเปิด)',
     acc_contacts: 'ผู้ติดต่อ', acc_timeline: 'ไทม์ไลน์', acc_tl_all: 'ทั้งหมด',
     acc_tl_visit: 'บันทึกเยี่ยม', acc_tl_stage: 'เปลี่ยนสเตจ', acc_call: 'โทร',
     acc_active: 'กำลังติดตาม', acc_won: 'สั่งซ้ำ', acc_has_order: 'มีออเดอร์',
