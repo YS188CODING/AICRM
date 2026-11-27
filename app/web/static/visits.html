@@ -18,6 +18,10 @@
 .vhead .dot{opacity:.65;font-size:10px}
 .vhead .sub{opacity:.85;font-size:10.5px}
 .vhead .vis{margin-left:auto;font-size:9.5px;opacity:.7;align-self:center}
+.vhead .ls,.vhead .lang-sw{display:flex;gap:3px;margin-left:8px}
+.vhead .ls button,.vhead .lang-sw button{border:0;border-radius:10px;padding:3px 7px;font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.16);color:#fff}
+.vhead .ls button.on,.vhead .lang-sw button.on{background:#fff;color:var(--brand)}
 .bl{background:#fff;display:flex;gap:6px;padding:7px 12px;border-bottom:1px solid #e8ecf2}
 .bl .lbl{font-size:10.5px;color:var(--ink3);align-self:center}
 .pill{border:1px solid var(--line);border-radius:15px;padding:3px 12px;font-size:11px;font-weight:700;color:var(--ink2);cursor:pointer;background:#fff}
@@ -179,11 +183,12 @@
 <div class="wrap">
   <div class="vhead">
     <div class="t"><b>VISIT</b><span class="dot">·</span>
-      <span class="sub" id="vsub">LABEL 线 · 本周</span>
-      <span class="vis" id="vtag">演示数据</span></div>
+      <span class="sub" id="vsub"></span>
+      <span class="vis" id="vtag" data-i18n="vst_demo">演示数据</span>
+      <div class="ls" data-lang-sw></div></div>
   </div>
   <div class="bl">
-    <span class="lbl">业务线</span>
+    <span class="lbl" data-i18n="vst_bu">业务线</span>
     <span class="pill on" data-bu="">ALL</span>
     <span class="pill" data-bu="LABEL">LABEL</span>
     <span class="pill" data-bu="UV_SYSTEM">UV</span>
@@ -191,46 +196,46 @@
 
   <div class="body">
     <div class="frow">
-      <label class="sel"><span class="k">业务</span>
-        <select id="f-bu"><option value="">全部</option><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></label>
-      <label class="sel"><span class="k">国家</span>
-        <select id="f-country"><option>全部</option><option>中国</option><option>越南</option><option>泰国</option><option>海外</option></select></label>
-      <label class="sel"><span class="k">团队</span><select id="f-team"></select></label>
-      <label class="sel"><span class="k">销售</span><select id="f-sales"></select></label>
+      <label class="sel"><span class="k" data-i18n="vst_f_bu">业务</span>
+        <select id="f-bu"><option value="" data-i18n="vst_all">全部</option><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></label>
+      <label class="sel"><span class="k" data-i18n="vst_f_country">国家</span>
+        <select id="f-country"><option value="" data-i18n="vst_all">全部</option><option value="中国" data-i18n="vst_cn">中国</option><option value="越南" data-i18n="vst_vn">越南</option><option value="泰国" data-i18n="vst_th">泰国</option><option value="海外" data-i18n="vst_os">海外</option></select></label>
+      <label class="sel"><span class="k" data-i18n="vst_f_team">团队</span><select id="f-team"></select></label>
+      <label class="sel"><span class="k" data-i18n="vst_f_sales">销售</span><select id="f-sales"></select></label>
     </div>
 
     <div class="trow">
-      <label class="sel"><span class="k">时间</span>
-        <select id="f-week"><option value="0">本周</option><option value="1">下周</option><option value="-1">上周</option></select></label>
+      <label class="sel"><span class="k" data-i18n="vst_time">时间</span>
+        <select id="f-week"><option value="0" data-i18n="vst_this_week">本周</option><option value="1" data-i18n="vst_next_week">下周</option><option value="-1" data-i18n="vst_last_week">上周</option></select></label>
       <div class="mid" id="m-mid">
-        本周 拜访 <b id="m-cust">—</b> 客户
+        <span id="m-week" data-i18n="vst_this_week">本周</span> <span data-i18n="vst_visit">拜访</span> <b id="m-cust">—</b> <span data-i18n="vst_cust_unit">客户</span>
         <span class="stg" id="m-stage"></span>
       </div>
-      <button class="btnPlan" id="btnPlan">+ 添加计划</button>
+      <button class="btnPlan" id="btnPlan" data-i18n="vst_add_plan">+ 添加计划</button>
     </div>
 
     <div class="tools">
-      <div class="th"><b>竞品对照</b><span>&nbsp;· 只留两条线</span></div>
+      <div class="th"><b data-i18n="vst_comp">竞品对照</b><span>&nbsp;· <span data-i18n="vst_comp_hint">只留两条线</span></span></div>
       <div class="tgrid2">
-        <div class="tool" onclick="location='/library'"><b>LABEL 竞品对照</b><span>8 品牌 · 924 个材料型号对位</span></div>
-        <div class="tool" onclick="location='/uv-competitors'"><b>UV 竞品对照</b><span>汞灯 / LED 点光源 参数对照</span></div>
+        <div class="tool" onclick="location='/library'"><b data-i18n="vst_comp_label">LABEL 竞品对照</b><span data-i18n="vst_comp_label_sub">8 品牌 · 924 个材料型号对位</span></div>
+        <div class="tool" onclick="location='/uv-competitors'"><b data-i18n="vst_comp_uv">UV 竞品对照</b><span data-i18n="vst_comp_uv_sub">汞灯 / LED 点光源 参数对照</span></div>
       </div>
     </div>
 
     <div class="stages" id="stages"></div>
 
     <div class="card">
-      <div class="ch"><b>拜访计划 / 拜访记录</b><span class="r" id="cardSum"></span></div>
-      <div class="lr"><div class="lh">计划</div><div class="rh">记录</div></div>
+      <div class="ch"><b data-i18n="vst_plan_rec">拜访计划 / 拜访记录</b><span class="r" id="cardSum"></span></div>
+      <div class="lr"><div class="lh" data-i18n="vst_plan">计划</div><div class="rh" data-i18n="vst_record">记录</div></div>
       <div id="list"></div>
       <div class="pager">
         <span class="ar" id="stPrev">‹</span>
-        <span class="tx" id="stTx">全部 · 六个阶段一起看 · — 站</span>
+        <span class="tx" id="stTx"></span>
         <span class="ar" id="stNext">›</span>
       </div>
     </div>
 
-    <div class="note2" style="text-align:center;color:#9aa7b4">
+    <div class="note2" style="text-align:center;color:#9aa7b4" data-i18n="vst_foot">
       左列是计划（拜访前：打卡 / 改 / 删），右列是记录（拜访后：写 / 改 / 删）。右半留空就是这次没拜访。
     </div>
   </div>
@@ -242,128 +247,128 @@
 
 <!-- ============ 打卡抽屉 v15-05 ============ -->
 <div class="sheet" id="ckSheet">
-  <h3>打卡</h3>
+  <h3 data-i18n="vst_ck">打卡</h3>
   <div class="who" id="ckWho"></div>
 
   <div class="geo">
     <div class="g1"><b id="ckGeoState">正在定位…</b><span id="ckGeoHint" style="font-size:9.5px;color:#7c8798"></span>
-      <button class="vbtn re" id="ckRelocate" style="border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 8px;font-size:10px">重新定位</button></div>
+      <button class="vbtn re" id="ckRelocate" style="border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 8px;font-size:10px" data-i18n="vst_ck_relocate">重新定位</button></div>
     <div class="addr" id="ckAddr">—</div>
     <div class="cor" id="ckCoord"></div>
     <div id="ckDist"></div>
   </div>
 
-  <div class="mapbox" id="ckMap"><div class="ph">地图加载中…</div></div>
+  <div class="mapbox" id="ckMap"><div class="ph" data-i18n="vst_ck_map_loading">地图加载中…</div></div>
 
   <div class="shot">
-    <div class="cam" id="ckCam">拍照 · 现场拍，不能用相册里的旧图</div>
-    <div class="prev" id="ckPrev">未拍</div>
+    <div class="cam" id="ckCam" data-i18n="vst_ck_cam">拍照 · 现场拍，不能用相册里的旧图</div>
+    <div class="prev" id="ckPrev" data-i18n="vst_ck_noshot">未拍</div>
   </div>
   <input type="file" accept="image/*" capture="environment" id="ckFile" style="display:none">
-  <div class="hint" id="ckShotHint">照片上会自动打时间、坐标和客户名水印；10 分钟前的照片会被拦下。</div>
+  <div class="hint" id="ckShotHint" data-i18n="vst_ck_hint">照片上会自动打时间、坐标和客户名水印；10 分钟前的照片会被拦下。</div>
 
   <div class="ckbox"><input type="checkbox" id="ckConfirm">
-    <label for="ckConfirm">我确认现在就在 <b id="ckAcc">这家客户</b> 现场</label></div>
+    <label for="ckConfirm" id="ckLabel">我确认现在就在 <b id="ckAcc">这家客户</b> 现场</label></div>
   <div class="hint" id="ckAuto"></div>
 
-  <button class="big" id="ckSubmit">提交打卡</button>
-  <button class="big ghost" id="ckClose">取消</button>
+  <button class="big" id="ckSubmit" data-i18n="vst_ck_submit">提交打卡</button>
+  <button class="big ghost" id="ckClose" data-i18n="vst_cancel">取消</button>
 </div>
 
 <!-- ============ 计划抽屉 v15-02 ============ -->
 <div class="sheet" id="planSheet">
   <h3 id="planTitle">添加计划</h3>
-  <div class="who">选商机 → 定时间 → 写目的；联系人从客户联系人里选</div>
+  <div class="who" data-i18n="vst_plan_who">选商机 → 定时间 → 写目的；联系人从客户联系人里选</div>
 
-  <div class="fld"><label>商机（按阶段分组）</label>
-    <select id="p-opp"><option value="">加载中…</option></select>
-    <div class="hint">选完下拉自动收起。阶段写在选项前面，START 是还没启动的客户。</div></div>
+  <div class="fld"><label data-i18n="vst_plan_opp">商机（按阶段分组）</label>
+    <select id="p-opp"><option value=""></option></select>
+    <div class="hint" data-i18n="vst_plan_opp_hint">选完下拉自动收起。阶段写在选项前面，START 是还没启动的客户。</div></div>
 
   <div class="fld row2">
-    <div><label>日期</label><input type="date" id="p-date"></div>
-    <div><label>时间</label><select id="p-slot"></select></div>
+    <div><label data-i18n="vst_plan_date">日期</label><input type="date" id="p-date"></div>
+    <div><label data-i18n="vst_plan_time">时间</label><select id="p-slot"></select></div>
   </div>
 
-  <div class="fld"><label>联系人</label>
-    <select id="p-contact"><option value="">未指定</option></select>
-    <div class="hint" id="pContactHint">客户联系人还没录全，先在「客户页」补，这里会自动带出来。</div></div>
+  <div class="fld"><label data-i18n="vst_plan_contact">联系人</label>
+    <select id="p-contact"><option value="" data-i18n="vst_unspec">未指定</option></select>
+    <div class="hint" id="pContactHint" data-i18n="vst_plan_contact_hint">客户联系人还没录全，先在「客户页」补，这里会自动带出来。</div></div>
 
-  <div class="fld"><div class="lt"><label>拜访目的（为什么去）</label>
-      <button class="vbtn" data-voice="p-purpose">语音</button></div>
-    <input id="p-purpose" list="purposeList" placeholder="例：确认年用量、见一次生产经理">
+  <div class="fld"><div class="lt"><label data-i18n="vst_plan_purpose">拜访目的（为什么去）</label>
+      <button class="vbtn" data-voice="p-purpose" data-i18n="vst_voice">语音</button></div>
+    <input id="p-purpose" list="purposeList" data-i18n="placeholder|vst_ph_purpose" placeholder="例：确认年用量、见一次生产经理">
     <datalist id="purposeList">
-      <option>建立联系</option><option>首次拜访</option><option>样品确认</option>
-      <option>方案沟通</option><option>报价谈判</option><option>签约推进</option>
-      <option>异常处理</option><option>例行拜访</option>
+      <option data-i18n="vst_pu_1">建立联系</option><option data-i18n="vst_pu_2">首次拜访</option><option data-i18n="vst_pu_3">样品确认</option>
+      <option data-i18n="vst_pu_4">方案沟通</option><option data-i18n="vst_pu_5">报价谈判</option><option data-i18n="vst_pu_6">签约推进</option>
+      <option data-i18n="vst_pu_7">异常处理</option><option data-i18n="vst_pu_8">例行拜访</option>
     </datalist></div>
 
-  <div class="fld"><label>本次目标（可验收）</label>
-    <input id="p-goal" placeholder="例：拿到明年 300 万片的用量承诺"></div>
+  <div class="fld"><label data-i18n="vst_plan_goal">本次目标（可验收）</label>
+    <input id="p-goal" data-i18n="placeholder|vst_ph_goal" placeholder="例：拿到明年 300 万片的用量承诺"></div>
 
-  <div class="fld"><div class="lt"><label>策略（怎么谈）</label>
-      <button class="vbtn" data-voice="p-strategy">语音</button></div>
-    <textarea id="p-strategy" placeholder="例：先谈产线良率痛点，再用试样数据换价格空间"></textarea></div>
+  <div class="fld"><div class="lt"><label data-i18n="vst_plan_strategy">策略（怎么谈）</label>
+      <button class="vbtn" data-voice="p-strategy" data-i18n="vst_voice">语音</button></div>
+    <textarea id="p-strategy" data-i18n="placeholder|vst_ph_strategy" placeholder="例：先谈产线良率痛点，再用试样数据换价格空间"></textarea></div>
 
-  <button class="big" id="planSave">提交</button>
-  <button class="big ghost" id="planClose">取消</button>
+  <button class="big" id="planSave" data-i18n="vst_plan_submit">提交</button>
+  <button class="big ghost" id="planClose" data-i18n="vst_cancel">取消</button>
 </div>
 
 <!-- ============ 记录抽屉 v15-04 ============ -->
 <div class="sheet" id="sheet">
-  <h3>拜访记录</h3>
+  <h3 data-i18n="vst_rec_title">拜访记录</h3>
   <div class="who" id="sheetWho"></div>
 
   <div class="sec">
-    <div class="sh"><span class="tag">A</span>基本信息更新 · 公司及行业发展</div>
-    <div class="fld"><div class="lt"><label>公司层面变化（产线、扩产、订单、行业动向）</label>
-        <button class="vbtn" data-voice="r-company">语音</button></div>
-      <textarea id="r-company" placeholder="例：二厂 3 月投产，标签月用量从 40 万涨到 120 万；同行在压价 8%"></textarea></div>
-    <div class="fld"><div class="lt"><label>B · 决策人 / 支持人 / 反对人 + 采购、工程变化</label>
-        <button class="vbtn" data-voice="r-people">语音</button></div>
-      <textarea id="r-people" placeholder="例：采购换王经理（支持），工程李工反对，理由是不想改现有工艺"></textarea></div>
-    <div class="fld"><div class="lt"><label>C · 价格及付款方式变化</label>
-        <button class="vbtn" data-voice="r-price">语音</button></div>
-      <textarea id="r-price" placeholder="例：单价从 2.85 降到 2.72，账期从 30 天要 60 天"></textarea></div>
+    <div class="sh"><span class="tag">A</span><span data-i18n="vst_sec_a">基本信息更新 · 公司及行业发展</span></div>
+    <div class="fld"><div class="lt"><label data-i18n="vst_r_company">公司层面变化（产线、扩产、订单、行业动向）</label>
+        <button class="vbtn" data-voice="r-company" data-i18n="vst_voice">语音</button></div>
+      <textarea id="r-company" data-i18n="placeholder|vst_ph_company" placeholder="例：二厂 3 月投产，标签月用量从 40 万涨到 120 万；同行在压价 8%"></textarea></div>
+    <div class="fld"><div class="lt"><label data-i18n="vst_r_people">B · 决策人 / 支持人 / 反对人 + 采购、工程变化</label>
+        <button class="vbtn" data-voice="r-people" data-i18n="vst_voice">语音</button></div>
+      <textarea id="r-people" data-i18n="placeholder|vst_ph_people" placeholder="例：采购换王经理（支持），工程李工反对，理由是不想改现有工艺"></textarea></div>
+    <div class="fld"><div class="lt"><label data-i18n="vst_r_price">C · 价格及付款方式变化</label>
+        <button class="vbtn" data-voice="r-price" data-i18n="vst_voice">语音</button></div>
+      <textarea id="r-price" data-i18n="placeholder|vst_ph_price" placeholder="例：单价从 2.85 降到 2.72，账期从 30 天要 60 天"></textarea></div>
   </div>
 
   <div class="sec">
-    <div class="sh"><span class="tag">共识</span>本次达成</div>
-    <div class="fld"><div class="lt"><label>客户承诺</label>
-        <button class="vbtn" data-voice="r-cust">语音</button></div>
-      <textarea id="r-cust" placeholder="例：本周五前给 3 卷试样上机，下周一给结果"></textarea></div>
-    <div class="fld"><div class="lt"><label>我们承诺</label>
-        <button class="vbtn" data-voice="r-ours">语音</button></div>
-      <textarea id="r-ours" placeholder="例：周三前出 45 天账期的正式报价"></textarea></div>
+    <div class="sh"><span class="tag" data-i18n="vst_tag_cons">共识</span><span data-i18n="vst_sec_cons">本次达成</span></div>
+    <div class="fld"><div class="lt"><label data-i18n="vst_cust_commit">客户承诺</label>
+        <button class="vbtn" data-voice="r-cust" data-i18n="vst_voice">语音</button></div>
+      <textarea id="r-cust" data-i18n="placeholder|vst_ph_cust" placeholder="例：本周五前给 3 卷试样上机，下周一给结果"></textarea></div>
+    <div class="fld"><div class="lt"><label data-i18n="vst_our_commit">我们承诺</label>
+        <button class="vbtn" data-voice="r-ours" data-i18n="vst_voice">语音</button></div>
+      <textarea id="r-ours" data-i18n="placeholder|vst_ph_ours" placeholder="例：周三前出 45 天账期的正式报价"></textarea></div>
   </div>
 
   <div class="sec">
-    <div class="sh"><span class="tag">下一步</span>执行方案</div>
+    <div class="sh"><span class="tag" data-i18n="vst_tag_next">下一步</span><span data-i18n="vst_sec_next">执行方案</span></div>
     <div class="row3" style="margin-top:6px">
-      <input id="r-dept" placeholder="部门">
-      <input id="r-who" placeholder="人">
+      <input id="r-dept" data-i18n="placeholder|vst_ph_dept" placeholder="部门">
+      <input id="r-who" data-i18n="placeholder|vst_ph_who" placeholder="人">
       <input id="r-when" type="date">
     </div>
-    <div class="fld"><div class="lt"><label>要做什么（交付物写清楚）</label>
-        <button class="vbtn" data-voice="r-what">语音</button></div>
-      <textarea id="r-what" placeholder="例：商务出 45 天账期报价单，应用工程出上机参数表"></textarea></div>
+    <div class="fld"><div class="lt"><label data-i18n="vst_r_what">要做什么（交付物写清楚）</label>
+        <button class="vbtn" data-voice="r-what" data-i18n="vst_voice">语音</button></div>
+      <textarea id="r-what" data-i18n="placeholder|vst_ph_what" placeholder="例：商务出 45 天账期报价单，应用工程出上机参数表"></textarea></div>
   </div>
 
   <div class="sec">
-    <div class="sh"><span class="tag">支持</span>需要谁配合</div>
+    <div class="sh"><span class="tag" data-i18n="vst_tag_sup">支持</span><span data-i18n="vst_sec_sup">需要谁配合</span></div>
     <div class="sup" id="supKinds"></div>
     <div class="row2" style="margin-top:6px">
-      <input id="f-dept" placeholder="哪个部门接">
-      <input id="f-who2" placeholder="谁">
+      <input id="f-dept" data-i18n="placeholder|vst_ph_fdept" placeholder="哪个部门接">
+      <input id="f-who2" data-i18n="placeholder|vst_ph_fwho" placeholder="谁">
     </div>
-    <input id="f-need" placeholder="要什么、什么时候给" style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-size:12px;width:100%">
+    <input id="f-need" data-i18n="placeholder|vst_ph_fneed" placeholder="要什么、什么时候给" style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-size:12px;width:100%">
     <div class="fld row2">
-      <div><label>参与人</label><input id="f-people" placeholder="客户方 + 我方"></div>
-      <div><label>拜访问到的人</label><input id="f-att" placeholder="选填"></div>
+      <div><label data-i18n="vst_people">参与人</label><input id="f-people" data-i18n="placeholder|vst_ph_people2" placeholder="客户方 + 我方"></div>
+      <div><label data-i18n="vst_attend">拜访问到的人</label><input id="f-att" data-i18n="placeholder|vst_optional" placeholder="选填"></div>
     </div>
   </div>
 
-  <button class="big" id="save">保存并标记已记录</button>
-  <button class="big ghost" id="close">取消</button>
+  <button class="big" id="save" data-i18n="vst_save_rec">保存并标记已记录</button>
+  <button class="big ghost" id="close" data-i18n="vst_cancel">取消</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -373,6 +378,8 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = ETIA.esc;
+const I18 = ETIA.T, TR = k => I18.t(k), Tf = (k, v) => I18.fmt(k, v);
+const stageTxt = k => k + ' · ' + TR('opp_st_' + (k === 'START' ? 'start' : k));
 const STAGE_COLOR = {'START':'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35','CLOSE':'#DC2626'};
 const SLOTS = ['09:00','09:30','10:00','10:30','11:00','11:30','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00'];
 let DATA = null, state = {bu:'', country:'', team:'', owner:'', weekOffset:0, stage:'ALL'};
@@ -397,36 +404,37 @@ async function load(){
   if(state.country) qs.set('country', state.country);
   if(state.team) qs.set('team', state.team);
   if(state.owner) qs.set('owner_id', state.owner);
-  $('#list').innerHTML = '<div class="norec">加载中…</div>';
+  $('#list').innerHTML = `<div class="norec">${TR('vst_loading')}</div>`;
   try{
     const d = await fetch('/api/visits/week?'+qs).then(r=>r.json());
     DATA = d; render(d);
-  }catch(e){ $('#list').innerHTML = `<div class="norec">读取失败：${esc(e.message)}</div>`; }
+  }catch(e){ $('#list').innerHTML = `<div class="norec">${Tf('vst_load_fail', {e: esc(e.message)})}</div>`; }
 }
 
 function render(d){
   const s = d.stats, sc = d.stage_counts || {};
   const ws = new Date(d.week_start+'T00:00:00'), we = new Date(d.week_end+'T00:00:00');
-  $('#vsub').textContent = `${state.bu==='UV_SYSTEM'?'UV':'LABEL'} 线 · ${state.weekOffset===0?'本周':state.weekOffset===1?'下周':'上周'} · ${ws.getMonth()+1}-${ws.getDate()}~${we.getMonth()+1}-${we.getDate()}`;
+  $('#vsub').textContent = `${state.bu==='UV_SYSTEM'?'UV':'LABEL'} · ${TR(state.weekOffset===0?'vst_this_week':state.weekOffset===1?'vst_next_week':'vst_last_week')} · ${ws.getMonth()+1}-${ws.getDate()}~${we.getMonth()+1}-${we.getDate()}`;
+  $('#m-week').textContent = TR(state.weekOffset===0?'vst_this_week':state.weekOffset===1?'vst_next_week':'vst_last_week');
   $('#m-cust').textContent = s.customers ?? '—';
   $('#m-stage').innerHTML = ['30','60','90','100'].map(k =>
     `<span style="color:${STAGE_COLOR[k]}"><b>${k}</b>${sc[k]||0}</span>`).join('');
-  $('#cardSum').textContent = `${s.plans} 站 · ${s.records} 记录 · 打卡 ${s.checked||0}`;
+  $('#cardSum').textContent = Tf('vst_sum', {p: s.plans, r: s.records, c: s.checked||0});
 
   const tiles = [['ALL', sc.ALL||0], ['START', sc.START||0], ['30', sc['30']||0],
                  ['60', sc['60']||0], ['90', sc['90']||0], ['100', sc['100']||0]];
   $('#stages').innerHTML = tiles.map(([k,n]) =>
     `<div class="stile ${state.stage===k?'on':''}" data-stage="${k}">
-      <div class="n">${k==='ALL'?'ALL':k}</div><div class="c">${n} 站</div></div>`).join('');
+      <div class="n">${k==='ALL'?'ALL':k}</div><div class="c">${Tf('vst_station', {n})}</div></div>`).join('');
 
   const visible = d.days.map(day => ({...day,
     plans: day.plans.filter(p => state.stage==='ALL' || (p.stage||'START')===state.stage)}))
     .filter(d2 => d2.plans.length);
   const shown = visible.reduce((a,x)=>a+x.plans.length,0);
   $('#stTx').textContent = state.stage==='ALL'
-    ? `全部 · 六档一起看 · ${shown} 站` : `${state.stage} 阶段 · ${shown} 站`;
+    ? Tf('vst_pager_all', {n: shown}) : Tf('vst_pager_stage', {s: ETIA.stageLabel(state.stage), n: shown});
   if(!visible.length){ $('#list').innerHTML =
-    '<div class="norec">这一档没有拜访计划。点右上「+ 添加计划」加一站。</div>'; return; }
+    `<div class="norec">${TR('vst_none_plan')}</div>`; return; }
   $('#list').innerHTML = visible.map(day => day.plans.map(p => rowHtml(p)).join('')).join('');
 }
 
@@ -444,53 +452,53 @@ function abLines(rec){
 
 function rowHtml(p){
   const rec = p.record;
-  const stt = p.status==='CANCELLED' ? '<span class="stt">已取消</span>'
-    : p.status==='DONE' ? '<span class="stt d">已记录</span>'
-    : p.checkin_time ? '<span class="stt c">已打卡</span>' : '<span class="stt">待拜访</span>';
-  const contact = p.contact_name ? `<div class="line">联系人 · ${esc(p.contact_name)}</div>` : '';
-  const mini = [p.purpose?`目的：${p.purpose}`:'', p.strategy?`策略：${p.strategy}`:''].filter(Boolean);
+  const stt = p.status==='CANCELLED' ? `<span class="stt">${TR('vst_st_cancel')}</span>`
+    : p.status==='DONE' ? `<span class="stt d">${TR('vst_st_done')}</span>`
+    : p.checkin_time ? `<span class="stt c">${TR('vst_st_checked')}</span>` : `<span class="stt">${TR('vst_st_todo')}</span>`;
+  const contact = p.contact_name ? `<div class="line">${TR('vst_contact_label')} · ${esc(p.contact_name)}</div>` : '';
+  const mini = [p.purpose?TR('vst_purpose_label')+' · '+esc(p.purpose):'', p.strategy?TR('vst_strategy_label')+' · '+esc(p.strategy):''].filter(Boolean);
   return `<div class="split">
     <div class="plan">
-      <div class="when">${esc(p.slot||'待定')} ${shortDate(p.date)} ${stt}</div>
+      <div class="when">${esc(p.slot||TR('vst_tbd'))} ${shortDate(p.date)} ${stt}</div>
       <div class="acn"><b>${esc(p.account||'—')}</b>
         <span class="stgno" style="background:${STAGE_COLOR[p.stage]||'#64748B'}">${esc(p.stage==='START'?'S':(p.stage||''))}</span></div>
       ${contact}
-      <div class="line">${esc(p.products || p.application || (p.business_unit==='UV_SYSTEM'?'UV 固化设备':'标签材料'))}</div>
-      <div class="goal">${esc(p.goal || '未写目标')}</div>
+      <div class="line">${esc(p.products || p.application || (p.business_unit==='UV_SYSTEM'?TR('vst_uv_dev'):TR('vst_label_mat')))}</div>
+      <div class="goal">${esc(p.goal || TR('vst_no_goal'))}</div>
       ${mini.length?`<div class="mini">${mini.map(esc).join(' · ')}</div>`:''}
-      ${p.prev?`<div class="prev">上次 ${shortDate(p.prev.next_at||'')} 的下一步：${esc(p.prev.next_step)}（${p.prev.done?'已完成':'未完成'}）</div>`:''}
+      ${p.prev?`<div class="prev">${Tf('vst_prev_line', {d: shortDate(p.prev.next_at||''), s: esc(p.prev.next_step), done: p.prev.done?TR('vst_done'):TR('vst_undone')})}</div>`:''}
 
-      <div class="pacts before"><span class="gl">前</span>
-        <button class="bedit" data-act="editplan" data-id="${p.id}">改计划</button>
-        <button class="bdel" data-act="delplan" data-id="${p.id}">删计划</button>
+      <div class="pacts before"><span class="gl">${TR('vst_before')}</span>
+        <button class="bedit" data-act="editplan" data-id="${p.id}">${TR('vst_edit_plan')}</button>
+        <button class="bdel" data-act="delplan" data-id="${p.id}">${TR('vst_del_plan')}</button>
       </div>
 
-      <div class="pacts mid"><span class="gl z">中</span>
+      <div class="pacts mid"><span class="gl z">${TR('vst_mid')}</span>
         <button class="bck ${p.checkin_time?'done':''}" data-act="checkin" data-id="${p.id}">${
-          p.checkin_time ? '✓ 打卡' : '打卡'}</button>
+          p.checkin_time ? TR('vst_checked') : TR('vst_checkin')}</button>
         ${p.checkin_time?`<span class="mmeta" title="${esc(p.checkin_addr||'')}">${esc(p.checkin_time)}</span>`:''}
-        ${p.photo_url?`<a class="pth" href="${esc(p.photo_url)}" target="_blank">门牌照</a>`:''}
+        ${p.photo_url?`<a class="pth" href="${esc(p.photo_url)}" target="_blank">${TR('vst_photo')}</a>`:''}
       </div>
 
-      <div class="pacts after"><span class="gl">后</span>
-        <button class="brec ${rec?'done':''}" data-act="record" data-id="${p.id}">${rec?'改记录':'写记录'}</button>
-        ${rec?`<button class="bdel2" data-act="delrecord" data-id="${p.id}" data-rid="${rec.id}">删记录</button>`:''}
+      <div class="pacts after"><span class="gl">${TR('vst_after')}</span>
+        <button class="brec ${rec?'done':''}" data-act="record" data-id="${p.id}">${rec?TR('vst_edit_rec'):TR('vst_write_rec')}</button>
+        ${rec?`<button class="bdel2" data-act="delrecord" data-id="${p.id}" data-rid="${rec.id}">${TR('vst_del_rec')}</button>`:''}
       </div>
     </div>
     <div class="rec">
       ${rec ? `
-        ${abLines(rec)?`<div class="blk c1"><div class="k">基本信息更新</div><div class="v">${abLines(rec)}</div></div>`:''}
-        <div class="blk c2"><div class="k">共识</div><div class="v">${
-          rec.cust_commit?`<b>客户承诺：</b>${esc(rec.cust_commit)}<br>`:''}${
-          rec.our_commit?`<b>我们承诺：</b>${esc(rec.our_commit)}`:''}${
+        ${abLines(rec)?`<div class="blk c1"><div class="k">${TR('vst_blk_info')}</div><div class="v">${abLines(rec)}</div></div>`:''}
+        <div class="blk c2"><div class="k">${TR('vst_blk_cons')}</div><div class="v">${
+          rec.cust_commit?`<b>${TR('vst_cust_commit')}:</b>${esc(rec.cust_commit)}<br>`:''}${
+          rec.our_commit?`<b>${TR('vst_our_commit')}:</b>${esc(rec.our_commit)}`:''}${
           (!rec.cust_commit && !rec.our_commit) ? esc(rec.consensus||'—') : ''}</div></div>
-        <div class="blk c3"><div class="k">下一步</div><div class="v"><b>${
+        <div class="blk c3"><div class="k">${TR('vst_blk_next')}</div><div class="v"><b>${
           esc([rec.exec_dept, rec.exec_who].filter(Boolean).join(' · ') || '—')}</b>${
           rec.exec_what?'<br>'+esc(rec.exec_what):''}${
-          rec.next_at?'<br>'+esc(rec.next_at)+(rec.next_at<=new Date().toISOString().slice(0,10)?' · 未完成':''):''}</div></div>
-        ${rec.supports&&rec.supports.length?`<div class="blk c2"><div class="k">需要支持</div><div class="v">${
+          rec.next_at?'<br>'+esc(rec.next_at)+(rec.next_at<=new Date().toISOString().slice(0,10)?' · '+TR('vst_unfin'):''):''}</div></div>
+        ${rec.supports&&rec.supports.length?`<div class="blk c2"><div class="k">${TR('vst_blk_sup')}</div><div class="v">${
           rec.supports.map(x=>esc(supText(x))).join('<br>')}</div></div>`:''}
-      ` : `<div class="norec">${p.checkin_time?'已到店，还没写记录':'还没到店'}<br>${p.checkin_time?'点下面「写记录」补四段':'到场后先打卡'}</div>`}
+      ` : `<div class="norec">${p.checkin_time?TR('vst_no_rec_done'):TR('vst_no_rec_todo')}<br>${p.checkin_time?TR('vst_no_rec_done2'):TR('vst_no_rec_todo2')}</div>`}
     </div>
   </div>`;
 }
@@ -502,7 +510,7 @@ $('.bl').addEventListener('click', e => {
   document.querySelectorAll('[data-bu]').forEach(x=>x.classList.toggle('on', x===el));
   load();
 });
-$('#f-country').onchange = e => { state.country = e.target.value==='全部'?'':e.target.value; load(); };
+$('#f-country').onchange = e => { state.country = e.target.value || ''; load(); };
 $('#f-bu').onchange = e => {
   state.bu = e.target.value; state.stage = 'ALL';
   document.querySelectorAll('[data-bu]').forEach(x => x.classList.toggle('on', (x.dataset.bu||'')===state.bu));
@@ -517,8 +525,8 @@ function stepStage(dir){
 }
 $('#stPrev').onclick = () => stepStage(-1);
 $('#stNext').onclick = () => stepStage(1);
-$('#f-team').onchange = e => { state.team = e.target.value==='全部'?'':e.target.value; load(); };
-$('#f-sales').onchange = e => { state.owner = e.target.value==='全部'?'':e.target.value; load(); };
+$('#f-team').onchange = e => { state.team = (e.target.value||'').replace('__ALL__',''); load(); };
+$('#f-sales').onchange = e => { state.owner = (e.target.value||'').replace('__ALL__',''); load(); };
 $('#f-week').onchange = e => { state.weekOffset = Number(e.target.value); load(); };
 $('#stages').addEventListener('click', e => {
   const el = e.target.closest('[data-stage]'); if(!el) return;
@@ -538,18 +546,18 @@ $('#list').addEventListener('click', async e => {
     if(btn.dataset.act==='editplan') return openPlan(id);
     if(btn.dataset.act==='delplan'){
       const p = findPlan(id);
-      if(!confirm(`删除这一站？\n${p?.account||''} ${p?.date||''} ${p?.slot||''}\n（这一站的记录也会一起删掉）`)) return;
+      if(!confirm(Tf('vst_plan_del_confirm', {a: p?.account||'', d: p?.date||'', s: p?.slot||''}))) return;
       const r = await fetch(`/api/visits/plans/${id}`, {method:'DELETE'});
       if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.detail||('HTTP '+r.status)); }
-      toast('计划已删除'); await load(); return;
+      toast(TR('vst_plan_del')); await load(); return;
     }
     if(btn.dataset.act==='delrecord'){
-      if(!confirm('删除这次拜访记录？删掉后计划回到「已打卡」，可以重写。')) return;
+      if(!confirm(TR('vst_rec_del_confirm'))) return;
       const r = await fetch(`/api/visits/records/${btn.dataset.rid}`, {method:'DELETE'});
       if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.detail||('HTTP '+r.status)); }
-      toast('记录已删除'); await load(); return;
+      toast(TR('vst_rec_del')); await load(); return;
     }
-  }catch(err){ toast('操作失败：'+err.message, 3200); }
+  }catch(err){ toast(Tf('vst_err_op', {e: err.message}), 3200); }
 });
 
 function openSheetEl(el){ $('#mask').classList.add('on'); el.classList.add('on'); }
@@ -563,22 +571,22 @@ $('#mask').onclick = closeAll;
 /* ================= v15-05 打卡 ================= */
 function resetCK(){
   CK = {lat:null, lng:null, acc:null, addr:'', key:null, geoOk:false};
-  $('#ckPrev').innerHTML = '未拍';
+  $('#ckPrev').textContent = TR('vst_ck_noshot');
   $('#ckAddr').textContent = '—';
   $('#ckCoord').textContent = '';
   $('#ckDist').innerHTML = '';
   $('#ckAuto').textContent = '';
   $('#ckConfirm').checked = false;
-  $('#ckGeoState').textContent = '正在定位…';
+  $('#ckGeoState').textContent = TR('vst_ck_locating');
   $('#ckGeoHint').textContent = '';
-  $('#ckMap').innerHTML = '<div class="ph">地图加载中…</div>';
+  $('#ckMap').innerHTML = `<div class="ph">${TR('vst_ck_map_loading')}</div>`;
   $('#ckSubmit').disabled = false;
 }
 function openCheckin(id){
   const p = findPlan(id); if(!p) return;
   curPlan = p; resetCK();
   $('#ckWho').textContent = `${p.account||''} · ${p.date} ${p.slot||''} · ${p.project||''}`;
-  $('#ckAcc').textContent = p.account || '这家客户';
+  $('#ckAcc').textContent = p.account || TR('vst_ck_this');
   if(p.photo_url){ $('#ckPrev').innerHTML = `<img src="${esc(p.photo_url)}" alt="">`; CK.key = 'EXISTING'; }
   openSheetEl($('#ckSheet'));
   locate();
@@ -587,24 +595,24 @@ function locate(){
   $('#ckGeoState').textContent = '正在定位…';
   const fail = msg => {
     CK.geoOk = false;
-    $('#ckGeoState').textContent = '定位失败';
-    $('#ckGeoHint').textContent = msg||'可提交，但不带坐标';
-    $('#ckMap').innerHTML = '<div class="ph">拿不到定位：先确认手机开了定位权限，<br>再点右上「重新定位」</div>';
+    $('#ckGeoState').textContent = TR('vst_ck_fail');
+    $('#ckGeoHint').textContent = msg || TR('vst_ck_nocoord');
+    $('#ckMap').innerHTML = `<div class="ph">${TR('vst_ck_mapfail')}</div>`;
   };
-  if(!navigator.geolocation) return fail('本机不支持定位');
+  if(!navigator.geolocation) return fail(TR('vst_ck_nogeo'));
   navigator.geolocation.getCurrentPosition(async pos => {
     CK.lat = pos.coords.latitude; CK.lng = pos.coords.longitude;
     CK.acc = pos.coords.accuracy; CK.geoOk = true;
-    $('#ckGeoState').textContent = '定位成功';
-    $('#ckGeoHint').textContent = `精度 ±${Math.round(CK.acc||0)} 米`;
+    $('#ckGeoState').textContent = TR('vst_ck_ok');
+    $('#ckGeoHint').textContent = Tf('vst_ck_acc', {n: Math.round(CK.acc||0)});
     $('#ckCoord').textContent = `${CK.lat.toFixed(5)}, ${CK.lng.toFixed(5)} · ${nowHM()}`;
     // 距离校验（客户有坐标才算）
     if(curPlan?.account_lat && CK.lat){
       const d = haversine(CK.lat, CK.lng, curPlan.account_lat, curPlan.account_lng);
-      if(d <= 500) $('#ckDist').innerHTML = `<div class="ok">✓ 距客户登记地址 ${d} 米，在范围内</div>`;
-      else $('#ckDist').innerHTML = `<div class="warn">⚠ 距客户登记地址 ${d} 米（超过 500 米），打卡会记异常</div>`;
+      if(d <= 500) $('#ckDist').innerHTML = `<div class="ok">${Tf('vst_ck_within', {d})}</div>`;
+      else $('#ckDist').innerHTML = `<div class="warn">${Tf('vst_ck_out', {d})}</div>`;
     }else{
-      $('#ckDist').innerHTML = `<div class="warn" style="color:#8a5a1a">客户还没有登记坐标，这一站只记经纬度，不做距离校验</div>`;
+      $('#ckDist').innerHTML = `<div class="warn" style="color:#8a5a1a">${TR('vst_ck_noacc')}</div>`;
     }
     // 逆地址解析
     try{
@@ -614,22 +622,22 @@ function locate(){
         $('#ckAddr').textContent = g.formatted + (g.pois?.[0]?.title?`（${g.pois[0].title}）`:'');
         autoMatchAccount(g);
       }else if(g.enabled){
-        $('#ckAddr').textContent = '地址解析失败：'+(g.error||'未知');
+        $('#ckAddr').textContent = Tf('vst_ck_addr_fail', {e: g.error || TR('vst_unknown')});
       }else{
-        $('#ckAddr').textContent = '未配置腾讯地图 key，只记经纬度（配好后自动出地址）';
+        $('#ckAddr').textContent = TR('vst_ck_nokey');
       }
-    }catch(e){ $('#ckAddr').textContent = '地址解析请求失败'; }
+    }catch(e){ $('#ckAddr').textContent = TR('vst_ck_addr_req'); }
     // 地图
     loadMap();
     // 周边客户
     try{
       const n = await fetch(`/api/geo/nearby?lat=${CK.lat}&lng=${CK.lng}&radius=1000`).then(r=>r.json());
       if(n.items?.length && !$('#ckConfirm').checked){
-        $('#ckAuto').innerHTML = '附近客户：' + n.items.slice(0,3).map(x=>
+        $('#ckAuto').innerHTML = TR('vst_ck_near') + n.items.slice(0,3).map(x=>
           `${esc(x.name)}（${x.distance_m}m）`).join('、');
       }
     }catch(e){}
-  }, err => fail(err.code===1?'定位权限被拒绝':'定位超时'), {enableHighAccuracy:true, timeout:9000, maximumAge:0});
+  }, err => fail(err.code===1?TR('vst_ck_denied'):TR('vst_ck_timeout')), {enableHighAccuracy:true, timeout:9000, maximumAge:0});
 }
 function haversine(la1,lo1,la2,lo2){
   const R=6371000, r=Math.PI/180;
@@ -643,7 +651,7 @@ function autoMatchAccount(g){
   const hay = [g.formatted, g.address, ...(g.pois||[]).map(p=>p.title+' '+p.address)].filter(Boolean).join(' ');
   if(core && hay.includes(core)){
     $('#ckConfirm').checked = true;
-    $('#ckAuto').innerHTML = '✅ 已按地址自动识别到「'+esc(name)+'」，如不对请取消勾选';
+    $('#ckAuto').innerHTML = Tf('vst_ck_auto', {n: esc(name)});
   }
 }
 function loadMap(){
@@ -651,9 +659,9 @@ function loadMap(){
   const img = new Image();
   img.onload = () => { $('#ckMap').innerHTML=''; $('#ckMap').appendChild(img); };
   img.onerror = () => { $('#ckMap').innerHTML =
-    '<div class="ph">地图未开通（需在服务器 .env 配 TENCENT_MAP_KEY）<br>坐标已记录，不影响打卡</div>'; };
+    `<div class="ph">${TR('vst_ck_mapoff')}</div>`; };
   img.src = `/api/geo/staticmap?lat=${CK.lat}&lng=${CK.lng}&zoom=16&size=600x280&t=${Date.now()}`;
-  img.alt = '打卡位置';
+  img.alt = TR('vst_ck_ph');
   img.style.width='100%';
 }
 $('#ckRelocate').onclick = e => { e.stopPropagation(); locate(); };
@@ -663,7 +671,7 @@ $('#ckFile').onchange = async e => {
   // 防旧照片：相册里翻出来的图，lastModified 是原拍摄时间，超过 10 分钟直接拦
   if(Date.now() - (f.lastModified||Date.now()) > 10*60*1000){
     const t = new Date(f.lastModified).toLocaleString();
-    toast(`这张照片是 ${t} 拍的，不是现场照。请用相机重拍。`, 4200);
+    toast(Tf('vst_ck_oldphoto', {t}), 4200);
     e.target.value=''; return;
   }
   try{
@@ -675,8 +683,8 @@ $('#ckFile').onchange = async e => {
     const d = await r.json();
     if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
     CK.key = d.key;
-    toast('照片已上传（带水印）');
-  }catch(err){ toast('拍照上传失败：'+err.message, 3600); }
+    toast(TR('vst_ck_up'));
+  }catch(err){ toast(Tf('vst_ck_upfail', {e: err.message}), 3600); }
 };
 function watermark(file){
   return new Promise((resolve, reject) => {
@@ -695,7 +703,7 @@ function watermark(file){
       const fs = Math.max(13, Math.round(w/46));
       ctx.font = `${fs}px system-ui,-apple-system,sans-serif`;
       const l1 = `${new Date().toLocaleString('zh-CN')} · ${curPlan?.account||''}`;
-      const l2 = CK.lat ? `${CK.lat.toFixed(5)}, ${CK.lng.toFixed(5)} · ±${Math.round(CK.acc||0)}m` : '无定位坐标';
+      const l2 = CK.lat ? `${CK.lat.toFixed(5)}, ${CK.lng.toFixed(5)} · ±${Math.round(CK.acc||0)}m` : TR('vst_no_coord');
       ctx.fillText(l1, 12, h-barH+fs+6);
       ctx.fillText(l2, 12, h-barH+fs*2+10);
       c.toBlob(b => b ? resolve(b) : reject(new Error('转图失败')), 'image/jpeg', 0.85);
@@ -708,10 +716,10 @@ function watermark(file){
 $('#ckSubmit').onclick = async () => {
   if(!curPlan) return;
   if(!CK.key || CK.key==='EXISTING' && !$('#ckPrev').querySelector('img')){
-    toast('先拍一张门牌照，没有照片不能打卡', 3000); return;
+    toast(TR('vst_ck_nophoto'), 3000); return;
   }
   if(!$('#ckConfirm').checked){
-    toast('勾选「我确认现在就在客户现场」再提交', 3000); return;
+    toast(TR('vst_ck_confirmneed'), 3000); return;
   }
   $('#ckSubmit').disabled = true;
   try{
@@ -721,17 +729,17 @@ $('#ckSubmit').onclick = async () => {
       headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     const d = await r.json();
     if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
-    toast(d.distance_m!=null && !d.within ? `已打卡，但距客户 ${d.distance_m} 米，已记异常`
-      : '已打卡'+(CK.lat?'（带定位与照片）':''), 3200);
+    toast(d.distance_m!=null && !d.within ? Tf('vst_ck_far', {d: d.distance_m})
+      : (CK.lat ? TR('vst_ck_done_loc') : TR('vst_ck_done')), 3200);
     closeAll(); await load();
-  }catch(err){ toast('打卡失败：'+err.message, 3600); }
+  }catch(err){ toast(Tf('vst_ck_err', {e: err.message}), 3600); }
   finally{ $('#ckSubmit').disabled = false; }
 };
 $('#ckClose').onclick = closeAll;
 
 /* ================= v15-02 计划 ================= */
 function fillSlots(){
-  $('#p-slot').innerHTML = ['待定', ...SLOTS].map(s=>`<option>${s}</option>`).join('');
+  $('#p-slot').innerHTML = [TR('vst_tbd'), ...SLOTS].map(s=>`<option>${s}</option>`).join('');
 }
 async function ensureOpp(){
   if(OPPLoaded) return;
@@ -744,9 +752,9 @@ function renderOppSelect(selectId){
     const k = groups[o.stage] ? o.stage : 'START';
     groups[k].push(o);
   });
-  const label = {'START':'START · 未启动','30':'30 · 需求确认','60':'60 · 方案报价',
-                 '90':'90 · 商务谈判','100':'100 · 待签约'};
-  let html = '<option value="">选择商机…</option>';
+  const label = {START: stageTxt('START'), '30': stageTxt('30'), '60': stageTxt('60'),
+                 '90': stageTxt('90'), '100': stageTxt('100')};
+  let html = `<option value="">${TR('vst_pick_opp')}</option>`;
   Object.entries(groups).forEach(([k, arr]) => {
     if(!arr.length) return;
     html += `<optgroup label="${label[k]}（${arr.length}）">`;
@@ -759,26 +767,26 @@ function renderOppSelect(selectId){
 }
 async function loadContacts(accountId, keep){
   const sel = $('#p-contact');
-  if(!accountId){ sel.innerHTML = '<option value="">未指定</option>'; return; }
+  if(!accountId){ sel.innerHTML = `<option value="">${TR('vst_unspec')}</option>`; return; }
   try{
     const d = await fetch(`/api/accounts/${accountId}`).then(r=>r.json());
     const cs = d.contacts||[];
-    sel.innerHTML = '<option value="">未指定</option>' + cs.map(c =>
+    sel.innerHTML = `<option value="">${TR('vst_unspec')}</option>` + cs.map(c =>
       `<option value="${c.id}" data-name="${esc(c.name)}">${esc(c.name)}${c.role?' · '+esc(c.role):''}</option>`).join('');
-    if(cs.length) $('#pContactHint').textContent = `${cs.length} 位联系人（来自客户档案）`;
-    else $('#pContactHint').textContent = '这个客户还没有联系人，去客户页补一位会更好用';
+    if(cs.length) $('#pContactHint').textContent = Tf('vst_contact_n', {n: cs.length});
+    else $('#pContactHint').textContent = TR('vst_contact_none');
     if(keep){
       const hit = cs.find(c=>c.name===keep);
       sel.value = hit ? String(hit.id) : '';
-      if(!hit && keep) sel.insertAdjacentHTML('beforeend', `<option value="" data-name="${esc(keep)}">${esc(keep)}（原记录）</option>`);
+      if(!hit && keep) sel.insertAdjacentHTML('beforeend', `<option value="" data-name="${esc(keep)}">${esc(keep)} ${TR('vst_orig_rec')}</option>`);
     }
-  }catch(e){ sel.innerHTML = '<option value="">未指定</option>'; }
+  }catch(e){ sel.innerHTML = `<option value="">${TR('vst_unspec')}</option>`; }
 }
 async function openPlan(id){
   await ensureOpp();
   fillSlots();
-  $('#planTitle').textContent = id ? '修改计划' : '添加计划';
-  $('#planSave').textContent = id ? '保存修改' : '提交';
+  $('#planTitle').textContent = id ? TR('vst_plan_edit') : TR('vst_plan_add');
+  $('#planSave').textContent = id ? TR('vst_plan_save') : TR('vst_plan_submit');
   editPlanId = id || null;
   renderOppSelect('#p-opp');
   const p = id ? findPlan(id) : null;
@@ -786,7 +794,7 @@ async function openPlan(id){
     $('#p-opp').value = String(p.project_id||'');
     $('#p-opp').disabled = true;          // 改计划不支持换客户：换了就等于另一站
     $('#p-date').value = p.date;
-    $('#p-slot').value = p.slot||'待定';
+    $('#p-slot').value = p.slot || TR('vst_tbd');
     $('#p-purpose').value = p.purpose||'';
     $('#p-goal').value = p.goal||'';
     $('#p-strategy').value = p.strategy||'';
@@ -796,7 +804,7 @@ async function openPlan(id){
     $('#p-date').value = ymd(weekStart(state.weekOffset));
     $('#p-slot').value = '10:00';
     $('#p-purpose').value = ''; $('#p-goal').value=''; $('#p-strategy').value='';
-    $('#p-contact').innerHTML = '<option value="">未指定</option>';
+    $('#p-contact').innerHTML = `<option value="">${TR('vst_unspec')}</option>`;
   }
   openSheetEl($('#planSheet'));
 }
@@ -806,18 +814,18 @@ $('#p-opp').onchange = async e => {
 };
 $('#planSave').onclick = async () => {
   const pid = $('#p-opp').value;
-  if(!pid){ toast('先选一个商机'); return; }
+  if(!pid){ toast(TR('vst_pick_opp_need')); return; }
   const sel = $('#p-contact');
   const body = {
     visit_date: $('#p-date').value,
-    time_slot: $('#p-slot').value==='待定'?'':$('#p-slot').value,
+    time_slot: $('#p-slot').value===TR('vst_tbd')?'':$('#p-slot').value,
     goal: $('#p-goal').value.trim(), purpose: $('#p-purpose').value.trim(),
     strategy: $('#p-strategy').value.trim(),
     contact_id: sel.value?Number(sel.value):null,
     contact_name: sel.value ? (sel.selectedOptions[0]?.dataset.name||sel.selectedOptions[0]?.textContent.split(' · ')[0])
       : null
   };
-  if(!body.visit_date){ toast('日期必填'); return; }
+  if(!body.visit_date){ toast(TR('vst_date_need')); return; }
   try{
     let r;
     if(editPlanId){
@@ -829,7 +837,7 @@ $('#planSave').onclick = async () => {
     }
     const d = await r.json();
     if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
-    closeAll(); toast(editPlanId?'计划已更新':'已加入计划'); await load();
+    closeAll(); toast(editPlanId?TR('vst_plan_updated'):TR('vst_plan_added')); await load();
   }catch(err){ toast('保存失败：'+err.message, 3600); }
 };
 $('#planClose').onclick = closeAll;
@@ -869,7 +877,7 @@ $('#save').onclick = async () => {
   const v = id => $(id).value.trim();
   const what = v('#r-what');
   if(!v('#r-cust') && !v('#r-ours') && !v('#r-company') && !v('#r-people') && !what){
-    toast('至少写一条：客户承诺 / 公司变化 / 下一步要做什么'); return;
+    toast(TR('vst_need_one')); return;
   }
   const body = {
     company_update: v('#r-company'), people_update: v('#r-people'), price_update: v('#r-price'),
@@ -887,7 +895,7 @@ $('#save').onclick = async () => {
       headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     const d = await r.json();
     if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
-    closeAll(); toast('记录已保存'); await load();
+    closeAll(); toast(TR('vst_rec_saved')); await load();
   }catch(err){ toast('保存失败：'+err.message, 3600); }
 };
 $('#close').onclick = closeAll;
@@ -944,8 +952,8 @@ async function startWav(btn, target){
   WAV = {ctx, stream, src, proc, chunks, started: Date.now(), rate: ctx.sampleRate,
          timer: setTimeout(()=>stopWav(true), 60000)};
   recBtn = btn; recTarget = target;
-  btn.classList.add('on'); btn.textContent = '■ 停止';
-  toast('开始录音（最长 60 秒），再点一次停止', 1800);
+  btn.classList.add('on'); btn.textContent = TR('vst_rec_stop');
+  toast(TR('vst_rec_start'), 1800);
 }
 
 async function stopWav(auto){
@@ -955,50 +963,53 @@ async function stopWav(auto){
   try{ proc.disconnect(); src.disconnect(); }catch(e){}
   stream.getTracks().forEach(t=>t.stop());
   try{ await ctx.close(); }catch(e){}
-  if(recBtn){ recBtn.classList.remove('on'); recBtn.textContent = '语音'; }
-  if(Date.now() - started < 800){ toast('太快了，按住说完一句再停'); return; }
+  if(recBtn){ recBtn.classList.remove('on'); recBtn.textContent = TR('vst_voice'); }
+  if(Date.now() - started < 800){ toast(TR('vst_rec_tooshort')); return; }
   const blob = floatToWav(chunks, rate || 16000);
-  if(blob.size < 8000){ toast('没录到声音，再说一次'); return; }
-  if(auto) toast('已到 60 秒上限，正在识别…', 1600); else toast('正在识别…', 1200);
+  if(blob.size < 8000){ toast(TR('vst_rec_empty')); return; }
+  if(auto) toast(TR('vst_rec_limit'), 1600); else toast(TR('vst_rec_ing'), 1200);
   try{
     const fd = new FormData(); fd.append('file', blob, 'voice.wav');
     const r = await fetch('/api/ai/asr?lang_hint=zh', {method:'POST', body:fd});
     const d = await r.json();
     if(d.degraded || !d.text){
-      toast((d.notes&&d.notes[0]) ? '识别未开通：先手写这一栏' : '没识别出内容，再说一次', 3600);
+      toast((d.notes&&d.notes[0]) ? TR('vst_rec_degraded') : TR('vst_rec_none'), 3600);
       return;
     }
     if(recTarget){
       recTarget.value = (recTarget.value ? recTarget.value + (recTarget.tagName==='TEXTAREA'?'\n':' ') : '') + d.text;
       recTarget.dispatchEvent(new Event('input'));
     }
-    toast('已转成文字，可再改');
-  }catch(err){ toast('识别失败：'+err.message, 3200); }
+    toast(TR('vst_rec_ok'));
+  }catch(err){ toast(Tf('vst_rec_fail', {e: err.message}), 3200); }
 }
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-voice]'); if(!b) return;
   if(WAV){ await stopWav(false); return; }
-  if(!navigator.mediaDevices?.getUserMedia){ toast('本机不支持录音'); return; }
+  if(!navigator.mediaDevices?.getUserMedia){ toast(TR('vst_rec_noapi')); return; }
   const targetId = '#'+b.dataset.voice;
-  if(document.querySelector(targetId)?.tagName==='SELECT'){ toast('这一栏是下拉，不用语音'); return; }
+  if(document.querySelector(targetId)?.tagName==='SELECT'){ toast(TR('vst_rec_select')); return; }
   try{ await startWav(b, document.querySelector(targetId)); }
-  catch(err){ toast('打不开麦克风：'+(err.message||err.name), 3600); }
+  catch(err){ toast(Tf('vst_rec_nomic', {e: err.message||err.name}), 3600); }
 });
 
 /* ---------------- 初始化 ---------------- */
 (function initFilters(){
   fetch('/api/visits/week').then(r=>r.json()).then(d=>{
-    $('#f-team').innerHTML = ['全部', ...(d.teams||[])].map(t=>`<option>${esc(t)}</option>`).join('');
-    $('#f-sales').innerHTML = '<option value="">全部</option>'
+    $('#f-team').innerHTML = [`<option value="__ALL__">${TR('vst_all')}</option>`, ...(d.teams||[])].map(t=>`<option value="${t==='__ALL__'?'__ALL__':esc(t)}">${esc(t==='__ALL__'?TR('vst_all'):t)}</option>`).join('');
+    $('#f-sales').innerHTML = `<option value="__ALL__">${TR('vst_all')}</option>`
       + (d.owners||[]).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
   }).catch(()=>{});
   fetch('/api/geo/config').then(r=>r.json()).then(g=>{
     if(!g.enabled) $('#ckShotHint').insertAdjacentHTML('beforeend',
-      '<br>地图能力未开通：在服务器 .env 加 TENCENT_MAP_KEY 即可出地址与地图。');
+      '<br>'+TR('vst_map_off_toast'));
   }).catch(()=>{});
 })();
 
+window.addEventListener('etia:lang', () => { I18.apply(); load(); });
+
+I18.apply();
 load();
 </script>
 </body>

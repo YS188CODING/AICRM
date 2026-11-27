@@ -107,6 +107,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .bu .bt .ytd b{font-size:10px;color:var(--brand);font-variant-numeric:tabular-nums}
 .fn{margin-top:5px}
 .fr{display:flex;align-items:center;gap:4px;font-size:9.5px;margin-top:3px;color:var(--ink2)}
+.stbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:7px;background:#eef1f5}
+.stbar em{display:block;height:100%}
+.srw{display:flex;align-items:center;gap:5px;font-size:9px;margin-top:3px;color:var(--ink2)}
+.srw i{width:6px;height:6px;border-radius:2px;flex:0 0 auto}
+.srw span{font-weight:700}
+.srw b{margin-left:auto;font-size:9.5px;color:var(--ink)}
+.srw u{text-decoration:none;color:var(--ink3);font-size:8.5px;width:20px;text-align:right}
+.p6{display:flex;align-items:baseline;gap:5px;margin-top:7px}
+.p6 span{font-size:9px;color:var(--ink2);font-weight:800}
+.p6 b{font-size:12px;color:var(--brand)}
+.p6 em{margin-left:auto;font-style:normal;font-size:8px;color:var(--ink3)}
 .fr span{width:46px;flex:0 0 46px;color:var(--ink3);font-size:8.5px;white-space:nowrap;overflow:hidden}
 .fr .bar{height:6px;min-width:0}
 .fr b{width:16px;text-align:right;font-size:9.5px}
@@ -247,7 +258,7 @@ const L = {
     mtd: 'MTD', ytd: 'YTD', sale: '成交', target: '目标', rate: '达成', pipe: '在谈',
     mgrKa: '经理本人 KA', share: '占团队', mgr: '经理', rankByRate: '按达成率排名', salesBoard: '销售榜', salesBoardAll: '全体销售榜', who: '销售',
     myTeam: '本团队可见', myData: '个人视角只显示你自己', allTeams: '全部团队',
-    sec2: '二、客户漏斗与行业比例', cust: '个客户',
+    sec2: '二、客户状态与行业比例', pot6: '未来 6 个月潜在量', statL: '状态占比', cust: '个客户',
     sales: '成交', stage: '阶段', lost: '关闭', ind: '行业占比', indNote: '按客户 YTD 销售额', nocust: '暂无客户',
     sec3: '三、商机总结 · 未来 6 个月',
     open: '在谈', next3: '未来 3 个月', next46: '第 4–6 个月', next6: '未来 6 个月合计',
@@ -275,7 +286,7 @@ const L = {
     mtd: 'MTD', ytd: 'YTD', sale: 'Won', target: 'Target', rate: 'Attain', pipe: 'Open',
     mgrKa: 'Manager own KA', share: 'of team', mgr: 'Manager', rankByRate: 'ranked by attainment', salesBoard: 'sales board', salesBoardAll: 'all-business sales board', who: 'Sales',
     myTeam: 'Your team only', myData: 'Person view shows only you', allTeams: 'All teams',
-    sec2: '2. Customer funnel & industry mix', cust: ' customers',
+    sec2: '2. Customer status & industry mix', pot6: 'Next 6 months potential', statL: 'Status mix', cust: ' customers',
     sales: 'Won', stage: 'Stage', lost: 'Closed', ind: 'Industry share', indNote: 'by customer YTD sales', nocust: 'No customers yet',
     sec3: '3. Opportunity summary · next 6 months',
     open: 'Open', next3: 'Next 3 months', next46: 'Months 4–6', next6: 'Next 6 months',
@@ -303,7 +314,7 @@ const L = {
     mtd: 'MTD', ytd: 'YTD', sale: 'ปิดการขาย', target: 'เป้า', rate: 'บรรลุ', pipe: 'อยู่ระหว่าง',
     mgrKa: 'KA ของหัวหน้าทีม', share: 'ของทีม', mgr: 'หัวหน้าทีม', rankByRate: 'เรียงตามอัตราบรรลุ', salesBoard: 'อันดับขาย', salesBoardAll: 'อันดับขายรวม', who: 'พนักงานขาย',
     myTeam: 'เห็นเฉพาะทีมคุณ', myData: 'มุมมองรายคนเห็นเฉพาะคุณ', allTeams: 'ทุกทีม',
-    sec2: '2. กรวยลูกค้าและสัดส่วนอุตสาหกรรม', cust: ' ราย',
+    sec2: '2. สถานะลูกค้าและสัดส่วนอุตสาหกรรม', pot6: 'ศักยภาพ 6 เดือนข้างหน้า', statL: 'สัดส่วนสถานะ', cust: ' ราย',
     sales: 'ปิดการขาย', stage: 'ขั้น', lost: 'ปิด', ind: 'สัดส่วนอุตสาหกรรม', indNote: 'ตามยอดขาย YTD ของลูกค้า', nocust: 'ยังไม่มีลูกค้า',
     sec3: '3. สรุปโอกาส · 6 เดือนข้างหน้า',
     open: 'อยู่ระหว่าง', next3: '3 เดือนข้างหน้า', next46: 'เดือนที่ 4–6', next6: 'รวม 6 เดือน',
@@ -331,7 +342,7 @@ const L = {
     mtd: 'MTD', ytd: 'YTD', sale: 'Đã chốt', target: 'Chỉ tiêu', rate: 'Đạt', pipe: 'Đang mở',
     mgrKa: 'KA của trưởng đội', share: 'của đội', mgr: 'Trưởng đội', rankByRate: 'xếp theo tỷ lệ đạt', salesBoard: 'bảng xếp hạng', salesBoardAll: 'bảng xếp hạng tổng hợp', who: 'Nhân viên',
     myTeam: 'Chỉ thấy đội của bạn', myData: 'Góc cá nhân chỉ hiện bạn', allTeams: 'Tất cả đội',
-    sec2: '2. Phễu khách hàng & tỷ trọng ngành', cust: ' khách',
+    sec2: '2. Trạng thái khách hàng & tỷ trọng ngành', pot6: 'Tiềm năng 6 tháng tới', statL: 'Tỷ trọng trạng thái', cust: ' khách',
     sales: 'Đã chốt', stage: 'Giai đoạn', lost: 'Đóng', ind: 'Tỷ trọng ngành', indNote: 'theo doanh số YTD của khách', nocust: 'Chưa có khách',
     sec3: '3. Tổng hợp cơ hội · 6 tháng tới',
     open: 'Đang mở', next3: '3 tháng tới', next46: 'Tháng 4–6', next6: 'Tổng 6 tháng',
@@ -463,9 +474,11 @@ function renderCustomer() {
     const bu = i ? 'UV_SYSTEM' : 'LABEL';
     const b = D.customer[i ? 'uv' : 'label'];
     const base = Math.max(1, ...b.funnel.map(f => f.count));
-    const fu = b.funnel.map(f => `<div class="fr"><span>${st(f.stage)}</span>
-      <div class="bar"><i style="background:${SCOL[f.stage]};width:${Math.min(100, (f.count / base) * 100)}%"></i></div>
-      <b>${f.count}</b><u>${wan(f.cny)}</u></div>`).join('');
+    const SC = { POTENTIAL: '#B8C2CE', APPROACH: '#EA7C1F', CLOSE: '#237A35' };
+    const sv = b.states || [];
+    const stt = sv.map(x => `<div class="srw"><i style="background:${SC[x.state]}"></i>
+      <span>${x.state}</span><b>${Math.round(x.share * 100)}%</b><u>${x.count}</u></div>`).join('');
+    const stbar = sv.map(x => `<em style="background:${SC[x.state]};width:${x.share * 100}%"></em>`).join('');
     const tot = b.industry.reduce((a, x) => a + x.share, 0) || 1;
     let acc = 0;
     const segs = b.industry.map((x, k) => {
@@ -479,7 +492,8 @@ function renderCustomer() {
     return `<div class="bu">
       <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
         <span class="cnt">${custN(b.customers)}</span><span class="ytd">YTD <b>${wan(b.ytd)}</b></span></div>
-      <div class="fn">${fu}</div>
+      <div class="stbar">${stbar}</div>
+      <div class="stt">${stt}</div>
       <div class="ind"><div class="pie" style="background:conic-gradient(${segs || '#eef1f5 0deg 360deg'})"></div>
         <div class="leg"><div class="lt">${t('ind')}</div>${list}</div></div>
     </div>`;
@@ -507,14 +521,12 @@ function renderPipeline() {
   $('#pipe').innerHTML = [0, 1].map(i => {
     const bu = i ? 'UV_SYSTEM' : 'LABEL';
     const b = D.pipeline[i ? 'uv' : 'label'];
-    const stg = b.stages.map(x => `<div><b>${x.count}</b>${st(x.stage)}</div>`).join('');
+    const stg = b.stages.map(x => `<div><b>${x.count}</b>${x.stage === 'START' ? 'START' : x.stage + '·' + st(x.stage)}</div>`).join('');
     return `<div class="bu">
       <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
         <span class="cnt">${t('open')} ${b.stages.reduce((a, x) => a + x.count, 0)}</span></div>
       <div class="stg">${stg}</div>
-      <div class="bc2"><span>${t('oppCount')}</span><em>${t('unitP')}</em></div>
-      <div class="bars">${bars6(b.months, 'count', BCOL_C, v => v)}</div>
-      <div class="bc2"><span>${t('oppAmount')}</span><em>${t('unit')}</em></div>
+      <div class="p6"><span>${t('pot6')}</span><b>${wan(b.next6.cny)}</b><em>${b.next6.count}${t('countUnit')}</em></div>
       <div class="bars">${bars6(b.months, 'cny', BCOL_A, wan)}</div>
       <div style="font-size:8.5px;color:var(--ink3);margin-top:5px">${t('nobody')} ${b.no_date.count}${t('count')} · ${wan(b.no_date.cny)}</div>
     </div>`;

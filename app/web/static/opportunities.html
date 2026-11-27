@@ -10,8 +10,13 @@
 .oh{background:var(--brand);color:#fff;padding:12px 12px 11px;display:flex;align-items:center;gap:8px}
 .oh b{font-size:15.5px;letter-spacing:.3px}
 .oh .cnt{font-size:10.5px;opacity:.85}
-.oh .new{margin-left:auto;background:#fff;color:var(--brand);border:none;border-radius:16px;
-  padding:6px 12px;font-size:11.5px;font-weight:750}
+.oh .ls{margin-left:auto;display:flex;gap:3px}
+.oh .ls button{border:0;border-radius:10px;padding:3px 7px;font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.16);color:#fff}
+.oh .ls button.on{background:#fff;color:var(--brand)}
+.newwrap{padding:9px 10px 0;background:#eef1f6}
+.newbig{width:100%;border:0;border-radius:11px;padding:12px 10px;background:var(--brand);color:#fff;
+  font-size:14px;font-weight:800;letter-spacing:.3px;box-shadow:0 3px 10px rgba(8,48,144,.22)}
 .body{background:#eef1f6;padding:8px 10px}
 .frow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .sel{background:#fff;border-radius:9px;padding:5px 9px;display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
@@ -141,45 +146,49 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="oh"><b>商机</b><span class="cnt" id="hcnt">—</span>
-    <button class="new" id="btnNew">+ 新建</button></div>
+  <div class="oh"><b data-i18n="opp_title">商机</b><span class="cnt" id="hcnt">—</span>
+    <div class="ls" data-lang-sw></div></div>
+
+  <div class="newwrap"><button class="newbig" id="btnNew" data-i18n="opp_new">＋ 新建商机</button></div>
 
   <div class="body">
     <div class="frow">
-      <label class="sel"><span class="k">业务</span><select id="f-bu">
+      <label class="sel"><span class="k" data-i18n="opp_f_bu">业务</span><select id="f-bu">
         <option value="LABEL" selected>LABEL</option><option value="UV_SYSTEM">UV</option></select></label>
-      <label class="sel"><span class="k">市场</span><select id="f-market">
-        <option value="">全部</option><option value="CN">中国</option><option value="TH">泰国</option>
-        <option value="VN">越南</option><option value="OVERSEAS">海外</option></select></label>
-      <label class="sel"><span class="k">团队</span><select id="f-team">
-        <option value="">全部</option><option value="label-cn">标签中国</option>
-        <option value="label-os">标签海外</option><option value="uv">设备</option></select></label>
-      <label class="sel"><span class="k">销售</span><select id="f-owner"></select></label>
+      <label class="sel"><span class="k" data-i18n="opp_f_market">市场</span><select id="f-market">
+        <option value="" data-i18n="all">全部</option><option value="CN" data-i18n="opp_mkt_cn">中国</option>
+        <option value="TH" data-i18n="opp_mkt_th">泰国</option>
+        <option value="VN" data-i18n="opp_mkt_vn">越南</option>
+        <option value="OVERSEAS" data-i18n="opp_mkt_os">海外</option></select></label>
+      <label class="sel"><span class="k" data-i18n="opp_f_team">团队</span><select id="f-team">
+        <option value="" data-i18n="all">全部</option><option value="label-cn" data-i18n="opp_team_cn">标签中国</option>
+        <option value="label-os" data-i18n="opp_team_os">标签海外</option><option value="uv" data-i18n="opp_team_uv">设备</option></select></label>
+      <label class="sel"><span class="k" data-i18n="opp_f_sales">销售</span><select id="f-owner"></select></label>
     </div>
 
     <div class="kpi">
-      <div class="k"><div class="t">商机 / 客户</div><div class="v" id="k1">—</div><div class="u">在跑商机</div></div>
-      <div class="k"><div class="t">潜在销售额</div><div class="v" id="k2">—</div><div class="u">30 阶段起合计</div></div>
-      <div class="k"><div class="t">平均商机金额</div><div class="v" id="k3">—</div><div class="u">单商机均值</div></div>
-      <div class="k"><div class="t">潜在 GAP</div><div class="v gap" id="k4">—</div><div class="u">目标差额</div></div>
+      <div class="k"><div class="t" data-i18n="opp_k1t">商机 / 客户</div><div class="v" id="k1">—</div><div class="u" data-i18n="opp_k1u">在跑商机</div></div>
+      <div class="k"><div class="t" data-i18n="opp_k2t">潜在销售额</div><div class="v" id="k2">—</div><div class="u" data-i18n="opp_k2u">30 阶段起合计</div></div>
+      <div class="k"><div class="t" data-i18n="opp_k3t">平均商机金额</div><div class="v" id="k3">—</div><div class="u" data-i18n="opp_k3u">单商机均值</div></div>
+      <div class="k"><div class="t" data-i18n="opp_k4t">潜在 GAP</div><div class="v gap" id="k4">—</div><div class="u" data-i18n="opp_k4u">目标差额</div></div>
     </div>
     <div class="lv" id="lv">—</div>
 
     <div class="card">
-      <div class="ch"><b>转化漏斗</b><span class="r">逐级累计 · 点阶段筛选</span></div>
+      <div class="ch"><b data-i18n="opp_funnel">转化漏斗</b><span class="r" data-i18n="opp_funnel_hint">逐级累计 · 点阶段筛选</span></div>
       <div class="fn">
-        <div class="fcol"><div class="fh">商机数</div><div id="fn1"></div></div>
-        <div class="fcol"><div class="fh">金额 · 逐级累计</div><div id="fn2"></div></div>
+        <div class="fcol"><div class="fh" data-i18n="opp_fn_count">商机数</div><div id="fn1"></div></div>
+        <div class="fcol"><div class="fh" data-i18n="opp_fn_amount">金额 · 逐级累计</div><div id="fn2"></div></div>
       </div>
       <div class="mini">
         <div class="mi"><div class="t">WINRATE</div><div class="v" id="m1">—</div></div>
         <div class="mi"><div class="t">LOST</div><div class="v" id="m2">—</div></div>
-        <div class="mi"><div class="t">30 → 90</div><div class="v" id="m3">—</div><div class="t">天</div></div>
+        <div class="mi"><div class="t">30 → 90</div><div class="v" id="m3">—</div><div class="t" data-i18n="opp_day">天</div></div>
       </div>
     </div>
 
     <div class="chips" id="chips"></div>
-    <div class="kwsum" id="kwsum" style="display:none"><span class="t">详情高频词</span><span id="kwlist"></span></div>
+    <div class="kwsum" id="kwsum" style="display:none"><span class="t" data-i18n="opp_kw_title">详情高频词</span><span id="kwlist"></span></div>
 
     <div class="lh"><b id="listTitle">全部商机</b><span class="r" id="listCount"></span></div>
     <div id="list"></div>
@@ -190,46 +199,45 @@
 <div class="mask" id="mask"></div>
 
 <div class="sheet" id="sheet">
-  <h3 id="sheetTitle">新建商机</h3>
-  <div class="who" id="sheetWho">客户 / 业务 / 状态 一行选；商机名、联系人、预估金额 填空；详情可手写或说一句。</div>
+  <h3 id="sheetTitle" data-i18n="opp_new_t">新建商机</h3>
+  <div class="who" id="sheetWho"></div>
   <div id="n-info" style="display:none;background:#f4f7fc;border:1px solid #dbe4f2;border-radius:8px;
     padding:7px 9px;font-size:11px;color:#3d4a5c;margin-top:9px"></div>
   <div class="fld" id="n-row3">
     <div class="row3">
-      <div><label>客户</label><select id="n-acct"></select></div>
-      <div><label>业务</label><select id="n-bu">
+      <div><label data-i18n="opp_l_acct">客户</label><select id="n-acct"></select></div>
+      <div><label data-i18n="opp_l_bu">业务</label><select id="n-bu">
         <option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></div>
-      <div><label>商机状态</label><select id="n-stage">
-        <option value="START">START · 需求</option><option value="30">30 · 测试送样</option><option value="60">60 · 谈判</option><option value="90">90 · 订单</option><option value="100">100 · 复购</option></select></div>
+      <div><label data-i18n="opp_l_stage">商机状态</label><select id="n-stage"></select></div>
     </div>
   </div>
   <div class="fld">
     <div class="row3n" style="margin-top:2px">
-      <div><label>商机名</label><input id="n-name" placeholder="可省，默认取首句"></div>
-      <div><label>联系人</label><input id="n-contact" placeholder="客户方对接人"></div>
-      <div><label>预估金额（元）</label><input id="n-value" placeholder="可省，事后再补" inputmode="decimal"></div>
+      <div><label data-i18n="opp_l_name">商机名</label><input id="n-name" placeholder="可省，默认取首句"></div>
+      <div><label data-i18n="opp_l_contact">联系人</label><input id="n-contact" placeholder="客户方对接人"></div>
+      <div><label data-i18n="opp_l_value">预估金额（元）</label><input id="n-value" placeholder="可省，事后再补" inputmode="decimal"></div>
     </div>
   </div>
   <div class="fld" id="n-owwrap">
-    <label>负责人</label><select id="n-owner"></select>
+    <label data-i18n="opp_l_owner">负责人</label><select id="n-owner"></select>
   </div>
   <div class="fld">
-    <label>商机详情（必填）</label>
+    <label data-i18n="opp_l_detail">商机详情（必填）</label>
     <div class="dbox">
       <div class="dbar">
-        <button class="chipbtn" id="n-type">⌨ 手动输入</button>
-        <button class="chipbtn" id="n-voice">🎙 语音转文字</button>
+        <button class="chipbtn" id="n-type">⌨ <span data-i18n="opp_type">手动输入</span></button>
+        <button class="chipbtn" id="n-voice">🎙 <span data-i18n="opp_voice">语音转文字</span></button>
       </div>
       <textarea id="n-detail" rows="4" placeholder="例：医药瓶标 UV 固化，年用量 200 万片，客户要单价降到 0.18 元，本周寄样测能量"></textarea>
     </div>
     <div class="hint2" id="n-kw">关键词：写完自动抽</div>
   </div>
   <div class="act3" style="margin-top:12px">
-    <button id="n-draft">SAVE 暂存</button>
-    <button id="n-edit">EDIT 编辑</button>
-    <button id="n-save">提交</button>
+    <button id="n-draft" data-i18n="opp_draft">SAVE 暂存</button>
+    <button id="n-edit" data-i18n="opp_edit_btn">EDIT 编辑</button>
+    <button id="n-save" data-i18n="opp_submit">提交</button>
   </div>
-  <button class="big ghost" id="n-close">取消</button>
+  <button class="big ghost" id="n-close" data-i18n="opp_cancel">取消</button>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -238,8 +246,9 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = ETIA.esc;
+const T = ETIA.T, t = k => T.t(k), tf = (k, v) => T.fmt(k, v);
 const SC = {'START':'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9','CLOSE':'#64748B'};
-const STAGE_MAIN = {'START':'需求','30':'测试送样','60':'谈判','90':'订单','100':'复购'};
+const stageCn = k => t('opp_st_' + (k==='START'?'start':k));
 const ORDER = ['START','30','60','90','100'];
 // 漏斗（逐级累计）只算在跑的五个阶段；CLOSE 单独一档放列表，混进漏斗会把宽度算反
 const STAGES = [...ORDER, 'CLOSE'];
@@ -248,7 +257,12 @@ let state = {bu:'LABEL', market:'', team:'', owner:'', stage:'START'}, ST = null
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
 function num(v,d){ return v==null||v==='' ? (d??'—') : Number(v).toLocaleString('zh-CN',{maximumFractionDigits:0}); }
-function wan(v){ return v==null ? '—' : (Number(v)>=10000 ? (Number(v)/10000).toFixed(1)+'万' : num(v)); }
+function wan(v){
+  if(v==null) return '—';
+  const n = Number(v);
+  if(T.lang !== 'zh') return n>=1e6 ? (n/1e6).toFixed(1)+'M' : n>=1e3 ? Math.round(n/1e3)+'K' : num(n);
+  return n>=10000 ? (n/10000).toFixed(1)+'万' : num(n);
+}
 
 async function load(){
   // 筛选全部走服务端：市场/团队/销售都在同一批商机上逐级收窄，层级金额才对得上
@@ -297,15 +311,15 @@ function render(st, items, kws){
   const liveTotal = cum[0] ? cum[0].amt : 0;
   const liveCount = cum[0] ? cum[0].n : 0;
 
-  $('#hcnt').textContent = `${items.length} 个 / ${new Set(items.map(o=>o.account_id)).size} 客户`;
+  $('#hcnt').textContent = tf('opp_cnt', {n: items.length, m: new Set(items.map(o=>o.account_id)).size});
   $('#k1').textContent = `${liveCount} / ${new Set(live.map(o=>o.account_id)).size}`;
   // 潜在销售额＝30/60/90/100 合计（START 不计），与 levels、漏斗同一批商机同源
   $('#k2').textContent = st.pipeline_amount==null ? '—' : wan(st.pipeline_amount);
   // 潜在金额：公司 → 团队 → 销售逐级收窄，数字由服务端同一算法给出，可对账
   const lv = st.levels || {};
-  const parts = [`公司 ${wan(lv.company?lv.company.amount:0)}`];
-  if(state.team && lv.team) parts.push(`团队 ${wan(lv.team.amount)}`);
-  if(state.owner && lv.owner) parts.push(`本人 ${wan(lv.owner.amount)}`);
+  const parts = [`${t('opp_company')} ${wan(lv.company?lv.company.amount:0)}`];
+  if(state.team && lv.team) parts.push(`${t('opp_lv_team')} ${wan(lv.team.amount)}`);
+  if(state.owner && lv.owner) parts.push(`${t('opp_me')} ${wan(lv.owner.amount)}`);
   $('#lv').textContent = parts.join('  ›  ');
   $('#k3').textContent = st.avg_deal==null ? '—' : wan(st.avg_deal);
   $('#k4').textContent = st.gap==null ? '—' : wan(st.gap);
@@ -337,24 +351,24 @@ function render(st, items, kws){
 
   // 列表
   const filtered = items.filter(o => o.stage===state.stage);
-  $('#listTitle').textContent = state.stage==='CLOSE' ? '已关闭商机' : `${state.stage} 阶段商机`;
-  $('#listCount').textContent = `共 ${filtered.length} 个 · 按停留时长排`;
-  if(!filtered.length){ $('#list').innerHTML = '<div class="empty">这一档没有商机</div>'; return; }
+  $('#listTitle').textContent = state.stage==='CLOSE' ? t('opp_closed_deals') : tf('opp_stage_deals', {s: state.stage});
+  $('#listCount').textContent = tf('opp_cnt_line', {n: filtered.length});
+  if(!filtered.length){ $('#list').innerHTML = `<div class="empty">${t('opp_none')}</div>`; return; }
   $('#list').innerHTML = '<div class="olist">' + filtered.map(card).join('') + '</div>';
 }
 
 function card(o){
   const late = o.days_in_stage!=null && o.days_in_stage>45 && !['100','CLOSE'].includes(o.stage);
   const prod = (o.items&&o.items.length) ? o.items.map(i=>i.model).filter(Boolean).join(' / ') : '';
-  const line = [o.account_name, prod || o.application_point || (o.business_unit==='UV_SYSTEM'?'UV 固化':'标签材料')].join(' · ');
-  const exp = o.expected_month ? `预计 ${o.expected_month.slice(5)} 月下单` : '';
+  const line = [o.account_name, prod || o.application_point || ETIA.buLabel(o.business_unit || 'LABEL')].join(' · ');
+  const exp = o.expected_month ? tf('opp_eta', {m: Number(o.expected_month.slice(5))}) : '';
   const bottom = o.stage==='CLOSE'
-    ? `<b>关闭原因</b> ${esc(closeText(o.close_reason) || '未填')}`
-    : `<b>${STAGE_MAIN[o.stage]||'要点'}</b> ${esc((o.next_action||'').trim() || (o.detail||'').slice(0,40) || '—')}`;
+    ? `<b>${t('opp_close_reason')}</b> ${esc(closeText(o.close_reason) || t('opp_unset'))}`
+    : `<b>${o.stage==='CLOSE'?'':stageCn(o.stage)}</b> ${esc((o.next_action||'').trim() || (o.detail||'').slice(0,40) || '—')}`;
   return `<div class="o" style="border-left-color:${SC[o.stage]||'#94A3B8'}" data-id="${o.id}">
     <div class="top">
       <div class="nm">${esc(o.name)}</div>
-      <div class="amt">${o.amount?'¥'+wan(Number(o.amount)*(FX[o.currency||'CNY']||1)):'—'}<i>折CNY</i></div>
+      <div class="amt">${o.amount?'¥'+wan(Number(o.amount)*(FX[o.currency||'CNY']||1)):'—'}<i>${t('opp_cny')}</i></div>
     </div>
     <div class="ac">${esc(line)}</div>
     ${o.detail?`<div class="det">${esc(o.detail.length>70?o.detail.slice(0,70)+'…':o.detail)}</div>`:''}
@@ -366,21 +380,21 @@ function card(o){
     </div>
     <div class="nx">${bottom}</div>
     <div class="ft">
-      <span class="${late?'late':''}">${o.days_in_stage==null?'—':'停留 '+o.days_in_stage+' 天'}${late?' · 逾期':''}</span>
+      <span class="${late?'late':''}">${o.days_in_stage==null?'—':tf('opp_stay',{n:o.days_in_stage})}${late?' · '+t('opp_overdue'):''}</span>
     </div>
     <div class="obtn">
-      <button class="ed" data-act="edit" data-id="${o.id}">编辑</button>
-      <button class="dl" data-act="del" data-id="${o.id}">删除</button>
-      <button data-act="detail" data-id="${o.id}">详情</button>
+      <button class="ed" data-act="edit" data-id="${o.id}">${t('opp_edit')}</button>
+      <button class="dl" data-act="del" data-id="${o.id}">${t('opp_del')}</button>
+      <button data-act="detail" data-id="${o.id}">${t('opp_detail')}</button>
     </div>
   </div>`;
 }
 
 // 关闭原因代码 → 人话（后端存的是枚举，直接显示英文销售看不懂）
-const CLOSE_CN = {PRICE:'价格', COMPETITOR:'被竞品拿走', TECH:'技术不达标', TIMING:'时机不对',
-                  SERVICE:'服务/交付', CREDIT:'账期授信', NO_BUDGET:'客户没预算',
-                  DUPLICATE:'重复商机', LOST_CONTACT:'联系人流失', OTHER:'其他'};
-function closeText(c){ return c ? (CLOSE_CN[c] || c) : ''; }
+const CLOSE_KEY = {PRICE:'opp_cr_price', COMPETITOR:'opp_cr_comp', TECH:'opp_cr_tech', TIMING:'opp_cr_timing',
+                   SERVICE:'opp_cr_service', CREDIT:'opp_cr_credit', NO_BUDGET:'opp_cr_budget',
+                   DUPLICATE:'opp_cr_dup', LOST_CONTACT:'opp_cr_lost', OTHER:'opp_cr_other'};
+function closeText(c){ return c ? (CLOSE_KEY[c] ? t(CLOSE_KEY[c]) : c) : ''; }
 
 $('#list').addEventListener('click', async e => {
   const btn = e.target.closest('[data-act]');
@@ -394,11 +408,11 @@ $('#list').addEventListener('click', async e => {
     }
     if(btn.dataset.act==='del'){
       const o = (window.__ITEMS||[]).find(x=>x.id===id);
-      if(!confirm(`删除商机「${o?o.name:''}」？\n有拜访记录或报价的商机会被系统拒绝，那种情况请用 CLOSE 关闭。`)) return;
+      if(!confirm(tf('opp_confirm_del', {name: o?o.name:''}))) return;
       const r = await fetch('/api/opportunities/'+id, {method:'DELETE'});
       const d = await r.json().catch(()=>({}));
       if(!r.ok){ toast(d.detail||('删除失败 HTTP '+r.status), 3600); return; }
-      toast('商机已删除'); await load(); return;
+      toast(t('opp_t_deleted')); await load(); return;
     }
   }
   const el = e.target.closest('[data-id]'); if(!el) return;
@@ -417,26 +431,26 @@ $('#f-owner').onchange = e => {state.owner=e.target.value; load();};
 let EDIT_ID = null;
 async function openNew(){
   EDIT_ID = null;
-  $('#sheetTitle').textContent = '新建商机';
-  $('#sheetWho').textContent = '客户 / 业务 / 状态 一行选；商机名、联系人、预估金额 填空；详情可手写或说一句。';
+  $('#sheetTitle').textContent = t('opp_new_t');
+  $('#sheetWho').textContent = t('opp_who_new');
   $('#n-info').style.display = 'none';
   $('#n-row3').style.display = ''; $('#n-owwrap').style.display = '';
   $('#n-draft').style.display = ''; $('#n-edit').style.display = '';
-  $('#n-save').textContent = '提交';
+  $('#n-save').textContent = t('opp_submit');
   nLocked = false; N_FIELDS.forEach(s => { const el=$(s); if(el) el.disabled = false; });
   // 从「编辑」退出来再点＋新建，表单不能带着上一条商机的内容
   $('#n-name').value = ''; $('#n-contact').value = ''; $('#n-detail').value = ''; $('#n-value').value = '';
-  $('#n-edit').textContent = 'EDIT 编辑';
+  $('#n-edit').textContent = t('opp_edit_btn');
   $('#mask').classList.add('on'); $('#sheet').classList.add('on');
   if(!$('#n-acct').options.length){
     const a = await fetch('/api/accounts').then(r=>r.json());
-    const CN = {CN:'中国', TH:'泰国', VN:'越南', OTHER:'海外'};
+    const CN = {CN:t('opp_mkt_cn'), TH:t('opp_mkt_th'), VN:t('opp_mkt_vn'), OTHER:t('opp_mkt_os')};
     $('#n-acct').innerHTML = a.accounts.map(x=>
       `<option value="${x.account_id}" data-country="${x.country||''}">${esc(x.name)} · ${esc(CN[x.country]||x.country||'—')}</option>`).join('');
   }
   if(!$('#n-owner').options.length){
     const w = await fetch('/api/visits/week').then(r=>r.json()).catch(()=>({owners:[]}));
-    $('#n-owner').innerHTML = '<option value="">负责人待定</option>' + (w.owners||[]).map(o=>
+    $('#n-owner').innerHTML = `<option value="">${t('opp_l_owner')} · ${t('opp_unset')}</option>` + (w.owners||[]).map(o=>
       `<option value="${o.id}">${esc(o.name)}</option>`).join('');
   }
   $('#n-detail').focus();
@@ -446,15 +460,15 @@ async function openNew(){
    客户与阶段不在这里动——换客户等于另一条商机，阶段要走门禁，都属于详情页的事。 */
 function openEdit(o){
   EDIT_ID = o.id;
-  $('#sheetTitle').textContent = '编辑商机';
-  $('#sheetWho').textContent = `${o.code||''} · 只改名称、联系人、预估金额、详情`;
+  $('#sheetTitle').textContent = t('opp_edit_t');
+  $('#sheetWho').textContent = tf('opp_who_edit', {code: o.code||''});
   $('#n-info').style.display = 'block';
-  $('#n-info').innerHTML = `客户 <b>${esc(o.account_name||'—')}</b>　阶段 <b>${esc(o.stage)}</b>　`
-    + `${o.business_unit==='UV_SYSTEM'?'UV':'LABEL'}　金额 ${o.amount?'¥'+wan(Number(o.amount)*(FX[o.currency||'CNY']||1)):'—'}
-    <br><span style="color:#7c8798">换客户、推进阶段、关闭商机请到详情页操作</span>`;
+  $('#n-info').innerHTML = `${t('opp_l_acct')} <b>${esc(o.account_name||'—')}</b>　${t('opp_l_stage')} <b>${esc(o.stage)}</b>　`
+    + `${o.business_unit==='UV_SYSTEM'?'UV':'LABEL'}　${t('opp_l_value')} ${o.amount?'¥'+wan(Number(o.amount)*(FX[o.currency||'CNY']||1)):'—'}
+    <br><span style="color:#7c8798">${t('opp_info_hint')}</span>`;
   $('#n-row3').style.display = 'none'; $('#n-owwrap').style.display = 'none';
   $('#n-draft').style.display = 'none'; $('#n-edit').style.display = 'none';
-  $('#n-save').textContent = '保存修改';
+  $('#n-save').textContent = t('opp_save');
   $('#n-name').value = o.name||'';
   $('#n-contact').value = o.contact_person||'';
   $('#n-detail').value = o.detail||'';
@@ -467,18 +481,18 @@ function openEdit(o){
 /* 详情写完即时抽关键词（规则来自后端，前端不复制一套） */
 let kwTimer = null;
 function watchKW(){
-  $('#n-kw').textContent = '关键词：抽词中…';
+  $('#n-kw').textContent = t('opp_kw_ing');
   clearTimeout(kwTimer);
   kwTimer = setTimeout(async () => {
     const text = $('#n-detail').value.trim();
-    if(!text){ $('#n-kw').textContent = '关键词：写完自动抽'; return; }
+    if(!text){ $('#n-kw').textContent = t('opp_kw_hint'); return; }
     const r = await fetch('/api/opportunities/keywords', {method:'POST',
       headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
-    if(!r.ok){ $('#n-kw').textContent = '关键词：—'; return; }
+    if(!r.ok){ $('#n-kw').textContent = t('opp_kw_prefix') + '—'; return; }
     const d = await r.json();
     const kw = (d.keywords||[]).join(' · ') || '—';
     const f = Object.entries(d.facts||{}).map(([k,v])=>`${k}「${v}」`).join('，');
-    $('#n-kw').textContent = `关键词：${kw}${f?`　｜　可结构化：${f}`:''}`;
+    $('#n-kw').textContent = t('opp_kw_prefix') + kw + (f ? t('opp_kw_struct') + f : '');
   }, 350);
 }
 $('#n-detail').oninput = watchKW;
@@ -486,19 +500,19 @@ $('#n-detail').oninput = watchKW;
 /* 语音转文字：识别不了就提示改用键盘，不假装成功 */
 $('#n-voice').onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ toast('这个浏览器不支持语音，请手写'); return; }
+  if(!SR){ toast(t('opp_no_speech')); return; }
   const rec = new SR();
   rec.lang = 'zh-CN'; rec.interimResults = true; rec.continuous = true;
-  const btn = $('#n-voice'); btn.classList.add('rec'); btn.textContent = '■ 停止（听着…）';
+  const btn = $('#n-voice'); btn.classList.add('rec'); btn.innerHTML = '■ ' + t('opp_voice_stop');
   let base = $('#n-detail').value;
   rec.onresult = e => {
     let t = '';
     for(const x of e.results) t += x[0].transcript;
     $('#n-detail').value = base + (base?'\n':'') + t;
   };
-  rec.onerror = () => toast('没听清，再说一次或改用键盘');
-  rec.onend = () => { btn.classList.remove('rec'); btn.textContent = '🎙 语音转文字'; watchKW(); };
-  try{ rec.start(); }catch{ btn.classList.remove('rec'); btn.textContent = '🎙 语音转文字'; }
+  rec.onerror = () => toast(t('opp_not_heard'));
+  rec.onend = () => { btn.classList.remove('rec'); btn.innerHTML = '🎙 ' + t('opp_voice'); watchKW(); };
+  try{ rec.start(); }catch{ btn.classList.remove('rec'); btn.innerHTML = '🎙 ' + t('opp_voice'); }
 };
 
 /* 手动输入：光标落到详情框 */
@@ -510,8 +524,8 @@ const N_FIELDS = ['#n-acct','#n-bu','#n-stage','#n-contact','#n-value','#n-detai
 $('#n-edit').onclick = () => {
   nLocked = !nLocked;
   N_FIELDS.forEach(s => { const el=$(s); if(el) el.disabled = nLocked; });
-  $('#n-edit').textContent = nLocked ? 'EDIT 编辑' : 'EDIT 预览';
-  toast(nLocked ? '已锁成预览，再点 EDIT 可改' : '可以改了');
+  $('#n-edit').textContent = nLocked ? t('opp_edit_btn') : t('opp_edit_preview');
+  toast(nLocked ? t('opp_toast_preview') : t('opp_toast_edit'));
 };
 
 /* SAVE：暂存草稿到本机（不建单），演示时先存住再慢慢填 */
@@ -522,7 +536,7 @@ $('#n-draft').onclick = () => {
     detail: $('#n-detail').value, name: $('#n-name').value, owner: $('#n-owner').value,
   };
   localStorage.setItem('etia_opp_draft', JSON.stringify(draft));
-  toast('草稿已存本机（不会建单）');
+  toast(t('opp_t_draft'));
 };
 
 $('#btnNew').onclick = openNew;
@@ -533,7 +547,7 @@ $('#n-close').onclick = closeSheet;
 $('#mask').onclick = closeSheet;
 $('#n-save').onclick = async () => {
   const detail = $('#n-detail').value.trim();
-  if(!detail){ toast('先写一句商机详情'); $('#n-detail').focus(); return; }
+  if(!detail){ toast(t('opp_need_detail')); $('#n-detail').focus(); return; }
 
   // 编辑：只提交这四项，客户/阶段/负责人一律不动
   if(EDIT_ID){
@@ -546,8 +560,8 @@ $('#n-save').onclick = async () => {
     const r = await fetch('/api/opportunities/'+EDIT_ID, {method:'PATCH',
       headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
     const d = await r.json().catch(()=>({}));
-    if(!r.ok){ toast('保存失败：'+(d.detail||r.status), 3600); return; }
-    closeSheet(); toast('商机已更新'); await load(); return;
+    if(!r.ok){ toast(tf('opp_e_save', {e: d.detail||r.status}), 3600); return; }
+    closeSheet(); toast(t('opp_t_updated')); await load(); return;
   }
 
   const value = Number($('#n-value').value||0);
@@ -564,15 +578,29 @@ $('#n-save').onclick = async () => {
   const r = await fetch('/api/opportunities', {method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify(body)});
   const d = await r.json().catch(()=>({}));
-  if(!r.ok){ toast('提交失败：'+(d.detail||r.status)); return; }
+  if(!r.ok){ toast(tf('opp_e_submit', {e: d.detail||r.status})); return; }
   $('#mask').classList.remove('on'); $('#sheet').classList.remove('on');
-  toast(`已提交 ${d.code||''}${(d.keywords||[]).length?` · ${d.keywords.join('/')}`:''}`);
+  toast(tf('opp_t_submitted', {code: (d.code||'') + ((d.keywords||[]).length ? ' · ' + d.keywords.join('/') : '')}));
   localStorage.removeItem('etia_opp_draft');
   ['#n-detail','#n-name','#n-value','#n-contact'].forEach(s=>{ $(s).value=''; });
-  $('#n-kw').textContent='关键词：写完自动抽';
+  $('#n-kw').textContent = t('opp_kw_hint');
   await load();
 };
 
+function buildStageOpts(){
+  $('#n-stage').innerHTML = ORDER.map(k => `<option value="${k}">${k} · ${stageCn(k)}</option>`).join('')
+    + `<option value="-1" disabled></option>`;
+}
+function applyLangTexts(){
+  $('#n-kw').textContent = t('opp_kw_hint');
+  $('#n-name').placeholder = t('opp_ph_name');
+  $('#n-contact').placeholder = t('opp_ph_contact');
+  $('#n-value').placeholder = t('opp_ph_value');
+  $('#n-detail').placeholder = t('opp_ph_detail');
+}
+window.addEventListener('etia:lang', () => { T.apply(); buildStageOpts(); applyLangTexts(); load(); });
+
+buildStageOpts();
 load().then(() => {
   // 支持 ?new=1 直接打开新建抽屉（演示时方便一键亮出来）
   if(new URLSearchParams(location.search).has('new')) openNew();

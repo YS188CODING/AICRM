@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1080px;background:#f3f6fb;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#12161c}
+  .head{background:linear-gradient(135deg,#083090,#0B47A8);color:#fff;padding:46px 56px 40px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .cube{width:40px;height:40px;background:#8CD456;border-radius:10px 10px 10px 3px;transform:rotate(-8deg)}
+  .brand b{font-size:26px;letter-spacing:2px}
+  h1{font-size:52px;font-weight:800;margin-top:26px;letter-spacing:1px}
+  .sub{font-size:22px;opacity:.85;margin-top:12px}
+  .wrap{padding:38px 56px 56px}
+  .card{background:#fff;border-radius:20px;padding:32px 34px;margin-bottom:24px;box-shadow:0 2px 10px rgba(8,48,144,.06)}
+  .no{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#e8efFB;color:#083090;
+      font-weight:800;font-size:21px;align-items:center;justify-content:center;margin-right:12px;vertical-align:middle}
+  h2{font-size:30px;font-weight:800;color:#083090;display:flex;align-items:center;margin-bottom:18px}
+  ul{list-style:none}
+  li{font-size:23px;line-height:1.65;margin:10px 0;padding-left:30px;position:relative;color:#26303c}
+  li::before{content:"";position:absolute;left:4px;top:13px;width:10px;height:10px;border-radius:3px;background:#8CD456;transform:rotate(45deg)}
+  li b{color:#083090}
+  .row{display:flex;gap:14px;margin:12px 0}
+  .tag{flex:0 0 118px;height:36px;border-radius:8px;background:#083090;color:#fff;font-size:19px;font-weight:800;
+       display:flex;align-items:center;justify-content:center}
+  .tag.g{background:#237A35}
+  .tag.o{background:#D97706}
+  .tag.b{background:#1D6FD0}
+  .row p{flex:1;font-size:22px;line-height:1.55;color:#26303c;padding-top:2px}
+  .warn{background:#fff8e6;border-left:8px solid #D97706;border-radius:14px;padding:22px 26px;font-size:22px;line-height:1.7;color:#5c3a00}
+  .foot{text-align:center;font-size:20px;color:#7b8794;padding:8px 0 10px}
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="brand"><div class="cube"></div><b>ETIA TECH</b></div>
+  <h1>ETIA CRM 手机版 · 一页说明</h1>
+  <div class="sub">项目 306090　·　2026 年 11 月　·　给全体销售同事</div>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2><span class="no">1</span>怎么打开</h2>
+    <ul>
+      <li><b>企业微信 → 工作台 → 点「306090」图标</b>，直接进，不用记网址</li>
+      <li>手机浏览器也可以：<b>306090.etia-tech.com</b></li>
+      <li>底部四个按钮切换页面：<b>看板 · 客户 · 商机 · 拜访</b></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">2</span>四个页面分别看什么</h2>
+    <div class="row"><div class="tag">看板</div><p>业绩排行（<b>团队 / LABEL SALES / UV SALES</b> 三档，MTD 本月、YTD 全年）；客户漏斗与行业占比；未来 6 个月商机；授信与账期</p></div>
+    <div class="row"><div class="tag g">客户</div><p>按状态分组：潜在 / 接洽 / 成交 / 流失；点客户卡片进详情，看联系人、在谈商机、下一步</p></div>
+    <div class="row"><div class="tag o">商机</div><p>按阶段看：START / 30 / 60 / 90 / 100；每张卡有金额、停留天数、下一步动作</p></div>
+    <div class="row"><div class="tag b">拜访</div><p>本周计划和记录，按天排；当场记录共识、支持项、下一步</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">3</span>每天要做的三件事</h2>
+    <ul>
+      <li><b>早上 5 分钟</b>：看板看自己的 MTD 达成率，差多少（GAP）心里有数</li>
+      <li><b>拜访结束当场记</b>：共识、客户要的支持、下一步和时间——别回办公室补，记不全</li>
+      <li><b>逾期客户直接打</b>：看板最下面「授信与账期」，点客户名字旁的「☎ 拨打」就能打电话</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">4</span>现在的状态（请务必知道）</h2>
+    <div class="warn">
+      目前是<b>演示版</b>：客户名、金额都是样例数据，只用来先跑通流程、收集意见。<br>
+      真实数据要等 ERP 每天同步接上之后才准，那时候才开始按它考核。<br>
+      手机上如果底部四个按钮不见了，清一次企业微信缓存再进。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">5</span>提意见</h2>
+    <ul>
+      <li>哪个页面不好用、缺哪个字段、想加什么——<b>直接找孙凯</b>，或在群里说</li>
+      <li>越具体越好：截图 + 一句话说明"我在干什么的时候卡住了"</li>
+    </ul>
+  </div>
+
+  <div class="foot">ETIA TECH · 306090 CRM　|　306090.etia-tech.com</div>
+</div>
+</body>
+</html>

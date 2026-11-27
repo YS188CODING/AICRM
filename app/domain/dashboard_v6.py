@@ -335,16 +335,32 @@ def summary(engine, *, view: str = "team", team: str | None = None,
                               "share": round(b["amount"] / total, 4)} for b in rows],
                 "ytd": round(ytd_total, 2), "n": len(ids)}
 
+    # 客户状态：只有三档 POTENTIAL / APPROACH / CLOSE（按客户算，不按商机阶段）
+    def states_of(bu: str) -> list[dict]:
+        ids = {aid for aid in {p.account_id for p in in_scope}
+               if accounts.get(aid) and accounts[aid].business_unit == bu}
+        idx = {i: -1 for i in ids}
+        for p in in_scope:
+            if p.account_id in idx and p.stage in STAGES:
+                idx[p.account_id] = max(idx[p.account_id], STAGES.index(p.stage))
+        cnt = {"POTENTIAL": 0, "APPROACH": 0, "CLOSE": 0}
+        for i in ids:
+            k = idx[i]
+            cnt["POTENTIAL" if k < 0 else ("CLOSE" if k >= 3 else "APPROACH")] += 1
+        tot = len(ids) or 1
+        return [{"state": s, "count": cnt[s], "share": round(cnt[s] / tot, 4)}
+                for s in ("POTENTIAL", "APPROACH", "CLOSE")]
+
     lb = industry_of("LABEL")
     uv = industry_of("UV_SYSTEM")
     customer_block = {
         "label": {"funnel": funnel_of("LABEL"), "industry": lb["industry"], "ytd": lb["ytd"],
-                  "customers": lb["n"]},
+                  "states": states_of("LABEL"), "customers": lb["n"]},
         "uv": {"funnel": funnel_of("UV_SYSTEM"), "industry": uv["industry"], "ytd": uv["ytd"],
-               "customers": uv["n"]},
+               "states": states_of("UV_SYSTEM"), "customers": uv["n"]},
     }
 
-    # ---- 3 商机总结：在谈漏斗 + 未来 3/6 个月预估新增（含加权）
+    # ---- 3 商机总结：各阶段「客户数」+ 未来 6 个月潜在量（含加权）
     def forecast_of(bu: str) -> dict:
         openp = [p for p in in_scope
                  if p.business_unit == bu and p.stage in ("START", "30", "60", "90")]
@@ -361,11 +377,23 @@ def summary(engine, *, view: str = "team", team: str | None = None,
             months.append({"month": mk, "count": len(rows), "cny": _f(amt),
                            "weighted": _f(wamt)})
         no_date = [p for p in openp if not p.expected_close_date]
+        # 每个客户算一次：按它最靠后的阶段归档，避免一个客户在五格里各算一遍
+        ids = {aid for aid in {p.account_id for p in in_scope}
+               if accounts.get(aid) and accounts[aid].business_unit == bu}
+        idx = {i: -1 for i in ids}
+        amt_by_acc: dict[int, Decimal] = {}
+        for p in in_scope:
+            if p.account_id not in idx:
+                continue
+            v = to_cny(p.value_amount, p.currency)
+            amt_by_acc[p.account_id] = amt_by_acc.get(p.account_id, Decimal("0")) + v
+            if p.stage in STAGES:
+                idx[p.account_id] = max(idx[p.account_id], STAGES.index(p.stage))
         stages = []
-        for st in ("START", "30", "60", "90"):
-            rows = [p for p in openp if p.stage == st]
+        for st in STAGES:
+            rows = [i for i, k in idx.items() if STAGES[k] == st]
             stages.append({"stage": st, "count": len(rows),
-                           "cny": _f(sum((to_cny(p.value_amount, p.currency) for p in rows),
+                           "cny": _f(sum((amt_by_acc.get(i, Decimal("0")) for i in rows),
                                          Decimal("0")))})
         return {
             "months": months,
