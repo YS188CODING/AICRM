@@ -94,6 +94,17 @@ def do_logout():
     return resp
 
 
+@app.middleware("http")
+async def no_store_html(request: Request, call_next):
+    """所有 HTML 一律 no-store：企微/微信内置浏览器会把旧页面缓存住，
+    改了代码同事却看不到新版，全靠这一条兜住。"""
+    resp = await call_next(request)
+    if "text/html" in resp.headers.get("content-type", ""):
+        resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp.headers["Pragma"] = "no-cache"
+    return resp
+
+
 # 企微可信域名校验文件（WW_verify_xxx.txt）必须放在根路径，放在 app/web/verify/ 直接可访问
 @app.get("/WW_verify_{code}.txt", include_in_schema=False)
 def wecom_verify_file(code: str):
