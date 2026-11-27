@@ -239,9 +239,9 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
       <option value="CHANNEL">渠道商</option><option value="END_USER">终端</option>
       <option value="INTEGRATOR">集成商</option></select></div>
     <div><label>团队</label><input id="f-team" placeholder="如 LABEL-TH"></div>
-    <div><label>生命周期</label><select id="f-life">
-      <option value="POTENTIAL">潜在</option><option value="ACTIVE">合作中</option>
-      <option value="DORMANT">休眠</option><option value="LOST">流失</option></select></div>
+    <div><label>客户状态</label><select id="f-life">
+      <option value="POTENTIAL">潜在</option><option value="APPROACH">接触谈判</option>
+      <option value="CLOSE">成交</option><option value="LOST">流失</option></select></div>
   </div></div>
   <div class="fld"><div class="row3">
     <div><label>币种</label><select id="f-cur">
@@ -283,7 +283,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 /* ---------- 本页四语言词表（缺键回落中文） ---------- */
 const DICT = {
   zh:{
-    title:'客户', demo:'演示数据', bu:'业务线', country:'国家', all:'全部',
+    title:'客户', demo:'演示数据', cstPOTENTIAL:'潜在', cstAPPROACH:'接触谈判', cstCLOSE:'成交', cstLOST:'流失', bu:'业务线', country:'国家', all:'全部',
     cStatus:'客户漏斗', cFunnel:'漏斗', cMix:'潜在销量', cMixR:'折 CNY · 当前阶段',
     noteFunnel:'POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）',
     noteMix:'按客户当前状态汇总在跑商机金额；成交＝已签单金额。',
@@ -304,7 +304,7 @@ const DICT = {
     cCN:'中国', cVN:'越南', cTH:'泰国', cOT:'海外'
   },
   en:{
-    title:'Customers', demo:'Demo data', bu:'Business', country:'Country', all:'All',
+    title:'Customers', demo:'Demo data', cstPOTENTIAL:'Potential', cstAPPROACH:'In talks', cstCLOSE:'Won', cstLOST:'Lost', bu:'Business', country:'Country', all:'All',
     cStatus:'Customer funnel', cFunnel:'Funnel', cMix:'Potential sales', cMixR:'CNY · current stage',
     noteFunnel:'POTENTIAL = pool · APPROACH = contact & negotiation · CLOSE = won · LOST = lost (excluded from funnel narrowing)',
     noteMix:'Active deal value summed by account stage; closed = signed amount.',
@@ -325,7 +325,7 @@ const DICT = {
     cCN:'China', cVN:'Vietnam', cTH:'Thailand', cOT:'Overseas'
   },
   th:{
-    title:'ลูกค้า', demo:'ข้อมูลตัวอย่าง', bu:'สายธุรกิจ', country:'ประเทศ', all:'ทั้งหมด',
+    title:'ลูกค้า', cstPOTENTIAL:'กลุ่มเป้าหมาย', cstAPPROACH:'เจรจา', cstCLOSE:'ปิดการขาย', cstLOST:'สูญเสีย', demo:'ข้อมูลตัวอย่าง', bu:'สายธุรกิจ', country:'ประเทศ', all:'ทั้งหมด',
     cStatus:'กรวยลูกค้า', cFunnel:'กรวย', cMix:'ยอดขายตามช่วง', cMixR:'CNY · ช่วงปัจจุบัน',
     noteFunnel:'POTENTIAL = กลุ่มเป้าหมาย · APPROACH = ติดต่อเจรจา · CLOSE = ปิดการขาย · LOST = สูญเสีย (ไม่นับในกรวย)',
     noteMix:'รวมมูลค่าดีลตามช่วงสถานะลูกค้า ปิดแล้ว = ยอดเซ็นสัญญา',
@@ -346,7 +346,7 @@ const DICT = {
     cCN:'จีน', cVN:'เวียดนาม', cTH:'ไทย', cOT:'ต่างประเทศ'
   },
   vi:{
-    title:'Khách hàng', demo:'Dữ liệu demo', bu:'Dòng SP', country:'Quốc gia', all:'Tất cả',
+    title:'Khách hàng', cstPOTENTIAL:'Tiềm năng', cstAPPROACH:'Đang đàm phán', cstCLOSE:'Đã chốt', cstLOST:'Mất', demo:'Dữ liệu demo', bu:'Dòng SP', country:'Quốc gia', all:'Tất cả',
     cStatus:'Phễu KH', cFunnel:'Phễu', cMix:'Doanh số tiềm năng', cMixR:'CNY · giai đoạn hiện tại',
     noteFunnel:'POTENTIAL = nguồn tiềm năng · APPROACH = tiếp cận & đàm phán · CLOSE = đã chốt · LOST = mất (không tính vào phễu)',
     noteMix:'Tổng giá trị cơ hội theo giai đoạn KH; đã chốt = giá trị ký hợp đồng',
@@ -422,8 +422,11 @@ function buOf(a){
   return Object.keys(m).sort((x,y)=> m[y]-m[x])[0];
 }
 function stateOf(a){
-  if(a.stage === 'CLOSE') return 'LOST';
-  if(a.stage === '90' || a.stage === '100') return 'CLOSE';
+  const own = String(a.stage||'').toUpperCase();
+  if(own === 'LOST' || own === 'DORMANT') return 'LOST';
+  if(own === 'CLOSE') return 'CLOSE';
+  if(own === 'APPROACH') return 'APPROACH';
+  if(own === '90' || own === '100') return 'CLOSE';
   if(!a.project_count) return 'POTENTIAL';
   return 'APPROACH';
 }
@@ -539,7 +542,7 @@ function render(){
   };
   const potBlock = (k, color) => {
     const d = linePot(k), mx = Math.max(d.APPROACH.v, d.CLOSE.v, 1);
-    const rows = [['POTENTIAL','潜在','#64748B'],['APPROACH','在谈','#0B47A8'],['CLOSE','成交','#237A35']];
+    const rows = [['POTENTIAL',t('cstPOTENTIAL')||'潜在','#64748B'],['APPROACH',t('cstAPPROACH')||'接触谈判','#0B47A8'],['CLOSE',t('cstCLOSE')||'成交','#237A35']];
     return `<div class="potblk">
       <div class="ph"><b>${k==='UV_SYSTEM'?'UV':'LABEL'}</b><span>${d.n} 家</span></div>
       ${rows.map(([s,cn,c]) => {
@@ -693,7 +696,7 @@ async function openEdit(aid){
     $('#f-ind').appendChild(o); $('#f-ind').value = a.industry;
   }
   const map = {'f-name':a.name,'f-code':a.code,'f-country2':a.country,'f-type':a.customer_type,
-               'f-team':a.team,'f-life':a.lifecycle,'f-cur':a.currency,
+               'f-team':a.team,'f-life':(a.lifecycle==='ACTIVE'?'APPROACH':a.lifecycle==='DORMANT'?'LOST':a.lifecycle),'f-cur':a.currency,
                'f-trend':a.industry_trend,'f-dev':a.company_dev,'f-terms':a.payment_terms,
                'f-limit':a.credit_limit,'f-ytd':a.ytd_sales,
                'f-rivals':a.competitor_names,'f-rivalprod':a.competitor_products,

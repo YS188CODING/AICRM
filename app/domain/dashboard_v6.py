@@ -335,7 +335,7 @@ def summary(engine, *, view: str = "team", team: str | None = None,
                               "share": round(b["amount"] / total, 4)} for b in rows],
                 "ytd": round(ytd_total, 2), "n": len(ids)}
 
-    # 客户状态：只有三档 POTENTIAL / APPROACH / CLOSE（按客户算，不按商机阶段）
+    # 客户状态：四档 潜在 / 接触谈判 / 成交 / 流失（按客户算，不按商机阶段）
     def states_of(bu: str) -> list[dict]:
         ids = {aid for aid in {p.account_id for p in in_scope}
                if accounts.get(aid) and accounts[aid].business_unit == bu}
@@ -343,13 +343,21 @@ def summary(engine, *, view: str = "team", team: str | None = None,
         for p in in_scope:
             if p.account_id in idx and p.stage in STAGES:
                 idx[p.account_id] = max(idx[p.account_id], STAGES.index(p.stage))
-        cnt = {"POTENTIAL": 0, "APPROACH": 0, "CLOSE": 0}
+        cnt = {"POTENTIAL": 0, "APPROACH": 0, "CLOSE": 0, "LOST": 0}
         for i in ids:
-            k = idx[i]
-            cnt["POTENTIAL" if k < 0 else ("CLOSE" if k >= 3 else "APPROACH")] += 1
+            own = (accounts[i].lifecycle or "").upper()
+            if own in ("LOST", "DORMANT"):
+                cnt["LOST"] += 1
+            elif own == "CLOSE":
+                cnt["CLOSE"] += 1
+            elif own == "APPROACH":
+                cnt["APPROACH"] += 1
+            else:
+                k = idx[i]
+                cnt["POTENTIAL" if k < 0 else ("CLOSE" if k >= 3 else "APPROACH")] += 1
         tot = len(ids) or 1
         return [{"state": s, "count": cnt[s], "share": round(cnt[s] / tot, 4)}
-                for s in ("POTENTIAL", "APPROACH", "CLOSE")]
+                for s in ("POTENTIAL", "APPROACH", "CLOSE", "LOST")]
 
     lb = industry_of("LABEL")
     uv = industry_of("UV_SYSTEM")
