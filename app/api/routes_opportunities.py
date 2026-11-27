@@ -25,8 +25,9 @@ from app.auth import require_login_write
 from app.core.config import settings
 from app.domain.keywords import extract_facts, extract_keywords, summarize
 from app.domain.leaderboard import to_cny
-from app.domain.models import (Account, CodeSeq, Product, Project, ProjectFile,
-                               ProjectItem, StageTransitionLog, User, VisitRecord)
+from app.domain.models import (Account, CodeSeq, Interaction, Product, Project,
+                               ProjectFile, ProjectItem, Quote, StageTransitionLog,
+                               User, VisitPlan, VisitRecord)
 from app.services import storage
 
 def _engine():
@@ -666,4 +667,39 @@ def delete_file(oid: int, fid: int, actor=Depends(require_login_write)) -> dict:
         storage.delete(key)
     except Exception:                                   # noqa: BLE001
         pass
+
+
+@router.delete("/opportunities/{oid}")
+def delete_opportunity(oid: int, actor=Depends(require_login_write)) -> dict:
+    """删商机。
+
+    只删「还没发生业务」的商机：建错了、重复了、客户选错了。
+    已经拜访过或有报价/订单的，一律拒绝——那些是公司资产，要留痕，
+    正确做法是走 CLOSE 关闭并填原因，而不是把历史抹掉。
+    """
+    with Session(engine) as s:
+        p = s.get(Project, oid)
+        if not p:
+            raise HTTPException(404, "商机不存在")
+        if s.exec(select(VisitPlan).where(VisitPlan.project_id == oid)).first() \
+                or s.exec(select(VisitRecord).where(VisitRecord.project_id == oid)).first():
+            raise HTTPException(409, "这个商机已有拜访计划或记录，不能删除；请用 CLOSE 关闭并填原因")
+        if s.exec(select(Quote).where(Quote.project_id == oid)).first():
+            raise HTTPException(409, "这个商机已有报价单，不能删除；请用 CLOSE 关闭")
+        for it in s.exec(select(ProjectItem).where(ProjectItem.project_id == oid)).all():
+            s.delete(it)
+        for it in s.exec(select(ProjectFile).where(ProjectFile.project_id == oid)).all():
+            try:
+                storage.delete(it.key)
+            except Exception:                            # noqa: BLE001
+                pass
+            s.delete(it)
+        for it in s.exec(select(StageTransitionLog).where(
+                StageTransitionLog.project_id == oid)).all():
+            s.delete(it)
+        for it in s.exec(select(Interaction).where(Interaction.project_id == oid)).all():
+            s.delete(it)
+        s.delete(p)
+        s.commit()
+    return {"ok": True, "deleted": oid}
     return {"ok": True, "key": key}
