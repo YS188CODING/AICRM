@@ -404,7 +404,7 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
         cn = primary_contact.get(acc.id)
         out.append({
             "account_id": acc.id,
-            "code": acc.code or f"C-{acc.id:04d}",
+            "code": acc.code or f"C-{sm.date.today().year % 100:02d}-{acc.id:04d}",
             "name": acc.name,
             "country": acc.country,
             "region": acc.region_bucket,
@@ -728,7 +728,7 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
             "owner": owner.name if owner else None,
             "created_at": acc.created_at.isoformat() if acc.created_at else None,
             # v17 客户档案分区
-            "code": acc.code or f"C-{str(acc.id).rjust(4, '0')}",
+            "code": acc.code or f"C-{sm.date.today().year % 100:02d}-{acc.id:04d}",
             "industry": acc.industry, "address": acc.address,
             "industry_trend": acc.industry_trend, "company_dev": acc.company_dev,
             "competitor_names": acc.competitor_names, "competitor_products": acc.competitor_products,
