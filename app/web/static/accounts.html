@@ -283,7 +283,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 /* ---------- 本页四语言词表（缺键回落中文） ---------- */
 const DICT = {
   zh:{
-    title:'客户', demo:'演示数据', cstPOTENTIAL:'潜在', cstAPPROACH:'接触谈判', cstCLOSE:'成交', cstLOST:'流失', bu:'业务线', country:'国家', all:'全部',
+    title:'客户', demo:'演示数据', cstPOTENTIAL:'潜在', cstAPPROACH:'接触谈判', cstCLOSE:'成交', cstLOST:'流失', lostNote:'流失 {n} 家（旁路，不计入漏斗收窄）', bu:'业务线', country:'国家', all:'全部',
     cStatus:'客户漏斗', cFunnel:'漏斗', cMix:'潜在销量', cMixR:'折 CNY · 当前阶段',
     noteFunnel:'POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）',
     noteMix:'按客户当前状态汇总在跑商机金额；成交＝已签单金额。',
@@ -304,7 +304,7 @@ const DICT = {
     cCN:'中国', cVN:'越南', cTH:'泰国', cOT:'海外'
   },
   en:{
-    title:'Customers', demo:'Demo data', cstPOTENTIAL:'Potential', cstAPPROACH:'In talks', cstCLOSE:'Won', cstLOST:'Lost', bu:'Business', country:'Country', all:'All',
+    title:'Customers', demo:'Demo data', cstPOTENTIAL:'Potential', cstAPPROACH:'In talks', cstCLOSE:'Won', cstLOST:'Lost', lostNote:'{n} lost accounts (bypass, excluded from funnel)', bu:'Business', country:'Country', all:'All',
     cStatus:'Customer funnel', cFunnel:'Funnel', cMix:'Potential sales', cMixR:'CNY · current stage',
     noteFunnel:'POTENTIAL = pool · APPROACH = contact & negotiation · CLOSE = won · LOST = lost (excluded from funnel narrowing)',
     noteMix:'Active deal value summed by account stage; closed = signed amount.',
@@ -325,7 +325,7 @@ const DICT = {
     cCN:'China', cVN:'Vietnam', cTH:'Thailand', cOT:'Overseas'
   },
   th:{
-    title:'ลูกค้า', cstPOTENTIAL:'กลุ่มเป้าหมาย', cstAPPROACH:'เจรจา', cstCLOSE:'ปิดการขาย', cstLOST:'สูญเสีย', demo:'ข้อมูลตัวอย่าง', bu:'สายธุรกิจ', country:'ประเทศ', all:'ทั้งหมด',
+    title:'ลูกค้า', cstPOTENTIAL:'กลุ่มเป้าหมาย', cstAPPROACH:'เจรจา', cstCLOSE:'ปิดการขาย', cstLOST:'สูญเสีย', lostNote:'สูญเสีย {n} ราย (ไม่นับในกรวย)', demo:'ข้อมูลตัวอย่าง', bu:'สายธุรกิจ', country:'ประเทศ', all:'ทั้งหมด',
     cStatus:'กรวยลูกค้า', cFunnel:'กรวย', cMix:'ยอดขายตามช่วง', cMixR:'CNY · ช่วงปัจจุบัน',
     noteFunnel:'POTENTIAL = กลุ่มเป้าหมาย · APPROACH = ติดต่อเจรจา · CLOSE = ปิดการขาย · LOST = สูญเสีย (ไม่นับในกรวย)',
     noteMix:'รวมมูลค่าดีลตามช่วงสถานะลูกค้า ปิดแล้ว = ยอดเซ็นสัญญา',
@@ -346,7 +346,7 @@ const DICT = {
     cCN:'จีน', cVN:'เวียดนาม', cTH:'ไทย', cOT:'ต่างประเทศ'
   },
   vi:{
-    title:'Khách hàng', cstPOTENTIAL:'Tiềm năng', cstAPPROACH:'Đang đàm phán', cstCLOSE:'Đã chốt', cstLOST:'Mất', demo:'Dữ liệu demo', bu:'Dòng SP', country:'Quốc gia', all:'Tất cả',
+    title:'Khách hàng', cstPOTENTIAL:'Tiềm năng', cstAPPROACH:'Đang đàm phán', cstCLOSE:'Đã chốt', cstLOST:'Mất', lostNote:'{n} KH đã mất (không tính vào phễu)', demo:'Dữ liệu demo', bu:'Dòng SP', country:'Quốc gia', all:'Tất cả',
     cStatus:'Phễu KH', cFunnel:'Phễu', cMix:'Doanh số tiềm năng', cMixR:'CNY · giai đoạn hiện tại',
     noteFunnel:'POTENTIAL = nguồn tiềm năng · APPROACH = tiếp cận & đàm phán · CLOSE = đã chốt · LOST = mất (không tính vào phễu)',
     noteMix:'Tổng giá trị cơ hội theo giai đoạn KH; đã chốt = giá trị ký hợp đồng',
@@ -422,12 +422,15 @@ function buOf(a){
   return Object.keys(m).sort((x,y)=> m[y]-m[x])[0];
 }
 function stateOf(a){
-  const own = String(a.stage||'').toUpperCase();
-  if(own === 'LOST' || own === 'DORMANT') return 'LOST';
+  const own = String(a.lifecycle||'').toUpperCase();
+  const st = String(a.stage||'').toUpperCase();
+  const k = st === 'START' ? 0 : st === '30' ? 1 : st === '60' ? 2 : st === '90' ? 3 : st === '100' ? 4 : -1;
+  if(own === 'LOST') return 'LOST';
+  if(own === 'DORMANT' && k < 0) return 'LOST';
   if(own === 'CLOSE') return 'CLOSE';
   if(own === 'APPROACH') return 'APPROACH';
-  if(own === '90' || own === '100') return 'CLOSE';
-  if(!a.project_count) return 'POTENTIAL';
+  if(k >= 3) return 'CLOSE';
+  if(k < 0) return 'POTENTIAL';
   return 'APPROACH';
 }
 function filtered(){
@@ -519,12 +522,12 @@ function render(){
       <span class="ft">${k==='UV_SYSTEM'?'UV':'LABEL'} · ${l.length} 家</span>
       ${ROWS.map(([s,c,w]) => {
         const v = stOf(l, s);
-        return `<i style="width:${w}%;background:${c};${v?'':'opacity:.3'}">${s} ${v}</i>`;
+        return `<i style="width:${w}%;background:${c};${v?'':'opacity:.3'}">${t('cst'+s)} ${v}</i>`;
       }).join('')}
     </div>`;
   };
   $('#funnel').innerHTML = fmini('LABEL', '#0B47A8') + fmini('UV_SYSTEM', '#237A35')
-    + `<div class="note">流失 ${stOf(all,'LOST')} 家（旁路，不计入漏斗）</div>`;
+    + `<div class="note">${t('lostNote').replace('{n}', stOf(all,'LOST'))}</div>`;
 
   // ---- 潜在销量：LABEL / UV 分开，各看三个状态的金额（折 CNY）
   const FXA = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
@@ -558,7 +561,7 @@ function render(){
 
 
   $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST'].map(k =>
-    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${k} ${n(k)}</div>`).join('');
+    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${t('cst'+k)} ${n(k)}</div>`).join('');
   const rows = st[state.tab];
   $('#list').innerHTML = rows.length
     ? '<div class="cgrid">' + rows.map(ccard).join('') + '</div>'

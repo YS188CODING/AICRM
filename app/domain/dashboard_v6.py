@@ -346,14 +346,16 @@ def summary(engine, *, view: str = "team", team: str | None = None,
         cnt = {"POTENTIAL": 0, "APPROACH": 0, "CLOSE": 0, "LOST": 0}
         for i in ids:
             own = (accounts[i].lifecycle or "").upper()
-            if own in ("LOST", "DORMANT"):
+            k = idx[i]
+            if own == "LOST":
+                cnt["LOST"] += 1
+            elif own == "DORMANT" and k < 0:
                 cnt["LOST"] += 1
             elif own == "CLOSE":
                 cnt["CLOSE"] += 1
             elif own == "APPROACH":
                 cnt["APPROACH"] += 1
             else:
-                k = idx[i]
                 cnt["POTENTIAL" if k < 0 else ("CLOSE" if k >= 3 else "APPROACH")] += 1
         tot = len(ids) or 1
         return [{"state": s, "count": cnt[s], "share": round(cnt[s] / tot, 4)}
