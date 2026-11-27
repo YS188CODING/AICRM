@@ -28,6 +28,8 @@ class Settings:
     ASR_PROVIDER: str = os.getenv("ASR_PROVIDER", "wecom")   # wecom/tencent/whisper
     ASR_SECRET_ID: str = os.getenv("ASR_SECRET_ID", "")
     ASR_SECRET_KEY: str = os.getenv("ASR_SECRET_KEY", "")
+    # 腾讯位置服务 key（逆地址解析 + 静态地图 + 距离校验用；不配则打卡只记经纬度）
+    TENCENT_MAP_KEY: str = os.getenv("TENCENT_MAP_KEY", "")
     # 阶段 SLA（天）——与销售总监确认后调整
     STAGE_SLA = {"START": 7, "30": 45, "60": 60, "90": 90, "100": None, "CLOSE": None}
 

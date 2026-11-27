@@ -30,6 +30,10 @@ class Account(SQLModel, table=True):
     industry: str | None = Field(default=None, description="行业：电子/日化/食品/医药/工业/汽车，客户结构圆环按它分")
     is_ka: bool = Field(default=False, description="KA 客户：经理亲自带的重点客户，团队业绩里单独拆出来看")
     credit_limit: Decimal | None = Field(default=None, description="授信额度（折 CNY），CREDIT 板块算占用率")
+    # 打卡校验与客户自动识别要用：地址文本 + 坐标。空着不报错，只是附近校验降级为「未校验」
+    address: str | None = Field(default=None, description="详细地址，逆地址解析后回填")
+    lat: Decimal | None = Field(default=None, description="客户坐标纬度")
+    lng: Decimal | None = Field(default=None, description="客户坐标经度")
     created_at: datetime = Field(default_factory=utcnow)
 
 
@@ -177,11 +181,19 @@ class VisitPlan(SQLModel, table=True):
     goal: str | None = None                        # 本次拜访可验收的目标
     note: str | None = None                        # 计划内容（客户名+商机+阶段之外的补充）
     questions: str | None = None                   # JSON 数组，按销售工作语言
+    # v15-02：拜访目的与策略要和目标分开存，否则销售写的「目的」慢慢变成「目标」的同义词
+    purpose: str | None = None                     # 拜访目的：为什么去
+    strategy: str | None = None                    # 拜访策略：怎么谈
+    contact_id: int | None = Field(default=None, foreign_key="contact.id")
+    contact_name: str | None = None                # 联系人姓名快照，联系人换人也能追溯这次找的是谁
     status: str = "PLANNED"                        # PLANNED/CHECKED/DONE/CANCELLED
     checkin_at: datetime | None = None             # 打卡时刻
     checkin_lat: Decimal | None = None             # 打卡纬度（500 米门禁）
     checkin_lng: Decimal | None = None             # 打卡经度
+    checkin_addr: str | None = None                # v15-05 逆地址解析出的门店地址
+    checkin_accuracy: Decimal | None = None        # GPS 精度（米），太差就不做距离判定
     photo_key: str | None = None                   # 门牌照 COS 对象 key
+    photo_at: datetime | None = None               # 照片上传时刻（服务端时间，防旧照）
     created_at: datetime = Field(default_factory=utcnow)
 
 
@@ -345,6 +357,15 @@ class VisitRecord(SQLModel, table=True):
     next_step: str | None = None                     # 下一步
     next_at: date | None = None                      # next step 时间点
     attendees: str | None = None                     # 参与人，逗号分隔
+    # v15-04：一次完整拜访要能回答「客户变了什么、双方答应什么、回去谁干什么」
+    company_update: str | None = None                # A 公司及行业发展
+    people_update: str | None = None                 # B 决策人/支持人/反对人 + 采购工程变化
+    price_update: str | None = None                  # C 价格及付款方式变化
+    cust_commit: str | None = None                   # 客户承诺
+    our_commit: str | None = None                    # 我们承诺
+    exec_dept: str | None = None                     # 下一步承接部门
+    exec_who: str | None = None                      # 承接人
+    exec_what: str | None = None                     # 具体交付物
     status: str = Field(default="DRAFT", index=True) # DRAFT / SUBMITTED
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
