@@ -8,31 +8,40 @@
 <style>
 :root{--brand:#083090;--blue:#0B47A8;--green:#237A35;--line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink3:#7B8794}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:20px;max-width:100vw;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:18px;overflow-x:hidden}
 .wrap{max-width:560px;margin:0 auto}
 .head{background:var(--brand);color:#fff;padding:12px 14px 11px;position:relative}
 .head .bk{position:absolute;left:8px;top:10px;font-size:11px;color:#fff;opacity:.9;text-decoration:none;padding:4px 6px}
 .head .t{font-size:16px;font-weight:800;letter-spacing:.5px;padding-left:44px}
-.head .s{font-size:10.5px;opacity:.85;margin-top:3px}
-.filt{background:#fff;padding:9px 12px 10px;border-bottom:1px solid var(--line)}
-.qwrap{position:relative}
-.qwrap input{width:100%;font-size:12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
-.qwrap input:focus{outline:none;border-color:var(--blue);background:#fff}
-.sug{position:absolute;left:0;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:9px;
-  box-shadow:0 6px 16px rgba(8,48,144,.12);max-height:230px;overflow:auto;display:none;z-index:40}
+.head .s{font-size:10.5px;opacity:.85;margin-top:3px;padding-left:44px}
+.cats{background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 10px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{display:inline-block;font-size:11px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);margin-right:6px;background:#fff;color:#3d4a5a}
+.cat.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:800}
+.cat i{font-style:normal;opacity:.65;font-size:9px;margin-left:3px}
+.search{background:#fff;padding:8px 12px 9px;border-bottom:1px solid var(--line);position:relative}
+.search input{width:100%;font-size:12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+.search input:focus{outline:none;border-color:var(--blue);background:#fff}
+.sug{position:absolute;left:12px;right:12px;top:44px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 16px rgba(8,48,144,.12);max-height:220px;overflow:auto;display:none;z-index:40}
 .sug.on{display:block}
 .sug div{padding:7px 10px;font-size:11px;border-bottom:1px solid #f3f6fa;cursor:pointer}
-.sug div:last-child{border-bottom:none}
+.sug div:hover{background:#f6f9fe}
 .sug b{color:#083090}
-.count{font-size:9.5px;color:#7B8794;margin-top:6px}
 .body{padding:9px 12px}
-.base{background:linear-gradient(135deg,#083090,#0B47A8);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:9px}
+.base{background:linear-gradient(135deg,#083090,#0B47A8);color:#fff;border-radius:12px;padding:11px 12px;margin-bottom:10px}
 .base .lb{font-size:9.5px;opacity:.8}
-.base select{width:100%;margin-top:5px;font-size:12px;font-weight:700;padding:6px 8px;border-radius:8px;border:none;
-  background:rgba(255,255,255,.16);color:#fff;appearance:none}
+.base .nm{font-size:14px;font-weight:800;margin-top:3px;line-height:1.35}
+.base .sub{font-size:10px;opacity:.85;margin-top:2px}
+.base .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px}
+.base .gi{font-size:9.5px;opacity:.95;line-height:1.45}
+.base .gi em{font-style:normal;opacity:.7;margin-right:4px}
+.base select{width:100%;margin-top:7px;font-size:11.5px;font-weight:700;padding:6px 8px;border-radius:8px;border:none;background:rgba(255,255,255,.16);color:#fff;appearance:none}
 .base select option{color:#17222D;background:#fff}
-.base .kv{font-size:9.5px;opacity:.9;margin-top:6px;line-height:1.5}
-.sect{font-size:10px;color:var(--ink3);margin:2px 2px 6px}
+.pdf{display:flex;gap:6px;margin-top:9px}
+.pdf a,.pdf span{flex:1;text-align:center;font-size:10.5px;padding:7px 0;border-radius:8px;text-decoration:none}
+.pdf a{background:#8CD456;color:#083090;font-weight:800}
+.pdf span{background:rgba(255,255,255,.14);color:rgba(255,255,255,.7)}
+.sect{font-size:10px;color:var(--ink3);margin:2px 2px 6px;display:flex;justify-content:space-between}
 .brow{background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;overflow:hidden}
 .bh{display:flex;align-items:center;gap:7px;padding:9px 11px 6px}
 .bh b{font-size:12.5px;font-weight:800;color:#083090}
@@ -47,8 +56,8 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .brow .mrow .mm{color:#17222D;font-weight:600}
 .brow .mrow .mp{font-size:9.5px;padding:1px 5px;border-radius:999px;background:#eef8e7;color:#237A35;font-weight:800}
 .brow .mrow .mp.low{background:#f1f4f8;color:#7B8794}
-.brow .kv{padding:0 11px 9px;font-size:9.5px;color:#3d4a5a;line-height:1.55;word-break:break-word}
 .brow .nm{padding:0 11px 4px;font-size:10px;color:#7B8794;line-height:1.45}
+.brow .kv{padding:0 11px 9px;font-size:9.5px;color:#3d4a5a;line-height:1.55}
 .brow .det{display:none;border-top:1px solid #eff2f6}
 .brow .det.on{display:block}
 .prow{display:flex;gap:8px;padding:5px 11px;border-bottom:1px dashed #f0f3f7;font-size:10px}
@@ -65,142 +74,155 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
   <div class="head">
     <a class="bk" href="/visits">‹ 返回</a>
     <div class="t">LABEL 竞品对位</div>
-    <div class="s">选任一型号（输入或下拉）→ 其他品牌全部列出对应材料</div>
+    <div class="s">按应用场景分类 · 每品牌下拉选型号 · 左右滑动切类</div>
   </div>
 
-  <div class="filt">
-    <div class="qwrap">
-      <input id="q" placeholder="输入型号或材料，如 B-480、XF-101、PET 白色" autocomplete="off">
-      <div class="sug" id="sug"></div>
-    </div>
-    <div class="count" id="count"></div>
+  <div class="cats" id="cats"></div>
+
+  <div class="search">
+    <input id="q" placeholder="直接搜型号，如 B-480、XF-101、ML-3708" autocomplete="off">
+    <div class="sug" id="sug"></div>
   </div>
 
   <div class="body">
     <div class="base" id="base"></div>
-    <div class="sect" id="sect">各品牌对位</div>
+    <div class="sect"><span id="sect">各品牌对位</span><span id="cnt"></span></div>
     <div id="rows"></div>
-    <div class="hint">对位度按 面材同类 + 厚度接近 + 耐温范围 计算，仅作选型参考；价格与起订量请按各家报价。</div>
+    <div class="hint">对位度按 面材同类 + 厚度接近 + 耐温范围 算，仅作选型参考。PDF 为原厂 TDS，点开即看。</div>
   </div>
 </div>
 
-<script src="/static/i18n.dict.js"></script>
-<script src="/static/i18n.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let DATA = [], BASE = 0;
+const CATS = [
+  { id:'all',      n:'全部' },
+  { id:'pcb',      n:'PCB 耐高温' },
+  { id:'steel',    n:'钢铁陶瓷耐高温' },
+  { id:'auto',     n:'汽车' },
+  { id:'outdoor',  n:'户外耐紫外线' },
+  { id:'medical',  n:'医疗实验室耐低温' },
+  { id:'chem',     n:'耐化学' }
+];
+let DATA = [], CAT = 'all', BASE = 0, VIEW = [];
 
 /* ---------- 参数归一 ---------- */
 function fcKey(v){
   const t = String(v||'');
   const map = [
-    [/polyimide|聚酰亚胺|\bPI\b/i, 'PI'],
-    [/polyester|聚酯|\bPET\b/i, 'PET'],
-    [/polyurethane|聚氨酯|\bPU\b/i, 'PU'],
-    [/polypropyl|\bPP\b|聚丙烯/i, 'PP'],
-    [/polyethylen|\bPE\b|聚乙烯/i, 'PE'],
-    [/vinyl|\bPVC\b|乙烯基/i, 'PVC'],
-    [/paper|纸|合成纸|teslin/i, 'PAPER'],
-    [/aluminum|铝/i, 'AL'],
-    [/acrylic|亚克力/i, 'ACRY'],
-    [/tyvek|特卫强/i, 'TYVEK'],
-    [/fabric|布|织物/i, 'FABRIC']
+    [/polyimide|聚酰亚胺|\bPI\b/i, 'PI'], [/polyester|聚酯|\bPET\b/i, 'PET'],
+    [/polyurethane|聚氨酯|\bPU\b/i, 'PU'], [/polypropyl|\bPP\b|聚丙烯/i, 'PP'],
+    [/polyethylen|\bPE\b|聚乙烯/i, 'PE'], [/vinyl|\bPVC\b|乙烯基/i, 'PVC'],
+    [/paper|纸|合成纸|teslin/i, 'PAPER'], [/aluminum|铝/i, 'AL'],
+    [/acrylic|亚克力/i, 'ACRY'], [/tyvek|特卫强/i, 'TYVEK'], [/fabric|布|织物/i, 'FABRIC']
   ];
   for(const [re,k] of map) if(re.test(t)) return k;
-  return ((t.split(/[（(，,/]/)[0]||'').trim().toLowerCase().slice(0,6)) || '?';
+  const head = (t.split(/[（(，,/]/)[0] || '').trim().toLowerCase().slice(0, 6);
+  return head || '?';
 }
-const num = v => { const n = parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,'')); return isFinite(n) ? n : null; };
-function dimsOf(it){
-  return { fc: fcKey(it.fc), th: num(it.th), t0: num(it.t0), t1: num(it.t1), chem: (it.chem||'').toUpperCase() };
-}
-function ratioScore(a,b){ if(!a || !b) return null; const r = Math.abs(Math.log(a/b)); return 1/(1+r*0.9); }
+const num = v => { const n = parseFloat(String(v==null?'':v).replace(/[^\d.\-]/,'')); return isFinite(n)?n:null; };
+function dimsOf(it){ return { fc: fcKey(it.fc), th: num(it.th), t0: num(it.t0), t1: num(it.t1), chem:(it.chem||'').toUpperCase() }; }
+function ratioScore(a,b){ if(!a||!b) return null; return 1/(1+Math.abs(Math.log(a/b))*0.9); }
 function tempScore(a,b){
-  if(a.t0==null || a.t1==null || b.t0==null || b.t1==null) return null;
-  const lo = Math.max(a.t0,b.t0), hi = Math.min(a.t1,b.t1);
-  const overlap = hi - lo;
-  const span = Math.max(a.t1,a.t0) - Math.min(a.t1,a.t0) || 1;
-  if(overlap <= 0) return 0.2;
-  return Math.min(1, 0.45 + 0.55*(overlap/span));
+  if(a.t0==null||a.t1==null||b.t0==null||b.t1==null) return null;
+  const lo=Math.max(a.t0,b.t0), hi=Math.min(a.t1,b.t1), span=Math.max(a.t1,a.t0)-Math.min(a.t1,a.t0)||1;
+  if(hi-lo<=0) return 0.2;
+  return Math.min(1, 0.45+0.55*((hi-lo)/span));
 }
 function scoreOf(base, cand){
-  const A = dimsOf(base), B = dimsOf(cand);
-  const parts = [];
-  parts.push([A.fc === B.fc ? 1 : 0.3, 1.5]);          /* 面材同类权重最高 */
-  const th = ratioScore(A.th, B.th); if(th!=null) parts.push([th, 1.0]);
-  const tp = tempScore(A, B); if(tp!=null) parts.push([tp, 1.0]);
-  if(A.chem && B.chem) parts.push([A.chem === B.chem ? 1 : 0.6, 0.3]);
-  const w = parts.reduce((s,p)=>s+p[1],0);
-  const v = parts.reduce((s,p)=>s+p[0]*p[1],0);
-  return { pct: Math.round(v/w*100), missing: parts.length < 3 };
+  const A=dimsOf(base), B=dimsOf(cand), parts=[[A.fc===B.fc?1:0.3, 1.5]];
+  const th=ratioScore(A.th,B.th); if(th!=null) parts.push([th,1.0]);
+  const tp=tempScore(A,B);       if(tp!=null) parts.push([tp,1.0]);
+  if(A.chem&&B.chem) parts.push([A.chem===B.chem?1:0.6,0.3]);
+  const w=parts.reduce((s,p)=>s+p[1],0), v=parts.reduce((s,p)=>s+p[0]*p[1],0);
+  return { pct: Math.round(v/w*100) };
 }
 
-/* ---------- 展示 ---------- */
+/* ---------- 视图 ---------- */
 function label(it){ return `${it.bcn||it.bc||''} ${it.m||''}`.trim(); }
-function brands(){ return [...new Set(DATA.map(x=>x.bcn||x.bc).filter(Boolean))]; }
-function idxsOfBrand(b){ return DATA.map((x,i)=>({x,i})).filter(o => (o.x.bcn||o.x.bc) === b).map(o => o.i); }
+function inCat(it){ return CAT==='all' || (it.cat||[]).includes(CAT); }
+function itemOf(i){ return DATA[i]; }
+function brandsOfView(){ return [...new Set(VIEW.map(i=>DATA[i].bcn||DATA[i].bc).filter(Boolean))]; }
+function idxsOfBrand(b){ return VIEW.filter(i => (DATA[i].bcn||DATA[i].bc) === b); }
 function keyLines(it){
-  const out = [];
-  if(it.fc) out.push('面材 ' + it.fc);
-  if(it.th) out.push('厚 ' + it.th + 'μm');
-  if(it.t0!=null && it.t1!=null) out.push(it.t0 + '~' + it.t1 + '℃');
-  else if(it.t1!=null) out.push('耐温 ' + it.t1 + '℃');
+  const out=[];
+  if(it.fc) out.push('面材 '+it.fc);
+  if(it.th) out.push('厚 '+it.th+'μm');
+  if(it.t0!=null&&it.t1!=null) out.push(it.t0+'~'+it.t1+'℃'); else if(it.t1!=null) out.push('耐温 '+it.t1+'℃');
   if(it.cert) out.push(it.cert);
   return out;
 }
 function detailRows(it){
-  const f = [
-    ['名称', it.nc], ['EN', it.ne], ['面材', it.fc], ['胶', it.ac], ['颜色', it.c],
-    ['厚度', it.th ? it.th + ' μm' : ''], ['使用温度', (it.t0!=null&&it.t1!=null) ? it.t0+' ~ '+it.t1+' ℃' : (it.t1!=null?it.t1+' ℃':'')],
-    ['认证', it.cert], ['化学耐受', it.chem], ['应用', it.ap], ['类型', it.sub || it.tier],
-    ['印刷', it.pr], ['特性', it.ft], ['卖点', it.bn], ['描述', it.ds]
-  ].filter(r => r[1]);
-  const rows = f.map(r => `<div class="prow"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');
-  const link = it.tds ? `<div class="prow"><div class="k">TDS</div><div class="v"><a href="${esc(it.tds)}" target="_blank" rel="noopener">查看技术资料 ›</a></div></div>` : '';
-  return rows + link;
+  const f=[['名称',it.nc],['EN',it.ne],['面材',it.fc],['胶',it.ac],['颜色',it.c],
+    ['厚度',it.th?it.th+' μm':''],['使用温度',(it.t0!=null&&it.t1!=null)?it.t0+' ~ '+it.t1+' ℃':(it.t1!=null?it.t1+' ℃':'')],
+    ['认证',it.cert],['化学耐受',it.chem],['应用',it.ap],['类型',it.sub||it.tier],['印刷',it.pr],
+    ['特性',it.ft],['卖点',it.bn],['描述',it.ds]].filter(r=>r[1]);
+  const rows=f.map(r=>`<div class="prow"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');
+  const link=it.tds?`<div class="prow"><div class="k">TDS</div><div class="v"><a href="${esc(it.tds)}" target="_blank" rel="noopener">查看技术资料 ›</a></div></div>`:'';
+  return rows+link;
+}
+
+function renderCats(){
+  $('#cats').innerHTML = CATS.map(c => `<div class="cat ${c.id===CAT?'on':''}" data-c="${c.id}">${c.n}</div>`).join('');
+  const on = document.querySelector('.cat.on');
+  if(on) on.scrollIntoView({ block:'nearest', inline:'center' });
+}
+
+function applyView(){
+  /* 搜索词命中的型号优先作为基准；否则取该分类第一台 */
+  VIEW = DATA.map((it,i)=>({it,i})).filter(o=>inCat(o.it)).map(o=>o.i);
+  const cur = DATA[BASE];
+  if(!cur || !inCat(cur)) BASE = VIEW.length ? VIEW[0] : 0;
 }
 
 function renderBase(){
-  const opts = DATA.map((it,i) => `<option value="${i}" ${i===BASE?'selected':''}>${esc(label(it))}</option>`).join('');
-  const b = DATA[BASE];
+  const it = itemOf(BASE);
+  if(!it){ $('#base').innerHTML='<div class="lb">该分类下暂无型号</div>'; return; }
+  const opts = idxsOfBrand(it.bcn||it.bc).map(i => `<option value="${i}" ${i===BASE?'selected':''}>${esc(DATA[i].m||('#'+i))}</option>`).join('');
+  const g = [
+    ['品牌', it.bcn||it.bc], ['系列', it.sub||it.tier],
+    ['面材', (it.fc||'').split('(')[0]], ['厚度', it.th?it.th+' μm':''],
+    ['耐温', (it.t0!=null&&it.t1!=null)?(it.t0+'~'+it.t1+'℃'):(it.t1!=null?it.t1+'℃':'')],
+    ['认证', it.cert], ['颜色', it.c], ['应用', (it.ap||'').split('/')[0]]
+  ].filter(x=>x[1]);
   $('#base').innerHTML = `
-    <div class="lb">基准型号（客户现在用的 / 要替代的）</div>
+    <div class="lb">当前选中（可换成本品牌任一型号）</div>
+    <div class="nm">${esc(it.m||'')}</div>
+    <div class="sub">${esc(it.nc||'')}</div>
     <select id="baseSel">${opts}</select>
-    <div class="kv">${keyLines(b).map(esc).join(' · ') || '—'}</div>`;
+    <div class="grid">${g.map(x=>`<div class="gi"><em>${esc(x[0])}</em>${esc(x[1])}</div>`).join('')}</div>
+    <div class="pdf">
+      ${it.tds?`<a href="${esc(it.tds)}" target="_blank" rel="noopener">下载 TDS / PDF</a>`:'<span>暂无 PDF</span>'}
+      <span>${it.tds?'原厂技术资料':'可向供应商索取'}</span>
+    </div>`;
   $('#baseSel').onchange = e => setBase(Number(e.target.value));
-  $('#count').textContent = `共 ${DATA.length} 个型号 · ${brands().length} 个品牌`;
 }
 
 function renderRows(){
-  const base = DATA[BASE];
-  const brandBest = brands().map(b => {
-    const cand = idxsOfBrand(b).map(i => ({ i, s: scoreOf(base, DATA[i]) }))
-      .sort((x,y) => (y.s.pct==null?-1:y.s.pct) - (x.s.pct==null?-1:x.s.pct));
+  const base = itemOf(BASE);
+  if(!base){ $('#rows').innerHTML='<div class="empty">该分类下暂无型号</div>'; $('#sect').textContent=''; $('#cnt').textContent=''; return; }
+  const bs = brandsOfView();
+  const ranked = bs.map(b=>{
+    const cand = idxsOfBrand(b).map(i=>({ i, s: scoreOf(base, DATA[i]) }))
+      .sort((x,y)=>y.s.pct-x.s.pct);
     return { b, cand, best: cand[0] };
-  }).sort((x,y) => (y.best.s.pct==null?-1:y.best.s.pct) - (x.best.s.pct==null?-1:x.best.s.pct));
+  }).sort((x,y)=>y.best.s.pct-x.best.s.pct);
 
-  $('#sect').textContent = `各品牌对位（基准：${label(base)}）`;
+  $('#sect').textContent = `各品牌对位 · ${CATS.find(c=>c.id===CAT).n}`;
+  $('#cnt').textContent = `${ranked.length} 品牌 / ${VIEW.length} 型号`;
   const fcb = dimsOf(base).fc;
-  $('#rows').innerHTML = brandBest.map(({b, best, cand}) => {
+  $('#rows').innerHTML = ranked.map(({b,cand,best})=>{
     const it = DATA[best.i], pct = best.s.pct;
-    const opts = cand.map(o => `<option value="${o.i}" ${o.i===best.i?'selected':''}>${esc(DATA[o.i].m||('#'+o.i))}</option>`).join('');
-    /* 该品牌最接近的 3 个型号列出来，点一个即以它为基准 */
-    const mlist = cand.slice(0,3).map((o,k) => {
-      const mi = DATA[o.i], mp = o.s.pct;
-      return `<div class="mrow ${k===0?'top':''}" data-i="${o.i}">
-        <span class="mm">${esc(mi.m||('#'+o.i))}</span>
-        <span class="mp ${mp!=null && mp>=75 ? '' : 'low'}">${mp!=null?(mp+'%'):'—'}</span>
-      </div>`;
+    const opts = cand.map(o=>`<option value="${o.i}" ${o.i===best.i?'selected':''}>${esc(DATA[o.i].m||('#'+o.i))}</option>`).join('');
+    const chips = cand.slice(0,3).map((o,k)=>{
+      const mi = DATA[o.i];
+      return `<div class="mrow ${k===0?'top':''}" data-i="${o.i}"><span class="mm">${esc(mi.m||('#'+o.i))}</span><span class="mp ${o.s.pct>=75?'':'low'}">${o.s.pct}%</span></div>`;
     }).join('');
-    const fcTip = dimsOf(it).fc === fcb ? '' : '面材不同 · ';
+    const fcTip = dimsOf(it).fc===fcb ? '' : '面材不同 · ';
     return `<div class="brow">
-      <div class="bh">
-        <b>${esc(b)}</b>
-        <span class="sc ${pct!=null && pct>=75 ? '' : 'low'}">${pct!=null?('最佳 '+pct+'%'):'参数不全'}</span>
-        <span class="tg" data-tg="${best.i}">全部参数 ›</span>
-      </div>
+      <div class="bh"><b>${esc(b)}</b><span class="sc ${pct>=75?'':'low'}">最佳 ${pct}%</span><span class="tg" data-tg="${best.i}">全部参数 ›</span></div>
       <div class="sel"><select data-b="${esc(b)}">${opts}</select></div>
-      <div class="mlist">${mlist}</div>
+      <div class="mlist">${chips}</div>
       <div class="nm">${esc(it.nc||'')}</div>
       <div class="kv">${esc(fcTip)}${keyLines(it).map(esc).join(' · ')}</div>
       <div class="det" id="det-${best.i}">${detailRows(it)}</div>
@@ -210,65 +232,71 @@ function renderRows(){
 
 function setBase(i){
   if(i==null || !DATA[i]) return;
-  BASE = i; $('#q').value = label(DATA[i]);
-  $('#sug').classList.remove('on');
-  renderBase(); renderRows();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  BASE = i; renderBase(); renderRows();
+  $('#q').value = label(DATA[i]); $('#sug').classList.remove('on');
 }
 
-function hay(it){ return (label(it)+' '+(it.nc||'')+' '+(it.ne||'')+' '+(it.fc||'')+' '+(it.ap||'')).toLowerCase(); }
-function findHit(kw){
-  const k = kw.trim().toLowerCase();
-  if(!k) return null;
-  /* 先精确型号前缀，再包含匹配 */
-  let hit = DATA.findIndex(it => (it.m||'').toLowerCase() === k);
-  if(hit < 0) hit = DATA.findIndex(it => (it.m||'').toLowerCase().startsWith(k));
-  if(hit < 0) hit = DATA.findIndex(it => hay(it).includes(k));
-  return hit < 0 ? null : hit;
+function refresh(){
+  applyView(); renderCats(); renderBase(); renderRows();
 }
+
+/* ---------- 搜索 ---------- */
+function hay(it){ return (label(it)+' '+(it.nc||'')+' '+(it.ne||'')+' '+(it.fc||'')+' '+(it.ap||'')).toLowerCase(); }
 function suggest(kw){
   const k = kw.trim().toLowerCase();
   if(!k){ $('#sug').classList.remove('on'); return; }
-  const hits = DATA.map((it,i)=>({it,i})).filter(o => hay(o.it).includes(k)).slice(0,8);
+  const hits = DATA.map((it,i)=>({it,i})).filter(o=>hay(o.it).includes(k)).slice(0,8);
   if(!hits.length){ $('#sug').classList.remove('on'); return; }
-  $('#sug').innerHTML = hits.map(o => `<div data-i="${o.i}"><b>${esc(o.it.bcn||'')}</b> ${esc(o.it.m||'')} <span style="color:#7B8794">${esc((o.it.fc||'').split('(')[0])}</span></div>`).join('');
+  $('#sug').innerHTML = hits.map(o=>`<div data-i="${o.i}"><b>${esc(o.it.bcn||'')}</b> ${esc(o.it.m||'')} <span style="color:#7B8794">${esc((o.it.fc||'').split('(')[0])}</span></div>`).join('');
   $('#sug').classList.add('on');
 }
 
 /* ---------- 事件 ---------- */
-fetch('/static/label_products.json').then(r=>r.json()).then(d => {
-  DATA = d; renderBase(); renderRows();
-}).catch(()=>{ $('#rows').innerHTML = '<div class="empty">数据加载失败</div>'; });
+fetch('/static/label_products.json').then(r=>r.json()).then(d=>{
+  DATA = d; refresh();
+}).catch(()=>{ $('#rows').innerHTML='<div class="empty">数据加载失败</div>'; });
 
-$('#q').addEventListener('input', e => {
+$('#cats').addEventListener('click', e=>{
+  const el = e.target.closest('[data-c]'); if(!el) return;
+  CAT = el.dataset.c; BASE = 0; $('#q').value=''; refresh();
+});
+$('#q').addEventListener('input', e=>{
   const kw = e.target.value; suggest(kw);
-  const hit = findHit(kw);
-  if(hit != null && hit !== BASE){ BASE = hit; renderBase(); renderRows(); }
+  const k = kw.trim().toLowerCase();
+  if(k.length < 2) return;
+  const hit = DATA.findIndex(it=>hay(it).includes(k));
+  if(hit>=0 && hit!==BASE && inCat(DATA[hit])) setBase(hit);
 });
-$('#q').addEventListener('keydown', e => {
-  if(e.key !== 'Enter') return;
-  const hit = findHit(e.target.value);
-  if(hit != null) setBase(hit);
-});
-$('#sug').addEventListener('click', e => {
+$('#sug').addEventListener('click', e=>{
   const el = e.target.closest('[data-i]'); if(!el) return;
   setBase(Number(el.dataset.i));
 });
-document.addEventListener('click', e => { if(!e.target.closest('.qwrap')) $('#sug').classList.remove('on'); });
-$('#rows').addEventListener('change', e => {
-  const sel = e.target.closest('select[data-b]');
-  if(sel) setBase(Number(sel.value));
+document.addEventListener('click', e=>{ if(!e.target.closest('.search')) $('#sug').classList.remove('on'); });
+$('#rows').addEventListener('change', e=>{
+  const sel = e.target.closest('select[data-b]'); if(sel) setBase(Number(sel.value));
 });
-$('#rows').addEventListener('click', e => {
+$('#rows').addEventListener('click', e=>{
   const tg = e.target.closest('[data-tg]');
-  if(tg){
-    const det = document.getElementById('det-' + tg.dataset.tg);
-    if(det) det.classList.toggle('on');
-    return;
-  }
-  const mr = e.target.closest('.mrow');
-  if(mr) setBase(Number(mr.dataset.i));
+  if(tg){ const d = document.getElementById('det-'+tg.dataset.tg); if(d) d.classList.toggle('on'); return; }
+  const mr = e.target.closest('.mrow'); if(mr) setBase(Number(mr.dataset.i));
 });
+
+/* ---------- 左右滑动切分类 ---------- */
+(function(){
+  let x0=null, y0=null;
+  document.addEventListener('touchstart', e=>{ if(e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    if(x0==null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = y0 = null;
+    if(Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy)*1.6) return;
+    /* 在弹层/下拉上滑动不切类 */
+    if(document.querySelector('.sug.on')) return;
+    const idx = CATS.findIndex(c=>c.id===CAT);
+    const next = dx < 0 ? Math.min(CATS.length-1, idx+1) : Math.max(0, idx-1);
+    if(next !== idx){ CAT = CATS[next].id; $('.base'); BASE = 0; $('#q').value=''; refresh(); }
+  }, {passive:true});
+})();
 </script>
 </body>
 </html>
