@@ -78,6 +78,9 @@ server {
 
     location / {
         proxy_pass http://$UPSTREAM;
+        # 企微/微信内置浏览器会把页面缓存住，改了代码看不到新版；边缘也强制 no-store
+        add_header Cache-Control "no-store, no-cache, must-revalidate, max-age=0" always;
+        add_header Pragma "no-cache" always;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
