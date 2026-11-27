@@ -261,15 +261,18 @@ const LC = {POTENTIAL:'潜在', ACTIVE:'合作中', DORMANT:'休眠', LOST:'流�
 const ROLE_CN = {DECISION:'决策人', INFLUENCER:'影响人', BLOCKER:'反对者', EXECUTOR:'执行人'};
 const WHY_CN = {SAFETY:'安全', ACHIEVE:'成就', MONEY:'挣钱', RESPECT:'尊重'};
 const IND = {
-  LABEL: [['PCB','PCB 电路板'],['MEDICAL','医疗器械'],['STEEL_CERAMIC','钢铁与陶瓷'],
-          ['AUTO','汽车'],['OUTDOOR_ENERGY','户外与能源'],['WIRE_CABLE','线缆']],
-  UV_SYSTEM: [['CABLE_ASSY','线缆组件'],['OPTICAL_FIBER','光纤制造'],['OPT_MODULE','光模块'],
-              ['UV_PRINT','UV 印刷'],['AUTO','汽车'],['FUNC_FILM','功能薄膜']]
+  LABEL: [['PCB','PCB 电路板'],['STEEL_CERAMIC','钢铁/陶瓷'],['OUTDOOR','户外'],
+          ['MEDICAL','医疗'],['AUTO','汽车']],
+  UV_SYSTEM: [['OPT_MODULE','光模块'],['ELEC_MFG','电子制造'],['AUTO','汽车'],
+              ['MEDICAL','医疗'],['RESEARCH','科学研究']]
 };
+const IND_OLD = {OUTDOOR_ENERGY:'户外',WIRE_CABLE:'线缆',CABLE_ASSY:'线缆组件',OPTICAL_FIBER:'光纤制造',
+  UV_PRINT:'UV 印刷',FUNC_FILM:'功能薄膜',MEDICAL_DEVICES:'医疗器械',ELECTRONICS:'电子制造',
+  电子:'电子',日化:'日化',食品:'食品',医药:'医疗',工业:'工业'};
 function indLabel(code){
   if(!code) return '未分类';
   for(const bu in IND){ const f = IND[bu].find(x => x[0] === code); if(f) return f[1]; }
-  return code;
+  return IND_OLD[code] || code;
 }
 const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
 let D = null, AID = null;

@@ -380,15 +380,17 @@ const STAGE_COLOR = {START:'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090
    LABEL：PCB / 医疗器械 / 钢铁与陶瓷 / 汽车 / 户外与能源 / 线缆
    UV   ：线缆组件 / 光纤制造 / 光模块 / UV 印刷 / 汽车 / 功能薄膜 */
 const IND = {
-  LABEL: [['PCB','PCB 电路板'],['MEDICAL','医疗器械'],['STEEL_CERAMIC','钢铁与陶瓷'],
-          ['AUTO','汽车'],['OUTDOOR_ENERGY','户外与能源'],['WIRE_CABLE','线缆']],
-  UV_SYSTEM: [['CABLE_ASSY','线缆组件'],['OPTICAL_FIBER','光纤制造'],['OPT_MODULE','光模块'],
-              ['UV_PRINT','UV 印刷'],['AUTO','汽车'],['FUNC_FILM','功能薄膜']]
+  LABEL: [['PCB','PCB 电路板'],['STEEL_CERAMIC','钢铁/陶瓷'],['OUTDOOR','户外'],
+          ['MEDICAL','医疗'],['AUTO','汽车']],
+  UV_SYSTEM: [['OPT_MODULE','光模块'],['ELEC_MFG','电子制造'],['AUTO','汽车'],
+              ['MEDICAL','医疗'],['RESEARCH','科学研究']]
 };
+const IND_OLD = {OUTDOOR_ENERGY:'户外',WIRE_CABLE:'线缆',CABLE_ASSY:'线缆组件',OPTICAL_FIBER:'光纤制造',
+  UV_PRINT:'UV 印刷',FUNC_FILM:'功能薄膜',MEDICAL_DEVICES:'医疗器械',ELECTRONICS:'电子制造'};
 function indLabel(code){
   if(!code) return '未分类';
   for(const bu in IND){ const f = IND[bu].find(x => x[0] === code); if(f) return f[1]; }
-  return code;                 // 老数据的「电子/食品」之类原样显示，不硬套
+  return IND_OLD[code] || code;   // 老口径代码给个中文名，其余（电子/食品）原样显示
 }
 function fillInd(keep){
   const bu = $('#f-bu').value || 'LABEL';

@@ -103,6 +103,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .bu .bt{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;margin-bottom:2px}
 .bu .bt .dot{width:7px;height:7px;border-radius:2px}
 .bu .bt .cnt{margin-left:auto;font-size:9px;color:var(--ink3);font-weight:600}
+.bu .bt .ytd{margin-left:6px;font-size:8.5px;color:var(--ink3);font-weight:600;white-space:nowrap}
+.bu .bt .ytd b{font-size:10px;color:var(--brand);font-variant-numeric:tabular-nums}
 .fn{margin-top:5px}
 .fr{display:flex;align-items:center;gap:4px;font-size:9.5px;margin-top:3px;color:var(--ink2)}
 .fr span{width:46px;flex:0 0 46px;color:var(--ink3);font-size:8.5px;white-space:nowrap;overflow:hidden}
@@ -246,7 +248,7 @@ const L = {
     mgrKa: '经理本人 KA', share: '占团队', mgr: '经理', rankByRate: '按达成率排名', salesBoard: '销售榜', salesBoardAll: '全体销售榜', who: '销售',
     myTeam: '本团队可见', myData: '个人视角只显示你自己', allTeams: '全部团队',
     sec2: '二、客户漏斗与行业比例', cust: '个客户',
-    sales: '成交', stage: '阶段', lost: '关闭', ind: '行业占比', nocust: '暂无客户',
+    sales: '成交', stage: '阶段', lost: '关闭', ind: '行业占比', indNote: '按客户 YTD 销售额', nocust: '暂无客户',
     sec3: '三、商机总结 · 未来 6 个月',
     open: '在谈', next3: '未来 3 个月', next46: '第 4–6 个月', next6: '未来 6 个月合计',
     weighted: '加权', oppCount: '未来 6 个月商机数', oppAmount: '未来 6 个月销售额', unitP: '条', call: '拨打', terms: '账期', limitS: '授信 ', usedS: '占用 ', odS: '逾期 ', upS: '7 天内 ', nobody: '无预计成交月的在谈商机', count: '条',
@@ -261,7 +263,9 @@ const L = {
     noOverdue: '没有逾期', noUp: '未来一周没有到期的账', owner: '负责',
     unit: '万元', none: '—', source: '数据来自 /api/dashboard/v6',
     st: {START: '线索', '30': '送样', '60': '谈判', '90': '订单', '100': '成交', CLOSE: '关闭'},
-    indMap: {'电子': '电子', '日化': '日化', '食品': '食品', '医药': '医药', '工业': '工业', '汽车': '汽车', '未分类': '未分类'}
+    indMap: {PCB: 'PCB 电路板', STEEL_CERAMIC: '钢铁/陶瓷', OUTDOOR: '户外', MEDICAL: '医疗',
+             AUTO: '汽车', OPT_MODULE: '光模块', ELEC_MFG: '电子制造', RESEARCH: '科学研究',
+             UNKNOWN: '未分类', '未分类': '未分类'}
   },
   en: {
     title: 'DASHBOARD', tabTeam: 'Team', team: 'Team view', person: 'Person view', all: 'All teams', pick: 'Pick a salesperson',
@@ -272,7 +276,7 @@ const L = {
     mgrKa: 'Manager own KA', share: 'of team', mgr: 'Manager', rankByRate: 'ranked by attainment', salesBoard: 'sales board', salesBoardAll: 'all-business sales board', who: 'Sales',
     myTeam: 'Your team only', myData: 'Person view shows only you', allTeams: 'All teams',
     sec2: '2. Customer funnel & industry mix', cust: ' customers',
-    sales: 'Won', stage: 'Stage', lost: 'Closed', ind: 'Industry share', nocust: 'No customers yet',
+    sales: 'Won', stage: 'Stage', lost: 'Closed', ind: 'Industry share', indNote: 'by customer YTD sales', nocust: 'No customers yet',
     sec3: '3. Opportunity summary · next 6 months',
     open: 'Open', next3: 'Next 3 months', next46: 'Months 4–6', next6: 'Next 6 months',
     weighted: 'weighted', oppCount: 'Open deals, next 6 months', oppAmount: 'Sales, next 6 months', unitP: 'deals', call: 'Call', terms: 'Terms', limitS: 'Limit ', usedS: 'Used ', odS: 'Overdue ', upS: 'Due 7d ', nobody: 'Open deals without an expected close month', count: 'deals',
@@ -287,7 +291,9 @@ const L = {
     noOverdue: 'No overdue credit', noUp: 'Nothing due this week', owner: 'Owner',
     unit: 'K CNY', none: '—', source: 'Source: /api/dashboard/v6',
     st: {START: 'Lead', '30': 'Sample', '60': 'Negotiate', '90': 'Order', '100': 'Won', CLOSE: 'Closed'},
-    indMap: {'电子': 'Electronics', '日化': 'Household', '食品': 'Food', '医药': 'Pharma', '工业': 'Industrial', '汽车': 'Automotive', '未分类': 'Unclassified'}
+    indMap: {PCB: 'PCB', STEEL_CERAMIC: 'Steel/Ceramics', OUTDOOR: 'Outdoor', MEDICAL: 'Medical',
+             AUTO: 'Automotive', OPT_MODULE: 'Optical module', ELEC_MFG: 'Electronics mfg', RESEARCH: 'Research',
+             UNKNOWN: 'Unclassified', '未分类': 'Unclassified'}
   },
   th: {
     title: 'แดชบอร์ด', tabTeam: 'ทีม', team: 'มุมมองทีม', person: 'มุมมองรายคน', all: 'ทุกทีม', pick: 'เลือกพนักงานขาย',
@@ -298,7 +304,7 @@ const L = {
     mgrKa: 'KA ของหัวหน้าทีม', share: 'ของทีม', mgr: 'หัวหน้าทีม', rankByRate: 'เรียงตามอัตราบรรลุ', salesBoard: 'อันดับขาย', salesBoardAll: 'อันดับขายรวม', who: 'พนักงานขาย',
     myTeam: 'เห็นเฉพาะทีมคุณ', myData: 'มุมมองรายคนเห็นเฉพาะคุณ', allTeams: 'ทุกทีม',
     sec2: '2. กรวยลูกค้าและสัดส่วนอุตสาหกรรม', cust: ' ราย',
-    sales: 'ปิดการขาย', stage: 'ขั้น', lost: 'ปิด', ind: 'สัดส่วนอุตสาหกรรม', nocust: 'ยังไม่มีลูกค้า',
+    sales: 'ปิดการขาย', stage: 'ขั้น', lost: 'ปิด', ind: 'สัดส่วนอุตสาหกรรม', indNote: 'ตามยอดขาย YTD ของลูกค้า', nocust: 'ยังไม่มีลูกค้า',
     sec3: '3. สรุปโอกาส · 6 เดือนข้างหน้า',
     open: 'อยู่ระหว่าง', next3: '3 เดือนข้างหน้า', next46: 'เดือนที่ 4–6', next6: 'รวม 6 เดือน',
     weighted: 'ถ่วงน้ำหนัก', oppCount: 'จำนวนดีล 6 เดือน', oppAmount: 'ยอดขาย 6 เดือน', unitP: 'ดีล', call: 'โทร', terms: 'เครดิต', limitS: 'วงเงิน ', usedS: 'ใช้ไป ', odS: 'ค้าง ', upS: 'ครบ 7 วัน ', nobody: 'โอกาสที่ยังไม่มีเดือนคาดปิด', count: 'รายการ',
@@ -313,7 +319,9 @@ const L = {
     noOverdue: 'ไม่มีหนี้ค้าง', noUp: 'สัปดาห์นี้ไม่มีรายการครบกำหนด', owner: 'ผู้รับผิดชอบ',
     unit: 'หมื่น CNY', none: '—', source: 'ข้อมูลจาก /api/dashboard/v6',
     st: {START: 'ลีด', '30': 'ส่งตัวอย่าง', '60': 'เจรจา', '90': 'สั่งซื้อ', '100': 'ปิดการขาย', CLOSE: 'ปิด'},
-    indMap: {'电子': 'อิเล็กทรอนิกส์', '日化': 'ของใช้', '食品': 'อาหาร', '医药': 'ยา', '工业': 'อุตสาหกรรม', '汽车': 'ยานยนต์', '未分类': 'ไม่ระบุ'}
+    indMap: {PCB: 'PCB', STEEL_CERAMIC: 'เหล็ก/เซรามิก', OUTDOOR: 'กลางแจ้ง', MEDICAL: 'การแพทย์',
+             AUTO: 'ยานยนต์', OPT_MODULE: 'โมดูลออปติก', ELEC_MFG: 'ผลิตอิเล็กทรอนิกส์', RESEARCH: 'งานวิจัย',
+             UNKNOWN: 'ไม่ระบุ', '未分类': 'ไม่ระบุ'}
   },
   vi: {
     title: 'BẢNG ĐIỀU KHIỂN', tabTeam: 'Đội', team: 'Góc nhìn đội', person: 'Góc nhìn cá nhân', all: 'Tất cả đội', pick: 'Chọn nhân viên',
@@ -324,7 +332,7 @@ const L = {
     mgrKa: 'KA của trưởng đội', share: 'của đội', mgr: 'Trưởng đội', rankByRate: 'xếp theo tỷ lệ đạt', salesBoard: 'bảng xếp hạng', salesBoardAll: 'bảng xếp hạng tổng hợp', who: 'Nhân viên',
     myTeam: 'Chỉ thấy đội của bạn', myData: 'Góc cá nhân chỉ hiện bạn', allTeams: 'Tất cả đội',
     sec2: '2. Phễu khách hàng & tỷ trọng ngành', cust: ' khách',
-    sales: 'Đã chốt', stage: 'Giai đoạn', lost: 'Đóng', ind: 'Tỷ trọng ngành', nocust: 'Chưa có khách',
+    sales: 'Đã chốt', stage: 'Giai đoạn', lost: 'Đóng', ind: 'Tỷ trọng ngành', indNote: 'theo doanh số YTD của khách', nocust: 'Chưa có khách',
     sec3: '3. Tổng hợp cơ hội · 6 tháng tới',
     open: 'Đang mở', next3: '3 tháng tới', next46: 'Tháng 4–6', next6: 'Tổng 6 tháng',
     weighted: 'có trọng số', oppCount: 'Số cơ hội 6 tháng', oppAmount: 'Doanh số 6 tháng', unitP: 'cơ hội', call: 'Gọi', terms: 'Kỳ hạn', limitS: 'Hạn mức ', usedS: 'Đã dùng ', odS: 'Quá hạn ', upS: '7 ngày ', nobody: 'Cơ hội chưa có tháng dự kiến chốt', count: 'cơ hội',
@@ -339,7 +347,9 @@ const L = {
     noOverdue: 'Không có nợ quá hạn', noUp: 'Tuần này không có khoản đến hạn', owner: 'Phụ trách',
     unit: 'vạn CNY', none: '—', source: 'Nguồn: /api/dashboard/v6',
     st: {START: 'Tiềm năng', '30': 'Gửi mẫu', '60': 'Đàm phán', '90': 'Đơn hàng', '100': 'Đã chốt', CLOSE: 'Đóng'},
-    indMap: {'电子': 'Điện tử', '日化': 'Hóa mỹ phẩm', '食品': 'Thực phẩm', '医药': 'Dược phẩm', '工业': 'Công nghiệp', '汽车': 'Ô tô', '未分类': 'Chưa phân loại'}
+    indMap: {PCB: 'PCB', STEEL_CERAMIC: 'Thép/Gốm', OUTDOOR: 'Ngoài trời', MEDICAL: 'Y tế',
+             AUTO: 'Ô tô', OPT_MODULE: 'Module quang', ELEC_MFG: 'Sản xuất điện tử', RESEARCH: 'Nghiên cứu',
+             UNKNOWN: 'Chưa phân loại', '未分类': 'Chưa phân loại'}
   }
 };
 const LANGS = [['zh', '中文'], ['en', 'EN'], ['th', 'ไทย'], ['vi', 'VI']];
@@ -447,7 +457,7 @@ function renderPerf() {
 /* ---------- 2 客户 ---------- */
 function renderCustomer() {
   $('#h2').textContent = t('sec2');
-  $('#n2').textContent = 'LABEL + UV';
+  $('#n2').textContent = 'LABEL + UV · ' + t('indNote');
   $('#cust').className = 'duo';
   $('#cust').innerHTML = [0, 1].map(i => {
     const bu = i ? 'UV_SYSTEM' : 'LABEL';
@@ -468,7 +478,7 @@ function renderCustomer() {
       : `<div class="empty">${t('nocust')}</div>`;
     return `<div class="bu">
       <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
-        <span class="cnt">${custN(b.customers)}</span></div>
+        <span class="cnt">${custN(b.customers)}</span><span class="ytd">YTD <b>${wan(b.ytd)}</b></span></div>
       <div class="fn">${fu}</div>
       <div class="ind"><div class="pie" style="background:conic-gradient(${segs || '#eef1f5 0deg 360deg'})"></div>
         <div class="leg"><div class="lt">${t('ind')}</div>${list}</div></div>

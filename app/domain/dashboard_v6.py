@@ -30,6 +30,41 @@ PROB = {"START": 0.05, "30": 0.15, "60": 0.35, "90": 0.65, "100": 0.95}
 TEAMS = [("CN_LABEL", "CHINA LABEL"), ("ASIA_LABEL", "ASIA LABEL"),
          ("OVERSEA_LABEL", "OVERSEA LABEL"), ("UV", "UV")]
 
+# 行业口径（用户 2026-11-28 定稿）：LABEL 5 类 / UV 5 类，统一用代码，界面按语言翻译
+IND_CODES = {
+    "LABEL": ["PCB", "STEEL_CERAMIC", "OUTDOOR", "MEDICAL", "AUTO"],
+    "UV_SYSTEM": ["OPT_MODULE", "ELEC_MFG", "AUTO", "MEDICAL", "RESEARCH"],
+}
+IND_ALIAS = {
+    "PCB": "PCB", "STEEL_CERAMIC": "STEEL_CERAMIC", "STEEL": "STEEL_CERAMIC",
+    "CERAMIC": "STEEL_CERAMIC", "OUTDOOR": "OUTDOOR", "OUTDOOR_ENERGY": "OUTDOOR",
+    "MEDICAL": "MEDICAL", "MEDICAL_DEVICES": "MEDICAL", "AUTO": "AUTO",
+    "AUTOMOTIVE": "AUTO", "OPT_MODULE": "OPT_MODULE", "OPTICAL_MODULE": "OPT_MODULE",
+    "ELEC_MFG": "ELEC_MFG", "ELECTRONICS": "ELEC_MFG", "RESEARCH": "RESEARCH",
+    "SCIENCE": "RESEARCH",
+    # 旧演示口径
+    "医药": "MEDICAL", "汽车": "AUTO", "工业": "STEEL_CERAMIC",
+}
+
+
+def _ind_code(bu: str, raw: str | None) -> str:
+    """把档案里的行业归到 5 类；不在该线清单里的统一记 UNKNOWN（界面显示「未分类」）。"""
+    s = (raw or "").strip()
+    if not s:
+        return "UNKNOWN"
+    code = s.upper()
+    if code in IND_ALIAS:
+        code = IND_ALIAS[code]
+    elif s in IND_ALIAS:
+        code = IND_ALIAS[s]
+    elif s == "电子":
+        code = "ELEC_MFG" if bu == "UV_SYSTEM" else "PCB"
+    else:
+        code = "UNKNOWN"
+    # PCB / 钢铁陶瓷 不是 UV 的类目，反过来 光模块/电子制造/科研 也不是 LABEL 的
+    return code if code in IND_CODES.get(bu, []) else "UNKNOWN"
+
+
 
 def _f(v) -> float | None:
     return None if v is None else round(float(v), 2)
@@ -272,29 +307,41 @@ def summary(engine, *, view: str = "team", team: str | None = None,
                                   Decimal("0")))})
         return out
 
-    def industry_of(bu: str) -> list[dict]:
-        bps = [p for p in in_scope if p.business_unit == bu]
-        seen: dict[int, str] = {}
-        amt: dict[str, Decimal] = {}
-        for p in bps:
-            a = accounts.get(p.account_id)
-            if a:
-                k = a.industry or "未分类"
-                seen[a.id] = k
-                amt[k] = amt.get(k, Decimal("0")) + to_cny(p.value_amount, p.currency)
-        cnt = Counter(seen.values())
-        total = sum(amt.values()) or Decimal("1")
-        return sorted([{"name": k, "count": cnt.get(k, 0), "cny": _f(v),
-                        "share": round(float(v / total), 4)} for k, v in amt.items()],
-                      key=lambda x: x["cny"], reverse=True)
+    def industry_of(bu: str) -> dict:
+        """行业比例按「客户 YTD 销售额」算（档案里没填 YTD 的，用它名下商机金额兜底）。
+        客户归属以档案上的业务线为准，避免同一个客户在两条线都被算一次。"""
+        ids = {aid for aid in {p.account_id for p in in_scope}
+               if accounts.get(aid) and accounts[aid].business_unit == bu}
+        proj_amt: dict[int, Decimal] = {}
+        for p in in_scope:
+            proj_amt[p.account_id] = proj_amt.get(p.account_id, Decimal("0")) + to_cny(p.value_amount, p.currency)
+        bag: dict[str, dict] = {}
+        ytd_total = 0.0
+        for aid in ids:
+            a = accounts[aid]
+            if not a:
+                continue
+            code = _ind_code(bu, a.industry)
+            amt = float(a.ytd_sales or 0)
+            if amt <= 0:
+                amt = _f(proj_amt.get(aid, Decimal("0"))) or 0.0
+            ytd_total += amt
+            b = bag.setdefault(code, {"name": code, "amount": 0.0, "count": 0})
+            b["amount"] += amt
+            b["count"] += 1
+        total = sum(b["amount"] for b in bag.values()) or 1
+        rows = sorted(bag.values(), key=lambda x: (x["name"] == "UNKNOWN", -x["amount"]))
+        return {"industry": [{"name": b["name"], "count": b["count"], "cny": round(b["amount"], 2),
+                              "share": round(b["amount"] / total, 4)} for b in rows],
+                "ytd": round(ytd_total, 2), "n": len(ids)}
 
+    lb = industry_of("LABEL")
+    uv = industry_of("UV_SYSTEM")
     customer_block = {
-        "label": {"funnel": funnel_of("LABEL"), "industry": industry_of("LABEL"),
-                  "customers": len({p.account_id for p in in_scope
-                                    if p.business_unit == "LABEL"})},
-        "uv": {"funnel": funnel_of("UV_SYSTEM"), "industry": industry_of("UV_SYSTEM"),
-               "customers": len({p.account_id for p in in_scope
-                                 if p.business_unit == "UV_SYSTEM"})},
+        "label": {"funnel": funnel_of("LABEL"), "industry": lb["industry"], "ytd": lb["ytd"],
+                  "customers": lb["n"]},
+        "uv": {"funnel": funnel_of("UV_SYSTEM"), "industry": uv["industry"], "ytd": uv["ytd"],
+               "customers": uv["n"]},
     }
 
     # ---- 3 商机总结：在谈漏斗 + 未来 3/6 个月预估新增（含加权）
