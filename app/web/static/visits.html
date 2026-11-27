@@ -891,44 +891,98 @@ $('#save').onclick = async () => {
 };
 $('#close').onclick = closeAll;
 
-/* ================= 语音输入（v15-02/04 共用） ================= */
-let mediaRec = null, chunks = [], recBtn = null, recTarget = null;
+/* ================= 语音输入（v15-06）=================
+   为什么不用 MediaRecorder：安卓网页录出来是 webm/opus 容器，腾讯云一句话识别
+   只认 wav/pcm/mp3/m4a/amr 这批，webm 直接报格式错。这里用 WebAudio 抓 16k 单声道
+   PCM，自己封 WAV 头，格式任何一端都吃得下；顺带把时长卡在 60 秒（识别接口的上限）。 */
+let WAV = null;            // {ctx, stream, proc, chunks, started, timer}
+let recBtn = null, recTarget = null;
+
+function floatToWav(chunks, inRate){
+  // 浏览器不一定真给 16k（Safari 常给 48k），先拼再重采样到 16k，
+  // 否则 WAV 头写的采样率和实际数据不符，识别出来全是乱码
+  const OUT = 16000;
+  let len = chunks.reduce((a,x)=>a+x.length, 0);
+  let src = new Float32Array(len), off = 0;
+  chunks.forEach(c => { src.set(c, off); off += c.length; });
+  let dat = src;
+  if(Math.abs(inRate - OUT) > 50){
+    const ratio = inRate / OUT, n = Math.floor(len / ratio);
+    dat = new Float32Array(n);
+    for(let i=0;i<n;i++){
+      const p = i*ratio, i0 = Math.floor(p), i1 = Math.min(len-1, i0+1), f = p - i0;
+      dat[i] = src[i0]*(1-f) + src[i1]*f;
+    }
+  }
+  const pcm = new Int16Array(dat.length);
+  for(let i=0;i<dat.length;i++){
+    const s = Math.max(-1, Math.min(1, dat[i]));
+    pcm[i] = s < 0 ? s*0x8000 : s*0x7FFF;
+  }
+  const buf = new ArrayBuffer(44 + pcm.length*2), v = new DataView(buf);
+  const w = (o, s) => { for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4, 36 + pcm.length*2, true); w(8,'WAVE'); w(12,'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, OUT, true); v.setUint32(28, OUT*2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36,'data'); v.setUint32(40, pcm.length*2, true);
+  new Int16Array(buf, 44).set(pcm);
+  return new Blob([buf], {type:'audio/wav'});
+}
+
+async function startWav(btn, target){
+  const stream = await navigator.mediaDevices.getUserMedia(
+    {audio:{channelCount:1, echoCancellation:true, noiseSuppression:true}});
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx({sampleRate:16000});
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = [];
+  proc.onaudioprocess = ev => chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+  src.connect(proc); proc.connect(ctx.destination);
+  WAV = {ctx, stream, src, proc, chunks, started: Date.now(), rate: ctx.sampleRate,
+         timer: setTimeout(()=>stopWav(true), 60000)};
+  recBtn = btn; recTarget = target;
+  btn.classList.add('on'); btn.textContent = '■ 停止';
+  toast('开始录音（最长 60 秒），再点一次停止', 1800);
+}
+
+async function stopWav(auto){
+  if(!WAV) return;
+  const {ctx, stream, src, proc, chunks, started, rate} = WAV;
+  clearTimeout(WAV.timer); WAV = null;
+  try{ proc.disconnect(); src.disconnect(); }catch(e){}
+  stream.getTracks().forEach(t=>t.stop());
+  try{ await ctx.close(); }catch(e){}
+  if(recBtn){ recBtn.classList.remove('on'); recBtn.textContent = '语音'; }
+  if(Date.now() - started < 800){ toast('太快了，按住说完一句再停'); return; }
+  const blob = floatToWav(chunks, rate || 16000);
+  if(blob.size < 8000){ toast('没录到声音，再说一次'); return; }
+  if(auto) toast('已到 60 秒上限，正在识别…', 1600); else toast('正在识别…', 1200);
+  try{
+    const fd = new FormData(); fd.append('file', blob, 'voice.wav');
+    const r = await fetch('/api/ai/asr?lang_hint=zh', {method:'POST', body:fd});
+    const d = await r.json();
+    if(d.degraded || !d.text){
+      toast((d.notes&&d.notes[0]) ? '识别未开通：先手写这一栏' : '没识别出内容，再说一次', 3600);
+      return;
+    }
+    if(recTarget){
+      recTarget.value = (recTarget.value ? recTarget.value + (recTarget.tagName==='TEXTAREA'?'\n':' ') : '') + d.text;
+      recTarget.dispatchEvent(new Event('input'));
+    }
+    toast('已转成文字，可再改');
+  }catch(err){ toast('识别失败：'+err.message, 3200); }
+}
+
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-voice]'); if(!b) return;
-  if(mediaRec && mediaRec.state==='recording'){ mediaRec.stop(); return; }
-  const targetId = '#'+b.dataset.voice;
+  if(WAV){ await stopWav(false); return; }
   if(!navigator.mediaDevices?.getUserMedia){ toast('本机不支持录音'); return; }
-  try{
-    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
-      : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
-    mediaRec = mime ? new MediaRecorder(stream, {mimeType:mime}) : new MediaRecorder(stream);
-    chunks = []; recBtn = b; recTarget = document.querySelector(targetId);
-    mediaRec.ondataavailable = ev => { if(ev.data.size) chunks.push(ev.data); };
-    mediaRec.onstop = async () => {
-      stream.getTracks().forEach(t=>t.stop());
-      b.classList.remove('on'); b.textContent = '语音';
-      const type = mediaRec.mimeType||'audio/webm';
-      const ext = type.includes('mp4') ? 'm4a' : 'webm';
-      const blob = new Blob(chunks, {type});
-      if(blob.size < 2000){ toast('没录到声音，再说一次'); return; }
-      toast('正在识别…', 1200);
-      try{
-        const fd = new FormData(); fd.append('file', blob, 'voice.'+ext);
-        const r = await fetch('/api/ai/asr?lang_hint=zh', {method:'POST', body:fd});
-        const d = await r.json();
-        if(d.degraded || !d.text){ toast('语音识别还没开通，先手写这一栏', 3200); return; }
-        if(recTarget){
-          recTarget.value = (recTarget.value ? recTarget.value + (recTarget.tagName==='TEXTAREA'?'\n':' ') : '') + d.text;
-          recTarget.dispatchEvent(new Event('input'));
-        }
-        toast('已转成文字，可再改');
-      }catch(err){ toast('识别失败：'+err.message, 3200); }
-    };
-    mediaRec.start();
-    b.classList.add('on'); b.textContent = '■ 停止';
-    toast('开始录音，再点一次停止', 1600);
-  }catch(err){ toast('打不开麦克风：'+err.message, 3200); }
+  const targetId = '#'+b.dataset.voice;
+  if(document.querySelector(targetId)?.tagName==='SELECT'){ toast('这一栏是下拉，不用语音'); return; }
+  try{ await startWav(b, document.querySelector(targetId)); }
+  catch(err){ toast('打不开麦克风：'+(err.message||err.name), 3600); }
 });
 
 /* ---------------- 初始化 ---------------- */
