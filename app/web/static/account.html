@@ -260,6 +260,17 @@ const CT = {CONVERTER:'加工厂', CHANNEL:'渠道商', END_USER:'终端', INTEG
 const LC = {POTENTIAL:'潜在', ACTIVE:'合作中', DORMANT:'休眠', LOST:'流失'};
 const ROLE_CN = {DECISION:'决策人', INFLUENCER:'影响人', BLOCKER:'反对者', EXECUTOR:'执行人'};
 const WHY_CN = {SAFETY:'安全', ACHIEVE:'成就', MONEY:'挣钱', RESPECT:'尊重'};
+const IND = {
+  LABEL: [['PCB','PCB 电路板'],['MEDICAL','医疗器械'],['STEEL_CERAMIC','钢铁与陶瓷'],
+          ['AUTO','汽车'],['OUTDOOR_ENERGY','户外与能源'],['WIRE_CABLE','线缆']],
+  UV_SYSTEM: [['CABLE_ASSY','线缆组件'],['OPTICAL_FIBER','光纤制造'],['OPT_MODULE','光模块'],
+              ['UV_PRINT','UV 印刷'],['AUTO','汽车'],['FUNC_FILM','功能薄膜']]
+};
+function indLabel(code){
+  if(!code) return '未分类';
+  for(const bu in IND){ const f = IND[bu].find(x => x[0] === code); if(f) return f[1]; }
+  return code;
+}
 const FX = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
 let D = null, AID = null;
 
@@ -292,7 +303,8 @@ async function load(){
   $('#aname').textContent = a.name;
   $('#acode').textContent = a.code || '';
   $('#atags').innerHTML = [
-    LC[a.lifecycle] || a.lifecycle, a.industry, CN[a.country] || a.country, a.team
+    a.business_unit === 'UV_SYSTEM' ? 'UV' : (a.business_unit ? 'LABEL' : ''),
+    LC[a.lifecycle] || a.lifecycle, indLabel(a.industry), CN[a.country] || a.country, a.team
   ].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join('')
    + (st.won > 0 ? '<span class="tag green">已成交</span>' : '');
 
@@ -310,7 +322,8 @@ async function load(){
   // 1 基本信息
   $('#kv1').innerHTML = [
     ['客户名称', a.name, ''], ['客户 ID', a.code, 'mono'],
-    ['国家', CN[a.country] || a.country, ''], ['行业', a.industry, ''],
+    ['业务线', a.business_unit === 'UV_SYSTEM' ? 'UV 固化' : (a.business_unit === 'LABEL' ? 'LABEL 标签' : '未分线'), ''],
+    ['国家', CN[a.country] || a.country, ''], ['行业', indLabel(a.industry), ''],
     ['客户类型', CT[a.customer_type] || a.customer_type, ''],
     ['团队', a.team, ''], ['负责人', a.owner, ''], ['生命周期', LC[a.lifecycle] || a.lifecycle, ''],
     ['建档日期', (a.created_at || '').slice(0, 10), ''],
@@ -324,6 +337,7 @@ async function load(){
   $('#kv2').innerHTML = [
     ['在跑商机', `${st.active} 个`, ''], ['商机总数', `${st.project_count} 个`, ''],
     ['潜在销售额', money(openAmt, 'CNY'), ''], ['已成交额', money(wonAmt, 'CNY'), ''],
+    ['YTD 销售', a.ytd_sales != null ? money(Number(a.ytd_sales), 'CNY') : money(wonAmt, 'CNY'), ''],
     ['默认币种', cs, 'mono'],
   ].map(([k, v, cls]) => `<div class="i"><dt>${k}</dt><dd class="${cls}">${esc(v)}</dd></div>`).join('');
   $('#prodchips').innerHTML = prods.length

@@ -402,10 +402,27 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
         last = max((last_touch.get(p.id) for p in plist if last_touch.get(p.id)), default=None)
         owner = users.get(acc.owner_id) if acc.owner_id else None
         cn = primary_contact.get(acc.id)
+        # v18：客户属于哪条线。老客户没存，按名下商机最集中的那条线反推，都没有就按 LABEL
+        bu = acc.business_unit
+        if not bu:
+            cnt = {}
+            for p in plist:
+                cnt[p.business_unit] = cnt.get(p.business_unit, 0) + 1
+            bu = max(cnt, key=cnt.get) if cnt else "LABEL"
+        # YTD 销售：优先用导入表里按客户 ID 带来的数；没有再用今年成交（100）的项目金额汇总，折 CNY
+        if acc.ytd_sales is not None:
+            ytd = float(acc.ytd_sales)
+        else:
+            ytd = sum(float(to_cny(p.value_amount, p.currency)) for p in plist
+                      if p.stage == "100" and p.stage_entered_at
+                      and p.stage_entered_at.year == sm.date.today().year)
         out.append({
             "account_id": acc.id,
             "code": acc.code or f"C-{sm.date.today().year % 100:02d}-{acc.id:04d}",
             "name": acc.name,
+            "business_unit": bu,
+            "industry": acc.industry,
+            "ytd_sales": ytd,
             "country": acc.country,
             "region": acc.region_bucket,
             "team": acc.team,
@@ -729,6 +746,7 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
             "created_at": acc.created_at.isoformat() if acc.created_at else None,
             # v17 客户档案分区
             "code": acc.code or f"C-{sm.date.today().year % 100:02d}-{acc.id:04d}",
+            "business_unit": acc.business_unit,
             "industry": acc.industry, "address": acc.address,
             "industry_trend": acc.industry_trend, "company_dev": acc.company_dev,
             "competitor_names": acc.competitor_names, "competitor_products": acc.competitor_products,
@@ -791,6 +809,8 @@ class AccountIn(BaseModel):
     name: str
     code: str | None = None
     country: str | None = None
+    business_unit: str | None = None
+    ytd_sales: Decimal | None = None
     industry: str | None = None
     customer_type: str | None = None
     team: str | None = None
@@ -815,6 +835,8 @@ class AccountPatch(BaseModel):
     name: str | None = None
     code: str | None = None
     country: str | None = None
+    business_unit: str | None = None
+    ytd_sales: Decimal | None = None
     industry: str | None = None
     customer_type: str | None = None
     team: str | None = None
@@ -877,6 +899,98 @@ def account_create(body: AccountIn, actor_id: str = Depends(require_login_write)
         acc.code = body.code or _issue_account_code(s)
         s.add(acc); s.commit(); s.refresh(acc)
         return {"ok": True, "id": acc.id, "code": acc.code}
+
+
+@app.post("/api/accounts/ytd-import")
+async def account_ytd_import(file: UploadFile = File(...),
+                             actor_id: str = Depends(require_login_write)) -> dict:
+    """按客户 ID 导入 YTD 销售额，顺手把行业补上。
+
+    认列名（大小写、中英文都吃）：
+      客户ID / 客户编号 / 编码 / code / 客户名称
+      YTD销售额 / 销售额 / 金额 / sale / amount
+      行业（可选）、业务线（可选，写 LABEL 或 UV）
+    只认已有客户：匹配不上就返回名单，不自动建重复档案——建档要人确认。
+    """
+    import csv as _csv
+    import io as _io
+
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(400, "文件是空的")
+    if (file.filename or "").lower().endswith((".xlsx", ".xlsm")):
+        import openpyxl
+        wb = openpyxl.load_workbook(_io.BytesIO(raw), data_only=True)
+        rows = [list(r) for r in wb.active.iter_rows(values_only=True)]
+    else:
+        rows = list(_csv.reader(_io.StringIO(raw.decode("utf-8-sig", errors="replace"))))
+    if not rows:
+        raise HTTPException(400, "文件是空的")
+
+    head = [str(x or "").strip().lower() for x in rows[0]]
+
+    def col(*names):
+        for n in names:
+            for i, h in enumerate(head):
+                if n in h:
+                    return i
+        return None
+
+    ci = col("客户id", "客户 id", "客户编号", "编号", "code", "编码", "客户名称", "客户")
+    vi = col("ytd", "销售额", "金额", "sale", "amount")
+    ii = col("行业", "industry")
+    bi = col("业务线", "business")
+    if ci is None or vi is None:
+        raise HTTPException(400, "表里至少要有一列「客户ID」和一列「YTD销售额」")
+
+    def num(v):
+        if v is None:
+            return None
+        if isinstance(v, (int, float, Decimal)):
+            return float(v)
+        s = re.sub(r"[^\d.\-]", "", str(v))
+        try:
+            return float(s) if s not in ("", "-", ".") else None
+        except ValueError:
+            return None
+
+    matched, unmatched, no_code = 0, [], 0
+    with Session(engine) as s:
+        accs = s.exec(select(Account)).all()
+        # 老档案可能没存 code，用同一个生成规则补上，否则导入表里的 C-YY-0001 永远匹配不上
+        yy = sm.date.today().year % 100
+        by_code = {(a.code or f"C-{yy:02d}-{a.id:04d}").strip().lower(): a for a in accs}
+        by_name = {a.name_norm: a for a in accs}
+        by_id = {str(a.id): a for a in accs}
+        for r in rows[1:]:
+            if not r or len(r) <= max(ci, vi):
+                continue
+            key = str(r[ci] or "").strip()
+            amt = num(r[vi])
+            if not key or amt is None:
+                continue
+            acc = by_code.get(key.lower())
+            if acc is None and key.isdigit():
+                acc = by_id.get(key)
+            if acc is None:
+                acc = by_name.get(_norm_name(key))
+            if acc is None:
+                unmatched.append(key)
+                continue
+            acc.ytd_sales = Decimal(str(round(amt, 2)))
+            if ii is not None and r[ii]:
+                acc.industry = str(r[ii]).strip()       # 导入表带的行业以表为准，覆盖旧口径
+            if bi is not None and r[bi]:
+                b = str(r[bi]).strip().upper()
+                acc.business_unit = "UV_SYSTEM" if b in ("UV", "UV_SYSTEM", "紫外线") else "LABEL"
+            s.add(acc)
+            matched += 1
+        s.commit()
+
+        # 没有客户 ID 的老档案，也允许按名称匹配；都没有的就在名单里报出来
+        no_code = sum(1 for a in accs if not a.code)
+    return {"ok": True, "matched": matched, "unmatched": unmatched[:20],
+            "unmatched_n": len(unmatched), "accounts_without_code": no_code}
 
 
 @app.patch("/api/accounts/{account_id}")

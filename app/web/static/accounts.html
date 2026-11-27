@@ -13,7 +13,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
   padding-bottom:58px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:520px;margin:0 auto}
 /* 电脑上要放得下 4 列客户卡，整页放宽；手机仍保持单列阅读宽度 */
-@media (min-width:860px){.wrap{max-width:1180px}}
+@media (min-width:860px){.wrap{max-width:1180px}#donutBox{display:flex;gap:18px;align-items:center}.donut{flex:none}.dleg{flex:1;min-width:0}}
 .vhead{background:var(--brand);color:#fff;padding:12px 14px 10px}
 .vhead .t{font-size:17px;font-weight:750;letter-spacing:.4px;display:flex;align-items:baseline;gap:7px}
 .vhead .n{font-size:10.5px;font-weight:500;opacity:.85}
@@ -38,6 +38,11 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .kpi .k i{font-style:normal;color:var(--green);font-weight:700}
 .dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:9px}
 .funnel i{display:block;color:#fff;font:700 10px/20px ui-sans-serif;text-align:center;border-radius:4px;margin:0 auto 3px}
+/* v18：漏斗按业务线分两条，每条三段（不含 LOST） */
+.fmini{margin-bottom:7px}
+.fmini .ft{display:block;font-size:9px;font-weight:800;color:var(--ink3);margin-bottom:3px;letter-spacing:.4px}
+.fmini i{display:block;color:#fff;font:700 9.5px/17px -apple-system,"PingFang SC",sans-serif;font-style:normal;
+  text-align:center;border-radius:4px;margin:0 auto 3px}
 .lostbar{border:1px dashed #E4B4B4;background:#FDECEC;color:#B91C1C;font:700 9.5px/19px ui-sans-serif;
   text-align:center;border-radius:4px}
 .note{font-size:9px;color:var(--ink3);line-height:1.5;margin-top:5px}
@@ -150,15 +155,16 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 <div class="wrap">
   <div class="vhead">
     <div class="t"><span id="hTitle">客户</span> <span class="n" id="hn">—</span>
-      <button class="nbtn" id="btnNew">+ 新建客户</button>
+      <button class="nbtn" id="btnYtd" style="margin-left:8px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.5)">导入 YTD</button>
+      <button class="nbtn" id="btnNew" style="margin-left:6px">+ 新建客户</button>
       <div class="lang" id="langBar"></div></div>
+    <input type="file" id="fYtd" accept=".xlsx,.xlsm,.csv" style="display:none">
     <div class="sub" id="hsub">—</div>
     <div class="vis" id="hdemo">演示数据</div>
   </div>
   <div class="bl">
     <span class="lbl" id="lBu">业务线</span>
-    <span class="pill on" data-bu="">ALL</span>
-    <span class="pill" data-bu="LABEL">LABEL</span>
+    <span class="pill on" data-bu="LABEL">LABEL</span>
     <span class="pill" data-bu="UV_SYSTEM">UV</span>
     <span class="lbl" id="lCountry" style="margin-left:auto">国家</span>
     <select id="f-country" style="font-size:10.5px;border:1px solid var(--line);border-radius:7px;padding:3px 5px;background:#fff">
@@ -176,7 +182,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
         <div class="note" id="noteFunnel">POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）</div>
       </div>
       <div class="card">
-        <div class="ch"><b id="cMix">业务线比例</b><span class="r" id="cMixR">实/目标</span></div>
+        <div class="ch"><b id="cMix">行业比例</b><span class="r" id="mixR">—</span></div>
         <div id="donutBox"></div>
         <div class="note" id="noteMix">按客户在跑商机所属线分；灰淡＝还没商机。</div>
       </div>
@@ -204,35 +210,38 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
   <div class="sechd">基本信息 <em>名称 / 客户 ID / 行业趋势 / 公司发展</em></div>
   <div class="fld"><div class="row2">
     <div><label>客户名称 *</label><input id="f-name" placeholder="如 Bangkok Pack Co."></div>
-    <div><label>客户 ID</label><input id="f-code" placeholder="留空自动发 C-26-0001"></div>
+    <div><label>客户 ID</label><input id="f-code" placeholder="留空自动发号"></div>
   </div></div>
   <div class="fld"><div class="row3">
-    <div><label>国家</label><select id="f-country2">
+    <div><label>业务 *</label><select id="f-bu" onchange="fillInd()">
+      <option value="LABEL">LABEL 标签</option><option value="UV_SYSTEM">UV 固化</option></select></div>
+    <div><label>国家 *</label><select id="f-country2">
       <option value="CN">中国</option><option value="TH">泰国</option><option value="VN">越南</option>
       <option value="OTHER">海外其它</option></select></div>
-    <div><label>行业</label><input id="f-industry" placeholder="食品/日化/医药…"></div>
+    <div><label>行业 *</label><select id="f-ind"></select></div>
+  </div></div>
+  <div class="fld"><div class="row3">
     <div><label>客户类型</label><select id="f-type">
       <option value="UNKNOWN">未判定</option><option value="CONVERTER">加工厂</option>
       <option value="CHANNEL">渠道商</option><option value="END_USER">终端</option>
       <option value="INTEGRATOR">集成商</option></select></div>
-  </div></div>
-  <div class="fld"><div class="row3">
     <div><label>团队</label><input id="f-team" placeholder="如 LABEL-TH"></div>
     <div><label>生命周期</label><select id="f-life">
       <option value="POTENTIAL">潜在</option><option value="ACTIVE">合作中</option>
       <option value="DORMANT">休眠</option><option value="LOST">流失</option></select></div>
+  </div></div>
+  <div class="fld"><div class="row3">
     <div><label>币种</label><select id="f-cur">
       <option value="CNY">CNY</option><option value="THB">THB</option><option value="VND">VND</option>
       <option value="USD">USD</option><option value="MYR">MYR</option></select></div>
+    <div><label>付款条件（账期）</label><input id="f-terms" placeholder="如 T/T 30 天"></div>
+    <div><label>授信额度（折 CNY）</label><input id="f-limit" inputmode="decimal" placeholder="留空为未授信"></div>
   </div></div>
   <div class="fld"><label>行业趋势（这条线在往哪走）</label><textarea id="f-trend" placeholder="材料法规、价格走势、客户在升级什么"></textarea></div>
   <div class="fld"><label>公司发展（这家公司自己在怎么变）</label><textarea id="f-dev" placeholder="扩产、换线、易主、上新品类"></textarea></div>
 
-  <div class="sechd">业务信息 <em>商机与产品在档案页自动汇总，这里只填默认币种与账期</em></div>
-  <div class="fld"><div class="row2">
-    <div><label>付款条件（账期）</label><input id="f-terms" placeholder="如 T/T 30 天"></div>
-    <div><label>授信额度（折 CNY）</label><input id="f-limit" inputmode="decimal" placeholder="留空为未授信"></div>
-  </div></div>
+  <div class="sechd">业务信息 <em>YTD 销售额一般由「导入 YTD」带入；手改只用于校正</em></div>
+  <div class="fld"><label>YTD 销售额（折 CNY）</label><input id="f-ytd" inputmode="decimal" placeholder="留空按今年成交商机汇总"></div>
 
   <div class="sechd">竞品信息 <em>对手是谁、卖什么价位</em></div>
   <div class="fld"><label>竞品对手（几个、分别是谁）</label><textarea id="f-rivals" placeholder="如 3 家：Brady、本地 A 厂、进口 B"></textarea></div>
@@ -262,10 +271,10 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 const DICT = {
   zh:{
     title:'客户', demo:'演示数据', bu:'业务线', country:'国家', all:'全部',
-    cStatus:'客户漏斗', cFunnel:'漏斗', cMix:'业务线比例', cMixR:'实/目标',
+    cStatus:'客户漏斗', cFunnel:'漏斗', cMix:'行业比例', cMixR:'业务线占比',
     noteFunnel:'POTENTIAL＝潜在池 · APPROACH＝接触与谈判 · CLOSE＝成交 · LOST＝流失（不计入漏斗收窄）',
     noteMix:'按客户在跑商机所属线分；灰淡＝还没商机。',
-    flowT:'客户流转流程图', flowS:'POTENTIAL → 判定 → 客户 ID → 商机 → CLOSE / LOST',
+    flowT:'客户流转流程图', flowS:'POTENTIAL → 按基本信息判定 → 建立客户档案 → 创建商机 → 实现销售',
     kLe:'YEARLY LE', kGoal:'2026 目标',
     hdr:'{n} 家 / 年目标 {t}', line:'{bu} 线 · {c}', allC:'全部国家',
     bypass:'旁路', stages:'段商机', none:'无商机',
@@ -278,15 +287,15 @@ const DICT = {
     nA:'只跑到 START / 30 / 60 的客户，全部在这里。',
     nC:'有商机到 90 或 100 的客户（商务谈判与已成交）；复购与耗材单挂在他们身上。',
     nL:'LOST 必须写原因：分类 + 说明 + 对手 + 能否复活。原因进归因分析，不写就不算闭环。',
-    flowAlert:'客户流转：POTENTIAL 潜在池 → 产品/供应/价格三项判定 → 发客户 ID（建档）→ 开 START 商机 → 逐级 30/60/90 → CLOSE 成交 或 LOST 流失（必须写原因）',
+    flowAlert:'客户流转：POTENTIAL 潜在池 → 按基本信息判定（业务线 / 国家 / 行业 / 财务）→ 建立客户档案 → 创建商机 → 实现销售',
     cCN:'中国', cVN:'越南', cTH:'泰国', cOT:'海外'
   },
   en:{
     title:'Customers', demo:'Demo data', bu:'Business', country:'Country', all:'All',
-    cStatus:'Customer funnel', cFunnel:'Funnel', cMix:'Split by line', cMixR:'act/target',
+    cStatus:'Customer funnel', cFunnel:'Funnel', cMix:'Industry mix', cMixR:'Line split',
     noteFunnel:'POTENTIAL = pool · APPROACH = contact & negotiation · CLOSE = won · LOST = lost (excluded from funnel narrowing)',
     noteMix:'Split by the line of the accounts\' active deals; faded = no deal yet.',
-    flowT:'Account flow', flowS:'POTENTIAL → qualify → Account ID → Deal → CLOSE / LOST',
+    flowT:'Account flow', flowS:'POTENTIAL → qualify on basics → account record → open deal → close sale',
     kLe:'YEARLY LE', kGoal:'2026 target',
     hdr:'{n} accounts / target {t}', line:'{bu} line · {c}', allC:'all countries',
     bypass:'bypass', stages:'deals', none:'no deal',
@@ -299,15 +308,15 @@ const DICT = {
     nA:'Accounts whose deals only reached START / 30 / 60.',
     nC:'Accounts with a deal at 90 or 100 (negotiation and won); repeat and consumable orders sit under them.',
     nL:'LOST must record: category + note + competitor + recoverable. Otherwise the loop is not closed.',
-    flowAlert:'Account flow: POTENTIAL pool → product/supply/price qualification → issue Account ID → open START deal → 30/60/90 → CLOSE or LOST (reason required)',
+    flowAlert:'Account flow: POTENTIAL pool → qualify on basics (line / country / industry / finance) → account record → open deal → close the sale',
     cCN:'China', cVN:'Vietnam', cTH:'Thailand', cOT:'Overseas'
   },
   th:{
     title:'ลูกค้า', demo:'ข้อมูลตัวอย่าง', bu:'สายธุรกิจ', country:'ประเทศ', all:'ทั้งหมด',
-    cStatus:'กรวยลูกค้า', cFunnel:'กรวย', cMix:'สัดส่วนสายธุรกิจ', cMixR:'จริง/เป้า',
+    cStatus:'กรวยลูกค้า', cFunnel:'กรวย', cMix:'สัดส่วนอุตสาหกรรม', cMixR:'สัดส่วนสายธุรกิจ',
     noteFunnel:'POTENTIAL = กลุ่มเป้าหมาย · APPROACH = ติดต่อเจรจา · CLOSE = ปิดการขาย · LOST = สูญเสีย (ไม่นับในกรวย)',
     noteMix:'แบ่งตามสายธุรกิจของดีลที่ลูกค้าเดินอยู่ สีจาง = ยังไม่มีดีล',
-    flowT:'ขั้นตอนลูกค้า', flowS:'POTENTIAL → คัดกรอง → รหัสลูกค้า → ดีล → CLOSE / LOST',
+    flowT:'ขั้นตอนลูกค้า', flowS:'POTENTIAL → ประเมินข้อมูลพื้นฐาน → เปิดแฟ้มลูกค้า → สร้างดีล → ปิดการขาย',
     kLe:'YEARLY LE', kGoal:'เป้า 2026',
     hdr:'{n} ราย / เป้าปี {t}', line:'สาย {bu} · {c}', allC:'ทุกประเทศ',
     bypass:'ทางเบี่ยง', stages:'ดีล', none:'ไม่มีดีล',
@@ -325,10 +334,10 @@ const DICT = {
   },
   vi:{
     title:'Khách hàng', demo:'Dữ liệu demo', bu:'Dòng SP', country:'Quốc gia', all:'Tất cả',
-    cStatus:'Phễu KH', cFunnel:'Phễu', cMix:'Tỷ trọng dòng SP', cMixR:'TT/mục tiêu',
+    cStatus:'Phễu KH', cFunnel:'Phễu', cMix:'Tỷ trọng ngành', cMixR:'Tỷ trọng dòng SP',
     noteFunnel:'POTENTIAL = nguồn tiềm năng · APPROACH = tiếp cận & đàm phán · CLOSE = đã chốt · LOST = mất (không tính vào phễu)',
     noteMix:'Chia theo dòng SP của cơ hội mà KH đang chạy; nhạt = chưa có cơ hội',
-    flowT:'Luồng khách hàng', flowS:'POTENTIAL → thẩm định → mã KH → cơ hội → CLOSE / LOST',
+    flowT:'Luồng khách hàng', flowS:'POTENTIAL → thẩm định thông tin cơ bản → lập hồ sơ KH → mở cơ hội → chốt bán',
     kLe:'YEARLY LE', kGoal:'Mục tiêu 2026',
     hdr:'{n} KH / mục tiêu năm {t}', line:'dòng {bu} · {c}', allC:'tất cả quốc gia',
     bypass:'nhánh phụ', stages:'cơ hội', none:'chưa có cơ hội',
@@ -341,7 +350,7 @@ const DICT = {
     nA:'Khách hàng có cơ hội chỉ tới START / 30 / 60.',
     nC:'Khách hàng có cơ hội ở 90 hoặc 100 (đàm phán và đã chốt).',
     nL:'LOST bắt buộc ghi: phân loại + giải thích + đối thủ + có thể hồi phục.',
-    flowAlert:'Luồng khách hàng: POTENTIAL → thẩm định SP/cung ứng/giá → cấp mã KH → mở cơ hội START → 30/60/90 → CLOSE hoặc LOST (bắt buộc ghi lý do)',
+    flowAlert:'Luồng khách hàng: POTENTIAL → thẩm định thông tin cơ bản (dòng SP / quốc gia / ngành / tài chính) → lập hồ sơ KH → mở cơ hội → chốt bán',
     cCN:'Trung Quốc', cVN:'Việt Nam', cTH:'Thái Lan', cOT:'Nước ngoài'
   }
 };
@@ -354,7 +363,28 @@ const t = (k,v) => { let s = (DICT[LANG]&&DICT[LANG][k]) || DICT.zh[k] || k;
   Object.entries(v||{}).forEach(([a,b]) => s = s.split('{'+a+'}').join(b)); return s; };
 
 const STAGE_COLOR = {START:'#94A3B8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35',CLOSE:'#DC2626'};
-const state = {bu:'', country:'', tab:'POTENTIAL'};
+/* 行业字典：两条线各 6 类，和之前定的一致。
+   LABEL：PCB / 医疗器械 / 钢铁与陶瓷 / 汽车 / 户外与能源 / 线缆
+   UV   ：线缆组件 / 光纤制造 / 光模块 / UV 印刷 / 汽车 / 功能薄膜 */
+const IND = {
+  LABEL: [['PCB','PCB 电路板'],['MEDICAL','医疗器械'],['STEEL_CERAMIC','钢铁与陶瓷'],
+          ['AUTO','汽车'],['OUTDOOR_ENERGY','户外与能源'],['WIRE_CABLE','线缆']],
+  UV_SYSTEM: [['CABLE_ASSY','线缆组件'],['OPTICAL_FIBER','光纤制造'],['OPT_MODULE','光模块'],
+              ['UV_PRINT','UV 印刷'],['AUTO','汽车'],['FUNC_FILM','功能薄膜']]
+};
+function indLabel(code){
+  if(!code) return '未分类';
+  for(const bu in IND){ const f = IND[bu].find(x => x[0] === code); if(f) return f[1]; }
+  return code;                 // 老数据的「电子/食品」之类原样显示，不硬套
+}
+function fillInd(keep){
+  const bu = $('#f-bu').value || 'LABEL';
+  const sel = $('#f-ind');
+  sel.innerHTML = (IND[bu]||[]).map(([c,l]) => `<option value="${c}">${l}</option>`).join('')
+    + '<option value="">未分类</option>';
+  if(keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+}
+const state = {bu:'LABEL', country:'', tab:'POTENTIAL'};
 let ACCOUNTS = [], SUM = null;
 
 const $ = s => document.querySelector(s);
@@ -368,7 +398,14 @@ function wan(v){
   return String(Math.round(v));
 }
 function cid(a){ return 'C-26-'+String(a.account_id).padStart(4,'0'); }
-function buOf(a){ return (a.projects||[]).map(p=>p.business_unit).filter(Boolean); }
+/* 客户属于哪条线：档案上存了就用，没存按名下商机最集中的那条反推 */
+function buOf(a){
+  if(a.business_unit) return a.business_unit;
+  const ps = (a.projects||[]).map(p=>p.business_unit).filter(Boolean);
+  if(!ps.length) return 'LABEL';
+  const m = {}; ps.forEach(x => m[x] = (m[x]||0)+1);
+  return Object.keys(m).sort((x,y)=> m[y]-m[x])[0];
+}
 function stateOf(a){
   if(a.stage === 'CLOSE') return 'LOST';
   if(a.stage === '90' || a.stage === '100') return 'CLOSE';
@@ -377,7 +414,7 @@ function stateOf(a){
 }
 function filtered(){
   return ACCOUNTS.filter(a => {
-    if(state.bu && !buOf(a).includes(state.bu)) return false;
+    if(buOf(a) !== state.bu) return false;
     if(state.country && a.country !== state.country) return false;
     return true;
   });
@@ -392,7 +429,6 @@ function applyStatic(){
   $('#cStatus').textContent = t('cStatus');
   $('#cFunnel').textContent = t('cFunnel');
   $('#cMix').textContent = t('cMix');
-  $('#cMixR').textContent = t('cMixR');
   $('#noteFunnel').textContent = t('noteFunnel');
   $('#noteMix').textContent = t('noteMix');
   $('#flowT').textContent = t('flowT');
@@ -419,7 +455,8 @@ function loadAll(){
   ]).then(([a, s]) => {
     ACCOUNTS = a.accounts || []; SUM = s;
     const probe = {POTENTIAL:0, APPROACH:0, CLOSE:0, LOST:0};
-    ACCOUNTS.forEach(x => probe[stateOf(x)]++);
+    // 只按当前这条线探一次，避免默认落在另一条线的空档上
+    ACCOUNTS.filter(x => buOf(x) === state.bu).forEach(x => probe[stateOf(x)]++);
     state.tab = probe.POTENTIAL ? 'POTENTIAL' : probe.APPROACH ? 'APPROACH' : probe.CLOSE ? 'CLOSE' : 'LOST';
     render();
   }).catch(()=>{ $('#list').innerHTML = '<div class="empty">'+t('loadFail')+'</div>'; });
@@ -429,6 +466,7 @@ function render(){
   const cs = filtered();
   const st = {POTENTIAL:[], APPROACH:[], CLOSE:[], LOST:[]};
   cs.forEach(a => st[stateOf(a)].push(a));
+  const n = k => st[k].length;
   const nAll = cs.length;
 
   const target = SUM && SUM.rank && SUM.rank.team_goal ? SUM.rank.team_goal.ytd : null;
@@ -451,26 +489,59 @@ function render(){
   ].map(([k,v,p]) => `<div class="kpi"><div class="v">${v==null?'—':wan(v)}</div>
       <div class="k">${k}${p?` <i>${p}</i>`:''}</div></div>`).join('');
 
-  const n = k => st[k].length;
-  $('#funnel').innerHTML = `
-    <i style="width:100%;background:#64748B">POTENTIAL ${n('POTENTIAL')}</i>
-    <i style="width:78%;background:#0B47A8">APPROACH ${n('APPROACH')}</i>
-    <i style="width:56%;background:#237A35">CLOSE ${n('CLOSE')}</i>
-    <div class="lostbar">LOST ${n('LOST')} · ${t('bypass')}</div>`;
+  // ---- 客户漏斗：按业务线分成两条，LOST 不进漏斗（它是旁路，会把收窄算反）
+  const all = ACCOUNTS.filter(a => !state.country || a.country === state.country);
+  const byBu = k => all.filter(a => buOf(a) === k);
+  const stOf = (list, k) => { const m = {}; list.forEach(a => { const s = stateOf(a); m[s] = (m[s]||0)+1; }); return m[k]||0; };
+  const fmini = (k, color) => {
+    const l = byBu(k);
+    const ROWS = [['POTENTIAL','#64748B',100],['APPROACH','#0B47A8',76],['CLOSE','#237A35',54]];
+    return `<div class="fmini">
+      <span class="ft">${k==='UV_SYSTEM'?'UV':'LABEL'} · ${l.length} 家</span>
+      ${ROWS.map(([s,c,w]) => {
+        const v = stOf(l, s);
+        return `<i style="width:${w}%;background:${c};${v?'':'opacity:.3'}">${s} ${v}</i>`;
+      }).join('')}
+    </div>`;
+  };
+  $('#funnel').innerHTML = fmini('LABEL', '#0B47A8') + fmini('UV_SYSTEM', '#237A35')
+    + `<div class="note">流失 ${stOf(all,'LOST')} 家（旁路，不计入漏斗）</div>`;
 
-  const segs = [['LABEL','#0B47A8'], ['UV_SYSTEM','#237A35'], ['none','#94A3B8']].map(([k,c]) => ({
-    k, c, act: cs.filter(a => k==='none' ? !buOf(a).length : buOf(a).includes(k)).length
-  }));
-  const sum = segs.reduce((x,s)=>x+s.act,0);
-  let acc = 0; const stops = segs.filter(s=>s.act).map(s => {
-    const a = acc, b = acc + s.act/(sum||1)*100; acc = b;
-    return `${s.c} ${a.toFixed(1)}% ${b.toFixed(1)}%`;
+  // ---- 行业比例：按 YTD 销售（今年成交金额）分，不按家数。没有成交就退回家数，并标明口径
+  const lineAccs = byBu(state.bu);
+  const ytdOf = a => Number(a.ytd_sales || 0);
+  const bag = {};
+  lineAccs.forEach(a => {
+    const key = a.industry || '未分类';
+    bag[key] = bag[key] || {amt: 0, n: 0};
+    bag[key].amt += ytdOf(a); bag[key].n += 1;
+  });
+  const PALETTE = ['#0B47A8','#237A35','#DC2626','#EA7C1F','#6D28D9','#0E7490','#64748B','#94A3B8'];
+  const useAmt = lineAccs.reduce((x,a)=> x + ytdOf(a), 0) > 0;
+  const segs = Object.keys(bag).map((k, i) => ({k, c: PALETTE[i % PALETTE.length],
+    v: useAmt ? bag[k].amt : bag[k].n, n: bag[k].n})).sort((x,y)=> y.v - x.v);
+  const total = segs.reduce((x,s)=> x + s.v, 0);
+  let acc2 = 0;
+  const stops = segs.filter(s=>s.v).map(s => {
+    const a0 = acc2, b0 = acc2 + s.v/(total||1)*100; acc2 = b0;
+    return `${s.c} ${a0.toFixed(1)}% ${b0.toFixed(1)}%`;
   }).join(',');
   $('#donutBox').innerHTML = `
     <div class="donut" style="background:${stops?`conic-gradient(${stops})`:'#E6EBF1'}">
-      <div class="hole"><b>${sum}</b><span>${t('stages')}</span></div></div>
-    <div class="dleg">${segs.map(s=>`<s><em style="background:${s.c};${s.act?'':'opacity:.35'}"></em>${s.k==='UV_SYSTEM'?'UV':s.k==='none'?t('none'):s.k}
-      <span style="margin-left:auto;color:${s.act?'#17222D':'#9AA7B4'}">${s.act}</span></s>`).join('')}</div>`;
+      <div class="hole"><b>${useAmt ? wan(total) : total}</b><span>${useAmt ? 'YTD 销售' : '客户家数'}</span></div></div>
+    <div class="dleg">${segs.slice(0,6).map(s=>`<s><em style="background:${s.c};${s.v?'':'opacity:.35'}"></em>${esc(indLabel(s.k))}
+      <span style="margin-left:auto;color:${s.v?'#17222D':'#9AA7B4'}">${useAmt ? wan(s.v) : s.n}</span></s>`).join('')
+      || '<s style="color:#9AA7B4">这条线还没有客户</s>'}</div>`;
+  $('#noteMix').textContent = useAmt
+    ? `${state.bu==='UV_SYSTEM'?'UV':'LABEL'} 线 · 行业占比按 YTD 销售（今年成交金额折 CNY）`
+    : `${state.bu==='UV_SYSTEM'?'UV':'LABEL'} 线还没 YTD 成交，暂按客户家数显示`;
+  // 业务线占比：同样按 YTD 销售，放在行业环下面一行
+  const buAmt = {LABEL: 0, UV_SYSTEM: 0};
+  ACCOUNTS.forEach(a => { buAmt[buOf(a)] = (buAmt[buOf(a)]||0) + ytdOf(a); });
+  const buTot = buAmt.LABEL + buAmt.UV_SYSTEM;
+  $('#mixR').textContent = buTot
+    ? `LABEL ${Math.round(buAmt.LABEL/buTot*100)}% · UV ${Math.round(buAmt.UV_SYSTEM/buTot*100)}%`
+    : '暂无 YTD';
 
   $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST'].map(k =>
     `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${k} ${n(k)}</div>`).join('');
@@ -556,10 +627,12 @@ function ccard(a){
     <div class="id">${esc(a.code || cid(a))}</div>
     <div class="mt">
       <b style="background:${bar}1f;color:${bar}">${ps.length ? (STAGE_CN[a.stage]||a.stage) : '未开商机'}</b>
+      ${a.industry?`<b>${esc(indLabel(a.industry))}</b>`:''}
       ${a.country?`<b>${esc(cn[a.country]||a.country)}</b>`:''}
       ${a.team?`<b>${esc(a.team)}</b>`:''}
     </div>
     <div class="amt">${ps.length ? wan(open) : '—'}<i>${ps.length ? `在谈 · ${ps.length} 个商机` : '还没有商机'}</i></div>
+    ${a.ytd_sales ? `<div class="amt" style="color:#237A35;margin-top:2px">${wan(a.ytd_sales)}<i>YTD 销售</i></div>` : ''}
     <div class="ft">${c.name ? esc(c.name) + (c.role ? ' · ' + esc(c.role) : '') : '还没有联系人'}${a.last_contact ? ' · ' + String(a.last_contact).slice(5,10) : ''}</div>
     <div class="obtn">
       <button class="ed" data-act="edit" data-aid="${a.account_id}">编辑</button>
@@ -575,8 +648,8 @@ function toast(m){
 }
 
 let EDIT_AID = null;
-const FIELDS = ['f-name','f-code','f-country2','f-industry','f-type','f-team','f-life','f-cur',
-                'f-trend','f-dev','f-terms','f-limit','f-rivals','f-rivalprod','f-fin','f-pay',
+const FIELDS = ['f-name','f-code','f-bu','f-country2','f-ind','f-type','f-team','f-life','f-cur',
+                'f-trend','f-dev','f-terms','f-limit','f-ytd','f-rivals','f-rivalprod','f-fin','f-pay',
                 'f-orders','f-credit','f-notes'];
 
 function sheetOpen(){ $('#mask').classList.add('on'); $('#sheet').classList.add('on'); }
@@ -585,8 +658,9 @@ function sheetClose(){ $('#mask').classList.remove('on'); $('#sheet').classList.
 function openNew(){
   EDIT_AID = null;
   $('#shTitle').textContent = '新建客户';
-  $('#shWho').textContent = '先填名称，客户 ID 留空由系统发临时号；行业趋势、公司发展这些不确定就先空着，拜访时再补。';
+  $('#shWho').textContent = '按顺序选：业务 → 国家 → 行业；客户 ID 留空由系统发临时号。行业趋势、公司发展不确定就先空着，拜访时再补。';
   FIELDS.forEach(k => { const el = $('#'+k); if(!el) return; el.value = ''; });
+  $('#f-bu').value = 'LABEL'; fillInd();
   $('#f-country2').value = 'CN'; $('#f-type').value = 'UNKNOWN';
   $('#f-life').value = 'POTENTIAL'; $('#f-cur').value = 'CNY';
   sheetOpen(); setTimeout(()=>$('#f-name').focus(), 260);
@@ -599,13 +673,23 @@ async function openEdit(aid){
   EDIT_AID = aid;
   $('#shTitle').textContent = '编辑客户档案';
   $('#shWho').textContent = `${a.name} · ${a.code || ''} · 改完保存即生效`;
-  const map = {'f-name':a.name,'f-code':a.code,'f-country2':a.country,'f-industry':a.industry,
-               'f-type':a.customer_type,'f-team':a.team,'f-life':a.lifecycle,'f-cur':a.currency,
+  $('#f-bu').value = a.business_unit || 'LABEL';
+  fillInd(a.industry);
+  // 老数据的行业（电子/食品…）不在新字典里，临时补一项，别在保存时被清空
+  if(a.industry && ![...$('#f-ind').options].some(o => o.value === a.industry)){
+    const o = document.createElement('option');
+    o.value = a.industry; o.textContent = a.industry + '（旧口径）';
+    $('#f-ind').appendChild(o); $('#f-ind').value = a.industry;
+  }
+  const map = {'f-name':a.name,'f-code':a.code,'f-country2':a.country,'f-type':a.customer_type,
+               'f-team':a.team,'f-life':a.lifecycle,'f-cur':a.currency,
                'f-trend':a.industry_trend,'f-dev':a.company_dev,'f-terms':a.payment_terms,
-               'f-limit':a.credit_limit,'f-rivals':a.competitor_names,'f-rivalprod':a.competitor_products,
+               'f-limit':a.credit_limit,'f-ytd':a.ytd_sales,
+               'f-rivals':a.competitor_names,'f-rivalprod':a.competitor_products,
                'f-fin':a.financial_strength,'f-pay':a.payment_ability,'f-orders':a.order_nos,
                'f-credit':a.credit_note,'f-notes':a.notes};
-  FIELDS.forEach(k => { const el = $('#'+k); if(el) el.value = map[k] == null ? '' : map[k]; });
+  FIELDS.filter(k => k !== 'f-bu' && k !== 'f-ind')
+    .forEach(k => { const el = $('#'+k); if(el) el.value = map[k] == null ? '' : map[k]; });
   sheetOpen();
 }
 
@@ -614,9 +698,11 @@ async function saveSheet(){
   if(!name){ toast('客户名称必填'); $('#f-name').focus(); return; }
   const body = {
     name, code: $('#f-code').value.trim() || null,
-    country: $('#f-country2').value, industry: $('#f-industry').value.trim() || null,
+    business_unit: $('#f-bu').value, industry: $('#f-ind').value || null,
+    country: $('#f-country2').value,
     customer_type: $('#f-type').value, team: $('#f-team').value.trim() || null,
     lifecycle: $('#f-life').value, currency: $('#f-cur').value,
+    ytd_sales: $('#f-ytd').value ? Number($('#f-ytd').value) : null,
     industry_trend: $('#f-trend').value.trim() || null,
     company_dev: $('#f-dev').value.trim() || null,
     payment_terms: $('#f-terms').value.trim() || null,
@@ -640,6 +726,19 @@ async function saveSheet(){
 }
 
 $('#btnNew').onclick = openNew;
+$('#btnYtd').onclick = () => $('#fYtd').click();
+$('#fYtd').onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  toast('导入中…');
+  const r = await fetch('/api/accounts/ytd-import', {method:'POST', body: fd});
+  const d = await r.json().catch(() => ({}));
+  e.target.value = '';
+  if(!r.ok){ toast(d.detail || '导入失败', 3600); return; }
+  toast(`已更新 ${d.matched} 家 YTD` + (d.unmatched_n ? ` · ${d.unmatched_n} 条没匹配上` : ''), 3600);
+  await loadAll();
+};
 $('#shCancel').onclick = sheetClose;
 $('#shSave').onclick = saveSheet;
 $('#mask').onclick = sheetClose;
