@@ -1544,10 +1544,55 @@ def me(response: Response, code: str | None = None,
     return {"userid": userid, "name": info.get("name"), "id": u.id}
 
 
-@app.get("/wecom/done")
-def wecom_done(code: str):
-    """OAuth 回调：种下身份 cookie 后回看板（演示版简化处理）"""
-    return FileResponse(V6_HTML, headers=NO_CACHE)
+@app.get("/wecom/login", include_in_schema=False)
+def wecom_login(request: Request):
+    """企微工作台入口：静默授权，用户不需要输任何东西。
+
+    - 已登录 → 直接进看板
+    - 企微未配置 → 退回邮箱密码登录页（外网入口照旧可用）
+    """
+    from urllib.parse import quote
+    if verify_session(request.cookies.get("etia_session")):
+        return RedirectResponse("/dashboard", status_code=303)
+    if wecom.cfg.missing():
+        return RedirectResponse("/login?err=wecom", status_code=303)
+    return RedirectResponse(wecom.oauth_url("/wecom/done"), status_code=303)
+
+
+@app.get("/wecom/done", include_in_schema=False)
+def wecom_done(code: str, next: str = "/dashboard"):
+    """OAuth 回调：code → userid → 白名单 → 建档 → 种签名 cookie → 回看板。"""
+    import os as _os
+    from app.auth import is_allowed
+    target = next if next.startswith("/") and not next.startswith("//") else "/dashboard"
+    try:
+        info = wecom.code_to_userid(code)
+    except Exception as e:                              # noqa: BLE001
+        print(f"[wecom] code 换 userid 失败：{e}")
+        return RedirectResponse("/login?err=wecom", status_code=303)
+    userid = (info.get("userid") or "").strip()
+    if not userid:
+        return RedirectResponse("/login?err=wecom", status_code=303)
+    if not is_allowed(userid):
+        return RedirectResponse("/login?err=deny", status_code=303)
+    # 建档/关联：authz 靠 User.wecom_userid 反查角色，没有这条记录会被当成 SALES 只看自己
+    default_role = _os.getenv("WECOM_DEFAULT_ROLE", "SALES").strip().upper() or "SALES"
+    try:
+        with Session(engine) as s:
+            u = s.exec(select(User).where(User.wecom_userid == userid)).first()
+            if not u:
+                u = User(name=info.get("name") or userid, wecom_userid=userid, role=default_role)
+            else:
+                u.wecom_userid = userid
+                if info.get("name"):
+                    u.name = u.name or info["name"]
+            s.add(u); s.commit()
+    except Exception as e:                              # noqa: BLE001
+        print(f"[wecom] 建档失败（不影响登录）：{e}")
+    resp = RedirectResponse(target, status_code=303)
+    resp.set_cookie("etia_session", make_session(userid), max_age=AUTH.session_hours * 3600,
+                    httponly=True, samesite="none", secure=True, path="/")
+    return resp
 
 
 @app.get("/api/wecom/jsconfig")

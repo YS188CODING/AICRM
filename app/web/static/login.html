@@ -49,7 +49,10 @@ button:active{background:#0B47A8}
 const p = new URLSearchParams(location.search);
 document.getElementById('next').value = p.get('next') || '/';
 const msg = document.getElementById('msg');
-if (p.get('err')) msg.innerHTML = '<div class="err">邮箱或密码不对，请重试。</div>';
+const err = p.get('err');
+if (err === 'wecom') msg.innerHTML = '<div class="err">企业微信免密登录未配置或授权失败。<br>请在手机企业微信「工作台」里点应用图标进入；电脑端请继续用邮箱+密码。</div>';
+else if (err === 'deny') msg.innerHTML = '<div class="err">你的企业微信账号不在授权名单内，请联系管理员。</div>';
+else if (err) msg.innerHTML = '<div class="err">邮箱或密码不对，请重试。</div>';
 if (p.get('bye')) msg.innerHTML = '<div class="ok">已退出登录。</div>';
 </script>
 </body>
