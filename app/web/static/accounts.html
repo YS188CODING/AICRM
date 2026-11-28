@@ -76,7 +76,13 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .tabs{display:flex;gap:5px;margin-bottom:7px}
 .tab{flex:1;text-align:center;font-size:10px;padding:5px 4px;border-radius:8px;border:1px solid var(--line);
   background:#fff;color:var(--ink2);cursor:pointer}
-.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.tab.on{background:#fff;border-color:#DCE3F1;color:var(--brand);font-weight:700}
+/* 五个状态的柔和色：低饱和，看着不压抑 */
+.tab.on[data-tab="POTENTIAL"]{background:#EDEFF7;border-color:#DFE3EF;color:#6E7793}
+.tab.on[data-tab="APPROACH"]{background:#EAF1FB;border-color:#D9E4F7;color:#4C6FB0}
+.tab.on[data-tab="CLOSE"]{background:#EAF6EF;border-color:#D6EADF;color:#4E9673}
+.tab.on[data-tab="LOST"]{background:#F2F1F7;border-color:#E3E1EE;color:#8B89A0}
+.tab.on[data-tab="INVALID"]{background:#FBF1E8;border-color:#F3E2D2;color:#B57F55}
 .crow{display:flex;gap:8px;padding:9px 11px;border-bottom:1px solid #eff2f6}
 .crow:last-child{border-bottom:none}
 .crow .lf{flex:1;min-width:0}
@@ -91,10 +97,11 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .crow .rt{flex:none;width:98px;text-align:right;font-size:9.5px;color:var(--ink3);line-height:1.6}
 .crow .rt b{font-size:13px;color:var(--ink)}
 .pill2{font-size:8.5px;padding:1px 5px;border-radius:4px;font-weight:700}
-.st-POTENTIAL{background:#EEF2F6;color:#475569}
-.st-APPROACH{background:#E7EFFA;color:var(--blue)}
-.st-CLOSE{background:#EAF5EA;color:var(--green)}
-.st-LOST{background:#FDECEC;color:var(--red)}
+.st-POTENTIAL{background:#F1F3F9;color:#6E7793}
+.st-APPROACH{background:#EAF1FB;color:#4C6FB0}
+.st-CLOSE{background:#EAF6EF;color:#4E9673}
+.st-LOST{background:#F2F1F7;color:#8B89A0}
+.st-INVALID{background:#FBF1E8;color:#B57F55}
 .empty{padding:22px 10px;text-align:center;color:var(--ink3);font-size:10.5px}
 /* ---- v17 客户卡：手机 2 列 / 电脑 4 列，卡底三按钮 ---- */
 .nbtn{margin-left:auto;flex:none;background:#fff;color:var(--brand);border:1px solid rgba(255,255,255,.5);
@@ -163,7 +170,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
   .bl{gap:5px;padding:7px 10px}
 }
 /* 需求核实入口（市场部线索） */
-.vbtn{display:inline-block;background:#0B47A8;color:#fff;text-decoration:none;font-size:10px;font-weight:800;
+.vbtn{display:inline-block;background:#EAF1FB;color:#4C6FB0;border:1px solid #D9E4F7;text-decoration:none;font-size:10px;font-weight:800;
   padding:4px 9px;border-radius:8px;line-height:1.5}
 .vbtn:active{opacity:.85}
 .ldlist{display:flex;flex-direction:column}
@@ -390,7 +397,7 @@ const tt = k => (window.ETIA && window.ETIA.T ? window.ETIA.T.t(k) : t(k));
 const t = (k,v) => { let s = (DICT[LANG]&&DICT[LANG][k]) || DICT.zh[k] || k;
   Object.entries(v||{}).forEach(([a,b]) => s = s.split('{'+a+'}').join(b)); return s; };
 
-const STAGE_COLOR = {START:'#A9ADC8','30':'#0E7490','60':'#1D6FD0','90':'#083090','100':'#237A35',CLOSE:'#DC2626'};
+const STAGE_COLOR = {START:'#AEB8CB','30':'#8AA6C8','60':'#7C97CE','90':'#5B7FC7','100':'#5B9E7B',CLOSE:'#A79BB5'};
 /* 行业字典：两条线各 6 类，和之前定的一致。
    LABEL：PCB / 医疗器械 / 钢铁与陶瓷 / 汽车 / 户外与能源 / 线缆
    UV   ：线缆组件 / 光纤制造 / 光模块 / UV 印刷 / 汽车 / 功能薄膜 */
@@ -547,7 +554,7 @@ function render(){
   const stOf = (list, k) => { const m = {}; list.forEach(a => { const s = stateOf(a); m[s] = (m[s]||0)+1; }); return m[k]||0; };
   const fmini = (k, color) => {
     const l = byBu(k);
-    const ROWS = [['POTENTIAL','#64748B',100],['APPROACH','#0B47A8',76],['CLOSE','#237A35',54]];
+    const ROWS = [['POTENTIAL','#8B93AD',100],['APPROACH','#5B7FC7',76],['CLOSE','#5AA57E',54]];
     return `<div class="fmini">
       <span class="ft">${k==='UV_SYSTEM'?'UV':'LABEL'} · ${l.length} 家</span>
       ${ROWS.map(([s,c,w]) => {
@@ -575,7 +582,7 @@ function render(){
   };
   const potBlock = (k, color) => {
     const d = linePot(k), mx = Math.max(d.APPROACH.v, d.CLOSE.v, 1);
-    const rows = [['POTENTIAL',tt('cstPOTENTIAL'),'#64748B'],['APPROACH',tt('cstAPPROACH'),'#0B47A8'],['CLOSE',tt('cstCLOSE'),'#237A35']];
+    const rows = [['POTENTIAL',tt('cstPOTENTIAL'),'#8B93AD'],['APPROACH',tt('cstAPPROACH'),'#5B7FC7'],['CLOSE',tt('cstCLOSE'),'#5AA57E']];
     return `<div class="potblk">
       <div class="ph"><b>${k==='UV_SYSTEM'?'UV':'LABEL'}</b><span>${d.n} 家</span></div>
       ${rows.map(([s,cn,c]) => {
@@ -599,8 +606,8 @@ function render(){
     const rate = s2.valid_rate == null ? '—' : s2.valid_rate + '%';
     const bad = s2.checked ? (100 - s2.valid_rate).toFixed(1) + '%' : '—';
     $('#lnote').innerHTML = `今年需求 <b>${s2.total ?? 0}</b> 条 · 已核实 <b>${s2.checked ?? 0}</b> · `
-      + `有效 <b style="color:#237A35">${s2.valid ?? 0}</b> · 无效 <b style="color:#B42318">${s2.invalid ?? 0}</b> · `
-      + `待核实 <b>${s2.pending ?? 0}</b> · 有效率 <b>${rate}</b> · <b style="color:#B42318">无效率 ${bad}</b>`;
+      + `有效 <b style="color:#4E9673">${s2.valid ?? 0}</b> · 无效 <b style="color:#B57F55">${s2.invalid ?? 0}</b> · `
+      + `待核实 <b>${s2.pending ?? 0}</b> · 有效率 <b>${rate}</b> · <b style="color:#B57F55">无效率 ${bad}</b>`;
     return;
   }
   const rows = st[state.tab];
@@ -692,7 +699,7 @@ function crow(a){
 
 /* ---------- v17 客户卡与建档 ---------- */
 const STAGE_CN = {START:'需求','30':'测试送样','60':'谈判','90':'订单','100':'复购',CLOSE:'已关闭'};
-const STAGE_BAR = {START:'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9',CLOSE:'#64748B'};
+const STAGE_BAR = {START:'#9DB2CE','30':'#8FB3B0','60':'#C5A8B4','90':'#D2B48C','100':'#8FB9A0',CLOSE:'#B4B0C4'};
 
 function ccard(a){
   const s = stateOf(a), ps = a.projects || [], c = a.contact || {};

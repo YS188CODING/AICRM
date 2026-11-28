@@ -2148,6 +2148,7 @@ def mkt_lead_check(lead_id: int, body: MktCheckIn,
             acc.lifecycle = "ACTIVE" if r == "VALID" else "DORMANT"
             s.add(acc)
         s.commit()
+        acc_id = lead.account_id
         notified = []
         if r == "INVALID":
             txt = (f"【ETIA CRM】需求判无效：{acc.name if acc else '未知客户'}"
@@ -2155,7 +2156,7 @@ def mkt_lead_check(lead_id: int, body: MktCheckIn,
             notified = _mkt_notice(s, lead, acc, owner, txt)
             s.commit()
     return {"ok": True, "status": r, "lead_id": lead_id,
-            "account_id": lead.account_id,
+            "account_id": acc_id,
             "stage": "接触" if r == "VALID" else "无效需求",
             "notified": notified}
 
