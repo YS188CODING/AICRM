@@ -236,17 +236,12 @@ function renderCmp(){
     box.innerHTML = `<div class="empty"><b>${G==='hg'?'先选一款汞灯系统':'先选一款 LED 系统'}</b>勾 1 款：看这款的全部参数<br>勾 2–3 款：逐项并排，报价自动标出最低</div>`;
     return;
   }
-  const sig = p => (p.params || cur().params).map(x => x.key).join('|');
-  const sameFamily = ps.every(p => sig(p) === sig(ps[0]));
   if(ps.length === 1){ box.innerHTML = detailHTML(ps[0]); return; }
-  if(sameFamily){ box.innerHTML = tableHTML(ps); return; }
-  // 参数体系不同的型号（如点光源 vs LED 系统）不做强行逐行对齐，改成并排详情
-  box.innerHTML = `<div class="cmpnote">所选型号的参数体系不同（点光源 21 项 / LED 系统 27 项），按各自顺序并排展示，不强行逐行对齐。</div>`
-    + `<div class="cmpcards">${ps.map(p=>detailHTML(p)).join('')}</div>`;
+  box.innerHTML = tableHTML(ps);
 }
 function paramRows(p){
   const rows = []; let group = '';
-  (p.params || cur().params).forEach(pr=>{
+  (p.params || cur().params).filter(pr => pr.zh !== '报价 (USD)').forEach(pr=>{
     const v = p.values[pr.key] || '';
     if(pr.group && pr.group !== group){ group = pr.group; rows.push({type:'group', label: group}); }
     rows.push({type:'p', zh: pr.zh, v});
@@ -267,15 +262,15 @@ function detailHTML(p){
 }
 function tableHTML(ps){
   let body = '';
-  if(G === 'hg'){
+  if(ps.some(p => p.priceNum != null)){
     const vals = ps.map(p=> p.priceNum != null ? ('$' + p.priceNum.toLocaleString()) : '—');
     let best = -1, bestV = Infinity;
     ps.forEach((p,i)=>{ if(p.priceNum != null && p.priceNum < bestV){ bestV = p.priceNum; best = i; } });
     body += `<tr class="price"><th class="rowh">报价 (USD)</th>` + vals.map((v,i)=>
-      `<td class="${i===best?'best':''}">${esc(v)}<div style="font-size:9px;font-weight:600;color:#9095B0;margin-top:2px">${esc((ps[i].price||'').slice(0,26))}</div></td>`).join('') + `</tr>`;
+      `<td class="${i===best?'best':''}">${esc(v)}${ps[i].price ? `<div style="font-size:9px;font-weight:600;color:#9095B0;margin-top:2px">${esc((ps[i].price||'').slice(0,26))}</div>` : ''}</td>`).join('') + `</tr>`;
   }
   const keyed = [];
-  ps.forEach(p => (p.params || cur().params).forEach(pr => { if(!keyed.some(k => k.key === pr.key)) keyed.push(pr); }));
+  ps.forEach(p => (p.params || cur().params).forEach(pr => { if(pr.zh !== '报价 (USD)' && !keyed.some(k => k.key === pr.key)) keyed.push(pr); }));
   let group = '';
   keyed.forEach(pr=>{
     if(pr.group && pr.group !== group){
