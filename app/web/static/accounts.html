@@ -77,12 +77,23 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .tab{flex:1;text-align:center;font-size:10px;padding:5px 4px;border-radius:8px;border:1px solid var(--line);
   background:#fff;color:var(--ink2);cursor:pointer}
 .tab.on{background:#fff;border-color:#DCE3F1;color:var(--brand);font-weight:700}
-/* 五个状态各一个色相，统一压到很浅一档：不抢眼、不压迫 */
-.tab.on[data-tab="POTENTIAL"]{background:#F1EEFA;border-color:#E2DAF3;color:#6A5CA0}
-.tab.on[data-tab="APPROACH"]{background:#E9F1FC;border-color:#D6E3F7;color:#3F6FA8}
-.tab.on[data-tab="CLOSE"]{background:#E7F6EC;border-color:#CFE9D8;color:#3F8A63}
-.tab.on[data-tab="LOST"]{background:#EEF1F4;border-color:#DCDFE6;color:#7A8291}
-.tab.on[data-tab="INVALID"]{background:#FCF0E3;border-color:#F0DFC8;color:#A9713C}
+/* 五个状态各一个色相：未选中也是淡淡的底色，选中再深一档 */
+.tab[data-tab="POTENTIAL"]{background:#F1EAFA;border-color:#E2D7F2;color:#6F5FA0}
+.tab[data-tab="APPROACH"]{background:#E7F1FD;border-color:#D6E5F9;color:#4373AC}
+.tab[data-tab="CLOSE"]{background:#E6F5EC;border-color:#D2EBDC;color:#42896A}
+.tab[data-tab="LOST"]{background:#EDF0F4;border-color:#DEE2E8;color:#727A8A}
+.tab[data-tab="INVALID"]{background:#FCEEDF;border-color:#F1DDC4;color:#A06A36}
+.tab .tdot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.tab[data-tab="POTENTIAL"] .tdot{background:#8E7BC7}
+.tab[data-tab="APPROACH"] .tdot{background:#4E7CB4}
+.tab[data-tab="CLOSE"] .tdot{background:#4C9370}
+.tab[data-tab="LOST"] .tdot{background:#8891A1}
+.tab[data-tab="INVALID"] .tdot{background:#B57B45}
+.tab.on[data-tab="POTENTIAL"]{background:#EBE3F8;border-color:#DACDF1;color:#5F4F93;box-shadow:0 1px 4px rgba(106,92,160,.10)}
+.tab.on[data-tab="APPROACH"]{background:#E1ECFB;border-color:#C8DCF7;color:#3565A0;box-shadow:0 1px 4px rgba(63,111,168,.10)}
+.tab.on[data-tab="CLOSE"]{background:#DFF1E7;border-color:#C7E6D4;color:#33805C;box-shadow:0 1px 4px rgba(63,138,99,.10)}
+.tab.on[data-tab="LOST"]{background:#E6E9EE;border-color:#D5DAE2;color:#6B7383;box-shadow:0 1px 4px rgba(122,130,145,.10)}
+.tab.on[data-tab="INVALID"]{background:#FAE8D3;border-color:#EFD3B4;color:#96622F;box-shadow:0 1px 4px rgba(169,113,60,.10)}
 .crow{display:flex;gap:8px;padding:9px 11px;border-bottom:1px solid #eff2f6}
 .crow:last-child{border-bottom:none}
 .crow .lf{flex:1;min-width:0}
@@ -599,7 +610,7 @@ function render(){
 
 
   $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST','INVALID'].map(k =>
-    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${k==='INVALID'?'无效需求':tt('cst'+k)} ${k==='INVALID'?MKT_INVALID.length:n(k)}</div>`).join('');
+    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}"><i class="tdot"></i>${k==='INVALID'?'无效需求':tt('cst'+k)} ${k==='INVALID'?MKT_INVALID.length:n(k)}</div>`).join('');
   if(state.tab === 'INVALID'){
     $('#list').innerHTML = mktInvalidHtml();
     const s2 = MKT_STATS || {};
