@@ -360,8 +360,12 @@ def _scope_teams(actor) -> set[str] | None:
     sc = (getattr(actor, "scope", "") or "").upper()
     if sc == "ALL":
         return None
-    if sc in ("UV", "LABEL"):
-        return set(UV_TEAMS if sc == "UV" else LABEL_TEAMS)
+    if sc == "UV":
+        return set(UV_TEAMS)
+    if sc == "LABEL":
+        return set(LABEL_TEAMS)
+    if sc in LABEL_TEAMS:
+        return {sc}                                  # 只给本团队：中国/亚洲/海外分开算
     team = (getattr(actor, "team", "") or "").upper()
     if team in UV_TEAMS:
         return set(UV_TEAMS)

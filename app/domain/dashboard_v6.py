@@ -133,12 +133,16 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     today = today or date.today()
     full = actor_role in ("ADMIN", "BOSS")
     line = (actor_scope or "").upper()
-    if line not in ("UV", "LABEL"):
+    if line not in ("UV", "LABEL", "CN_LABEL", "ASIA_LABEL", "OVERSEA_LABEL"):
         line = ""
-    line_teams = ["UV"] if line == "UV" else (
-        ["CN_LABEL", "ASIA_LABEL", "OVERSEA_LABEL"] if line == "LABEL" else [])
+    if line == "UV":
+        line_teams = ["UV"]
+    elif line == "LABEL":
+        line_teams = ["CN_LABEL", "ASIA_LABEL", "OVERSEA_LABEL"]
+    else:
+        line_teams = [line] if line else []
     if line and not full:
-        bu = line
+        bu = "UV" if line == "UV" else "LABEL"
     if full:
         pass
     elif actor_role == "SALES_MANAGER":
