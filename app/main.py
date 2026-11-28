@@ -1832,7 +1832,7 @@ def mkt_sales(actor_id: str = Depends(require_login_read)) -> dict:
         us = s.exec(select(User)).all()
     rows = [{"id": u.id, "name": u.name, "team": u.team or "",
              "role": (u.role or "SALES").upper()} for u in us
-            if (u.role or "SALES").upper() in _MKT_ROLES]
+            if (u.role or "SALES").upper() in _MKT_ROLES and bool(u.active)]
     rows.sort(key=lambda r: (r["team"] or "~", r["name"] or ""))
     return {"sales": rows, "teams": sorted({r["team"] for r in rows if r["team"]})}
 
@@ -2115,7 +2115,8 @@ def _notify_targets(s: Session, kind: str, team: str | None = None) -> str:
     if v:
         return v
 
-    us = [u for u in s.exec(select(User)).all() if (u.wecom_userid or "").strip()]
+    us = [u for u in s.exec(select(User)).all()
+          if (u.wecom_userid or "").strip() and bool(u.active)]
     if kind == "mkt":
         pick = [u for u in us if (u.role or "").upper() == "MARKETING"]
     elif kind == "boss":
