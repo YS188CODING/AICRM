@@ -2112,6 +2112,8 @@ def mkt_leads(status: str | None = None, mine: bool = False,
                          "requirement": l.requirement or "", "status": l.status,
                          "created_at": born.isoformat() if born else None,
                          "hours": hours, "reason": l.reason,
+                         "reason_type": l.reason_type,
+                         "reason_label": MKT_REASONS.get(l.reason_type or "", ""),
                          "reminded": bool(l.reminded_at),
                          "checked_at": l.checked_at.isoformat() if l.checked_at else None})
     return {"leads": rows, "n": len(rows)}
@@ -2120,6 +2122,19 @@ def mkt_leads(status: str | None = None, mine: bool = False,
 class MktCheckIn(BaseModel):
     result: str            # VALID / INVALID
     reason: str | None = None
+    reason_type: str | None = None
+
+
+# 无效原因只能从这几类里选，配合一句说明；不让销售只写「无」糊过去。
+MKT_REASONS = {
+    "NO_PROJECT": "仅询价，无实际项目",
+    "SMALL_VOLUME": "用量或预算太小",
+    "NO_PRODUCT": "没有对应产品线",
+    "NO_CONTACT": "联系不上客户",
+    "DUPLICATE": "重复需求",
+    "OUT_OF_SCOPE": "非目标市场/地区",
+    "OTHER": "其他（须注明）",
+}
 
 
 @app.post("/api/mkt/leads/{lead_id}/check")
@@ -2128,9 +2143,16 @@ def mkt_lead_check(lead_id: int, body: MktCheckIn,
     r = (body.result or "").strip().upper()
     if r not in ("VALID", "INVALID"):
         raise HTTPException(400, "result 只能是 VALID 或 INVALID")
+    reason_type = (body.reason_type or "").strip().upper()
     reason = (body.reason or "").strip()
-    if r == "INVALID" and not reason:
-        raise HTTPException(400, "判定无效必须写原因：市场部要知道为什么被拒")
+    if r == "INVALID":
+        if reason_type not in MKT_REASONS:
+            raise HTTPException(400, "判定无效必须先选原因类型：" + " / ".join(MKT_REASONS.values()))
+        if len(reason) < 6:
+            raise HTTPException(400, "判定无效必须写清原因（不少于 6 个字）：市场部要知道为什么被拒")
+        import re as _re
+        if not _re.search(r"\w", reason):
+            raise HTTPException(400, "无效原因说明不能只写符号")
     with Session(engine) as s:
         lead = s.get(MktLead, lead_id)
         if not lead:
@@ -2142,6 +2164,7 @@ def mkt_lead_check(lead_id: int, body: MktCheckIn,
         lead.status = r
         lead.checked_at = datetime.now(timezone.utc)
         lead.checked_by = actor
+        lead.reason_type = reason_type or None
         lead.reason = reason or None
         s.add(lead)
         if acc:
@@ -2184,19 +2207,28 @@ def mkt_stats(year: int | None = None, actor_id: str = Depends(require_login_rea
             key = {"VALID": "valid", "INVALID": "invalid"}.get(l.status, "pending")
             cell[key] += 1
         invalid_rows = []
+        reason_count = {}
         for l in leads:
             if l.status != "INVALID":
                 continue
             acc = accs.get(l.account_id)
             owner = users.get(l.owner_id) if l.owner_id else None
+            rt = l.reason_type or "UNSET"
+            reason_count[rt] = reason_count.get(rt, 0) + 1
             invalid_rows.append({"lead_id": l.id, "account": acc.name if acc else "",
                                  "owner": owner.name if owner else "",
                                  "reason": l.reason or "",
+                                 "reason_type": l.reason_type or "",
                                  "checked_at": l.checked_at.isoformat() if l.checked_at else None})
         invalid_rows.sort(key=lambda x: x["checked_at"] or "", reverse=True)
+    invalid_reasons = [{"type": k,
+                        "label": MKT_REASONS.get(k, "未填原因类型"),
+                        "count": v}
+                       for k, v in sorted(reason_count.items(), key=lambda x: -x[1])]
     return {"year": y, "total": total, "valid": valid, "invalid": invalid,
             "pending": pending, "checked": checked, "valid_rate": rate,
             "months": {str(k): months[k] for k in sorted(months)},
+            "invalid_reasons": invalid_reasons,
             "invalid_rows": invalid_rows[:40]}
 
 

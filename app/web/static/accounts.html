@@ -77,12 +77,12 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .tab{flex:1;text-align:center;font-size:10px;padding:5px 4px;border-radius:8px;border:1px solid var(--line);
   background:#fff;color:var(--ink2);cursor:pointer}
 .tab.on{background:#fff;border-color:#DCE3F1;color:var(--brand);font-weight:700}
-/* 五个状态的柔和色：低饱和，看着不压抑 */
-.tab.on[data-tab="POTENTIAL"]{background:#EDEFF7;border-color:#DFE3EF;color:#6E7793}
-.tab.on[data-tab="APPROACH"]{background:#EAF1FB;border-color:#D9E4F7;color:#4C6FB0}
-.tab.on[data-tab="CLOSE"]{background:#EAF6EF;border-color:#D6EADF;color:#4E9673}
-.tab.on[data-tab="LOST"]{background:#F2F1F7;border-color:#E3E1EE;color:#8B89A0}
-.tab.on[data-tab="INVALID"]{background:#FBF1E8;border-color:#F3E2D2;color:#B57F55}
+/* 五个状态各一个色相，统一压到很浅一档：不抢眼、不压迫 */
+.tab.on[data-tab="POTENTIAL"]{background:#F1EEFA;border-color:#E2DAF3;color:#6A5CA0}
+.tab.on[data-tab="APPROACH"]{background:#E9F1FC;border-color:#D6E3F7;color:#3F6FA8}
+.tab.on[data-tab="CLOSE"]{background:#E7F6EC;border-color:#CFE9D8;color:#3F8A63}
+.tab.on[data-tab="LOST"]{background:#EEF1F4;border-color:#DCDFE6;color:#7A8291}
+.tab.on[data-tab="INVALID"]{background:#FCF0E3;border-color:#F0DFC8;color:#A9713C}
 .crow{display:flex;gap:8px;padding:9px 11px;border-bottom:1px solid #eff2f6}
 .crow:last-child{border-bottom:none}
 .crow .lf{flex:1;min-width:0}
@@ -93,15 +93,15 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .tags b{font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;background:#F1F0F8;color:#5A6472}
 .tags b.on{background:#eef8e7;color:#2e6a0e}
 .tags b.q{background:#FEF3E2;color:#B45309}
-.tags b.no{background:#FDECEC;color:#B91C1C}
+.tags b.no{background:#FCF0E3;color:#A9713C}
 .crow .rt{flex:none;width:98px;text-align:right;font-size:9.5px;color:var(--ink3);line-height:1.6}
 .crow .rt b{font-size:13px;color:var(--ink)}
 .pill2{font-size:8.5px;padding:1px 5px;border-radius:4px;font-weight:700}
-.st-POTENTIAL{background:#F1F3F9;color:#6E7793}
-.st-APPROACH{background:#EAF1FB;color:#4C6FB0}
-.st-CLOSE{background:#EAF6EF;color:#4E9673}
-.st-LOST{background:#F2F1F7;color:#8B89A0}
-.st-INVALID{background:#FBF1E8;color:#B57F55}
+.st-POTENTIAL{background:#F1EEFA;color:#6A5CA0}
+.st-APPROACH{background:#E9F1FC;color:#3F6FA8}
+.st-CLOSE{background:#E7F6EC;color:#3F8A63}
+.st-LOST{background:#EEF1F4;color:#7A8291}
+.st-INVALID{background:#FCF0E3;color:#A9713C}
 .empty{padding:22px 10px;text-align:center;color:var(--ink3);font-size:10.5px}
 /* ---- v17 客户卡：手机 2 列 / 电脑 4 列，卡底三按钮 ---- */
 .nbtn{margin-left:auto;flex:none;background:#fff;color:var(--brand);border:1px solid rgba(255,255,255,.5);
@@ -605,9 +605,12 @@ function render(){
     const s2 = MKT_STATS || {};
     const rate = s2.valid_rate == null ? '—' : s2.valid_rate + '%';
     const bad = s2.checked ? (100 - s2.valid_rate).toFixed(1) + '%' : '—';
+    const reasons = (s2.invalid_reasons || []).slice(0, 3)
+      .map(r => `${esc(r.label)} ${r.count}`).join(' · ');
     $('#lnote').innerHTML = `今年需求 <b>${s2.total ?? 0}</b> 条 · 已核实 <b>${s2.checked ?? 0}</b> · `
-      + `有效 <b style="color:#4E9673">${s2.valid ?? 0}</b> · 无效 <b style="color:#B57F55">${s2.invalid ?? 0}</b> · `
-      + `待核实 <b>${s2.pending ?? 0}</b> · 有效率 <b>${rate}</b> · <b style="color:#B57F55">无效率 ${bad}</b>`;
+      + `有效 <b style="color:#3F8A63">${s2.valid ?? 0}</b> · 无效 <b style="color:#A9713C">${s2.invalid ?? 0}</b> · `
+      + `待核实 <b>${s2.pending ?? 0}</b> · 有效率 <b>${rate}</b> · <b style="color:#A9713C">无效率 ${bad}</b>`
+      + (reasons ? `<br><span style="color:#8C93AA">无效原因：</span>${reasons}` : '');
     return;
   }
   const rows = st[state.tab];
@@ -624,7 +627,7 @@ function mktInvalidHtml(){
       <b>${esc(l.account)}</b>${l.code?` <span class="cid">${esc(l.code)}</span>`:''}
       <div class="meta">需求：${esc((l.requirement||'（未填）').slice(0,60))}</div>
       <div class="tags"><b class="no">无效</b><b>${esc(l.owner||'未指派')}</b>${l.team?`<b>${esc(l.team)}</b>`:''}</div>
-      <div class="tags"><b>原因：${esc(l.reason||'未写')}</b></div>
+      <div class="tags"><b>原因：${esc((l.reason_label ? l.reason_label + ' · ' : '') + (l.reason||'未写'))}</b></div>
     </div>
     <div class="rt"><i>${esc((l.checked_at||'').slice(0,10))}</i><i>核实</i></div>
   </div>`).join('');

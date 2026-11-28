@@ -23,6 +23,10 @@ h1{font-size:15px;margin:0;font-weight:800}
 .ok{background:#EDF7F1;color:#3F8A66;border:1px solid #D2EADD}
 .no{background:#FFF9F5;color:#B57F55;border:1px solid #F3E2D2}
 textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:12px;border:1px solid #E7EBF3;border-radius:10px;padding:9px;min-height:70px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#FFF9F5;border:1px solid #F3E2D2;color:#9A6B45;border-radius:999px;padding:6px 10px;font-size:11px}
+.chip.on{background:#F6E3D2;border-color:#E5C6A8;color:#8A5529;font-weight:700}
+.hintx{font-size:10px;color:#9AA2B8;margin-top:5px;line-height:1.5}
 .hide{display:none}
 .msg{font-size:11px;padding:9px 10px;border-radius:10px;margin:8px 12px;line-height:1.6;display:none}
 .msg.ok{display:block;background:#F1FAF3;border:1px solid #CBE7D2;color:#1E6B31}
@@ -50,8 +54,11 @@ textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:12px;bor
     <button class="btn ok" id="btnOk">✓ 有效 · 进入接触阶段</button>
     <button class="btn no" id="btnNo">✕ 无效需求</button>
     <div id="reasonBox" class="hide">
-      <div class="k" style="margin-top:10px">无效原因（必填，市场部要看）</div>
-      <textarea id="reason" placeholder="例：客户说只是询价，暂无实际项目；或用量太小不值得投入"></textarea>
+      <div class="k" style="margin-top:10px">无效原因类型（必选一项）</div>
+      <div class="chips" id="chips"></div>
+      <div class="k" style="margin-top:10px">具体说明（必填，不少于 6 个字，市场部要看）</div>
+      <textarea id="reason" placeholder="例：客户只是比价询价，今年没有采购计划；或对方年用量不足 5 万 m²，达不到起订量"></textarea>
+      <div class="hintx">写清「为什么／谁说的／什么情况」，市场部要拿去复盘需求质量。</div>
       <button class="btn no" id="btnSubmitNo">确认判为无效</button>
     </div>
   </div>
@@ -62,7 +69,17 @@ textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:12px;bor
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const id = Number(new URLSearchParams(location.search).get('id') || 0);
-let LEAD = null;
+let LEAD = null, RT = '';
+const REASONS = [
+  {code:'NO_PROJECT', label:'仅询价，无实际项目'},
+  {code:'SMALL_VOLUME', label:'用量或预算太小'},
+  {code:'NO_PRODUCT', label:'没有对应产品线'},
+  {code:'NO_CONTACT', label:'联系不上客户'},
+  {code:'DUPLICATE', label:'重复需求'},
+  {code:'OUT_OF_SCOPE', label:'非目标市场/地区'},
+  {code:'OTHER', label:'其他（须注明）'}
+];
+const RT_LABEL = REASONS.reduce((o,r) => (o[r.code]=r.label, o), {});
 
 function show(cls, t){ $('#msg').className = 'msg ' + cls; $('#msg').textContent = t; }
 
@@ -77,7 +94,7 @@ async function load(){
     录入时间：${esc((LEAD.created_at || '').slice(0,16).replace('T',' '))}　　已过 <b>${LEAD.hours ?? '—'}</b> 小时`;
   if(LEAD.status !== 'PENDING'){
     $('#card').innerHTML = `<div class="done"><b>${LEAD.status === 'VALID' ? '已判有效 · 客户在接触阶段' : '已判无效需求'}</b>
-      <span>${LEAD.reason ? '原因：' + esc(LEAD.reason) : '这条需求已处理，不用再核实。'}</span></div>`;
+      <span>${LEAD.reason ? (LEAD.reason_label ? '原因：' + esc(LEAD.reason_label) + ' · ' : '原因：') + esc(LEAD.reason) : '这条需求已处理，不用再核实。'}</span></div>`;
     return;
   }
   if((LEAD.hours || 0) >= 24) $('#warn').textContent = '已超过 24 小时未核实，老板那里已经收到短信提醒。';
@@ -88,20 +105,29 @@ $('#btnOk').onclick = async () => {
   if(!confirm('确认这条需求有效？客户会进入接触阶段，销售开始建资料与商机。')) return;
   await submit('VALID', '');
 };
-$('#btnNo').onclick = () => { if(LEAD) $('#reasonBox').classList.remove('hide'); };
+$('#btnNo').onclick = () => {
+  if(!LEAD) return;
+  $('#reasonBox').classList.remove('hide');
+  const keep = $('#reason').value;
+  $('#chips').innerHTML = REASONS.map(r =>
+    `<button type="button" class="chip${r.code===RT?' on':''}" data-rt="${r.code}">${r.label}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { RT = c.dataset.rt; $('#btnNo').onclick(); });
+  $('#reason').value = keep;
+};
 $('#btnSubmitNo').onclick = async () => {
   const reason = $('#reason').value.trim();
-  if(!reason) return show('err','无效原因必填');
-  await submit('INVALID', reason);
+  if(!RT) return show('err','请先选一个无效原因类型');
+  if(reason.length < 6) return show('err','具体说明太短了，至少写 6 个字：为什么判无效、谁说的');
+  await submit('INVALID', reason, RT);
 };
 
-async function submit(result, reason){
+async function submit(result, reason, reason_type){
   $('#btnOk').disabled = true;
   show('info','正在提交…');
   try{
     const r = await fetch('/api/mkt/leads/' + id + '/check', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({result, reason: reason || null})
+      body: JSON.stringify({result, reason: reason || null, reason_type: reason_type || null})
     });
     const d = await r.json();
     if(!r.ok) throw new Error(d.detail || ('提交失败 ' + r.status));

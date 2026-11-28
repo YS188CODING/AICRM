@@ -476,7 +476,8 @@ class MktLead(SQLModel, table=True):
     status: str = Field(default="PENDING", index=True)   # PENDING / VALID / INVALID
     checked_at: datetime | None = None
     checked_by: str | None = None
-    reason: str | None = None                      # 无效原因（必填）
+    reason_type: str | None = None                 # 无效原因类型（必选，见 MKT_REASONS）
+    reason: str | None = None                      # 无效原因说明（必填，写清为什么）
     reminded_at: datetime | None = None            # 24 小时未核实 → 已短信提醒老板
     created_at: datetime = Field(default_factory=utcnow, index=True)
 
