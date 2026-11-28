@@ -1529,6 +1529,27 @@ class MinutesIn(BaseModel):
     text: str | None = None              # 兜底：直接文字输入
 
 
+def _match_user_by_name(s: Session, wecom_name: str):
+    """按企微显示名找已有账号，避免一个人登录两次就多出一条重复档案。
+
+    库里姓名可能带括号别名（唐勇(Mark Tang)），企微显示名通常只有中文名，
+    所以先全等、再做括号前缀匹配；只匹配还没绑定 userid 的账号。
+    """
+    nm = (wecom_name or "").strip()
+    if not nm:
+        return None
+    users = [u for u in s.exec(select(User)).all() if not (u.wecom_userid or "").strip()]
+    for u in users:
+        if (u.name or "").strip() == nm:
+            return u
+    for u in users:
+        n = (u.name or "").strip()
+        for br in ("(", "（"):
+            if n.startswith(nm + br) or nm.startswith(n + br):
+                return u
+    return None
+
+
 @app.get("/api/me")
 def me(response: Response, code: str | None = None,
        actor=Depends(current_actor)) -> dict:
@@ -1552,10 +1573,13 @@ def me(response: Response, code: str | None = None,
         raise HTTPException(403, "你的企业微信账号不在本系统授权名单内，请联系管理员")
     # 首次登录自动建档；已存在则关联 userid
     with Session(engine) as s:
-        u = s.exec(select(User).where(User.name == info.get("name") or "")).first() \
-            if info.get("name") else None
+        u = s.exec(select(User).where(User.wecom_userid == userid)).first()
         if not u:
-            u = User(name=info.get("name") or userid)
+            u = _match_user_by_name(s, info.get("name") or "")
+            if u:
+                u.wecom_userid = userid
+        if not u:
+            u = User(name=info.get("name") or userid, wecom_userid=userid)
             s.add(u)
         u.team = u.team or "企微"
         s.add(u); s.commit(); s.refresh(u)
@@ -1602,11 +1626,13 @@ def wecom_done(code: str, next: str = "/dashboard"):
         with Session(engine) as s:
             u = s.exec(select(User).where(User.wecom_userid == userid)).first()
             if not u:
-                u = User(name=info.get("name") or userid, wecom_userid=userid, role=default_role)
-            else:
+                u = _match_user_by_name(s, info.get("name") or "")
+            if u:
                 u.wecom_userid = userid
                 if info.get("name"):
                     u.name = u.name or info["name"]
+            else:
+                u = User(name=info.get("name") or userid, wecom_userid=userid, role=default_role)
             s.add(u); s.commit()
     except Exception as e:                              # noqa: BLE001
         print(f"[wecom] 建档失败（不影响登录）：{e}")
