@@ -2036,37 +2036,47 @@ def _notify_send(s: Session, to: str | None, content: str, kind: str,
     return {"id": row.id, "status": row.status, "provider": row.provider}
 
 
-def _notify_targets(s: Session, kind: str) -> str:
-    """按角色取接收人的企微 userid：老板 / 市场部 / 直线经理。
+def _notify_targets(s: Session, kind: str, team: str | None = None) -> str:
+    """按角色/职位取接收人的企微 userid。
 
-    优先读 .env 的 WECOM_NOTIFY_BOSS / _MKT / _MANAGER；
-    没配就退化到库里角色匹配且已绑定 wecom_userid 的人。
+    boss    → 总经理（ADMIN/BOSS 且职位含「总经理」），没有就退回 ADMIN
+    mkt     → MARKETING
+    manager → 该需求所属团队的团队主管（BOSS/SALES_MANAGER 且 team 一致），
+              取不到就退回任意 SALES_MANAGER
+    都优先读 .env 的 WECOM_NOTIFY_BOSS / _MKT / _MANAGER（写死最稳）。
     """
     import os as _os
 
     env_map = {"boss": "WECOM_NOTIFY_BOSS", "mkt": "WECOM_NOTIFY_MKT",
                "manager": "WECOM_NOTIFY_MANAGER"}
-    role_map = {"boss": ("BOSS", "ADMIN"), "mkt": ("MARKETING",),
-                "manager": ("SALES_MANAGER",)}
-    got = []
     env = env_map.get(kind, "")
     v = (_os.getenv(env) or "").strip() if env else ""
     if v:
-        got.append(v)
-    if not got:
-        roles = role_map.get(kind, ())
-        for u in s.exec(select(User)).all():
-            if (u.role or "").upper() in roles and (u.wecom_userid or "").strip():
-                got.append(u.wecom_userid.strip())
-    return "|".join(got)
+        return v
+
+    us = [u for u in s.exec(select(User)).all() if (u.wecom_userid or "").strip()]
+    if kind == "mkt":
+        pick = [u for u in us if (u.role or "").upper() == "MARKETING"]
+    elif kind == "boss":
+        pick = [u for u in us if (u.role or "").upper() in ("BOSS", "ADMIN")
+                and "总经理" in (u.title or "")]
+        if not pick:
+            pick = [u for u in us if (u.role or "").upper() == "ADMIN"]
+    else:
+        pick = [u for u in us if (u.role or "").upper() in ("BOSS", "SALES_MANAGER")
+                and team and (u.team or "") == team]
+        if not pick:
+            pick = [u for u in us if (u.role or "").upper() == "SALES_MANAGER"]
+    return "|".join(sorted({u.wecom_userid.strip() for u in pick}))
 
 
 def _mkt_notice(s: Session, lead: MktLead, acc: Account | None, owner: User | None,
                 text: str) -> list[dict]:
     """把一条提醒同时发给市场部与直线经理；没人绑定企微就只留在出站箱。"""
+    team = (owner.team if owner else None) or ""
     out = []
     for kind in ("mkt", "manager"):
-        out.append(_notify_send(s, _notify_targets(s, kind), text, "MKT_INVALID", lead.id))
+        out.append(_notify_send(s, _notify_targets(s, kind, team), text, "MKT_INVALID", lead.id))
     return out
 
 
