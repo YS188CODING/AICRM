@@ -116,7 +116,7 @@ class WeComClient:
     # ---------- 消息通知 ----------
     def send_text(self, userid: str, content: str) -> dict:
         """给销售推拜访提醒/待办。生产环境建议改 markdown 卡片"""
-        r = requests.post(f"{API}/message/send", json={
+        r = requests.post(f"{API}/message/send?access_token={self._get_token()}", json={
             "touser": userid, "msgtype": "text",
             "agentid": int(self.cfg.agent_id),
             "text": {"content": content}}, timeout=10)
