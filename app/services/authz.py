@@ -24,6 +24,7 @@ class AuthzContext:
     name: str | None = None
     team: str | None = None
     role: str = "ADMIN"
+    scope: str | None = None          # 数据权限：ALL / UV / LABEL
 
     @property
     def is_manager(self) -> bool:
@@ -58,7 +59,19 @@ async def current_actor(request: Request) -> AuthzContext:
     # 邮箱登录（userid 里带 @）：当前演示库没有真实组织架构，登录者一律按 ADMIN 放开看全公司
     # 真实权限（按团队/销售收紧）等 ERP 组织同步、用户表建档后再接管
     if "@" in userid:
-        return AuthzContext(userid=userid, name=userid.split("@")[0], team=None, role="ADMIN")
+        # 邮箱登录：按 user 表的邮箱反查角色/团队/权限；查不到只给最小权限（SALES）
+        try:
+            from sqlmodel import Session, select
+            from app.domain.models import User
+            from app.main import engine
+            with Session(engine) as s:
+                u = s.exec(select(User).where(User.email == userid.lower())).first()
+                if u:
+                    return AuthzContext(userid=userid, name=u.name, team=u.team,
+                                        role=u.role or "SALES", scope=u.scope)
+        except Exception:                               # noqa: BLE001
+            pass
+        return AuthzContext(userid=userid, name=userid.split("@")[0], team=None, role="SALES")
     # 真实环境：userid → 本地用户表 → 角色。userid 与 User.name 的映射在建档时写入
     try:
         from sqlmodel import Session, select
@@ -67,7 +80,8 @@ async def current_actor(request: Request) -> AuthzContext:
         with Session(engine) as s:
             u = s.exec(select(User).where(User.wecom_userid == userid)).first()
             if u:
-                return AuthzContext(userid=userid, name=u.name, team=u.team, role=u.role or "SALES")
+                return AuthzContext(userid=userid, name=u.name, team=u.team,
+                                    role=u.role or "SALES", scope=u.scope)
     except Exception:                                  # noqa: BLE001
         pass
     return AuthzContext(userid=userid, name=userid, team=None, role="SALES")
