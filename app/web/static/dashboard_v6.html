@@ -210,39 +210,6 @@ html,body{max-width:100%;overflow-x:hidden}
   .duo{gap:8px} .card{padding:9px 9px}
 }
 
-/* ---- 客户 × 商机 一体图（浅色低饱和） ---- */
-.fcard{overflow:hidden;background:linear-gradient(180deg,#FBFAFE 0%,#FFFFFF 46%);border:1px solid #ECEAF7;border-radius:18px;
-  box-shadow:0 3px 14px rgba(60,70,120,.06);padding:12px 12px 10px}
-.fcard .hd h2{font-size:13px}
-.fkpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:2px 0 10px}
-@media(min-width:560px){.fkpi{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.fk{border:1px solid #EDEAF8;border-radius:14px;padding:8px 10px;background:#fff}
-.fk .lb{font-size:9px;color:#8A93AA;letter-spacing:.3px}
-.fk .vv{font-size:15px;font-weight:800;color:#2A2F55;margin-top:2px;font-variant-numeric:tabular-nums}
-.fk .un{font-size:9px;color:#9AA2B8;font-weight:600;margin-left:2px}
-.fk.b1{background:linear-gradient(135deg,#F4F1FE,#FCF2F7)}
-.fk.b2{background:linear-gradient(135deg,#EDF7FE,#F5FBFF)}
-.fk.b3{background:linear-gradient(135deg,#FDF1F6,#FFF8FB)}
-.fk.b4{background:linear-gradient(135deg,#EEF9F2,#F8FDFA)}
-.fleg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.fchip{display:flex;align-items:center;gap:5px;border:1px solid #EDEAF8;border-radius:11px;padding:4px 9px;background:#fff}
-.fchip i{width:8px;height:8px;border-radius:3px;display:inline-block}
-.fchip b{font-size:10.5px;color:#333A5C;font-weight:700}
-.fchip span{font-size:9px;color:#9AA2B8}
-.frows{display:flex;flex-direction:column;gap:7px}
-.frow{display:grid;grid-template-columns:86px minmax(0,1fr) 92px;gap:9px;align-items:center}
-@media(max-width:460px){.frow{grid-template-columns:74px minmax(0,1fr) 78px;gap:7px}}
-.fname{font-size:10.5px;font-weight:700;color:#333A5C}
-.fname u{display:block;font-size:9px;color:#9AA2B8;font-weight:600;text-decoration:none;margin-top:1px}
-.fbar{display:flex;gap:2px;height:20px;align-items:stretch}
-@media(max-width:460px){.fbar{height:17px}}
-.fseg{border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff;
-  overflow:hidden;white-space:nowrap;transition:none;box-shadow:inset 0 -1px 0 rgba(255,255,255,.25)}
-.famt{text-align:right;font-size:12px;font-weight:800;color:#2A2F55;font-variant-numeric:tabular-nums}
-.famt u{display:block;font-size:9px;color:#9AA2B8;font-weight:600;text-decoration:none}
-.ffoot{display:flex;gap:10px;flex-wrap:wrap;font-size:9px;color:#9AA2B8;padding:9px 2px 0;border-top:1px dashed #EFEDF9;margin-top:9px}
-.ffoot b{color:#4A4AB0}
-</style>
 </head>
 <body>
 <div class="top">
@@ -255,15 +222,6 @@ html,body{max-width:100%;overflow-x:hidden}
 </div>
 
 <div class="wrap">
-
-  <div class="card fcard" id="flowCard">
-    <div class="hd"><h2>客户 × 商机 · 一体图</h2><span class="n">客户状态 → 衍生商机 → 金额</span></div>
-    <div class="hint">每条商机都落在某个客户身上。下面按商机阶段分行，条内颜色＝客户状态，一眼看出哪个阶段的量来自哪类客户。</div>
-    <div class="fkpi" id="fkpi"></div>
-    <div class="fleg" id="fleg"></div>
-    <div class="frows" id="frows"></div>
-    <div class="ffoot" id="ffoot"></div>
-  </div>
 
   <div class="card">
     <div class="hd"><h2 id="h1a"></h2><span class="n" id="n1a"></span></div>
@@ -642,101 +600,6 @@ renderLang(); renderTabs(); renderTabbar(); fetchData();
 
 
 
-
-/* ================= 客户 × 商机 一体图 ================= */
-(function(){
-  const ST = {
-    CLOSE:    {name:'成交',     c:'#5FB894', c2:'#A9E2C7'},
-    APPROACH: {name:'接触谈判', c:'#DC8FB4', c2:'#F6C9DC'},
-    POTENTIAL:{name:'潜在',     c:'#8C93DF', c2:'#C9CBF4'},
-    LOST:     {name:'流失',     c:'#A9ACBD', c2:'#DCDEE8'}
-  };
-  const GRP = [
-    {key:'early', name:'线索期',   note:'线索 / 验证中',   stages:['START','30']},
-    {key:'test',  name:'测试验证', note:'测试通过',        stages:['60']},
-    {key:'nego',  name:'商务推进', note:'商务谈判',        stages:['90']},
-    {key:'won',   name:'已成交/结案', note:'下单 / 结案',  stages:['100','CLOSE']}
-  ];
-  const FX = {CNY:1, THB:0.205, VND:0.00029, MYR:1.62, USD:7.2, CAD:5.25};
-  const toCny = (v, cur) => Number(v || 0) * (FX[(cur || 'CNY').toUpperCase()] || 1);
-  const w1 = v => (Math.round(v / 1000) / 10).toFixed(1);
-  const el = id => document.getElementById(id);
-
-  function stateOf(a){
-    const lc = (a.lifecycle || '').toUpperCase(), st = (a.stage || '').toUpperCase();
-    if(lc === 'LOST') return 'LOST';
-    if(st === '100') return 'CLOSE';
-    if(st === 'START') return 'POTENTIAL';
-    return 'APPROACH';
-  }
-  const grpOf = st => (GRP.find(g => g.stages.indexOf(st) >= 0) || GRP[0]).key;
-
-  async function draw(){
-    let acc = [], opps = [];
-    try{
-      const [ra, ro] = await Promise.all([fetch('/api/accounts'), fetch('/api/opportunities')]);
-      if(ra.ok) acc = (await ra.json()).accounts || [];
-      if(ro.ok) opps = (await ro.json()).items || [];
-    }catch(e){}
-    if(!acc.length){ el('frows').innerHTML = '<div class="hint">暂时取不到客户数据</div>'; return; }
-
-    const stOf = new Map();
-    acc.forEach(a => stOf.set(a.account_id, stateOf(a)));
-    const cntS = {};
-    acc.forEach(a => { const k = stateOf(a); cntS[k] = (cntS[k] || 0) + 1; });
-
-    const cell = {}, rowAgg = {};
-    opps.forEach(o => {
-      const st = stOf.get(o.account_id);
-      if(!st) return;
-      const g = grpOf(o.stage), amt = toCny(o.amount, o.currency);
-      cell[g + '|' + st] = (cell[g + '|' + st] || 0) + 1;
-      rowAgg[g] = rowAgg[g] || {n: 0, amt: 0};
-      rowAgg[g].n++; rowAgg[g].amt += amt;
-    });
-
-    const totalOpp = opps.length;
-    const openAmt = opps.filter(o => grpOf(o.stage) !== 'won').reduce((a, o) => a + toCny(o.amount, o.currency), 0);
-    const wonAmt  = opps.filter(o => grpOf(o.stage) === 'won').reduce((a, o) => a + toCny(o.amount, o.currency), 0);
-
-    el('fkpi').innerHTML = `
-      <div class="fk b1"><div class="lb">客户</div><div class="vv">${acc.length}<span class="un">家</span></div></div>
-      <div class="fk b2"><div class="lb">衍生商机</div><div class="vv">${totalOpp}<span class="un">条</span></div></div>
-      <div class="fk b3"><div class="lb">在跟金额</div><div class="vv">¥${w1(openAmt)}<span class="un">万</span></div></div>
-      <div class="fk b4"><div class="lb">已结束金额</div><div class="vv">¥${w1(wonAmt)}<span class="un">万</span></div></div>`;
-
-    const oS = ['CLOSE','APPROACH','POTENTIAL','LOST'].filter(k => cntS[k]);
-    const oppOfS = {};
-    oS.forEach(k => oppOfS[k] = opps.filter(o => stOf.get(o.account_id) === k).length);
-
-    el('fleg').innerHTML = oS.map(k =>
-      `<div class="fchip"><i style="background:${ST[k].c}"></i><b>${ST[k].name}</b><span>${cntS[k]} 家 · ${oppOfS[k]} 条</span></div>`
-    ).join('');
-
-    const maxN = Math.max(...GRP.map(g => (rowAgg[g.key] || {}).n || 0));
-    const rows = GRP.filter(g => rowAgg[g.key]).map(g => {
-      const R = rowAgg[g.key];
-      const segs = oS.map(k => {
-        const n = cell[g.key + '|' + k] || 0;
-        if(!n) return '';
-        const pct = (n / maxN) * 100;
-        const tx = pct > 9 ? n : '';
-        return `<div class="fseg" style="flex:0 0 ${pct}%;background:linear-gradient(100deg,${ST[k].c},${ST[k].c2})">${tx}</div>`;
-      }).join('');
-      return `<div class="frow">
-        <div class="fname">${g.name}<u>${R.n} 条</u></div>
-        <div class="fbar">${segs}</div>
-        <div class="famt">¥${w1(R.amt)}<u>万元</u></div>
-      </div>`;
-    }).join('');
-    el('frows').innerHTML = rows;
-
-    el('ffoot').innerHTML =
-      `<span>条内颜色＝客户状态，宽度＝商机条数</span><span>金额按 FX 折 CNY（THB .205 / VND .00029 / USD 7.2）</span>
-       <span>口径：全部 ${acc.length} 家客户 · ${totalOpp} 条商机；已结束＝已下单＋已结案</span>`;
-  }
-  draw();
-})();
 
 </script>
 </body>
