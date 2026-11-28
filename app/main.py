@@ -62,6 +62,10 @@ async def auth_gate(request: Request, call_next):
         return await call_next(request)
     if request.method == "GET" and "text/html" in request.headers.get("accept", ""):
         from urllib.parse import quote
+        # 企微内置浏览器（UA 含 wxwork）未登录 → 自动走静默授权，不让员工撞登录页
+        ua = (request.headers.get("user-agent") or "").lower()
+        if "wxwork" in ua and not wecom.cfg.missing():
+            return RedirectResponse("/wecom/login?next=" + quote(path), status_code=303)
         return RedirectResponse("/login?next=" + quote(path), status_code=303)
     return JSONResponse({"detail": "请先登录", "login": "/login"}, status_code=401)
 
