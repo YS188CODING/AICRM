@@ -3,300 +3,318 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>UV 竞品对位 · ETIA</title>
+<title>竞品 UV 固化系统对照 · ETIA</title>
 <link rel="stylesheet" href="/static/common.css">
 <style>
-:root{--brand:#083090;--blue:#0B47A8;--green:#237A35;--line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink3:#7B8794}
+:root{--ink:#1B2540;--ink2:#4A5674;--ink3:#8A93AA;--line:#ECEBF6;--bg:#F7F8FC;
+  --vi:#7C83F6;--vi2:#B7A6F5;--pink:#F3B7CD;--sky:#79C3F2;--green:#237A35;--deep:#3B3AA8}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:20px;max-width:100vw;overflow-x:hidden}
-.wrap{max-width:560px;margin:0 auto}
-.head{background:var(--brand);color:#fff;padding:12px 14px 11px;position:relative}
-.head .bk{position:absolute;left:8px;top:10px;font-size:11px;color:#fff;opacity:.9;text-decoration:none;padding:4px 6px}
-.head .t{font-size:16px;font-weight:800;letter-spacing:.5px;padding-left:44px}
-.head .s{font-size:10.5px;opacity:.85;margin-top:3px}
-.filt{background:#fff;padding:8px 12px 10px;border-bottom:1px solid var(--line)}
-.tabs{display:flex;gap:6px;margin-bottom:7px}
-.tab{flex:1;text-align:center;font-size:11px;padding:6px 0;border-radius:8px;border:1px solid var(--line);background:#fff;color:#3d4a5a}
-.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:800}
-.qwrap{position:relative}
-.qwrap input{width:100%;font-size:12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
-.qwrap input:focus{outline:none;border-color:var(--blue);background:#fff}
-.sug{position:absolute;left:0;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:9px;
-  box-shadow:0 6px 16px rgba(8,48,144,.12);max-height:210px;overflow:auto;display:none;z-index:40}
-.sug.on{display:block}
-.sug div{padding:7px 10px;font-size:11px;border-bottom:1px solid #f3f6fa;cursor:pointer}
-.sug div:last-child{border-bottom:none}
-.sug div:hover{background:#f6f9fe}
-.sug b{color:#083090}
-.body{padding:9px 12px}
-.base{background:linear-gradient(135deg,#083090,#0B47A8);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:9px}
-.base .lb{font-size:9.5px;opacity:.8}
-.base select{width:100%;margin-top:5px;font-size:12px;font-weight:700;padding:6px 8px;border-radius:8px;border:none;
-  background:rgba(255,255,255,.16);color:#fff;appearance:none}
-.base select option{color:#17222D;background:#fff}
-.base .kv{font-size:9.5px;opacity:.9;margin-top:6px;line-height:1.5}
-.base .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px}
-.base .gi{font-size:9.5px;line-height:1.45;opacity:.95}
-.base .gi em{font-style:normal;opacity:.7;margin-right:4px}
-.base .pdf{display:flex;gap:6px;margin-top:9px}
-.base .pdf span{flex:1;text-align:center;font-size:10.5px;padding:7px 0;border-radius:8px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.72)}
-.sect{font-size:10px;color:var(--ink3);margin:2px 2px 6px}
-.brow{background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;overflow:hidden}
-.bh{display:flex;align-items:center;gap:7px;padding:9px 11px 6px}
-.bh b{font-size:12.5px;font-weight:800;color:#083090}
-.bh .sc{font-size:9.5px;padding:2px 7px;border-radius:999px;background:#eef8e7;color:#237A35;font-weight:800}
-.bh .sc.low{background:#f1f4f8;color:#7B8794}
-.bh .tg{margin-left:auto;font-size:9.5px;color:#7B8794}
-.brow .sel{padding:0 11px 6px}
-.brow select{width:100%;font-size:11.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;color:#17222D}
-.brow .mlist{padding:0 11px 7px;display:flex;flex-wrap:wrap;gap:5px}
-.brow .mrow{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;font-size:10.5px;cursor:pointer}
-.brow .mrow.top{border-color:#237A35;background:#f2faec}
-.brow .mrow .mm{color:#17222D;font-weight:600}
-.brow .mrow .mp{font-size:9.5px;padding:1px 5px;border-radius:999px;background:#eef8e7;color:#237A35;font-weight:800}
-.brow .mrow .mp.low{background:#f1f4f8;color:#7B8794}
-.brow .kv{padding:0 11px 9px;font-size:9.5px;color:#3d4a5a;line-height:1.55;word-break:break-word}
-.brow .det{display:none;border-top:1px solid #eff2f6}
-.brow .det.on{display:block}
-.prow{display:flex;gap:8px;padding:5px 11px;border-bottom:1px dashed #f0f3f7;font-size:10px}
-.prow:last-child{border-bottom:none}
-.prow .k{flex:0 0 42%;color:var(--ink3)}
-.prow .v{flex:1;word-break:break-word}
-.empty{padding:22px;text-align:center;color:var(--ink3)}
-.hint{font-size:9px;color:#7B8794;line-height:1.6;padding:4px 2px 8px}
+body{color:var(--ink);font:400 12px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;padding-bottom:58px;
+  background:var(--bg);
+  background-image:radial-gradient(820px 460px at 6% -8%,#E9E7FC 0%,rgba(233,231,252,0) 62%),
+    radial-gradient(720px 420px at 98% 2%,#FDECF4 0%,rgba(253,236,244,0) 60%);
+  background-attachment:fixed}
+.wrap{max-width:1180px;margin:0 auto}
+.hdr{padding:16px 16px 4px;position:relative}
+.hdr .bk{position:absolute;left:12px;top:16px;color:var(--ink3);text-decoration:none;font-size:11.5px;padding:3px 5px}
+.hdr .t{font-size:18px;font-weight:800;letter-spacing:.2px;padding-left:58px;color:#151E36}
+.hdr .s{font-size:10.5px;color:#6B7590;margin-top:4px;padding-left:58px}
+.hdr .s b{font-weight:800;color:#4A4AB0}
+.hdr .stat{display:flex;gap:6px;margin-top:10px;padding-left:58px;flex-wrap:wrap}
+.hdr .stat i{font-style:normal;font-size:9.5px;background:#fff;border:1px solid #EAE9F6;border-radius:20px;padding:3px 9px;color:#77809A;box-shadow:0 1px 2px rgba(27,37,64,.03)}
+.tabs{display:flex;gap:4px;padding:12px 12px 0;justify-content:center}
+.tabs .tabbox{display:flex;flex:1;min-width:0;max-width:560px;background:#fff;border:1px solid #EAE9F6;border-radius:14px;padding:3px;box-shadow:0 2px 8px rgba(60,70,120,.05)}
+.tabs button{flex:1;min-width:0;white-space:nowrap;border:none;background:transparent;border-radius:11px;padding:8px 0;font:700 12px/1 inherit;font-family:inherit;color:#6B7590;cursor:pointer;transition:.16s}
+.tabs button em{font-style:normal;font-weight:600;font-size:9.5px;color:#A7AEC2;margin-left:4px}
+.tabs button.on{color:#fff;background:#5B63E2;box-shadow:0 3px 10px rgba(91,99,226,.26)}
+.tabs button.on em{color:rgba(255,255,255,.82)}
+.bar{display:flex;gap:8px;align-items:center;padding:11px 12px 2px}
+.q{flex:1;min-width:0;position:relative}
+.q input{width:100%;font-size:12px;padding:9px 30px 9px 12px;border:1px solid #EAE9F6;border-radius:12px;background:#fff;color:var(--ink)}
+.q input::placeholder{color:#AAB1C4}
+.q input:focus{outline:none;border-color:#B9B4F7;box-shadow:0 0 0 3px rgba(124,131,246,.12)}
+.q .x{position:absolute;right:6px;top:5px;border:none;background:transparent;font-size:15px;color:#AAB1C4;cursor:pointer;padding:2px 4px}
+.cnt{font-size:10.5px;color:var(--ink3);white-space:nowrap;flex:0 0 auto}
+.cnt b{color:var(--deep);font-size:12px}
+.list{padding:10px 12px 4px;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+@media(min-width:640px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pc{background:#fff;border:1px solid #EEEDF7;border-radius:16px;padding:11px 12px 10px;cursor:pointer;transition:.16s;box-shadow:0 2px 10px rgba(60,70,120,.045)}
+.pc:hover{box-shadow:0 6px 18px rgba(80,90,150,.09);transform:translateY(-1px)}
+.pc.on{border-color:#C9C3F8;background:linear-gradient(140deg,#EFEBFF 0%,#FCEBF3 100%);;box-shadow:0 5px 16px rgba(124,131,246,.14)}
+.pc .top{display:flex;align-items:flex-start;gap:8px}
+.pc .ck{flex:0 0 auto;width:17px;height:17px;border:1.5px solid #D3D3E4;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.pc.on .ck{border-color:transparent;background:linear-gradient(135deg,#7C83F6,#B7A6F5)}
+.pc .ck svg{width:9px;height:9px}
+.pc .nm{flex:1;min-width:0}
+.pc .bd{font-size:9.5px;color:#9AA2B8;letter-spacing:.4px;text-transform:uppercase}
+.pc .md{font-size:12.5px;font-weight:800;line-height:1.35;word-break:break-word;margin-top:1px}
+.pc .mt{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.pc .mt b{font-weight:700;font-size:9.5px;padding:3px 7px;border-radius:6px;background:#F2F1FB;color:#5B5AB6}
+.pc .mt b.wt{background:#F6F5FC;color:#6B7392}
+.pc .mt b.led{background:#EAF7EF;color:#237A35}
+.pc .mt b.hg{background:#FFF3E8;color:#B7791F}
+.pc .pr{margin-top:7px;font-size:11.5px;font-weight:800;color:var(--deep)}
+.pc .pr i{font-style:normal;font-weight:600;font-size:9.5px;color:#A7AEC2;margin-left:3px}
+.pc .pr.na{color:#B3B9C9;font-weight:600}
+.cmpwrap{padding:10px 12px 26px}
+.cmphd{display:flex;align-items:center;gap:8px;margin:6px 2px 9px;flex-wrap:wrap}
+.cmphd b{font-size:13px;letter-spacing:.2px}
+.cmphd .hint{font-size:10px;color:var(--ink3)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:5px;font-size:10.5px;background:#fff;border:1px solid #DFDCF8;border-radius:20px;padding:3px 5px 3px 9px;box-shadow:0 1px 3px rgba(60,70,120,.04)}
+.chip b{font-weight:700;color:#4A4AB0}
+.chip button{border:none;background:#F1F0FA;color:#7B80A0;border-radius:50%;width:15px;height:15px;font-size:10px;line-height:1;cursor:pointer}
+.empty{background:#fff;border:1px dashed #DCDAF1;border-radius:18px;padding:24px 16px;text-align:center;color:#8A93AA;font-size:11.5px;line-height:1.9;box-shadow:0 2px 10px rgba(60,70,120,.04)}
+.empty b{display:block;color:var(--ink);font-size:13px;margin-bottom:5px}
+.detail{background:#fff;border:1px solid #EEEDF7;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(60,70,120,.05)}
+.dh{background:linear-gradient(135deg,#EDEAFE 0%,#FBEFF6 100%);padding:14px 16px;border-bottom:1px solid #F1EFF9}
+.dh .bd{font-size:9.5px;color:#7C7FB0;letter-spacing:.6px;text-transform:uppercase}
+.dh .md{font-size:16px;font-weight:800;color:#20284A;margin-top:1px}
+.dh .pr{font-size:12px;margin-top:7px;font-weight:800;color:var(--deep)}
+.dh .pr i{font-style:normal;font-size:9.5px;color:#8A86B8;font-weight:600}
+.dgrid{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:640px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dg{font-size:9.5px;font-weight:800;color:#5B5AB6;letter-spacing:.5px;background:#FAF9FE;padding:6px 16px;grid-column:1/-1;border-top:1px solid #F4F3FB}
+.dk{padding:9px 16px;border-top:1px solid #F7F6FC}
+.dk .k{font-size:9.5px;color:#9AA2B8;letter-spacing:.2px}
+.dk .v{font-size:11.5px;font-weight:600;margin-top:2px;word-break:break-word;color:#28304A}
+.dk .v.nil{color:#B9BECB;font-weight:500}
+.tblbox{background:#fff;border:1px solid #EEEDF7;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(60,70,120,.05)}
+.tblscroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:74vh}
+table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:540px;font-size:11px}
+table.cmp th,table.cmp td{padding:8px 10px;border-bottom:1px solid #F5F4FB;vertical-align:top;text-align:left}
+table.cmp thead th{position:sticky;top:0;background:#FBFAFE;z-index:2;border-bottom:1px solid #EDEBF9}
+table.cmp th.rowh{position:sticky;left:0;top:auto;background:#fff;min-width:118px;max-width:155px;font-size:9.5px;font-weight:700;color:#6B7392;z-index:1;border-right:1px solid #F4F3FB}
+table.cmp thead th.rowh{background:#FBFAFE;color:#9AA2B8;font-size:9px;letter-spacing:.4px;text-transform:uppercase}
+table.cmp thead th.hd0{background:linear-gradient(160deg,#EFEDFF,#F8F1FF)}
+table.cmp thead th.hd1{background:linear-gradient(160deg,#FDEDF5,#FFF4F9)}
+table.cmp thead th.hd2{background:linear-gradient(160deg,#EAF5FE,#F3FAFF)}
+table.cmp thead th .bd{font-size:9px;color:#8A93AA;text-transform:uppercase;letter-spacing:.4px}
+table.cmp thead th .md{font-size:11.5px;font-weight:800;color:#20284A;line-height:1.3;margin-top:1px}
+table.cmp thead th .pr{font-size:10.5px;font-weight:800;color:var(--deep);margin-top:4px}
+table.cmp thead th .pr.na{color:#B3B9C9;font-weight:600}
+table.cmp tbody tr.price td{background:#FBFAFF;font-weight:800;color:var(--deep);border-bottom:1px solid #ECEAF9}
+table.cmp tbody tr.price th.rowh{background:#FBFAFF;color:#4A4AB0}
+table.cmp tbody tr.group td,table.cmp tbody tr.group th{background:#FAF9FE;font-size:9.5px;font-weight:800;color:#5B5AB6;letter-spacing:.4px;padding:5px 10px}
+td.best{color:var(--green);font-weight:800}
+.tblfoot{display:flex;gap:10px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid #F4F3FB;font-size:9.5px;color:#9AA2B8;background:#FCFBFF}
+.tblfoot b{color:var(--green)}
+.pagemark{text-align:center;font-size:9.5px;color:#A7AEC2;padding:14px 12px 6px;line-height:1.7}
+.dock{position:fixed;left:12px;right:12px;bottom:62px;max-width:560px;margin:0 auto;display:none;
+  align-items:center;gap:10px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid #E4E1F7;
+  border-radius:16px;padding:9px 8px 9px 14px;box-shadow:0 8px 26px rgba(60,70,140,.16);z-index:80}
+.dock.on{display:flex}
+.dock span{flex:1;font-size:11px;color:#6B7392}
+.dock span b{color:#4A4AB0;font-size:13px}
+.dock button{border:none;border-radius:11px;background:#5B63E2;color:#fff;font:800 11.5px/1 inherit;font-family:inherit;
+  padding:10px 14px;cursor:pointer;box-shadow:0 3px 10px rgba(91,99,226,.24)}
+.dock button:active{transform:translateY(1px)}
+.cmpwrap{scroll-margin-top:70px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(10px);background:rgba(32,40,74,.94);color:#fff;font-size:11.5px;padding:9px 15px;border-radius:22px;opacity:0;transition:.2s;z-index:90;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
-<script src="/static/i18n.dict.js"></script>
-<script src="/static/i18n.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <div class="head">
-    <a class="bk" href="/visits">‹ 返回</a>
-    <div class="t">UV 竞品对位</div>
-    <div class="s">选任一型号（输入或下拉）→ 其他品牌全部列出对应机型</div>
-  </div>
-
-  <div class="filt">
-    <div class="tabs" id="tabs"></div>
-    <div class="qwrap">
-      <input id="q" placeholder="输入型号，如 S2000、QX4、Bluepoint 4" autocomplete="off">
-      <div class="sug" id="sug"></div>
+  <div class="hdr">
+    <a class="bk" href="/visits">← 拜访</a>
+    <div class="t">竞品 UV 固化系统对照</div>
+    <div class="s">点光源 · <b>汞灯 <span id="nH">18</span> 款</b> / <b>LED <span id="nL">7</span> 款</b> · 勾选最多 3 款并排比参数</div>
+    <div class="stat">
+      <i>报价只在汞灯表里给了</i><i>参数按原表抄录，不做换算</i><i>勾 1 款看全参数，勾 3 款看差异</i>
     </div>
   </div>
 
-  <div class="body">
-    <div class="base" id="base"></div>
-    <div class="sect" id="sect">各品牌对位</div>
-    <div id="rows"></div>
-    <div class="hint">对位度按 功率密度 / 寿命 / 价格 三项比值算出，仅作选型参考；缺参数的机型会标注「参数不全」。</div>
+  <div class="tabs">
+    <div class="tabbox" id="segbox">
+      <button data-g="hg" class="on">汞灯系统<em id="cH">18</em></button>
+      <button data-g="led">LED 系统<em id="cL">7</em></button>
+    </div>
   </div>
+
+  <div class="bar">
+    <div class="q"><input id="q" placeholder="搜品牌或型号：OmniCure、Dymax、LX500…"><button class="x" id="clr">×</button></div>
+    <div class="cnt" id="cnt">已选 <b>0</b> / 3</div>
+  </div>
+
+  <section class="list" id="list"></section>
+
+  <section class="cmpwrap">
+    <div class="cmphd"><b>对比台</b><span class="hint" id="cmphint"></span><span class="chips" id="chips"></span></div>
+    <div id="cmp"></div>
+  </section>
+
+  <div class="pagemark">数据来源：点光源竞品比对.xlsx · 2026-11-28 版<br>竞品型号与参数为原厂公开资料摘录，仅作参考对照；实际选型需样品验证。</div>
 </div>
-
+<div class="dock" id="dock"><span>已选 <b>0</b> 款</span><button id="jump">查看对照 ↓</button></div>
+<div class="toast" id="toast"></div>
+<nav data-tabbar="visits"></nav>
+<script src="/static/i18n.dict.js"></script>
+<script src="/static/i18n.js"></script>
+<script src="/static/uv_cmp_data.js"></script>
 <script>
+const D = window.UV_CMP;
+const SEL = {hg: [], led: []};
+let G = 'hg', Q = '';
+
 const $ = s => document.querySelector(s);
-const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let DATA = null, G = 0, BASE_IDX = 0;
-
-/* ---------- 参数数值化（用于算对位度） ---------- */
-function numPower(s){
-  const m = String(s||'').match(/([\d.,]+)\s*(m?W)\s*\/?\s*(cm|cm²)?/i);
-  if(!m) return null;
-  let v = parseFloat(m[1].replace(/,/g,''));
-  if(!isFinite(v) || !v) return null;
-  if(m[2].toLowerCase() === 'mw') v = v/1000;
-  return v;                       /* W/cm2 */
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 1600); }
+function cur(){ return D[G]; }
+function watt(p){
+  const m = String(p.lamp||'').match(/([0-9]+)\s*W/i);
+  return m ? m[1] + ' W' : '';
 }
-function numHours(s){
-  const m = String(s||'').match(/([\d,]{3,})\s*(hours?|hrs?|小时)/i);
-  if(!m) return null;
-  const v = parseFloat(m[1].replace(/,/g,''));
-  return isFinite(v) && v ? v : null;
+function numOf(s){
+  if(s == null) return null;
+  const m = String(s).replace(/,/g,'').match(/([0-9]+(?:\.[0-9]+)?)/);
+  return m ? parseFloat(m[1]) : null;
 }
-function numPrice(s){
-  const m = String(s||'').match(/\$\s*([\d,.]+)/);
-  if(!m) return null;
-  const v = parseFloat(m[1].replace(/,/g,''));
-  return isFinite(v) && v ? v : null;
+const HIGHER = [];
+function bestIdx(zh, vals){
+  if(!HIGHER.includes(zh)) return -1;
+  let best = -1, bestV = -Infinity;
+  vals.forEach((v,i)=>{ const n = numOf(v); if(n != null && n > bestV){ bestV = n; best = i; } });
+  return best;
 }
-function dimsOf(it){
-  const find = re => (it.params.find(p => re.test(p.k)) || {}).v || '';
-  return {
-    power: numPower(find(/power|irradiance|output/i)),
-    hours: numHours(find(/life|warranty/i)),
-    price: numPrice(find(/price/i))
-  };
+function renderSeg(){
+  document.querySelectorAll('.tabs button').forEach(b=> b.classList.toggle('on', b.dataset.g === G));
+  $('#cH').textContent = D.hg.products.length;
+  $('#cL').textContent = D.led.products.length;
+  $('#nH').textContent = D.hg.products.length;
+  $('#nL').textContent = D.led.products.length;
 }
-function pairScore(a,b){              /* 单项：比值越接近 1 越高分 */
-  if(!a || !b) return null;
-  const r = Math.abs(Math.log(a/b));
-  return 1/(1+r*0.85);
-}
-function scoreOf(base, cand){
-  const A = dimsOf(base), B = dimsOf(cand);
-  const parts = [pairScore(A.power,B.power), pairScore(A.hours,B.hours), pairScore(A.price,B.price)].filter(x => x!=null);
-  if(!parts.length) return {pct:null, missing:true};
-  const avg = parts.reduce((x,y)=>x+y,0)/parts.length;
-  return {pct: Math.round(avg*100), missing: parts.length < 3};
-}
-
-/* ---------- 数据 ---------- */
-function group(){ return DATA.groups[G]; }
-function itemOf(g,idx){ return DATA.groups[g].items[idx]; }
-function label(it){ return `${it.brand||'—'} ${it.model||''}`.trim(); }
-function brands(){ return [...new Set(group().items.map(x=>x.brand).filter(Boolean))]; }
-function idxsOfBrand(b){ return group().items.map((x,i)=>({x,i})).filter(o=>o.x.brand===b).map(o=>o.i); }
-
-function keyLines(it){
-  const rows = G===0
-    ? ['Power Output (320-500nm)','Bulb Life','List Price (USD)']
-    : ['Irradiance (W/cm2)','Wavelengths','Warranty'];
-  return rows.map(k => {
-    const p = it.params.find(x => x.k === k && x.v);
-    return p ? `${k.replace(/\s*\(.*\)/,'')}: ${p.v}` : '';
-  }).filter(Boolean);
-}
-
-/* ---------- 渲染 ---------- */
-function renderTabs(){
-  $('#tabs').innerHTML = DATA.groups.map((g,i) =>
-    `<div class="tab ${i===G?'on':''}" data-g="${i}">${g.id==='lamp'?'汞灯 MERCURY':'LED · UV LED'} <span style="opacity:.7">${g.items.length}</span></div>`).join('');
-}
-
-function renderBase(){
-  const its = group().items;
-  const opts = its.map((it,i) => `<option value="${i}" ${i===BASE_IDX?'selected':''}>${esc(label(it))}</option>`).join('');
-  const base = its[BASE_IDX];
-  const keyVals = (G===0 ? ['Power Output (320-500nm)','Bulb Life','List Price (USD)']
-                          : ['Irradiance (W/cm2)','Wavelengths','Warranty'])
-    .map(k => { const p = base.params.find(x=>x.k===k && x.v); return p ? [k.replace(/\s*\(.*\)/,''), p.v] : null; }).filter(Boolean);
-  $('#base').innerHTML = `
-    <div class="lb">基准机型（客户现在用的 / 要替代的）</div>
-    <select id="baseSel">${opts}</select>
-    <div class="grid">${keyVals.map(x=>`<div class="gi"><em>${esc(x[0])}</em>${esc(x[1])}</div>`).join('')}</div>
-    <div class="pdf"><span>PDF 资料待补</span><span>原厂 TDS 后续接入</span></div>`;
-  $('#baseSel').onchange = e => { BASE_IDX = Number(e.target.value); renderBase(); renderRows(); };
-}
-
-function renderRows(){
-  const base = group().items[BASE_IDX];
-  /* 每个品牌的全部型号都参与对位，按该品牌最好的一台排序 */
-  const brandBest = brands().map(b => {
-    const cand = idxsOfBrand(b).map(i => ({ i, s: scoreOf(base, group().items[i]) }))
-      .sort((x,y) => (y.s.pct==null?-1:y.s.pct) - (x.s.pct==null?-1:x.s.pct));
-    return { b, cand, best: cand[0] };
-  }).sort((x,y) => (y.best.s.pct==null?-1:y.best.s.pct) - (x.best.s.pct==null?-1:x.best.s.pct));
-
-  $('#sect').textContent = `各品牌对位（基准：${label(base)}）`;
-  $('#rows').innerHTML = brandBest.map(({b, cand, best}) => {
-    const it = group().items[best.i];
-    const pct = best.s.pct;
-    const optsAll = cand.map(o => `<option value="${o.i}" ${o.i===best.i?'selected':''}>${esc(group().items[o.i].model||('#'+o.i))}</option>`).join('');
-    /* 该品牌下所有型号的对位度，全部列出来，点一行即以它为基准 */
-    const mlist = cand.map((o,k) => {
-      const mi = group().items[o.i], mp = o.s.pct;
-      return `<div class="mrow ${k===0?'top':''}" data-i="${o.i}">
-        <span class="mm">${esc(mi.model||('#'+o.i))}</span>
-        <span class="mp ${mp!=null && mp>=75 ? '' : 'low'}">${mp!=null?(mp+'%'):'—'}</span>
-      </div>`;
-    }).join('');
-    return `<div class="brow">
-      <div class="bh">
-        <b>${esc(b)}</b>
-        <span class="sc ${pct!=null && pct>=75 ? '' : 'low'}">${pct!=null?('最佳 '+pct+'%'):'参数不全'}</span>
-        <span class="tg" data-tg="${best.i}">全部参数 ›</span>
+function renderList(){
+  const list = cur().products.filter(p=> !Q ? true : (p.brand + ' ' + p.model).toLowerCase().includes(Q));
+  $('#list').innerHTML = list.length ? list.map(p=>{
+    const on = SEL[G].includes(p.id);
+    const isLed = G === 'led' || /LED/i.test(p.lamp || '');
+    const hasPrice = p.price && p.priceNum != null;
+    const price = hasPrice ? `<div class="pr" title="${esc(p.price)}">$${p.priceNum.toLocaleString()}<i>USD 报价</i></div>` : `<div class="pr na">报价未给</div>`;
+    return `<div class="pc ${on?'on':''}" data-id="${p.id}">
+      <div class="top">
+        <span class="ck">${on?'<svg viewBox="0 0 10 10"><path d="M1 5l3 3 5-6" stroke="#fff" stroke-width="1.6" fill="none"/></svg>':''}</span>
+        <div class="nm"><div class="bd">${esc(p.brand)}</div><div class="md">${esc(p.model)}</div></div>
       </div>
-      <div class="sel"><select data-b="${esc(b)}">${optsAll}</select></div>
-      <div class="mlist">${mlist}</div>
-      <div class="kv" id="kv-${best.i}">${keyLines(it).map(esc).join(' · ')}</div>
-      <div class="det" id="det-${best.i}">${it.params.map(p=>`<div class="prow"><div class="k">${esc(p.k)}</div><div class="v">${esc(p.v||'—')}</div></div>`).join('')}</div>
+      <div class="mt"><b class="${isLed?'led':'hg'}">${isLed?'LED':'汞灯'}</b>${watt(p)?`<b class="wt">${esc(watt(p))}</b>`:''}</div>
+      ${price}
     </div>`;
-  }).join('');
+  }).join('') : `<div class="empty" style="grid-column:1/-1"><b>没有匹配的型号</b>换个品牌名或型号关键词试试</div>`;
+  document.querySelectorAll('.pc').forEach(el=>{ el.onclick = () => toggle(el.dataset.id); });
 }
-
-/* 用任意一台机型当基准：全表重算 */
-function setBase(idx){
-  BASE_IDX = idx;
-  const it = group().items[idx];
-  $('#q').value = label(it);
-  $('#sug').classList.remove('on');
-  renderBase(); renderRows();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function suggest(kw){
-  const k = kw.trim().toLowerCase();
-  if(!k) { $('#sug').classList.remove('on'); return; }
-  const hits = group().items.map((it,i)=>({it,i})).filter(o =>
-    (label(o.it)+' '+o.it.params.map(p=>p.v).join(' ')).toLowerCase().includes(k)).slice(0,8);
-  if(!hits.length){ $('#sug').classList.remove('on'); return; }
-  $('#sug').innerHTML = hits.map(o => `<div data-i="${o.i}"><b>${esc(o.it.brand||'')}</b> ${esc(o.it.model||'')}</div>`).join('');
-  $('#sug').classList.add('on');
-}
-
-/* ---------- 事件 ---------- */
-fetch('/static/uv_competitors.json').then(r=>r.json()).then(d => {
-  DATA = d; renderTabs(); renderBase(); renderRows();
-}).catch(()=>{ $('#rows').innerHTML = '<div class="empty">数据加载失败</div>'; });
-
-$('#tabs').addEventListener('click', e => {
-  const el = e.target.closest('[data-g]'); if(!el) return;
-  G = Number(el.dataset.g); BASE_IDX = 0; $('#q').value = '';
-  renderTabs(); renderBase(); renderRows();
-});
-$('#q').addEventListener('input', e => {
-  const kw = e.target.value;
-  suggest(kw);
-  /* 边输入边出结果：一旦能匹配到某台机型，立刻以它为基准重算整表 */
-  const k = kw.trim().toLowerCase();
-  if(!k) return;
-  const hit = group().items.map((it,i)=>({it,i})).find(o => label(o.it).toLowerCase().includes(k));
-  if(hit && hit.i !== BASE_IDX){
-    BASE_IDX = hit.i;
-    renderBase(); renderRows();
+function toggle(id){
+  const i = SEL[G].indexOf(id);
+  if(i > -1){ SEL[G].splice(i,1); }
+  else {
+    if(SEL[G].length >= 3){ toast('最多勾 3 款，先取消一个'); return; }
+    SEL[G].push(id);
   }
-});
-$('#q').addEventListener('keydown', e => {
-  if(e.key !== 'Enter') return;
-  const k = e.target.value.trim().toLowerCase();
-  const hit = group().items.map((it,i)=>({it,i})).find(o => label(o.it).toLowerCase().includes(k));
-  if(hit){ e.target.value = label(hit.it); setBase(hit.i); }
-});
-$('#sug').addEventListener('click', e => {
-  const el = e.target.closest('[data-i]'); if(!el) return;
-  setBase(Number(el.dataset.i));
-});
-document.addEventListener('click', e => { if(!e.target.closest('.qwrap')) $('#sug').classList.remove('on'); });
-$('#rows').addEventListener('change', e => {
-  /* 任何品牌下拉里选了型号 = 以它为基准，其他品牌全部重列 */
-  const sel = e.target.closest('select[data-b]');
-  if(sel) setBase(Number(sel.value));
-});
-$('#rows').addEventListener('click', e => {
-  const tg = e.target.closest('[data-tg]');
-  if(tg){
-    const det = document.getElementById('det-' + tg.dataset.tg);
-    if(det) det.classList.toggle('on');
+  renderList(); renderCmp();
+}
+function selProducts(){ return SEL[G].map(id => cur().products.find(p=>p.id===id)).filter(Boolean); }
+function renderCmp(){
+  const ps = selProducts();
+  $('#cnt').innerHTML = '已选 <b>' + ps.length + '</b> / 3';
+  $('#cmphint').textContent = ps.length === 0 ? '勾 1–3 款后这里出对照' : (ps.length === 1 ? '单款全参数' : '逐行差异对照');
+  const dock = $('#dock');
+  if(dock){
+    dock.classList.toggle('on', ps.length > 0 && !dock.dataset.off);
+    dock.querySelector('b').textContent = ps.length;
+  }
+  $('#chips').innerHTML = ps.map(p=>`<span class="chip"><b>${esc(p.model.length>18?p.model.slice(0,18)+'…':p.model)}</b><button data-x="${p.id}">×</button></span>`).join('');
+  document.querySelectorAll('.chip button').forEach(b=> b.onclick = () => toggle(b.dataset.x));
+  const box = $('#cmp');
+  if(!ps.length){
+    box.innerHTML = `<div class="empty"><b>${G==='hg'?'先选一款汞灯系统':'先选一款 LED 系统'}</b>勾 1 款：看这款的全部参数<br>勾 2–3 款：逐项并排，报价自动标出最低</div>`;
     return;
   }
-  /* 点品牌下的某个型号 = 以它为基准，其他品牌全部重列 */
-  const mr = e.target.closest('.mrow');
-  if(mr) setBase(Number(mr.dataset.i));
-});
-
-/* ---------- 左右滑动切 汞灯 / LED ---------- */
+  box.innerHTML = ps.length === 1 ? detailHTML(ps[0]) : tableHTML(ps);
+}
+function paramRows(p){
+  const rows = []; let group = '';
+  cur().params.forEach(pr=>{
+    const v = p.values[pr.key] || '';
+    if(pr.group && pr.group !== group){ group = pr.group; rows.push({type:'group', label: group}); }
+    rows.push({type:'p', zh: pr.zh, v});
+  });
+  return rows;
+}
+function detailHTML(p){
+  const head = `<div class="dh">
+      <div class="bd">${esc(p.brand)}</div><div class="md">${esc(p.model)}</div>
+      <div class="pr">${p.price ? esc(p.price) + ' <i>报价 (USD)</i>' : '<i>报价：表里未给</i>'}</div>
+    </div>`;
+  const rows = paramRows(p).map(r=>{
+    if(r.type === 'group') return `<div class="dg">${esc(r.label)}</div>`;
+    const nil = !r.v;
+    return `<div class="dk"><div class="k">${esc(r.zh)}</div><div class="v ${nil?'nil':''}">${esc(nil?'—':r.v)}</div></div>`;
+  }).join('');
+  return `<div class="detail">${head}<div class="dgrid">${rows}</div></div>`;
+}
+function tableHTML(ps){
+  let body = '';
+  if(G === 'hg'){
+    const vals = ps.map(p=> p.priceNum != null ? ('$' + p.priceNum.toLocaleString()) : '—');
+    let best = -1, bestV = Infinity;
+    ps.forEach((p,i)=>{ if(p.priceNum != null && p.priceNum < bestV){ bestV = p.priceNum; best = i; } });
+    body += `<tr class="price"><th class="rowh">报价 (USD)</th>` + vals.map((v,i)=>
+      `<td class="${i===best?'best':''}">${esc(v)}<div style="font-size:9px;font-weight:600;color:#9095B0;margin-top:2px">${esc((ps[i].price||'').slice(0,26))}</div></td>`).join('') + `</tr>`;
+  }
+  let group = '';
+  cur().params.forEach(pr=>{
+    if(pr.group && pr.group !== group){
+      group = pr.group;
+      body += `<tr class="group"><th class="rowh">${esc(group)}</th>` + ps.map(()=>'<td></td>').join('') + `</tr>`;
+    }
+    const vals = ps.map(p=> p.values[pr.key] || '');
+    if(vals.every(v=>!v)) return;
+    const bidx = bestIdx(pr.zh, vals);
+    body += `<tr><th class="rowh">${esc(pr.zh)}</th>` + vals.map((v,i)=>
+      `<td class="${i===bidx?'best':''}">${v?esc(v):'<span style="color:#B9BECB">—</span>'}</td>`).join('') + `</tr>`;
+  });
+  const head = `<thead><tr><th class="rowh">参数</th>` + ps.map((p,i)=>
+    `<th class="hd${i}"><div class="bd">${esc(p.brand)}</div><div class="md">${esc(p.model)}</div>
+     </th>`).join('') + `</tr></thead>`;
+  return `<div class="tblbox"><div class="tblscroll"><table class="cmp">${head}<tbody>${body}</tbody></table></div>
+    <div class="tblfoot"><span><b>绿色</b> = 报价最低的一款</span><span>空白 = 原表未填</span><span>${ps.length} 款并排 · ${cur().label}</span></div></div>`;
+}
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.onclick = () => { G = b.dataset.g; Q = ''; $('#q').value = ''; const jump = $('#jump');
+if(jump){ jump.onclick = () => $('#cmp').scrollIntoView({behavior:'smooth', block:'start'}); }
+// 对照区已经进入视野时收起悬浮条，避免压住表格
 (function(){
-  let x0=null, y0=null;
-  document.addEventListener('touchstart', e=>{ if(e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
-  document.addEventListener('touchend', e=>{
-    if(x0==null) return;
-    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    x0 = y0 = null;
-    if(Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy)*1.6) return;
-    if(document.querySelector('.sug.on')) return;
-    const next = dx < 0 ? Math.min(DATA.groups.length-1, G+1) : Math.max(0, G-1);
-    if(next !== G){ G = next; BASE_IDX = 0; $('#q').value=''; renderTabs(); renderBase(); renderRows(); }
-  }, {passive:true});
+  const target = $('#cmp');
+  if(!target || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(list=>{
+    const dock = $('#dock');
+    if(!dock) return;
+    const visible = list[0].isIntersecting && list[0].intersectionRatio > 0.15;
+    if(visible){ dock.classList.remove('on'); dock.dataset.off = '1'; }
+    else { delete dock.dataset.off; if(selProducts().length) dock.classList.add('on'); }
+  }, {threshold:[0, 0.15, 0.4]});
+  io.observe(target);
 })();
+renderSeg(); renderList(); renderCmp(); };
+});
+$('#q').oninput = e => { Q = e.target.value.trim().toLowerCase(); renderList(); };
+$('#clr').onclick = () => { Q = ''; $('#q').value = ''; renderList(); };
+const jump = $('#jump');
+if(jump){ jump.onclick = () => $('#cmp').scrollIntoView({behavior:'smooth', block:'start'}); }
+// 对照区已经进入视野时收起悬浮条，避免压住表格
+(function(){
+  const target = $('#cmp');
+  if(!target || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(list=>{
+    const dock = $('#dock');
+    if(!dock) return;
+    const visible = list[0].isIntersecting && list[0].intersectionRatio > 0.15;
+    if(visible){ dock.classList.remove('on'); dock.dataset.off = '1'; }
+    else { delete dock.dataset.off; if(selProducts().length) dock.classList.add('on'); }
+  }, {threshold:[0, 0.15, 0.4]});
+  io.observe(target);
+})();
+renderSeg(); renderList(); renderCmp();
 </script>
 </body>
 </html>
