@@ -195,6 +195,28 @@ html,body{max-width:100%;overflow-x:hidden}
 .trk{display:flex;gap:8px;font-size:8.5px;color:var(--ink3);margin-top:7px;flex-wrap:wrap}
 .trk b{color:var(--bad);font-weight:800}
 .cri .dd.r{color:var(--bad);font-weight:700}
+/* 逾期 / 将到期 两列并排 */
+.crgrid{display:grid;grid-template-columns:1fr;gap:7px;margin-top:6px}
+@media(min-width:620px){.crgrid{grid-template-columns:1fr 1fr}}
+.crcol{border-radius:12px;padding:7px 9px 8px;border:1px solid #E7EBF3;background:#fff}
+.crcol.od{background:linear-gradient(180deg,#FFF3F3,#FFFDFD);border-color:#F3CFCD}
+.crcol.up{background:linear-gradient(180deg,#FFFAEC,#FFFEF8);border-color:#F2E1B4}
+.crcol h3{display:flex;align-items:center;gap:6px;margin:0 0 3px;font-size:10px;font-weight:800;letter-spacing:.2px}
+.crcol h3 i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 7px}
+.crcol.od h3{color:#B42318} .crcol.od h3 i{background:#E23D2E}
+.crcol.up h3{color:#A96507} .crcol.up h3 i{background:#E8A93B}
+.crcol h3 b{margin-left:auto;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
+.crcol.od h3 b{color:#B42318} .crcol.up h3 b{color:#A96507}
+.crcol .cri{border-top:1px dashed transparent}
+.crcol.od .cri{background:#FFF7F7;border:1px solid #F6DAD8;border-radius:9px;padding:5px 7px;margin-top:5px}
+.crcol.od .cri .nm{color:#B42318}
+.crcol.od .cri .am{color:#D92D20}
+.crcol.od .cri .dd,.crcol.od .cri .dd i{color:#C23B30}
+.crcol.up .cri{background:#FFFCF2;border:1px solid #F4E6C4;border-radius:9px;padding:5px 7px;margin-top:5px}
+.crcol.up .cri .nm{color:#8A5A0B}
+.crcol.up .cri .am{color:#B8770C}
+.crcol.up .cri .dd,.crcol.up .cri .dd i{color:#A97516}
+.crcol .trk{margin:0 0 2px}
 .empty{font-size:10px;color:var(--ink3);padding:6px 0}
 .err{font-size:11px;color:var(--bad);padding:10px}
 .tabbar{position:fixed;left:0;right:auto;width:100vw;box-sizing:border-box;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);z-index:60;box-shadow:0 -2px 8px rgba(8,48,144,.12);padding-bottom:env(safe-area-inset-bottom)}
@@ -209,6 +231,7 @@ html,body{max-width:100%;overflow-x:hidden}
   .lr .rt{font-size:9.5px} .lgt em{display:none}
   .duo{gap:8px} .card{padding:9px 9px}
 }
+</style>
 
 </head>
 <body>
@@ -567,14 +590,20 @@ function renderCredit() {
         r.follow_days == null ? t('notFollowed')
         : `${r.follow_days}${t('daysAgo')}${t('followed')}${r.follow_note ? ' · ' + esc(r.follow_note) : ''}`}</div>` : ''}
     </div>`).join('') : `<div class="empty">${empty}</div>`;
-  $('#crList').innerHTML = `<div class="trk">
-      <span>${t('worstDays')} <b>${c.overdue.worst_days}</b> ${t('daysUnit')}</span>
-      <span>${t('untracked')} <b>${c.overdue.untracked}</b> ${t('countUnit')}</span>
+  $('#crList').innerHTML = `<div class="crgrid">
+    <div class="crcol od">
+      <h3><i></i>${t('odList')}<b>${c.overdue.count} · ${wan(c.overdue.amount)}</b></h3>
+      <div class="trk">
+        <span>${t('worstDays')} <b>${c.overdue.worst_days}</b> ${t('daysUnit')}</span>
+        <span>${t('untracked')} <b>${c.overdue.untracked}</b> ${t('countUnit')}</span>
+      </div>
+      ${rows(c.overdue.rows, t('noOverdue'), true)}
     </div>
-    <div class="crh">${t('odList')}<b>${c.overdue.count} · ${wan(c.overdue.amount)}</b></div>
-    ${rows(c.overdue.rows, t('noOverdue'), true)}
-    <div class="crh">${t('upList')}<b>${c.upcoming.count} · ${wan(c.upcoming.amount)}</b></div>
-    ${rows(c.upcoming.rows, t('noUp'), false)}`;
+    <div class="crcol up">
+      <h3><i></i>${t('upList')}<b>${c.upcoming.count} · ${wan(c.upcoming.amount)}</b></h3>
+      ${rows(c.upcoming.rows, t('noUp'), false)}
+    </div>
+  </div>`;
 }
 
 function renderTabbar() {
