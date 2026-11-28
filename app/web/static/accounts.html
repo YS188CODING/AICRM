@@ -162,7 +162,17 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
   .crow .nm{font-size:11.5px}
   .bl{gap:5px;padding:7px 10px}
 }
-</style></style>
+/* 需求核实入口（市场部线索） */
+.vbtn{display:inline-block;background:#0B47A8;color:#fff;text-decoration:none;font-size:10px;font-weight:800;
+  padding:4px 9px;border-radius:8px;line-height:1.5}
+.vbtn:active{opacity:.85}
+.ldlist{display:flex;flex-direction:column}
+.ldrow{display:flex;gap:8px;padding:9px 10px;border-bottom:1px solid #F1F2F8;align-items:flex-start}
+.ldrow .lf{flex:1 1 auto;min-width:0}
+.ldrow .lf b{font-size:11.5px;color:#2A2F55}
+.ldrow .rt{flex:0 0 74px;text-align:right}
+.ldrow .rt i{display:block;font-style:normal;font-size:9px;color:#8C93AA}
+</style>
 <script src="/static/i18n.dict.js"></script>
 <script src="/static/i18n.js"></script>
 </head>
@@ -409,6 +419,7 @@ function fillInd(keep){
 }
 const state = {bu:'LABEL', country:'', tab:'POTENTIAL'};
 let ACCOUNTS = [], SUM = null;
+let MKT_INVALID = [], MKT_STATS = null;
 
 function nameOf(a){ return LANG === 'zh' ? a.name : (a.name_en || a.name); }
 function nameSub(a){
@@ -489,9 +500,12 @@ function setLang(l){
 function loadAll(){
   Promise.all([
     fetch('/api/accounts').then(r=>r.json()),
-    fetch('/api/dashboard/summary').then(r=>r.json()).catch(()=>null)
-  ]).then(([a, s]) => {
+    fetch('/api/dashboard/summary').then(r=>r.json()).catch(()=>null),
+    fetch('/api/mkt/leads?status=INVALID').then(r=>r.json()).catch(()=>null),
+    fetch('/api/mkt/stats').then(r=>r.json()).catch(()=>null)
+  ]).then(([a, s, il, ms]) => {
     ACCOUNTS = a.accounts || []; SUM = s;
+    MKT_INVALID = (il && il.leads) || []; MKT_STATS = ms || null;
     const probe = {POTENTIAL:0, APPROACH:0, CLOSE:0, LOST:0};
     // 只按当前这条线探一次，避免默认落在另一条线的空档上
     ACCOUNTS.filter(x => buOf(x) === state.bu).forEach(x => probe[stateOf(x)]++);
@@ -577,13 +591,37 @@ function render(){
   $('#potNote').textContent = t('potNote').replace('{n}', stOf(all,'LOST'));
 
 
-  $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST'].map(k =>
-    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${tt('cst'+k)} ${n(k)}</div>`).join('');
+  $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST','INVALID'].map(k =>
+    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${k==='INVALID'?'无效需求':tt('cst'+k)} ${k==='INVALID'?MKT_INVALID.length:n(k)}</div>`).join('');
+  if(state.tab === 'INVALID'){
+    $('#list').innerHTML = mktInvalidHtml();
+    const s2 = MKT_STATS || {};
+    const rate = s2.valid_rate == null ? '—' : s2.valid_rate + '%';
+    const bad = s2.checked ? (100 - s2.valid_rate).toFixed(1) + '%' : '—';
+    $('#lnote').innerHTML = `今年需求 <b>${s2.total ?? 0}</b> 条 · 已核实 <b>${s2.checked ?? 0}</b> · `
+      + `有效 <b style="color:#237A35">${s2.valid ?? 0}</b> · 无效 <b style="color:#B42318">${s2.invalid ?? 0}</b> · `
+      + `待核实 <b>${s2.pending ?? 0}</b> · 有效率 <b>${rate}</b> · <b style="color:#B42318">无效率 ${bad}</b>`;
+    return;
+  }
   const rows = st[state.tab];
   $('#list').innerHTML = rows.length
     ? '<div class="cgrid">' + rows.map(ccard).join('') + '</div>'
     : '<div class="empty">'+t('empty')+'</div>';
   $('#lnote').textContent = {POTENTIAL:t('nP'), APPROACH:t('nA'), CLOSE:t('nC'), LOST:t('nL')}[state.tab];
+}
+
+function mktInvalidHtml(){
+  if(!MKT_INVALID.length) return '<div class="empty">今年还没有判为无效的需求</div>';
+  const rows = MKT_INVALID.map(l => `<div class="ldrow">
+    <div class="lf">
+      <b>${esc(l.account)}</b>${l.code?` <span class="cid">${esc(l.code)}</span>`:''}
+      <div class="meta">需求：${esc((l.requirement||'（未填）').slice(0,60))}</div>
+      <div class="tags"><b class="no">无效</b><b>${esc(l.owner||'未指派')}</b>${l.team?`<b>${esc(l.team)}</b>`:''}</div>
+      <div class="tags"><b>原因：${esc(l.reason||'未写')}</b></div>
+    </div>
+    <div class="rt"><i>${esc((l.checked_at||'').slice(0,10))}</i><i>核实</i></div>
+  </div>`).join('');
+  return '<div class="ldlist">' + rows + '</div>';
 }
 
 function crow(a){
@@ -599,10 +637,17 @@ function crow(a){
   const head = `<div class="nm"><b>${esc(nameOf(a))}</b><span class="pill2 st-${s}">${s}</span></div>${nameSub(a)?`<div class="nm2">${esc(nameSub(a))}</div>`:""}`;
 
   if(s === 'POTENTIAL'){
+    const pending = a.lead_id && (a.lead_status || 'PENDING') === 'PENDING';
+    const leadBtn = pending
+      ? `<div class="tags"><a class="vbtn" href="/mkt-check?id=${a.lead_id}" onclick="event.stopPropagation()">核实需求 ›</a>
+         ${a.lead_hours != null ? `<b class="q">市场部 ${a.lead_hours}h 前录入</b>` : ''}</div>`
+      : '';
     return `<div class="crow" onclick="location='/opportunities'">
       <div class="lf">${head}
         <div class="meta"><span class="cid">${cid(a)}</span> · ${a.project_count?t('early'):t('nodeal')}</div>
         <div class="tags"><b class="q">${t('waitOpen')}</b>${cx.name?`<b>${esc(cx.name)}</b>`:''}${a.team?`<b>${esc(a.team)}</b>`:''}</div>
+        ${a.lead_requirement?`<div class="tags"><b>需求：${esc(a.lead_requirement.slice(0,26))}${a.lead_requirement.length>26?'…':''}</b></div>`:''}
+        ${leadBtn}
       </div>
       <div class="rt">${a.project_count?`<i>${t('stag',{n:maxDays})}</i>`:`<i style="color:#9AA7B4">${t('noDeal')}</i>`}
         <i style="color:#0B47A8;font-weight:700;display:block">${t('openGo')}</i></div></div>`;

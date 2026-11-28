@@ -457,3 +457,41 @@ class ProductPriceLog(SQLModel, table=True):
     batch_id: int | None = Field(default=None, foreign_key="import_batch.id")
     actor: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
+
+
+class MktLead(SQLModel, table=True):
+    """市场部录入的需求线索：一张「需求单」，核实后才有结论。
+
+    客户档案（Account）负责「这家公司」，本表负责「这条需求」：
+    同一条需求可能被判定有效（进接触）或无效（打回市场部），
+    市场部的年度有效率就按这张表算，客户数不能拿来当分母。
+    """
+    __tablename__ = "mkt_lead"
+    id: int | None = Field(default=None, primary_key=True)
+    account_id: int = Field(foreign_key="account.id", index=True)
+    owner_id: int | None = Field(default=None, foreign_key="user.id", index=True)
+    requirement: str | None = None
+    source: str = "MARKETING"
+    created_by: str | None = None                  # 录入人（登录账号）
+    status: str = Field(default="PENDING", index=True)   # PENDING / VALID / INVALID
+    checked_at: datetime | None = None
+    checked_by: str | None = None
+    reason: str | None = None                      # 无效原因（必填）
+    reminded_at: datetime | None = None            # 24 小时未核实 → 已短信提醒老板
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+
+
+class SmsOutbox(SQLModel, table=True):
+    """短信出站箱：提醒先落库再发，通道没配也留痕，事后能对账。"""
+    __tablename__ = "sms_outbox"
+    id: int | None = Field(default=None, primary_key=True)
+    to_phone: str | None = None
+    content: str = ""
+    kind: str = "MKT_24H"          # MKT_24H / MKT_INVALID / TEST
+    ref_id: int | None = None
+    status: str = Field(default="QUEUED", index=True)   # QUEUED / SENT / FAILED / SIMULATED
+    provider: str | None = None
+    err: str | None = None
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+    sent_at: datetime | None = None
+

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>需求核实 · ETIA CRM</title>
+<style>
+body{margin:0;background:#F7F8FC;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1A2233}
+.top{background:linear-gradient(120deg,#083090,#0B47A8 62%,#1D6FD0);color:#fff;padding:12px 14px}
+.trow{display:flex;align-items:center;gap:9px}
+.back{color:#fff;text-decoration:none;font-size:15px}
+h1{font-size:15px;margin:0;font-weight:800}
+.sub{font-size:10px;opacity:.84;margin-top:5px}
+.card{background:#fff;border:1px solid #E7EBF3;border-radius:16px;padding:12px;margin:10px;
+  box-shadow:0 3px 14px rgba(60,70,120,.05)}
+.k{font-size:10px;color:#8C93AA;font-weight:700;letter-spacing:.3px}
+.v{font-size:13px;font-weight:800;color:#2A2F55;margin:2px 0 10px}
+.req{background:#FBFCFE;border:1px dashed #D9E2F2;border-radius:12px;padding:10px;font-size:12px;line-height:1.65;color:#3A4560;margin-bottom:10px}
+.meta{font-size:10.5px;color:#8C93AA;line-height:1.8}
+.warn{background:#FFF8EC;border:1px solid #F2E1B4;color:#A96507;border-radius:10px;padding:8px 9px;font-size:10.5px;margin-top:8px}
+.blk{margin-top:12px}
+.btn{width:100%;border:0;border-radius:11px;padding:12px;font-size:13px;font-weight:800;color:#fff;margin-top:8px}
+.ok{background:linear-gradient(120deg,#237A35,#3B9E52)}
+.no{background:#fff;color:#B42318;border:1px solid #F3CFCD}
+textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:12px;border:1px solid #E7EBF3;border-radius:10px;padding:9px;min-height:70px;margin-top:6px}
+.hide{display:none}
+.msg{font-size:11px;padding:9px 10px;border-radius:10px;margin:8px 12px;line-height:1.6;display:none}
+.msg.ok{display:block;background:#F1FAF3;border:1px solid #CBE7D2;color:#1E6B31}
+.msg.err{display:block;background:#FFF4F3;border:1px solid #F5D2D0;color:#B42318}
+.foot{text-align:center;font-size:9px;color:#9AA2B8;padding:10px}
+.done{text-align:center;padding:18px 12px}
+.done b{display:block;font-size:15px;color:#2A2F55;margin-bottom:6px}
+.done span{font-size:11px;color:#8C93AA;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="trow"><a class="back" href="/accounts">‹</a><h1>需求核实</h1></div>
+  <div class="sub">有效 → 客户进入接触阶段，开始建资料；无效 → 填原因，打回市场部并通知直线经理。</div>
+</div>
+<div class="msg" id="msg"></div>
+<div class="card" id="card">
+  <div class="k">客户</div><div class="v" id="acc">—</div>
+  <div class="k">市场部录入的需求</div>
+  <div class="req" id="req">—</div>
+  <div class="meta" id="meta"></div>
+  <div class="warn" id="warn"></div>
+
+  <div class="blk">
+    <button class="btn ok" id="btnOk">✓ 有效 · 进入接触阶段</button>
+    <button class="btn no" id="btnNo">✕ 无效需求</button>
+    <div id="reasonBox" class="hide">
+      <div class="k" style="margin-top:10px">无效原因（必填，市场部要看）</div>
+      <textarea id="reason" placeholder="例：客户说只是询价，暂无实际项目；或用量太小不值得投入"></textarea>
+      <button class="btn no" id="btnSubmitNo">确认判为无效</button>
+    </div>
+  </div>
+</div>
+<div class="foot" id="foot"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const id = Number(new URLSearchParams(location.search).get('id') || 0);
+let LEAD = null;
+
+function show(cls, t){ $('#msg').className = 'msg ' + cls; $('#msg').textContent = t; }
+
+async function load(){
+  if(!id){ show('err','缺少需求编号'); return; }
+  const r = await fetch('/api/mkt/leads').then(x => x.json()).catch(() => null);
+  LEAD = ((r && r.leads) || []).find(x => x.id === id) || null;
+  if(!LEAD){ show('err','这条需求找不到了（可能已处理或被删）'); return; }
+  $('#acc').textContent = LEAD.account + (LEAD.code ? '（' + LEAD.code + '）' : '');
+  $('#req').textContent = LEAD.requirement || '（市场部没写需求）';
+  $('#meta').innerHTML = `对应销售：<b>${esc(LEAD.owner || '未指派')}</b>${LEAD.team ? '（'+esc(LEAD.team)+'）' : ''}<br>
+    录入时间：${esc((LEAD.created_at || '').slice(0,16).replace('T',' '))}　　已过 <b>${LEAD.hours ?? '—'}</b> 小时`;
+  if(LEAD.status !== 'PENDING'){
+    $('#card').innerHTML = `<div class="done"><b>${LEAD.status === 'VALID' ? '已判有效 · 客户在接触阶段' : '已判无效需求'}</b>
+      <span>${LEAD.reason ? '原因：' + esc(LEAD.reason) : '这条需求已处理，不用再核实。'}</span></div>`;
+    return;
+  }
+  if((LEAD.hours || 0) >= 24) $('#warn').textContent = '已超过 24 小时未核实，老板那里已经收到短信提醒。';
+}
+
+$('#btnOk').onclick = async () => {
+  if(!LEAD) return;
+  if(!confirm('确认这条需求有效？客户会进入接触阶段，销售开始建资料与商机。')) return;
+  await submit('VALID', '');
+};
+$('#btnNo').onclick = () => { if(LEAD) $('#reasonBox').classList.remove('hide'); };
+$('#btnSubmitNo').onclick = async () => {
+  const reason = $('#reason').value.trim();
+  if(!reason) return show('err','无效原因必填');
+  await submit('INVALID', reason);
+};
+
+async function submit(result, reason){
+  $('#btnOk').disabled = true;
+  show('info','正在提交…');
+  try{
+    const r = await fetch('/api/mkt/leads/' + id + '/check', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({result, reason: reason || null})
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || ('提交失败 ' + r.status));
+    $('#card').innerHTML = `<div class="done"><b>${result==='VALID' ? '已判有效 · 客户进入接触阶段' : '已判无效需求'}</b>
+      <span>${result==='VALID' ? '客户状态已改为「接触谈判」，可以去补充资料、开商机。' : '已打回市场部，并通知直线经理；这条会出现在市场部的无效清单里。'}</span></div>`;
+    $('#msg').className = 'msg ok';
+    $('#msg').textContent = result==='VALID' ? '处理完成' : '处理完成，已通知市场部与直线经理（短信出站箱有记录）';
+    setTimeout(() => location.href = '/accounts', 1200);
+  }catch(e){ show('err', e.message); $('#btnOk').disabled = false; }
+}
+load();
+</script>
+</body>
+</html>

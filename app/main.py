@@ -31,8 +31,8 @@ from app.core.config import settings
 from app.domain import stage_machine as sm
 from app.domain.leaderboard import to_cny
 from app.domain.models import (Account, CompetitorProduct, Contact, ImportBatch, Interaction,
-                               Payment, Product, Project, Quote, SKUObservation, StageTransitionLog,
-                               User, VisitPlan, VisitRecord)
+                               MktLead, Payment, Product, Project, Quote, SKUObservation,
+                               SmsOutbox, StageTransitionLog, User, VisitPlan, VisitRecord)
 from app.importer.parser import parse_file
 from app.wecom import wecom
 
@@ -256,6 +256,7 @@ def _init_db() -> None:
     from app.core.db import ensure_schema
     ensure_schema(engine)
     _autoload_catalog()
+    _mkt_reminder_start()
     if AUTH.demo_mode:
         _seed_library_demo()
 
@@ -357,6 +358,7 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
         users = {u.id: u for u in s.exec(select(User)).all()}
         contacts = s.exec(select(Contact)).all()
         inters = s.exec(select(Interaction)).all()
+        mkt_leads = s.exec(select(MktLead).order_by(MktLead.created_at.desc())).all()
 
     p_by_acc: dict[int, list[Project]] = {}
     for p in projs:
@@ -376,6 +378,10 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
             primary_contact[c.account_id] = c
 
     ORDER = {"CLOSE": 0, "START": 1, "30": 2, "60": 3, "90": 4, "100": 5}
+    # 每个客户挂最近一条市场部需求，前端据此决定卡片上要不要出「核实」按钮
+    lead_by_acc: dict[int, MktLead] = {}
+    for l in mkt_leads:
+        lead_by_acc.setdefault(l.account_id, l)
     out = []
     for acc in accs:
         if country and acc.country != country:
@@ -406,6 +412,13 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
         newest = max((p.stage_entered_at for p in plist), default=None)
         last = max((last_touch.get(p.id) for p in plist if last_touch.get(p.id)), default=None)
         owner = users.get(acc.owner_id) if acc.owner_id else None
+        mine_lead = lead_by_acc.get(acc.id)
+        lead_hours = None
+        if mine_lead and mine_lead.created_at:
+            born = mine_lead.created_at
+            if born.tzinfo is None:
+                born = born.replace(tzinfo=timezone.utc)
+            lead_hours = round((datetime.now(timezone.utc) - born).total_seconds() / 3600, 1)
         cn = primary_contact.get(acc.id)
         # v18：客户属于哪条线。老客户没存，按名下商机最集中的那条线反推，都没有就按 LABEL
         bu = acc.business_unit
@@ -442,6 +455,10 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
             "value_missing": miss,
             "days_in_stage": (sm.date.today() - newest).days if newest else None,
             "last_contact": last.isoformat() if last else None,
+            "lead_id": (lead_by_acc[acc.id].id if lead_by_acc.get(acc.id) else None),
+            "lead_status": (lead_by_acc[acc.id].status if lead_by_acc.get(acc.id) else None),
+            "lead_requirement": (lead_by_acc[acc.id].requirement if lead_by_acc.get(acc.id) else None),
+            "lead_hours": lead_hours,
             "contact": ({"name": cn.name, "role": cn.role, "phone": cn.phone} if cn else None),
             "projects": [{
                 "project_id": p.id,
@@ -1813,7 +1830,11 @@ def _mkt_create(s: Session, *, name, name_en, business_unit, country, industry,
     acc.code = _issue_account_code(s)
     s.add(acc)
     s.flush()
-    return {"ok": True, "id": acc.id, "code": acc.code, "name": acc.name,
+    lead = MktLead(account_id=acc.id, owner_id=owner.id, requirement=note or None,
+                   source="MARKETING", created_by=actor or "market", status="PENDING")
+    s.add(lead)
+    s.flush()
+    return {"ok": True, "id": acc.id, "code": acc.code, "name": acc.name, "lead_id": lead.id,
             "owner": owner.name, "owner_id": owner.id, "team": owner.team,
             "business_unit": bu, "country": cc}
 
@@ -1957,6 +1978,225 @@ async def mkt_lead_import(file: UploadFile = File(...), dry_run: bool = Query(Tr
             s.commit()
     return {"ok": True, "dry_run": dry_run, "created": created, "dup": dup, "bad": bad,
             "rows": results[:200], "rows_n": len(results)}
+
+
+# ---------------- 需求核实：有效 → 进接触；无效 → 打回市场部 ----------------
+def _sms_send(s: Session, to: str | None, content: str, kind: str,
+              ref_id: int | None = None) -> dict:
+    """短信先落出站箱再发：通道没配也不吞消息，事后能对账。
+
+    通道用 SMS_PROVIDER 切换：
+      none（默认）→ 只记 SIMULATED，不发真短信
+      http        → POST SMS_HTTP_URL，body {to, content}，头带 SMS_HTTP_TOKEN
+    """
+    import os as _os
+    import requests
+
+    row = SmsOutbox(to_phone=(to or None), content=content, kind=kind, ref_id=ref_id)
+    provider = (_os.getenv("SMS_PROVIDER") or "none").strip().lower()
+    row.provider = provider or "none"
+    if provider in ("", "none", "off") or not to:
+        row.status = "SIMULATED"
+        s.add(row)
+        s.flush()
+        return {"id": row.id, "status": row.status}
+    try:
+        url = _os.getenv("SMS_HTTP_URL", "").strip()
+        if not url:
+            raise RuntimeError("SMS_HTTP_URL 未配置")
+        hdr = {"Content-Type": "application/json"}
+        tok = _os.getenv("SMS_HTTP_TOKEN", "").strip()
+        if tok:
+            hdr["Authorization"] = f"Bearer {tok}"
+        r = requests.post(url, json={"to": to, "content": content}, headers=hdr, timeout=8)
+        if r.status_code >= 300:
+            raise RuntimeError(f"网关返回 {r.status_code}: {r.text[:120]}")
+        row.status = "SENT"
+        row.sent_at = datetime.now(timezone.utc)
+    except Exception as e:                     # 发送失败也留痕，别让提醒静默丢掉
+        row.status = "FAILED"
+        row.err = str(e)[:300]
+    s.add(row)
+    s.flush()
+    return {"id": row.id, "status": row.status}
+
+
+def _mkt_notice(s: Session, lead: MktLead, acc: Account | None, owner: User | None,
+                text: str) -> list[dict]:
+    """把一条提醒同时发给市场部与直线经理（号码从 .env 读，缺号就只留在出站箱）。"""
+    import os as _os
+    out = []
+    for env in ("SMS_MKT_PHONE", "SMS_MANAGER_PHONE"):
+        phone = (_os.getenv(env) or "").strip()
+        out.append(_sms_send(s, phone, text, "MKT_INVALID", lead.id))
+    return out
+
+
+def _mkt_scan_overdue() -> dict:
+    """24 小时未核实 → 短信老板。幂等：reminded_at 写过就不再重复发。"""
+    import os as _os
+
+    hours = float(_os.getenv("MKT_REMIND_HOURS", "24") or 24)
+    boss = (_os.getenv("SMS_BOSS_PHONE") or "").strip()
+    sent = 0
+    with Session(engine) as s:
+        users = {u.id: u for u in s.exec(select(User)).all()}
+        accs = {a.id: a for a in s.exec(select(Account)).all()}
+        now = datetime.now(timezone.utc)
+        for lead in s.exec(select(MktLead).where(MktLead.status == "PENDING")).all():
+            if lead.reminded_at:
+                continue
+            born = lead.created_at
+            if born is None:
+                continue
+            if born.tzinfo is None:
+                born = born.replace(tzinfo=timezone.utc)
+            if (now - born).total_seconds() < hours * 3600:
+                continue
+            acc = accs.get(lead.account_id)
+            owner = users.get(lead.owner_id) if lead.owner_id else None
+            req = (lead.requirement or "（未填需求）")[:50]
+            txt = (f"【ETIA CRM】市场部需求已超 {int(hours)} 小时未核实："
+                   f"{acc.name if acc else '未知客户'}｜销售：{owner.name if owner else '未指派'}｜需求：{req}")
+            _sms_send(s, boss, txt, "MKT_24H", lead.id)
+            lead.reminded_at = now
+            s.add(lead)
+            sent += 1
+        s.commit()
+    return {"scanned_at": datetime.now(timezone.utc).isoformat(), "reminded": sent}
+
+
+def _mkt_reminder_start() -> None:
+    """后台常驻：每 20 分钟扫一遍超时未核实的需求。"""
+    import asyncio
+
+    async def _loop():
+        while True:
+            try:
+                _mkt_scan_overdue()
+            except Exception as e:              # 后台任务绝不能让进程挂掉
+                print(f"[mkt] reminder loop error: {e}")
+            await asyncio.sleep(1200)
+
+    try:
+        asyncio.get_running_loop().create_task(_loop())
+    except RuntimeError:
+        pass
+
+
+@app.get("/mkt-check", include_in_schema=False)
+def page_mkt_check():
+    """需求核实页：有效 → 进接触；无效 → 必填原因，打回市场部。"""
+    return FileResponse("app/web/static/mkt_check.html", headers=NO_CACHE)
+
+
+@app.get("/api/mkt/leads")
+def mkt_leads(status: str | None = None, mine: bool = False,
+              actor_id: str = Depends(require_login_read)) -> dict:
+    with Session(engine) as s:
+        users = {u.id: u for u in s.exec(select(User)).all()}
+        accs = {a.id: a for a in s.exec(select(Account)).all()}
+        rows = []
+        for l in s.exec(select(MktLead).order_by(MktLead.created_at.desc())).all():
+            if status and (l.status or "").upper() != status.upper():
+                continue
+            acc = accs.get(l.account_id)
+            owner = users.get(l.owner_id) if l.owner_id else None
+            born = l.created_at
+            if born and born.tzinfo is None:
+                born = born.replace(tzinfo=timezone.utc)
+            hours = round((datetime.now(timezone.utc) - born).total_seconds() / 3600, 1) if born else None
+            rows.append({"id": l.id, "account_id": l.account_id,
+                         "account": acc.name if acc else "", "code": acc.code if acc else "",
+                         "owner": owner.name if owner else "", "team": owner.team if owner else "",
+                         "requirement": l.requirement or "", "status": l.status,
+                         "created_at": born.isoformat() if born else None,
+                         "hours": hours, "reason": l.reason,
+                         "reminded": bool(l.reminded_at),
+                         "checked_at": l.checked_at.isoformat() if l.checked_at else None})
+    return {"leads": rows, "n": len(rows)}
+
+
+class MktCheckIn(BaseModel):
+    result: str            # VALID / INVALID
+    reason: str | None = None
+
+
+@app.post("/api/mkt/leads/{lead_id}/check")
+def mkt_lead_check(lead_id: int, body: MktCheckIn,
+                   actor: str = Depends(require_login_write)) -> dict:
+    r = (body.result or "").strip().upper()
+    if r not in ("VALID", "INVALID"):
+        raise HTTPException(400, "result 只能是 VALID 或 INVALID")
+    reason = (body.reason or "").strip()
+    if r == "INVALID" and not reason:
+        raise HTTPException(400, "判定无效必须写原因：市场部要知道为什么被拒")
+    with Session(engine) as s:
+        lead = s.get(MktLead, lead_id)
+        if not lead:
+            raise HTTPException(404, "这条需求不存在")
+        if (lead.status or "").upper() != "PENDING":
+            raise HTTPException(409, f"这条需求已核实过（{lead.status}）")
+        acc = s.get(Account, lead.account_id)
+        owner = s.get(User, lead.owner_id) if lead.owner_id else None
+        lead.status = r
+        lead.checked_at = datetime.now(timezone.utc)
+        lead.checked_by = actor
+        lead.reason = reason or None
+        s.add(lead)
+        if acc:
+            acc.lifecycle = "ACTIVE" if r == "VALID" else "DORMANT"
+            s.add(acc)
+        s.commit()
+        notified = []
+        if r == "INVALID":
+            txt = (f"【ETIA CRM】需求判无效：{acc.name if acc else '未知客户'}"
+                   f"｜销售：{owner.name if owner else '未指派'}｜原因：{reason[:60]}")
+            notified = _mkt_notice(s, lead, acc, owner, txt)
+            s.commit()
+    return {"ok": True, "status": r, "lead_id": lead_id,
+            "account_id": lead.account_id,
+            "stage": "接触" if r == "VALID" else "无效需求",
+            "notified": notified}
+
+
+@app.get("/api/mkt/stats")
+def mkt_stats(year: int | None = None, actor_id: str = Depends(require_login_read)) -> dict:
+    """市场部指标：年度需求数、有效、无效、待核实、有效率。分母只算已核实的。"""
+    y = year or sm.date.today().year
+    with Session(engine) as s:
+        users = {u.id: u for u in s.exec(select(User)).all()}
+        accs = {a.id: a for a in s.exec(select(Account)).all()}
+        leads = [l for l in s.exec(select(MktLead)).all()
+                 if l.created_at and (l.created_at.year == y)]
+        total = len(leads)
+        valid = sum(1 for l in leads if l.status == "VALID")
+        invalid = sum(1 for l in leads if l.status == "INVALID")
+        pending = sum(1 for l in leads if l.status == "PENDING")
+        checked = valid + invalid
+        rate = round(valid / checked * 100, 1) if checked else None
+        months = {}
+        for l in leads:
+            m = l.created_at.month
+            cell = months.setdefault(m, {"total": 0, "valid": 0, "invalid": 0, "pending": 0})
+            cell["total"] += 1
+            key = {"VALID": "valid", "INVALID": "invalid"}.get(l.status, "pending")
+            cell[key] += 1
+        invalid_rows = []
+        for l in leads:
+            if l.status != "INVALID":
+                continue
+            acc = accs.get(l.account_id)
+            owner = users.get(l.owner_id) if l.owner_id else None
+            invalid_rows.append({"lead_id": l.id, "account": acc.name if acc else "",
+                                 "owner": owner.name if owner else "",
+                                 "reason": l.reason or "",
+                                 "checked_at": l.checked_at.isoformat() if l.checked_at else None})
+        invalid_rows.sort(key=lambda x: x["checked_at"] or "", reverse=True)
+    return {"year": y, "total": total, "valid": valid, "invalid": invalid,
+            "pending": pending, "checked": checked, "valid_rate": rate,
+            "months": {str(k): months[k] for k in sorted(months)},
+            "invalid_rows": invalid_rows[:40]}
 
 
 # =====================================================================

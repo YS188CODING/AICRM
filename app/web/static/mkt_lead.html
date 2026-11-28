@@ -61,6 +61,14 @@ td.st-错误{color:var(--bad);font-weight:800}
 .sum{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;margin-top:8px}
 .sum b{font-variant-numeric:tabular-nums}
 .sum .g{color:var(--ok)} .sum .w{color:var(--warn)} .sum .r{color:var(--bad)}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+@media(min-width:560px){.stat{grid-template-columns:repeat(5,1fr)}}
+.stat .cell{border:1px solid #EDEAF8;border-radius:12px;padding:8px 9px;background:linear-gradient(135deg,#F4F1FE,#FCF2F7)}
+.stat .cell .lb{font-size:9px;color:#8A93AA}
+.stat .cell .vv{font-size:16px;font-weight:800;color:#2A2F55;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .cell .vv u{font-size:9px;font-weight:600;color:#9AA2B8;text-decoration:none;margin-left:2px}
+.stat .cell.ok{background:linear-gradient(135deg,#EEF9F2,#F8FDFA)}
+.stat .cell.bad{background:linear-gradient(135deg,#FDF1F6,#FFF8FB)}
 .foot{text-align:center;font-size:9px;color:#9AA2B8;padding:6px 0 18px}
 </style>
 </head>
@@ -104,6 +112,14 @@ td.st-错误{color:var(--bad);font-weight:800}
       <table id="tbBat"></table>
       <button class="btn" id="btnCommit" style="margin-top:10px">确认入库</button>
     </div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>今年市场部指标</h2><span class="n">核实后才算分母</span></div>
+    <div class="hint">有效率 = 有效 ÷（有效 + 无效）。待核实的还没结论，不进来凑数。</div>
+    <div class="stat" id="statBox">—</div>
+    <div class="hint" style="margin-top:10px">无效需求清单（销售核实打回的）</div>
+    <div id="invBox" style="font-size:10.5px;color:var(--ink3)">—</div>
   </div>
 
   <div class="foot">数据落 /api/mkt/lead 与 /api/mkt/lead-import</div>
@@ -211,6 +227,26 @@ $('#btnCommit').onclick = () => upload(false);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 loadSales();
+loadStats();
+
+async function loadStats(){
+  const d = await fetch('/api/mkt/stats').then(x => x.json()).catch(() => null);
+  if(!d) return;
+  const rate = d.valid_rate == null ? '—' : d.valid_rate + '%';
+  const bad = d.checked ? (100 - d.valid_rate).toFixed(1) + '%' : '—';
+  $('#statBox').innerHTML = `
+    <div class="cell"><div class="lb">今年需求</div><div class="vv">${d.total}<u>条</u></div></div>
+    <div class="cell ok"><div class="lb">有效</div><div class="vv">${d.valid}<u>条</u></div></div>
+    <div class="cell bad"><div class="lb">无效</div><div class="vv">${d.invalid}<u>条</u></div></div>
+    <div class="cell"><div class="lb">待核实</div><div class="vv">${d.pending}<u>条</u></div></div>
+    <div class="cell ok"><div class="lb">有效率 / 无效率</div><div class="vv">${rate} <u>/ ${bad}</u></div></div>`;
+  const inv = d.invalid_rows || [];
+  $('#invBox').innerHTML = inv.length
+    ? inv.map(r => `<div style="padding:5px 0;border-bottom:1px dashed #F1F2F8">
+        <b style="color:#B42318">${esc(r.account)}</b> · ${esc(r.owner || '未指派')}
+        <div style="margin-top:1px">${esc((r.reason || '未写原因').slice(0, 50))}</div></div>`).join('')
+    : '今年还没有无效需求';
+}
 </script>
 </body>
 </html>
