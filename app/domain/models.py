@@ -17,6 +17,7 @@ class Account(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True)
     name_norm: str = Field(index=True, unique=True, description="归一化公司名，去重键")
+    name_en: str | None = Field(default=None, description="v26：英文名（拉丁字母），英文/泰/越界面显示；name 保留本国语言写法")
     credit_code: str | None = Field(default=None, description="统一社会信用代码")
     customer_type: str = Field(default="UNKNOWN", description="CONVERTER/CHANNEL/END_USER/INTEGRATOR")
     country: str = "CN"

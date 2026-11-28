@@ -2082,3 +2082,81 @@ Object.assign(window.ETIA_DICT.vi, {
   accDeleted: 'Đã xóa khách hàng'
 ,
   cVN: 'Việt Nam', cCN: 'Trung Quốc', cTH: 'Thái Lan', cOT: 'Hải ngoại (khác)', editHint: 'lưu là áp dụng ngay'});
+
+/* __TOOLS_V26__ 客户英文名 + 拜访页销售工具条 */
+Object.assign(window.ETIA_DICT.zh, {
+  fNameEn: '英文名',
+  phNameEn: '如 Shanghai Jingke Packaging',
+  vst_tools: '销售工具',
+  vst_soon: '即将上线',
+  vst_tool_prod: '产品选择',
+  vst_tool_ppt: '行业PPT',
+  vst_tool_qt: '报价模板',
+  vst_tool_case: '案例库',
+  vst_tool_prod_l: '材料 · 型号 · SKU 价格',
+  vst_tool_prod_u: '灯头 · 电源 · 幅宽配置',
+  vst_tool_ppt_l: 'PCB / 医疗 / 汽车 / 线缆',
+  vst_tool_ppt_u: '印刷 / 光纤 / 线缆 / 薄膜',
+  vst_tool_qt_l: '阶梯价 · 折扣 · 账期',
+  vst_tool_qt_u: '按功率 × 幅宽报价',
+  vst_tool_case_l: '同类客户实拍与良率',
+  vst_tool_case_u: '产线实拍与节拍数据'
+,
+  vst_tools_hint: 'LABEL / UV 各一套'});
+Object.assign(window.ETIA_DICT.en, {
+  fNameEn: 'English name',
+  phNameEn: 'e.g. Shanghai Jingke Packaging',
+  vst_tools: 'Sales tools',
+  vst_soon: 'Coming soon',
+  vst_tool_prod: 'Product picker',
+  vst_tool_ppt: 'Industry deck',
+  vst_tool_qt: 'Quote template',
+  vst_tool_case: 'Case library',
+  vst_tool_prod_l: 'Material · model · SKU price',
+  vst_tool_prod_u: 'Lamp · driver · width config',
+  vst_tool_ppt_l: 'PCB / medical / auto / cable',
+  vst_tool_ppt_u: 'Printing / fiber / cable / film',
+  vst_tool_qt_l: 'Tier price · discount · terms',
+  vst_tool_qt_u: 'Quote by power × width',
+  vst_tool_case_l: 'Similar accounts, photos & yield',
+  vst_tool_case_u: 'Line photos & takt data'
+,
+  vst_tools_hint: 'one set per line'});
+Object.assign(window.ETIA_DICT.th, {
+  fNameEn: 'ชื่อภาษาอังกฤษ',
+  phNameEn: 'เช่น Shanghai Jingke Packaging',
+  vst_tools: 'เครื่องมือขาย',
+  vst_soon: 'เร็ว ๆ นี้',
+  vst_tool_prod: 'เลือกสินค้า',
+  vst_tool_ppt: 'สไลด์อุตสาหกรรม',
+  vst_tool_qt: 'แม่แบบใบเสนอราคา',
+  vst_tool_case: 'คลังเคส',
+  vst_tool_prod_l: 'วัสดุ · รุ่น · ราคา SKU',
+  vst_tool_prod_u: 'หลอด · ดรายเวอร์ · ความกว้าง',
+  vst_tool_ppt_l: 'PCB / การแพทย์ / ยานยนต์ / สายไฟ',
+  vst_tool_ppt_u: 'การพิมพ์ / ไฟเบอร์ / สายไฟ / ฟิล์ม',
+  vst_tool_qt_l: 'ราคาขั้นบันได · ส่วนลด · เครดิต',
+  vst_tool_qt_u: 'เสนอราคาตามกำลัง × ความกว้าง',
+  vst_tool_case_l: 'เคสลูกค้าคล้ายกันและอัตราผลดี',
+  vst_tool_case_u: 'ภาพไลน์ผลิตและข้อมูลแทคไทม์'
+,
+  vst_tools_hint: 'ชุดละหนึ่งสาย'});
+Object.assign(window.ETIA_DICT.vi, {
+  fNameEn: 'Tên tiếng Anh',
+  phNameEn: 'VD: Shanghai Jingke Packaging',
+  vst_tools: 'Công cụ bán hàng',
+  vst_soon: 'Sắp ra mắt',
+  vst_tool_prod: 'Chọn sản phẩm',
+  vst_tool_ppt: 'Slide ngành',
+  vst_tool_qt: 'Mẫu báo giá',
+  vst_tool_case: 'Thư viện ca',
+  vst_tool_prod_l: 'Vật liệu · model · giá SKU',
+  vst_tool_prod_u: 'Đèn · nguồn · cấu hình khổ',
+  vst_tool_ppt_l: 'PCB / y tế / ô tô / cáp',
+  vst_tool_ppt_u: 'In ấn / sợi quang / cáp / màng',
+  vst_tool_qt_l: 'Giá bậc · chiết khấu · điều khoản',
+  vst_tool_qt_u: 'Báo giá theo công suất × khổ',
+  vst_tool_case_l: 'Khách tương tự, ảnh & tỷ lệ đạt',
+  vst_tool_case_u: 'Ảnh dây chuyền & dữ liệu nhịp'
+,
+  vst_tools_hint: 'mỗi dòng một bộ'});

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json as _json
 import re
+import secrets
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -49,7 +50,7 @@ app.mount("/static", StaticFiles(directory="app/web/static"), name="static")
 # 对外只开：登录页、登录提交、静态资源、企微校验文件、企微 OAuth 回调。
 # 其余一切（页面 + /api/*）都要有有效 etia_session；未登录的网页请求 302 到 /login，
 # 未登录的接口请求返回 401 JSON（前端会跳到登录页），不在公网裸奔任何客户与授信数据。
-_OPEN_PREFIX = ("/login", "/auth/", "/static/", "/WW_verify_", "/wecom/", "/robots.txt", "/favicon.ico")
+_OPEN_PREFIX = ("/login", "/auth/", "/static/", "/WW_verify_", "/wecom/", "/robots.txt", "/favicon.ico", "/api/ytd/")
 
 
 @app.middleware("http")
@@ -420,6 +421,7 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
             "account_id": acc.id,
             "code": acc.code or f"C-{sm.date.today().year % 100:02d}-{acc.id:04d}",
             "name": acc.name,
+            "name_en": acc.name_en,
             "business_unit": bu,
             "industry": acc.industry,
             "ytd_sales": ytd,
@@ -737,7 +739,7 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
               all(p.value_amount is not None for p in plist) if plist else False]
     return {
         "account": {
-            "id": acc.id, "name": acc.name, "country": acc.country,
+            "id": acc.id, "name": acc.name, "name_en": acc.name_en, "country": acc.country,
             "region": acc.region_bucket, "region_raw": acc.region_raw,
             "team": acc.team, "customer_type": acc.customer_type,
             "lifecycle": acc.lifecycle, "currency": acc.currency,
@@ -807,6 +809,7 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
 
 class AccountIn(BaseModel):
     name: str
+    name_en: str | None = None
     code: str | None = None
     country: str | None = None
     business_unit: str | None = None
@@ -833,6 +836,7 @@ class AccountIn(BaseModel):
 
 class AccountPatch(BaseModel):
     name: str | None = None
+    name_en: str | None = None
     code: str | None = None
     country: str | None = None
     business_unit: str | None = None
@@ -901,10 +905,8 @@ def account_create(body: AccountIn, actor_id: str = Depends(require_login_write)
         return {"ok": True, "id": acc.id, "code": acc.code}
 
 
-@app.post("/api/accounts/ytd-import")
-async def account_ytd_import(file: UploadFile = File(...),
-                             actor_id: str = Depends(require_login_write)) -> dict:
-    """按客户 ID 导入 YTD 销售额，顺手把行业补上。
+def _ytd_apply(raw: bytes, filename: str) -> dict:
+    """按客户 ID 导入 YTD 销售额，顺手把行业补上。登录页与 token 推送共用这一份。
 
     认列名（大小写、中英文都吃）：
       客户ID / 客户编号 / 编码 / code / 客户名称
@@ -915,10 +917,9 @@ async def account_ytd_import(file: UploadFile = File(...),
     import csv as _csv
     import io as _io
 
-    raw = await file.read()
     if not raw:
         raise HTTPException(400, "文件是空的")
-    if (file.filename or "").lower().endswith((".xlsx", ".xlsm")):
+    if (filename or "").lower().endswith((".xlsx", ".xlsm")):
         import openpyxl
         wb = openpyxl.load_workbook(_io.BytesIO(raw), data_only=True)
         rows = [list(r) for r in wb.active.iter_rows(values_only=True)]
@@ -948,19 +949,19 @@ async def account_ytd_import(file: UploadFile = File(...),
             return None
         if isinstance(v, (int, float, Decimal)):
             return float(v)
-        s = re.sub(r"[^\d.\-]", "", str(v))
+        s2 = re.sub(r"[^\d.\-]", "", str(v))
         try:
-            return float(s) if s not in ("", "-", ".") else None
+            return float(s2) if s2 not in ("", "-", ".") else None
         except ValueError:
             return None
 
-    matched, unmatched, no_code = 0, [], 0
-    with Session(engine) as s:
-        accs = s.exec(select(Account)).all()
-        # 老档案可能没存 code，用同一个生成规则补上，否则导入表里的 C-YY-0001 永远匹配不上
+    matched, unmatched = 0, []
+    with Session(engine) as s3:
+        accs = s3.exec(select(Account)).all()
         yy = sm.date.today().year % 100
         by_code = {(a.code or f"C-{yy:02d}-{a.id:04d}").strip().lower(): a for a in accs}
         by_name = {a.name_norm: a for a in accs}
+        by_en = {(a.name_en or "").strip().lower(): a for a in accs if a.name_en}
         by_id = {str(a.id): a for a in accs}
         for r in rows[1:]:
             if not r or len(r) <= max(ci, vi):
@@ -975,22 +976,85 @@ async def account_ytd_import(file: UploadFile = File(...),
             if acc is None:
                 acc = by_name.get(_norm_name(key))
             if acc is None:
+                acc = by_en.get(key.lower())
+            if acc is None:
                 unmatched.append(key)
                 continue
             acc.ytd_sales = Decimal(str(round(amt, 2)))
             if ii is not None and r[ii]:
-                acc.industry = str(r[ii]).strip()       # 导入表带的行业以表为准，覆盖旧口径
+                acc.industry = str(r[ii]).strip()
             if bi is not None and r[bi]:
                 b = str(r[bi]).strip().upper()
                 acc.business_unit = "UV_SYSTEM" if b in ("UV", "UV_SYSTEM", "紫外线") else "LABEL"
-            s.add(acc)
+            s3.add(acc)
             matched += 1
-        s.commit()
-
-        # 没有客户 ID 的老档案，也允许按名称匹配；都没有的就在名单里报出来
+        s3.commit()
         no_code = sum(1 for a in accs if not a.code)
     return {"ok": True, "matched": matched, "unmatched": unmatched[:20],
             "unmatched_n": len(unmatched), "accounts_without_code": no_code}
+
+
+@app.post("/api/accounts/ytd-import")
+async def account_ytd_import(file: UploadFile = File(...),
+                             actor_id: str = Depends(require_login_write)) -> dict:
+    """财务在后台手动补一次数时用；销售页面不再放这个按钮。"""
+    return _ytd_apply(await file.read(), file.filename or "")
+
+
+# ---------------- 给 AGENT / 财务系统的固定推送地址（TASK v26-01） ----------------
+# 财务每天把 YTD 订单汇总导成 xlsx/csv，POST 到这个地址即可；不需要登录 cookie，
+# 只认 token。token 写在 .env 的 YTD_IMPORT_TOKEN，没配就一律 503，不裸奔。
+def _ytd_token_ok(request: Request) -> bool:
+    want = ((settings.YTD_IMPORT_TOKEN or "") or "").strip()
+    if not want:
+        return False
+    got = (request.headers.get("x-import-token") or "").strip()
+    if not got:
+        got = (request.query_params.get("token") or "").strip()
+    return got and secrets.compare_digest(got, want)
+
+
+@app.get("/api/ytd/ping")
+def ytd_ping(request: Request) -> dict:
+    """给 AGENT 自检：token 对不对、现在库里有几家客户。"""
+    if not _ytd_token_ok(request):
+        raise HTTPException(401, "token 不对")
+    with Session(engine) as s4:
+        n = len(s4.exec(select(Account)).all())
+    return {"ok": True, "accounts": n}
+
+
+@app.post("/api/ytd/push")
+async def ytd_push(request: Request, file: UploadFile | None = File(default=None)) -> dict:
+    """token 鉴权版 YTD 推送：multipart 上传文件，或直接 POST JSON rows。
+
+    JSON 形如 {"rows":[{"客户ID":"C-26-0001","YTD销售额":120000}, ...]}
+    """
+    if not _ytd_token_ok(request):
+        raise HTTPException(401, "token 不对")
+    if file is not None:
+        raw = await file.read()
+        return _ytd_apply(raw, file.filename or "")
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(400, "要么传文件，要么传 JSON")
+    rows = payload.get("rows") if isinstance(payload, dict) else payload
+    if not isinstance(rows, list) or not rows:
+        raise HTTPException(400, "rows 是空数组")
+    head = ["客户ID", "YTD销售额", "行业", "业务线"]
+    table = [head]
+    for r in rows:
+        if isinstance(r, dict):
+            table.append([r.get("客户ID") or r.get("customer_id") or r.get("code"),
+                          r.get("YTD销售额") or r.get("ytd") or r.get("amount"),
+                          r.get("行业") or r.get("industry"),
+                          r.get("业务线") or r.get("business_unit")])
+    import io as _io2
+    import csv as _csv2
+    buf = _io2.StringIO()
+    _csv2.writer(buf).writerows(table)
+    return _ytd_apply(buf.getvalue().encode("utf-8"), "rows.csv")
 
 
 @app.patch("/api/accounts/{account_id}")

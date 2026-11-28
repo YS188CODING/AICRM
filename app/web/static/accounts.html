@@ -101,6 +101,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
   border-radius:8px;padding:4px 9px;font-size:10.5px;font-weight:750;cursor:pointer;font-family:inherit}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 @media (min-width:860px){.cgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}}
+.nm2{font-size:10px;color:#8494A6;margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ccard{background:#fff;border:1px solid var(--line);border-left:4px solid #94A3B8;border-radius:10px;
   padding:8px 9px;display:flex;flex-direction:column;cursor:pointer}
 .ccard .nm{font-size:12px;font-weight:750;line-height:1.3;word-break:break-word}
@@ -132,8 +133,9 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .fld input::placeholder,.fld textarea::placeholder{color:#A9B5C4}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.sechd{font-size:11px;font-weight:800;color:var(--brand);margin:14px 0 0;padding-top:10px;
+.sechd{font-size:11px;font-weight:800;color:var(--brand);margin:14px 0 0;padding-top:10px;flex-wrap:wrap;
   border-top:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.sechd b{white-space:nowrap}
 .sechd em{font-style:normal;font-weight:600;color:var(--ink3);font-size:9.5px}
 .sbtns{display:flex;gap:7px;margin-top:14px}
 .sbtns button{flex:1;border:none;border-radius:9px;padding:11px;font:750 13px/1 inherit;font-family:inherit}
@@ -168,7 +170,6 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 <div class="wrap">
   <div class="vhead">
     <div class="t"><span id="hTitle">客户</span> <span class="n" id="hn">—</span>
-      <button class="nbtn" id="btnYtd" data-i18n="ytdImport" style="margin-left:8px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.5)">导入 YTD</button>
       <div class="lang" id="langBar"></div></div>
     <input type="file" id="fYtd" accept=".xlsx,.xlsm,.csv" style="display:none">
     <div class="sub" id="hsub">—</div>
@@ -222,8 +223,9 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
   <div class="who" id="shWho" data-i18n="shWho">先填名称，客户 ID 留空由系统发临时号；行业趋势、公司发展这些不确定就先空着，拜访时再补。</div>
 
   <div class="sechd"><b data-i18n="shSec1">基本信息</b> <em data-i18n="shSec1em">名称 / 客户 ID / 行业趋势 / 公司发展</em></div>
-  <div class="fld"><div class="row2">
+  <div class="fld"><div class="row3">
     <div><label data-i18n="fName">客户名称 *</label><input id="f-name" placeholder="如 Bangkok Pack Co." data-i18n="placeholder|phName"></div>
+    <div><label data-i18n="fNameEn">英文名</label><input id="f-name-en" placeholder="如 Shanghai Jingke Packaging" data-i18n="placeholder|phNameEn"></div>
     <div><label data-i18n="fCode">客户 ID</label><input id="f-code" placeholder="留空自动发号" data-i18n="placeholder|phCode"></div>
   </div></div>
   <div class="fld"><div class="row3">
@@ -407,6 +409,13 @@ function fillInd(keep){
 const state = {bu:'LABEL', country:'', tab:'POTENTIAL'};
 let ACCOUNTS = [], SUM = null;
 
+function nameOf(a){ return LANG === 'zh' ? a.name : (a.name_en || a.name); }
+function nameSub(a){
+  if(!a.name_en) return '';
+  if(LANG === 'zh') return a.name_en;
+  return a.name_en === a.name ? '' : a.name;
+}
+
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 金额：中文用万/元，其他语言用 K/M */
@@ -586,7 +595,7 @@ function crow(a){
   const all = ps.reduce((x,p)=>x+cny(p),0);
   const maxDays = ps.reduce((x,p)=>Math.max(x,Number(p.days_in_stage||0)),0);
   const cx = a.contact || {};
-  const head = `<div class="nm"><b>${esc(a.name)}</b><span class="pill2 st-${s}">${s}</span></div>`;
+  const head = `<div class="nm"><b>${esc(nameOf(a))}</b><span class="pill2 st-${s}">${s}</span></div>${nameSub(a)?`<div class="nm2">${esc(nameSub(a))}</div>`:""}`;
 
   if(s === 'POTENTIAL'){
     return `<div class="crow" onclick="location='/opportunities'">
@@ -647,7 +656,7 @@ function ccard(a){
   const cn = {CN:t('cCN'),VN:t('cVN'),TH:t('cTH'),OTHER:t('cOT')};
   const bar = STAGE_BAR[a.stage] || '#94A3B8';
   return `<div class="ccard" data-aid="${a.account_id}" style="border-left-color:${bar}">
-    <div class="nm">${esc(a.name)}</div>
+    <div class="nm">${esc(nameOf(a))}</div>${nameSub(a)?`<div class="nm2">${esc(nameSub(a))}</div>`:""}
     <div class="id">${esc(a.code || cid(a))}</div>
     <div class="mt">
       <b style="background:${bar}1f;color:${bar}">${ps.length ? (tt('opp_st_'+(a.stage==='START'?'start':a.stage))||STAGE_CN[a.stage]||a.stage) : tt('cardNoDeal')}</b>
@@ -672,7 +681,7 @@ function toast(m){
 }
 
 let EDIT_AID = null;
-const FIELDS = ['f-name','f-code','f-bu','f-country2','f-ind','f-type','f-team','f-life','f-cur',
+const FIELDS = ['f-name','f-name-en','f-code','f-bu','f-country2','f-ind','f-type','f-team','f-life','f-cur',
                 'f-trend','f-dev','f-terms','f-limit','f-ytd','f-rivals','f-rivalprod','f-fin','f-pay',
                 'f-orders','f-credit','f-notes'];
 
@@ -705,7 +714,7 @@ async function openEdit(aid){
     o.value = a.industry; o.textContent = a.industry + '（旧口径）';
     $('#f-ind').appendChild(o); $('#f-ind').value = a.industry;
   }
-  const map = {'f-name':a.name,'f-code':a.code,'f-country2':a.country,'f-type':a.customer_type,
+  const map = {'f-name':a.name,'f-name-en':a.name_en,'f-code':a.code,'f-country2':a.country,'f-type':a.customer_type,
                'f-team':a.team,'f-life':(a.lifecycle==='ACTIVE'?'APPROACH':a.lifecycle==='DORMANT'?'LOST':a.lifecycle),'f-cur':a.currency,
                'f-trend':a.industry_trend,'f-dev':a.company_dev,'f-terms':a.payment_terms,
                'f-limit':a.credit_limit,'f-ytd':a.ytd_sales,
@@ -721,7 +730,7 @@ async function saveSheet(){
   const name = $('#f-name').value.trim();
   if(!name){ toast(tt('errNameReq')); $('#f-name').focus(); return; }
   const body = {
-    name, code: $('#f-code').value.trim() || null,
+    name, name_en: $('#f-name-en').value.trim() || null, code: $('#f-code').value.trim() || null,
     business_unit: $('#f-bu').value, industry: $('#f-ind').value || null,
     country: $('#f-country2').value,
     customer_type: $('#f-type').value, team: $('#f-team').value.trim() || null,
@@ -750,7 +759,7 @@ async function saveSheet(){
 }
 
 $('#btnNew').onclick = e => { e.stopPropagation(); openNew(); };
-$('#btnYtd').onclick = () => $('#fYtd').click();
+const __yb = $('#btnYtd'); if(__yb) __yb.onclick = () => $('#fYtd').click();
 $('#fYtd').onchange = async e => {
   const f = e.target.files && e.target.files[0];
   if(!f) return;
