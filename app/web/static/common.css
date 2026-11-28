@@ -106,12 +106,12 @@ header{background:linear-gradient(135deg,var(--brand),var(--brand-grad))}
 /* 浅色低饱和体系：只改表面颜色，尺寸/布局/圆角一律不动 */
 body{background:#F7F8FC}
 body .card,body .sec,body .kpi,body div.k{
-  background-image:linear-gradient(180deg,#FCFBFF 0%,#FFFFFF 70%) !important;
+  background-image:linear-gradient(180deg,#FBF8FE 0%,#FFFDFF 72%) !important;
   border-color:#ECEAF7 !important;
 }
 body .card .card,body .sec .sec{background-image:none !important}
 
 
 /* 统计块统一浅底（不区分序号，避免出现「只有一格变色」的误读） */
-body .kpi>*,body div.k{background-image:linear-gradient(180deg,#FAF9FE 0%,#FFFFFF 62%) !important}
+body .kpi>*,body div.k{background-image:linear-gradient(135deg,#F4F1FD 0%,#FDF4FA 100%) !important}
 body .kpi>*,body div.k{border-color:#ECEAF7 !important}
