@@ -83,6 +83,8 @@ body{color:var(--ink);font:400 12px/1.55 -apple-system,"PingFang SC","Microsoft 
 .tblbox{background:#fff;border:1px solid #EEEDF7;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(60,70,120,.05)}
 .tblscroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:74vh}
 table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:540px;font-size:11px}
+table.cmp.solo{min-width:0}
+table.cmp.solo th.rowh{width:38%}
 table.cmp th,table.cmp td{padding:8px 10px;border-bottom:1px solid #F5F4FB;vertical-align:top;text-align:left}
 table.cmp thead th{position:sticky;top:0;background:#FBFAFE;z-index:2;border-bottom:1px solid #EDEBF9}
 table.cmp th.rowh{position:sticky;left:0;top:auto;background:#fff;min-width:118px;max-width:155px;font-size:9.5px;font-weight:700;color:#6B7392;z-index:1;border-right:1px solid #F4F3FB}
@@ -236,7 +238,6 @@ function renderCmp(){
     box.innerHTML = `<div class="empty"><b>${G==='hg'?'先选一款汞灯系统':'先选一款 LED 系统'}</b>勾 1 款：看这款的全部参数<br>勾 2–3 款：逐项并排，报价自动标出最低</div>`;
     return;
   }
-  if(ps.length === 1){ box.innerHTML = detailHTML(ps[0]); return; }
   box.innerHTML = tableHTML(ps);
 }
 function paramRows(p){
@@ -286,8 +287,8 @@ function tableHTML(ps){
   const head = `<thead><tr><th class="rowh">参数</th>` + ps.map((p,i)=>
     `<th class="hd${i}"><div class="bd">${esc(p.brand)}</div><div class="md">${esc(p.model)}</div>
      </th>`).join('') + `</tr></thead>`;
-  return `<div class="tblbox"><div class="tblscroll"><table class="cmp">${head}<tbody>${body}</tbody></table></div>
-    <div class="tblfoot"><span><b>绿色</b> = 报价最低的一款</span><span>空白 = 原表未填</span><span>${ps.length} 款并排 · ${cur().label}</span></div></div>`;
+  return `<div class="tblbox"><div class="tblscroll"><table class="cmp${ps.length===1?" solo":""}">${head}<tbody>${body}</tbody></table></div>
+    <div class="tblfoot"><span><b>绿色</b> = 报价最低的一款</span><span>空白 = 原表未填</span><span>${ps.length} 款${ps.length>1?'并排':'详情'} · ${cur().label}</span></div></div>`;
 }
 document.querySelectorAll('.tabs button').forEach(b=>{
   b.onclick = () => { G = b.dataset.g; Q = ''; $('#q').value = ''; const jump = $('#jump');
