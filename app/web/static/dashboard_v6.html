@@ -500,7 +500,7 @@ function renderCustomer() {
     }).join(',');
     const list = b.industry.length ? b.industry.map((x, k) =>
       `<div class="indl"><i style="background:${ICOL[k % ICOL.length]}"></i><span>${esc(ind(x.name))}</span>
-        <b>${Math.round(x.share * 100)}% · ${wan(x.cny)}</b></div>`).join('')
+        <b>${Math.round(x.share * 100)}%</b></div>`).join('')
       : `<div class="empty">${t('nocust')}</div>`;
     return `<div class="bu">
       <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
