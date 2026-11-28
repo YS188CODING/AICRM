@@ -111,6 +111,9 @@ td.best{color:var(--green);font-weight:800}
   padding:10px 14px;cursor:pointer;box-shadow:0 3px 10px rgba(91,99,226,.24)}
 .dock button:active{transform:translateY(1px)}
 .cmpwrap{scroll-margin-top:70px}
+.cmpcards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:720px){.cmpcards{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
+.cmpnote{font-size:9.5px;color:#9AA2B8;background:#FCFBFF;border:1px solid #F1EFF9;border-radius:10px;padding:7px 11px;margin-bottom:9px}
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(10px);background:rgba(32,40,74,.94);color:#fff;font-size:11.5px;padding:9px 15px;border-radius:22px;opacity:0;transition:.2s;z-index:90;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(min-width:520px){
@@ -156,7 +159,7 @@ td.best{color:var(--green);font-weight:800}
     <div id="cmp"></div>
   </section>
 
-  <div class="pagemark">数据来源：点光源竞品比对.xlsx · 2026-11-28 版<br>竞品型号与参数为原厂公开资料摘录，仅作参考对照；实际选型需样品验证。<br>Panasonic ANUJ5010 为 LED 点光源（原表光源栏已标 LED 365nm）；ANUP5204 为 200W 汞氙灯。</div>
+  <div class="pagemark">数据来源：点光源竞品比对.xlsx · 2026-11-28 版<br>竞品型号与参数为原厂公开资料摘录，仅作参考对照；实际选型需样品验证。<br>Panasonic ANUJ5010 为 LED 点光源，已归入 LED 页（参数沿用点光源那套）；ANUP5204 为 200W 汞氙灯。</div>
 </div>
 <div class="dock" id="dock"><span>已选 <b>0</b> 款</span><button id="jump">查看对照 ↓</button></div>
 <div class="toast" id="toast"></div>
@@ -233,11 +236,17 @@ function renderCmp(){
     box.innerHTML = `<div class="empty"><b>${G==='hg'?'先选一款汞灯系统':'先选一款 LED 系统'}</b>勾 1 款：看这款的全部参数<br>勾 2–3 款：逐项并排，报价自动标出最低</div>`;
     return;
   }
-  box.innerHTML = ps.length === 1 ? detailHTML(ps[0]) : tableHTML(ps);
+  const sig = p => (p.params || cur().params).map(x => x.key).join('|');
+  const sameFamily = ps.every(p => sig(p) === sig(ps[0]));
+  if(ps.length === 1){ box.innerHTML = detailHTML(ps[0]); return; }
+  if(sameFamily){ box.innerHTML = tableHTML(ps); return; }
+  // 参数体系不同的型号（如点光源 vs LED 系统）不做强行逐行对齐，改成并排详情
+  box.innerHTML = `<div class="cmpnote">所选型号的参数体系不同（点光源 21 项 / LED 系统 27 项），按各自顺序并排展示，不强行逐行对齐。</div>`
+    + `<div class="cmpcards">${ps.map(p=>detailHTML(p)).join('')}</div>`;
 }
 function paramRows(p){
   const rows = []; let group = '';
-  cur().params.forEach(pr=>{
+  (p.params || cur().params).forEach(pr=>{
     const v = p.values[pr.key] || '';
     if(pr.group && pr.group !== group){ group = pr.group; rows.push({type:'group', label: group}); }
     rows.push({type:'p', zh: pr.zh, v});
@@ -265,8 +274,10 @@ function tableHTML(ps){
     body += `<tr class="price"><th class="rowh">报价 (USD)</th>` + vals.map((v,i)=>
       `<td class="${i===best?'best':''}">${esc(v)}<div style="font-size:9px;font-weight:600;color:#9095B0;margin-top:2px">${esc((ps[i].price||'').slice(0,26))}</div></td>`).join('') + `</tr>`;
   }
+  const keyed = [];
+  ps.forEach(p => (p.params || cur().params).forEach(pr => { if(!keyed.some(k => k.key === pr.key)) keyed.push(pr); }));
   let group = '';
-  cur().params.forEach(pr=>{
+  keyed.forEach(pr=>{
     if(pr.group && pr.group !== group){
       group = pr.group;
       body += `<tr class="group"><th class="rowh">${esc(group)}</th>` + ps.map(()=>'<td></td>').join('') + `</tr>`;
