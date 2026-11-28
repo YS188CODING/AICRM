@@ -292,7 +292,7 @@ const DICT = {
     kLe:'YEARLY LE', kGoal:'2026 目标',
     hdr:'{n} 家 / 年目标 {t}', line:'{bu} 线 · {c}', allC:'全部国家',
     bypass:'旁路', stages:'段商机', none:'无商机',
-    empty:'这一档还没有客户', loadFail:'加载失败，刷新重试',
+    empty:'这一档还没有客户', loadFail:'加载失败，刷新重试', newCust:'+ 新建客户',
     early:'有商机但停在早期', nodeal:'未开商机', waitOpen:'待开商机', openGo:'开商机 ›', noDeal:'无商机',
     stag:'停滞 {n} 天', next:'下一步 {x}', oppN:'商机 {n} 个 · 在谈 {v}', openAmt:'在谈额', maxD:'最长 {n} 天',
     running:'客户在跑 {n} 个商机', orders:'订单 {n} 单', coop:'状态 合作中', ordered:'已下单', openX:'在谈 {v}',
@@ -313,7 +313,7 @@ const DICT = {
     kLe:'YEARLY LE', kGoal:'2026 target',
     hdr:'{n} accounts / target {t}', line:'{bu} line · {c}', allC:'all countries',
     bypass:'bypass', stages:'deals', none:'no deal',
-    empty:'No accounts in this bucket', loadFail:'Failed to load, please refresh',
+    empty:'No accounts in this bucket', loadFail:'Failed to load, please refresh', newCust:'+ New customer',
     early:'has deals, still early', nodeal:'no deal yet', waitOpen:'to open', openGo:'open deal ›', noDeal:'no deal',
     stag:'stuck {n} d', next:'Next: {x}', oppN:'{n} deals · open {v}', openAmt:'open amount', maxD:'max {n} d',
     running:'{n} deals running', orders:'{n} orders', coop:'active', ordered:'won', openX:'open {v}',
@@ -334,7 +334,7 @@ const DICT = {
     kLe:'YEARLY LE', kGoal:'เป้า 2026',
     hdr:'{n} ราย / เป้าปี {t}', line:'สาย {bu} · {c}', allC:'ทุกประเทศ',
     bypass:'ทางเบี่ยง', stages:'ดีล', none:'ไม่มีดีล',
-    empty:'ยังไม่มีลูกค้าในกลุ่มนี้', loadFail:'โหลดไม่สำเร็จ กรุณารีเฟรช',
+    empty:'ยังไม่มีลูกค้าในกลุ่มนี้', loadFail:'โหลดไม่สำเร็จ กรุณารีเฟรช', newCust:'+ เพิ่มลูกค้า',
     early:'มีดีลแต่ยังอยู่ช่วงต้น', nodeal:'ยังไม่เปิดดีล', waitOpen:'รอเปิดดีล', openGo:'เปิดดีล ›', noDeal:'ไม่มีดีล',
     stag:'ค้าง {n} วัน', next:'ขั้นต่อไป {x}', oppN:'{n} ดีล · กำลังเจรจา {v}', openAmt:'ยอดเจรจา', maxD:'นานสุด {n} วัน',
     running:'กำลังเดิน {n} ดีล', orders:'{n} ออเดอร์', coop:'กำลังร่วมงาน', ordered:'สั่งแล้ว', openX:'เจรจา {v}',
@@ -355,7 +355,7 @@ const DICT = {
     kLe:'YEARLY LE', kGoal:'Mục tiêu 2026',
     hdr:'{n} KH / mục tiêu năm {t}', line:'dòng {bu} · {c}', allC:'tất cả quốc gia',
     bypass:'nhánh phụ', stages:'cơ hội', none:'chưa có cơ hội',
-    empty:'Chưa có khách hàng trong nhóm này', loadFail:'Tải thất bại, vui lòng tải lại',
+    empty:'Chưa có khách hàng trong nhóm này', loadFail:'Tải thất bại, vui lòng tải lại', newCust:'+ Khách hàng mới',
     early:'có cơ hội nhưng còn sớm', nodeal:'chưa mở cơ hội', waitOpen:'chờ mở cơ hội', openGo:'mở cơ hội ›', noDeal:'không có cơ hội',
     stag:'đứng {n} ngày', next:'Bước tiếp: {x}', oppN:'{n} cơ hội · đang đàm {v}', openAmt:'giá trị đàm phán', maxD:'lâu nhất {n} ngày',
     running:'đang chạy {n} cơ hội', orders:'{n} đơn hàng', coop:'đang hợp tác', ordered:'đã đặt', openX:'đàm phán {v}',
@@ -373,6 +373,7 @@ let LANG = localStorage.getItem('etia_lang') || 'zh';
 /* 支持 ?lang=en / th / vi，方便分享链接时直接指定语言 */
 const QLANG = new URLSearchParams(location.search).get('lang');
 if(QLANG && DICT[QLANG]) LANG = QLANG;
+const tt = k => (window.ETIA && window.ETIA.T ? window.ETIA.T.t(k) : t(k));
 const t = (k,v) => { let s = (DICT[LANG]&&DICT[LANG][k]) || DICT.zh[k] || k;
   Object.entries(v||{}).forEach(([a,b]) => s = s.split('{'+a+'}').join(b)); return s; };
 
@@ -388,10 +389,13 @@ const IND = {
 };
 const IND_OLD = {OUTDOOR_ENERGY:'户外',WIRE_CABLE:'线缆',CABLE_ASSY:'线缆组件',OPTICAL_FIBER:'光纤制造',
   UV_PRINT:'UV 印刷',FUNC_FILM:'功能薄膜',MEDICAL_DEVICES:'医疗器械',ELECTRONICS:'电子制造'};
+const IND_SHARE = {PCB:'indPCB', STEEL_CERAMIC:'indSTEEL', OUTDOOR:'indOUTDOOR', MEDICAL:'indMEDICAL',
+  AUTO:'indAUTO', OPT_MODULE:'indOPT', ELEC_MFG:'indELEC', RESEARCH:'indRESEARCH'};
 function indLabel(code){
-  if(!code) return '未分类';
+  if(!code) return tt('indNONE');
+  if(IND_SHARE[code]) return tt(IND_SHARE[code]);
   for(const bu in IND){ const f = IND[bu].find(x => x[0] === code); if(f) return f[1]; }
-  return IND_OLD[code] || code;   // 老口径代码给个中文名，其余（电子/食品）原样显示
+  return IND_OLD[code] || code;
 }
 function fillInd(keep){
   const bu = $('#f-bu').value || 'LABEL';
@@ -456,6 +460,7 @@ function applyStatic(){
   $('#noteMix').textContent = t('noteMix');
   $('#flowT').textContent = t('flowT');
   $('#flowS').textContent = t('flowS');
+  $('#btnNew').textContent = t('newCust');
 }
 
 function langBar(){
@@ -523,7 +528,7 @@ function render(){
       <span class="ft">${k==='UV_SYSTEM'?'UV':'LABEL'} · ${l.length} 家</span>
       ${ROWS.map(([s,c,w]) => {
         const v = stOf(l, s);
-        return `<i style="width:${w}%;background:${c};${v?'':'opacity:.3'}">${t('cst'+s)} ${v}</i>`;
+        return `<i style="width:${w}%;background:${c};${v?'':'opacity:.3'}">${tt('cst'+s)} ${v}</i>`;
       }).join('')}
     </div>`;
   };
@@ -546,7 +551,7 @@ function render(){
   };
   const potBlock = (k, color) => {
     const d = linePot(k), mx = Math.max(d.APPROACH.v, d.CLOSE.v, 1);
-    const rows = [['POTENTIAL',t('cstPOTENTIAL')||'潜在','#64748B'],['APPROACH',t('cstAPPROACH')||'接触谈判','#0B47A8'],['CLOSE',t('cstCLOSE')||'成交','#237A35']];
+    const rows = [['POTENTIAL',tt('cstPOTENTIAL'),'#64748B'],['APPROACH',tt('cstAPPROACH'),'#0B47A8'],['CLOSE',tt('cstCLOSE'),'#237A35']];
     return `<div class="potblk">
       <div class="ph"><b>${k==='UV_SYSTEM'?'UV':'LABEL'}</b><span>${d.n} 家</span></div>
       ${rows.map(([s,cn,c]) => {
@@ -563,7 +568,7 @@ function render(){
 
 
   $('#tabs').innerHTML = ['POTENTIAL','APPROACH','CLOSE','LOST'].map(k =>
-    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${t('cst'+k)} ${n(k)}</div>`).join('');
+    `<div class="tab ${state.tab===k?'on':''}" data-tab="${k}">${tt('cst'+k)} ${n(k)}</div>`).join('');
   const rows = st[state.tab];
   $('#list').innerHTML = rows.length
     ? '<div class="cgrid">' + rows.map(ccard).join('') + '</div>'
@@ -645,18 +650,18 @@ function ccard(a){
     <div class="nm">${esc(a.name)}</div>
     <div class="id">${esc(a.code || cid(a))}</div>
     <div class="mt">
-      <b style="background:${bar}1f;color:${bar}">${ps.length ? (STAGE_CN[a.stage]||a.stage) : '未开商机'}</b>
+      <b style="background:${bar}1f;color:${bar}">${ps.length ? (tt('opp_st_'+(a.stage==='START'?'start':a.stage))||STAGE_CN[a.stage]||a.stage) : tt('cardNoDeal')}</b>
       ${a.industry?`<b>${esc(indLabel(a.industry))}</b>`:''}
       ${a.country?`<b>${esc(cn[a.country]||a.country)}</b>`:''}
       ${a.team?`<b>${esc(a.team)}</b>`:''}
     </div>
-    <div class="amt">${ps.length ? wan(open) : '—'}<i>${ps.length ? `在谈 · ${ps.length} 个商机` : '还没有商机'}</i></div>
-    ${a.ytd_sales ? `<div class="amt" style="color:#237A35;margin-top:2px">${wan(a.ytd_sales)}<i>YTD 销售</i></div>` : ''}
-    <div class="ft">${c.name ? esc(c.name) + (c.role ? ' · ' + esc(c.role) : '') : '还没有联系人'}${a.last_contact ? ' · ' + String(a.last_contact).slice(5,10) : ''}</div>
+    <div class="amt">${ps.length ? wan(open) : '—'}<i>${ps.length ? tt('cardOpenDeals').replace('{n}', ps.length) : tt('cardNoDeals')}</i></div>
+    ${a.ytd_sales ? `<div class="amt" style="color:#237A35;margin-top:2px">${wan(a.ytd_sales)}<i>${tt('cardYtd')}</i></div>` : ''}
+    <div class="ft">${c.name ? esc(c.name) + (c.role ? ' · ' + esc(c.role) : '') : tt('cardNoContact')}${a.last_contact ? ' · ' + String(a.last_contact).slice(5,10) : ''}</div>
     <div class="obtn">
-      <button class="ed" data-act="edit" data-aid="${a.account_id}">编辑</button>
-      <button class="dl" data-act="del" data-aid="${a.account_id}">删除</button>
-      <button data-act="detail" data-aid="${a.account_id}">详情</button>
+      <button class="ed" data-act="edit" data-aid="${a.account_id}">${tt('btnEdit')}</button>
+      <button class="dl" data-act="del" data-aid="${a.account_id}">${tt('btnDel')}</button>
+      <button data-act="detail" data-aid="${a.account_id}">${tt('btnDetail')}</button>
     </div>
   </div>`;
 }

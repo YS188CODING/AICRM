@@ -1783,3 +1783,32 @@ Object.assign(window.ETIA_DICT.vi, {
 Object.assign(window.ETIA_DICT.th, { opps: 'โอกาส' });
 Object.assign(window.ETIA_DICT.vi, { opps: 'Cơ hội' });
 Object.assign(window.ETIA_DICT.en, { vst_station: '{n} stops' });
+/* __SHARED_CARD__ 客户状态 / 行业 / 客户卡共用词条 */
+Object.assign(window.ETIA_DICT.zh, {
+  cstPOTENTIAL: '潜在', cstAPPROACH: '接触谈判', cstCLOSE: '成交', cstLOST: '流失',
+  indPCB: 'PCB 电路板', indSTEEL: '钢铁/陶瓷', indOUTDOOR: '户外', indMEDICAL: '医疗', indAUTO: '汽车',
+  indOPT: '光模块', indELEC: '电子制造', indRESEARCH: '科学研究', indNONE: '未分类',
+  cardNoDeal: '未开商机', cardOpenDeals: '在谈 · {n} 个商机', cardNoDeals: '还没有商机',
+  cardYtd: 'YTD 销售', cardNoContact: '还没有联系人', btnEdit: '编辑', btnDel: '删除', btnDetail: '详情'
+});
+Object.assign(window.ETIA_DICT.en, {
+  cstPOTENTIAL: 'Potential', cstAPPROACH: 'In talks', cstCLOSE: 'Won', cstLOST: 'Lost',
+  indPCB: 'PCB', indSTEEL: 'Steel/Ceramics', indOUTDOOR: 'Outdoor', indMEDICAL: 'Medical', indAUTO: 'Automotive',
+  indOPT: 'Optical module', indELEC: 'Electronics mfg', indRESEARCH: 'Research', indNONE: 'Unclassified',
+  cardNoDeal: 'No deal yet', cardOpenDeals: 'In talks · {n} deals', cardNoDeals: 'No deals yet',
+  cardYtd: 'YTD sales', cardNoContact: 'No contact yet', btnEdit: 'Edit', btnDel: 'Delete', btnDetail: 'Detail'
+});
+Object.assign(window.ETIA_DICT.th, {
+  cstPOTENTIAL: 'กลุ่มเป้าหมาย', cstAPPROACH: 'เจรจา', cstCLOSE: 'ปิดการขาย', cstLOST: 'สูญเสีย',
+  indPCB: 'PCB', indSTEEL: 'เหล็ก/เซรามิก', indOUTDOOR: 'กลางแจ้ง', indMEDICAL: 'การแพทย์', indAUTO: 'ยานยนต์',
+  indOPT: 'โมดูลออปติก', indELEC: 'ผลิตอิเล็กทรอนิกส์', indRESEARCH: 'งานวิจัย', indNONE: 'ไม่ระบุ',
+  cardNoDeal: 'ยังไม่มีดีล', cardOpenDeals: 'เจรจา · {n} ดีล', cardNoDeals: 'ยังไม่มีดีล',
+  cardYtd: 'ยอดขาย YTD', cardNoContact: 'ยังไม่มีผู้ติดต่อ', btnEdit: 'แก้ไข', btnDel: 'ลบ', btnDetail: 'รายละเอียด'
+});
+Object.assign(window.ETIA_DICT.vi, {
+  cstPOTENTIAL: 'Tiềm năng', cstAPPROACH: 'Đang đàm phán', cstCLOSE: 'Đã chốt', cstLOST: 'Mất',
+  indPCB: 'PCB', indSTEEL: 'Thép/Gốm', indOUTDOOR: 'Ngoài trời', indMEDICAL: 'Y tế', indAUTO: 'Ô tô',
+  indOPT: 'Module quang', indELEC: 'Sản xuất điện tử', indRESEARCH: 'Nghiên cứu', indNONE: 'Chưa phân loại',
+  cardNoDeal: 'Chưa mở cơ hội', cardOpenDeals: 'Đang đàm phán · {n} cơ hội', cardNoDeals: 'Chưa có cơ hội',
+  cardYtd: 'Doanh số YTD', cardNoContact: 'Chưa có liên hệ', btnEdit: 'Sửa', btnDel: 'Xóa', btnDetail: 'Chi tiết'
+});
