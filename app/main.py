@@ -355,10 +355,10 @@ def _scope_teams(actor) -> set[str] | None:
     没显式配 scope 的按所属团队推断，避免老账号跨线看到别人的数。
     """
     role = (getattr(actor, "role", "") or "").upper()
-    if role in ("ADMIN", "BOSS", "MARKETING"):
-        return None
     sc = (getattr(actor, "scope", "") or "").upper()
     if sc == "ALL":
+        return None
+    if role in ("ADMIN", "BOSS") and not sc:
         return None
     if sc == "UV":
         return set(UV_TEAMS)

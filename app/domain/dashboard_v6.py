@@ -132,6 +132,8 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     """
     today = today or date.today()
     full = actor_role in ("ADMIN", "BOSS")
+    if actor_role == "MARKETING" and (actor_scope or "").upper() == "ALL":
+        full = True
     line = (actor_scope or "").upper()
     if line not in ("UV", "LABEL", "CN_LABEL", "ASIA_LABEL", "OVERSEA_LABEL"):
         line = ""
@@ -172,8 +174,9 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     won_at = _won_dates(transitions)
 
     me = next((u for u in users.values() if actor_name and u.name == actor_name), None)
-    if not full:
+    if not full and not line:
         team = (me.team if me else team) or team
+    if not full:
         if view == "person":
             user_id = me.id if me else None
         else:
