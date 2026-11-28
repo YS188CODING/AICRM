@@ -1981,36 +1981,51 @@ async def mkt_lead_import(file: UploadFile = File(...), dry_run: bool = Query(Tr
 
 
 # ---------------- 需求核实：有效 → 进接触；无效 → 打回市场部 ----------------
-def _sms_send(s: Session, to: str | None, content: str, kind: str,
-              ref_id: int | None = None) -> dict:
-    """短信先落出站箱再发：通道没配也不吞消息，事后能对账。
+def _notify_send(s: Session, to: str | None, content: str, kind: str,
+                 ref_id: int | None = None) -> dict:
+    """统一通知出站：企业微信应用消息优先，短信作为备份通道。
 
-    通道用 SMS_PROVIDER 切换：
-      none（默认）→ 只记 SIMULATED，不发真短信
-      http        → POST SMS_HTTP_URL，body {to, content}，头带 SMS_HTTP_TOKEN
+    NOTIFY_CHANNEL=wecom（默认）→ 走企微自建应用 message/send，to 为企微 userid，多个用 | 分隔
+    NOTIFY_CHANNEL=sms          → 走 SMS_PROVIDER（http 网关 / none 只模拟）
+    不管成功失败都先落 sms_outbox（现已当「通知出站箱」用），事后可对账。
     """
     import os as _os
-    import requests
 
     row = SmsOutbox(to_phone=(to or None), content=content, kind=kind, ref_id=ref_id)
-    provider = (_os.getenv("SMS_PROVIDER") or "none").strip().lower()
-    row.provider = provider or "none"
-    if provider in ("", "none", "off") or not to:
+    channel = (_os.getenv("NOTIFY_CHANNEL") or "wecom").strip().lower()
+    row.provider = "wecom" if channel == "wecom" else (_os.getenv("SMS_PROVIDER") or "none")
+    if not to:
         row.status = "SIMULATED"
+        row.err = "未配置接收人"
         s.add(row)
         s.flush()
-        return {"id": row.id, "status": row.status}
+        return {"id": row.id, "status": row.status, "provider": row.provider}
+
     try:
-        url = _os.getenv("SMS_HTTP_URL", "").strip()
-        if not url:
-            raise RuntimeError("SMS_HTTP_URL 未配置")
-        hdr = {"Content-Type": "application/json"}
-        tok = _os.getenv("SMS_HTTP_TOKEN", "").strip()
-        if tok:
-            hdr["Authorization"] = f"Bearer {tok}"
-        r = requests.post(url, json={"to": to, "content": content}, headers=hdr, timeout=8)
-        if r.status_code >= 300:
-            raise RuntimeError(f"网关返回 {r.status_code}: {r.text[:120]}")
+        if channel == "wecom":
+            from app.wecom import wecom as _wc
+            ids = "|".join([x.strip() for x in str(to).replace(",", "|").split("|") if x.strip()])
+            d = _wc.send_text(ids, content)
+            if d.get("errcode"):
+                raise RuntimeError(f"企微返回 {d.get('errcode')}: {d.get('errmsg')}")
+        else:
+            import requests
+            provider = (_os.getenv("SMS_PROVIDER") or "none").strip().lower()
+            if provider in ("", "none", "off"):
+                row.status = "SIMULATED"
+                s.add(row)
+                s.flush()
+                return {"id": row.id, "status": row.status, "provider": row.provider}
+            url = _os.getenv("SMS_HTTP_URL", "").strip()
+            if not url:
+                raise RuntimeError("SMS_HTTP_URL 未配置")
+            hdr = {"Content-Type": "application/json"}
+            tok = _os.getenv("SMS_HTTP_TOKEN", "").strip()
+            if tok:
+                hdr["Authorization"] = f"Bearer {tok}"
+            r = requests.post(url, json={"to": to, "content": content}, headers=hdr, timeout=8)
+            if r.status_code >= 300:
+                raise RuntimeError(f"网关返回 {r.status_code}: {r.text[:120]}")
         row.status = "SENT"
         row.sent_at = datetime.now(timezone.utc)
     except Exception as e:                     # 发送失败也留痕，别让提醒静默丢掉
@@ -2018,26 +2033,48 @@ def _sms_send(s: Session, to: str | None, content: str, kind: str,
         row.err = str(e)[:300]
     s.add(row)
     s.flush()
-    return {"id": row.id, "status": row.status}
+    return {"id": row.id, "status": row.status, "provider": row.provider}
+
+
+def _notify_targets(s: Session, kind: str) -> str:
+    """按角色取接收人的企微 userid：老板 / 市场部 / 直线经理。
+
+    优先读 .env 的 WECOM_NOTIFY_BOSS / _MKT / _MANAGER；
+    没配就退化到库里角色匹配且已绑定 wecom_userid 的人。
+    """
+    import os as _os
+
+    env_map = {"boss": "WECOM_NOTIFY_BOSS", "mkt": "WECOM_NOTIFY_MKT",
+               "manager": "WECOM_NOTIFY_MANAGER"}
+    role_map = {"boss": ("BOSS", "ADMIN"), "mkt": ("MARKETING",),
+                "manager": ("SALES_MANAGER",)}
+    got = []
+    env = env_map.get(kind, "")
+    v = (_os.getenv(env) or "").strip() if env else ""
+    if v:
+        got.append(v)
+    if not got:
+        roles = role_map.get(kind, ())
+        for u in s.exec(select(User)).all():
+            if (u.role or "").upper() in roles and (u.wecom_userid or "").strip():
+                got.append(u.wecom_userid.strip())
+    return "|".join(got)
 
 
 def _mkt_notice(s: Session, lead: MktLead, acc: Account | None, owner: User | None,
                 text: str) -> list[dict]:
-    """把一条提醒同时发给市场部与直线经理（号码从 .env 读，缺号就只留在出站箱）。"""
-    import os as _os
+    """把一条提醒同时发给市场部与直线经理；没人绑定企微就只留在出站箱。"""
     out = []
-    for env in ("SMS_MKT_PHONE", "SMS_MANAGER_PHONE"):
-        phone = (_os.getenv(env) or "").strip()
-        out.append(_sms_send(s, phone, text, "MKT_INVALID", lead.id))
+    for kind in ("mkt", "manager"):
+        out.append(_notify_send(s, _notify_targets(s, kind), text, "MKT_INVALID", lead.id))
     return out
 
 
 def _mkt_scan_overdue() -> dict:
-    """24 小时未核实 → 短信老板。幂等：reminded_at 写过就不再重复发。"""
+    """24 小时未核实 → 企微应用消息提醒老板。幂等：reminded_at 写过就不再重复发。"""
     import os as _os
 
     hours = float(_os.getenv("MKT_REMIND_HOURS", "24") or 24)
-    boss = (_os.getenv("SMS_BOSS_PHONE") or "").strip()
     sent = 0
     with Session(engine) as s:
         users = {u.id: u for u in s.exec(select(User)).all()}
@@ -2058,7 +2095,7 @@ def _mkt_scan_overdue() -> dict:
             req = (lead.requirement or "（未填需求）")[:50]
             txt = (f"【ETIA CRM】市场部需求已超 {int(hours)} 小时未核实："
                    f"{acc.name if acc else '未知客户'}｜销售：{owner.name if owner else '未指派'}｜需求：{req}")
-            _sms_send(s, boss, txt, "MKT_24H", lead.id)
+            _notify_send(s, _notify_targets(s, "boss"), txt, "MKT_24H", lead.id)
             lead.reminded_at = now
             s.add(lead)
             sent += 1
@@ -2182,6 +2219,17 @@ def mkt_lead_check(lead_id: int, body: MktCheckIn,
             "account_id": acc_id,
             "stage": "接触" if r == "VALID" else "无效需求",
             "notified": notified}
+
+
+@app.post("/api/mkt/notify-test")
+def mkt_notify_test(actor: str = Depends(require_login_write)) -> dict:
+    """发一条测试通知，确认企业微信通道通（默认发给老板接收人）。"""
+    with Session(engine) as s:
+        to = _notify_targets(s, "boss")
+        r = _notify_send(s, to, "【ETIA CRM】企微通知通道测试：收到这条说明提醒已能正常送达。",
+                         "TEST", None)
+        s.commit()
+    return {"ok": r.get("status") == "SENT", "to": to, **r}
 
 
 @app.get("/api/mkt/stats")

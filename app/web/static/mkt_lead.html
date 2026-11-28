@@ -21,6 +21,7 @@ h1{font-size:15px;margin:0;font-weight:800;letter-spacing:.4px}
 .hd{display:flex;align-items:baseline;gap:7px;margin-bottom:3px}
 .hd h2{font-size:13px;margin:0;font-weight:800;color:#2A2F55}
 .hd .n{font-size:10px;color:var(--ink3);margin-left:auto}
+.mini{margin-left:auto;background:#F4F7FD;border:1px solid #DCE6F6;color:#3F6FA8;border-radius:8px;padding:4px 9px;font-size:10px;font-family:inherit}
 .hint{font-size:10px;color:var(--ink3);line-height:1.6;margin:0 0 9px}
 .grid{display:grid;grid-template-columns:1fr;gap:8px}
 @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
@@ -115,7 +116,8 @@ td.st-错误{color:var(--bad);font-weight:800}
   </div>
 
   <div class="card">
-    <div class="hd"><h2>今年市场部指标</h2><span class="n">核实后才算分母</span></div>
+    <div class="hd"><h2>今年市场部指标</h2><span class="n">核实后才算分母</span>
+      <button class="mini" id="btnWcTest" type="button" title="发一条企微消息到老板接收人">测试企微通知</button></div>
     <div class="hint">有效率 = 有效 ÷（有效 + 无效）。待核实的还没结论，不进来凑数。</div>
     <div class="stat" id="statBox">—</div>
     <div class="hint" style="margin-top:10px">无效需求清单（销售核实打回的）</div>

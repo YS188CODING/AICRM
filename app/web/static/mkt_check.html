@@ -97,7 +97,7 @@ async function load(){
       <span>${LEAD.reason ? (LEAD.reason_label ? '原因：' + esc(LEAD.reason_label) + ' · ' : '原因：') + esc(LEAD.reason) : '这条需求已处理，不用再核实。'}</span></div>`;
     return;
   }
-  if((LEAD.hours || 0) >= 24) $('#warn').textContent = '已超过 24 小时未核实，老板那里已经收到短信提醒。';
+  if((LEAD.hours || 0) >= 24) $('#warn').textContent = '已超过 24 小时未核实，老板那里已经收到企业微信提醒。';
 }
 
 $('#btnOk').onclick = async () => {
@@ -134,7 +134,7 @@ async function submit(result, reason, reason_type){
     $('#card').innerHTML = `<div class="done"><b>${result==='VALID' ? '已判有效 · 客户进入接触阶段' : '已判无效需求'}</b>
       <span>${result==='VALID' ? '客户状态已改为「接触谈判」，可以去补充资料、开商机。' : '已打回市场部，并通知直线经理；这条会出现在市场部的无效清单里。'}</span></div>`;
     $('#msg').className = 'msg ok';
-    $('#msg').textContent = result==='VALID' ? '处理完成' : '处理完成，已通知市场部与直线经理（短信出站箱有记录）';
+    $('#msg').textContent = result==='VALID' ? '处理完成' : '处理完成，已通知市场部与直线经理（企微消息已发，出站箱有记录）';
     setTimeout(() => location.href = '/accounts', 1200);
   }catch(e){ show('err', e.message); $('#btnOk').disabled = false; }
 }
