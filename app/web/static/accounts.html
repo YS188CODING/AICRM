@@ -168,7 +168,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 <div class="wrap">
   <div class="vhead">
     <div class="t"><span id="hTitle">客户</span> <span class="n" id="hn">—</span>
-      <button class="nbtn" id="btnYtd" style="margin-left:8px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.5)">导入 YTD</button>
+      <button class="nbtn" id="btnYtd" data-i18n="ytdImport" style="margin-left:8px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.5)">导入 YTD</button>
       <div class="lang" id="langBar"></div></div>
     <input type="file" id="fYtd" accept=".xlsx,.xlsm,.csv" style="display:none">
     <div class="sub" id="hsub">—</div>
@@ -218,63 +218,63 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 
 <div id="mask"></div>
 <div id="sheet">
-  <h3 id="shTitle">新建客户</h3>
-  <div class="who" id="shWho">先填名称，客户 ID 留空由系统发临时号；行业趋势、公司发展这些不确定就先空着，拜访时再补。</div>
+  <h3 id="shTitle" data-i18n="shTitleNew">新建客户</h3>
+  <div class="who" id="shWho" data-i18n="shWho">先填名称，客户 ID 留空由系统发临时号；行业趋势、公司发展这些不确定就先空着，拜访时再补。</div>
 
-  <div class="sechd">基本信息 <em>名称 / 客户 ID / 行业趋势 / 公司发展</em></div>
+  <div class="sechd"><b data-i18n="shSec1">基本信息</b> <em data-i18n="shSec1em">名称 / 客户 ID / 行业趋势 / 公司发展</em></div>
   <div class="fld"><div class="row2">
-    <div><label>客户名称 *</label><input id="f-name" placeholder="如 Bangkok Pack Co."></div>
-    <div><label>客户 ID</label><input id="f-code" placeholder="留空自动发号"></div>
+    <div><label data-i18n="fName">客户名称 *</label><input id="f-name" placeholder="如 Bangkok Pack Co." data-i18n="placeholder|phName"></div>
+    <div><label data-i18n="fCode">客户 ID</label><input id="f-code" placeholder="留空自动发号" data-i18n="placeholder|phCode"></div>
   </div></div>
   <div class="fld"><div class="row3">
-    <div><label>业务 *</label><select id="f-bu" onchange="fillInd()">
-      <option value="LABEL">LABEL 标签</option><option value="UV_SYSTEM">UV 固化</option></select></div>
-    <div><label>国家 *</label><select id="f-country2">
-      <option value="CN">中国</option><option value="TH">泰国</option><option value="VN">越南</option>
-      <option value="OTHER">海外其它</option></select></div>
-    <div><label>行业 *</label><select id="f-ind"></select></div>
+    <div><label data-i18n="fBu">业务 *</label><select id="f-bu" onchange="fillInd()">
+      <option value="LABEL" data-i18n="buLabel">LABEL 标签</option><option value="UV_SYSTEM" data-i18n="buUv">UV 固化</option></select></div>
+    <div><label data-i18n="fCountry">国家 *</label><select id="f-country2">
+      <option value="CN" data-i18n="cCN">中国</option><option value="TH" data-i18n="cTH">泰国</option><option value="VN" data-i18n="cVN">越南</option>
+      <option value="OTHER" data-i18n="cOT">海外其它</option></select></div>
+    <div><label data-i18n="fInd">行业 *</label><select id="f-ind"></select></div>
   </div></div>
   <div class="fld"><div class="row3">
-    <div><label>客户类型</label><select id="f-type">
-      <option value="UNKNOWN">未判定</option><option value="CONVERTER">加工厂</option>
-      <option value="CHANNEL">渠道商</option><option value="END_USER">终端</option>
-      <option value="INTEGRATOR">集成商</option></select></div>
-    <div><label>团队</label><input id="f-team" placeholder="如 LABEL-TH"></div>
-    <div><label>客户状态</label><select id="f-life">
-      <option value="POTENTIAL">潜在</option><option value="APPROACH">接触谈判</option>
-      <option value="CLOSE">成交</option><option value="LOST">流失</option></select></div>
+    <div><label data-i18n="fType">客户类型</label><select id="f-type">
+      <option value="UNKNOWN" data-i18n="tUnknown">未判定</option><option value="CONVERTER" data-i18n="tConverter">加工厂</option>
+      <option value="CHANNEL" data-i18n="tChannel">渠道商</option><option value="END_USER" data-i18n="tEndUser">终端</option>
+      <option value="INTEGRATOR" data-i18n="tIntegrator">集成商</option></select></div>
+    <div><label data-i18n="fTeam">团队</label><input id="f-team" placeholder="如 LABEL-TH" data-i18n="placeholder|phTeam"></div>
+    <div><label data-i18n="fState">客户状态</label><select id="f-life">
+      <option value="POTENTIAL" data-i18n="cstPOTENTIAL">潜在</option><option value="APPROACH" data-i18n="cstAPPROACH">接触谈判</option>
+      <option value="CLOSE" data-i18n="cstCLOSE">成交</option><option value="LOST" data-i18n="cstLOST">流失</option></select></div>
   </div></div>
   <div class="fld"><div class="row3">
-    <div><label>币种</label><select id="f-cur">
+    <div><label data-i18n="fCur">币种</label><select id="f-cur">
       <option value="CNY">CNY</option><option value="THB">THB</option><option value="VND">VND</option>
       <option value="USD">USD</option><option value="MYR">MYR</option></select></div>
-    <div><label>付款条件（账期）</label><input id="f-terms" placeholder="如 T/T 30 天"></div>
-    <div><label>授信额度（折 CNY）</label><input id="f-limit" inputmode="decimal" placeholder="留空为未授信"></div>
+    <div><label data-i18n="fTerms">付款条件（账期）</label><input id="f-terms" placeholder="如 T/T 30 天" data-i18n="placeholder|phTerms"></div>
+    <div><label data-i18n="fLimit">授信额度（折 CNY）</label><input id="f-limit" inputmode="decimal" placeholder="留空为未授信" data-i18n="placeholder|phLimit"></div>
   </div></div>
-  <div class="fld"><label>行业趋势（这条线在往哪走）</label><textarea id="f-trend" placeholder="材料法规、价格走势、客户在升级什么"></textarea></div>
-  <div class="fld"><label>公司发展（这家公司自己在怎么变）</label><textarea id="f-dev" placeholder="扩产、换线、易主、上新品类"></textarea></div>
+  <div class="fld"><label data-i18n="fTrend">行业趋势（这条线在往哪走）</label><textarea id="f-trend" placeholder="材料法规、价格走势、客户在升级什么" data-i18n="placeholder|phTrend"></textarea></div>
+  <div class="fld"><label data-i18n="fDev">公司发展（这家公司自己在怎么变）</label><textarea id="f-dev" placeholder="扩产、换线、易主、上新品类" data-i18n="placeholder|phDev"></textarea></div>
 
-  <div class="sechd">业务信息 <em>YTD 销售额一般由「导入 YTD」带入；手改只用于校正</em></div>
-  <div class="fld"><label>YTD 销售额（折 CNY）</label><input id="f-ytd" inputmode="decimal" placeholder="留空按今年成交商机汇总"></div>
+  <div class="sechd"><b data-i18n="shSec2">业务信息</b> <em data-i18n="shSec2em">YTD 销售额一般由「导入 YTD」带入；手改只用于校正</em></div>
+  <div class="fld"><label data-i18n="fYtd">YTD 销售额（折 CNY）</label><input id="f-ytd" inputmode="decimal" placeholder="留空按今年成交商机汇总" data-i18n="placeholder|phYtd"></div>
 
-  <div class="sechd">竞品信息 <em>对手是谁、卖什么价位</em></div>
-  <div class="fld"><label>竞品对手（几个、分别是谁）</label><textarea id="f-rivals" placeholder="如 3 家：Brady、本地 A 厂、进口 B"></textarea></div>
-  <div class="fld"><label>竞品产品 / 价位</label><textarea id="f-rivalprod" placeholder="如 Brady B359，¥18/㎡，比我们低 8%"></textarea></div>
+  <div class="sechd"><b data-i18n="shSec3">竞品信息</b> <em data-i18n="shSec3em">对手是谁、卖什么价位</em></div>
+  <div class="fld"><label data-i18n="fRivals">竞品对手（几个、分别是谁）</label><textarea id="f-rivals" placeholder="如 3 家：Brady、本地 A 厂、进口 B" data-i18n="placeholder|phRivals"></textarea></div>
+  <div class="fld"><label data-i18n="fRivalProd">竞品产品 / 价位</label><textarea id="f-rivalprod" placeholder="如 Brady B359，¥18/㎡，比我们低 8%" data-i18n="placeholder|phRivalProd"></textarea></div>
 
-  <div class="sechd">财务信息 <em>有没有钱、付不付得动</em></div>
-  <div class="fld"><label>财务能力（体量、盈利）</label><textarea id="f-fin" placeholder="年营收、利润率、负债、是否在扩产"></textarea></div>
-  <div class="fld"><label>付款能力（准时率、习惯）</label><textarea id="f-pay" placeholder="历史是否拖款、卡在谁那里、票据习惯"></textarea></div>
+  <div class="sechd"><b data-i18n="shSec4">财务信息</b> <em data-i18n="shSec4em">有没有钱、付不付得动</em></div>
+  <div class="fld"><label data-i18n="fFin">财务能力（体量、盈利）</label><textarea id="f-fin" placeholder="年营收、利润率、负债、是否在扩产" data-i18n="placeholder|phFin"></textarea></div>
+  <div class="fld"><label data-i18n="fPay">付款能力（准时率、习惯）</label><textarea id="f-pay" placeholder="历史是否拖款、卡在谁那里、票据习惯" data-i18n="placeholder|phPay"></textarea></div>
 
-  <div class="sechd">订单与信贷 <em>订单号接 ERP 后自动回填，这里可先手记</em></div>
-  <div class="fld"><label>订单号（逗号分隔）</label><input id="f-orders" placeholder="如 SO-2026-0101, SO-2026-0112"></div>
-  <div class="fld"><label>信贷信息说明</label><textarea id="f-credit" placeholder="授信背景、担保方式、逾期记录"></textarea></div>
+  <div class="sechd"><b data-i18n="shSec5">订单与信贷</b> <em data-i18n="shSec5em">订单号接 ERP 后自动回填，这里可先手记</em></div>
+  <div class="fld"><label data-i18n="fOrders">订单号（逗号分隔）</label><input id="f-orders" placeholder="如 SO-2026-0101, SO-2026-0112" data-i18n="placeholder|phOrders"></div>
+  <div class="fld"><label data-i18n="fCredit">信贷信息说明</label><textarea id="f-credit" placeholder="授信背景、担保方式、逾期记录" data-i18n="placeholder|phCredit"></textarea></div>
 
-  <div class="sechd">详细资料 <em>其它要记住的事</em></div>
-  <div class="fld"><textarea id="f-notes" placeholder="谁介绍的、忌讳什么、厂房在哪、几点上班"></textarea></div>
+  <div class="sechd"><b data-i18n="shSec6">详细资料</b> <em data-i18n="shSec6em">其它要记住的事</em></div>
+  <div class="fld"><textarea id="f-notes" placeholder="谁介绍的、忌讳什么、厂房在哪、几点上班" data-i18n="placeholder|phNotes"></textarea></div>
 
   <div class="sbtns">
-    <button class="no" id="shCancel">取消</button>
-    <button class="ok" id="shSave">保存</button>
+    <button class="no" id="shCancel" data-i18n="shCancel">取消</button>
+    <button class="ok" id="shSave" data-i18n="shSave">保存</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -400,8 +400,8 @@ function indLabel(code){
 function fillInd(keep){
   const bu = $('#f-bu').value || 'LABEL';
   const sel = $('#f-ind');
-  sel.innerHTML = (IND[bu]||[]).map(([c,l]) => `<option value="${c}">${l}</option>`).join('')
-    + '<option value="">未分类</option>';
+  sel.innerHTML = (IND[bu]||[]).map(([c]) => `<option value="${c}">${indLabel(c)}</option>`).join('')
+    + `<option value="">${tt('indNONE')}</option>`;
   if(keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
 }
 const state = {bu:'LABEL', country:'', tab:'POTENTIAL'};
@@ -681,8 +681,8 @@ function sheetClose(){ $('#mask').classList.remove('on'); $('#sheet').classList.
 
 function openNew(){
   EDIT_AID = null;
-  $('#shTitle').textContent = '新建客户';
-  $('#shWho').textContent = '按顺序选：业务 → 国家 → 行业；客户 ID 留空由系统发临时号。行业趋势、公司发展不确定就先空着，拜访时再补。';
+  $('#shTitle').textContent = tt('shTitleNew');
+  $('#shWho').textContent = tt('shWho');
   FIELDS.forEach(k => { const el = $('#'+k); if(!el) return; el.value = ''; });
   $('#f-bu').value = 'LABEL'; fillInd();
   $('#f-country2').value = 'CN'; $('#f-type').value = 'UNKNOWN';
@@ -692,11 +692,11 @@ function openNew(){
 
 async function openEdit(aid){
   const d = await fetch('/api/accounts/' + aid).then(r => r.json()).catch(() => null);
-  if(!d || !d.account){ toast('读取客户失败'); return; }
+  if(!d || !d.account){ toast(tt('errRead')); return; }
   const a = d.account;
   EDIT_AID = aid;
-  $('#shTitle').textContent = '编辑客户档案';
-  $('#shWho').textContent = `${a.name} · ${a.code || ''} · 改完保存即生效`;
+  $('#shTitle').textContent = tt('shTitleEdit');
+  $('#shWho').textContent = `${a.name} · ${a.code || ''} · ${tt('editHint')}`;
   $('#f-bu').value = a.business_unit || 'LABEL';
   fillInd(a.industry);
   // 老数据的行业（电子/食品…）不在新字典里，临时补一项，别在保存时被清空
@@ -719,7 +719,7 @@ async function openEdit(aid){
 
 async function saveSheet(){
   const name = $('#f-name').value.trim();
-  if(!name){ toast('客户名称必填'); $('#f-name').focus(); return; }
+  if(!name){ toast(tt('errNameReq')); $('#f-name').focus(); return; }
   const body = {
     name, code: $('#f-code').value.trim() || null,
     business_unit: $('#f-bu').value, industry: $('#f-ind').value || null,
@@ -755,7 +755,7 @@ $('#fYtd').onchange = async e => {
   const f = e.target.files && e.target.files[0];
   if(!f) return;
   const fd = new FormData(); fd.append('file', f);
-  toast('导入中…');
+  toast(tt('ytdImporting'));
   const r = await fetch('/api/accounts/ytd-import', {method:'POST', body: fd});
   const d = await r.json().catch(() => ({}));
   e.target.value = '';
@@ -779,7 +779,7 @@ $('#list').addEventListener('click', async e => {
       const r = await fetch('/api/accounts/' + aid, {method:'DELETE'});
       const d = await r.json().catch(()=>({}));
       if(!r.ok){ toast(d.detail || ('删除失败 ' + r.status), 3600); return; }
-      toast('客户已删除'); await loadAll();
+      toast(tt('accDeleted')); await loadAll();
       return;
     }
   }
