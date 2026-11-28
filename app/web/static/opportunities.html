@@ -14,10 +14,10 @@
 .oh .ls button{border:0;border-radius:10px;padding:3px 7px;font-size:10px;font-weight:700;
   background:rgba(255,255,255,.16);color:#fff}
 .oh .ls button.on{background:#fff;color:var(--brand)}
-.newwrap{padding:9px 10px 0;background:#eef1f6}
+.newwrap{padding:9px 10px 0;background:#F7F8FC}
 .newbig{width:100%;border:0;border-radius:11px;padding:12px 10px;background:var(--brand);color:#fff;
   font-size:14px;font-weight:800;letter-spacing:.3px;box-shadow:0 3px 10px rgba(8,48,144,.22)}
-.body{background:#eef1f6;padding:8px 10px}
+.body{background:#F7F8FC;padding:8px 10px}
 .frow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .sel{background:#fff;border-radius:9px;padding:5px 9px;display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
 .sel .k{font-size:10px;color:var(--ink3);white-space:nowrap;flex:none}
@@ -50,7 +50,7 @@
 .seg .r{opacity:1;overflow:hidden;text-overflow:ellipsis}
 
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.mi{background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}
+.mi{background:#FAFAFE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}
 .mi .t{font-size:9.5px;color:var(--ink3)}
 .mi .v{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
 
@@ -65,7 +65,7 @@
 .lh b{color:var(--ink);font-size:11px}
 .lh .r{margin-left:auto}
 
-.o{background:#fff;border:1px solid var(--line);border-left:4px solid #94A3B8;border-radius:10px;
+.o{background:#fff;border:1px solid var(--line);border-left:4px solid #A9ADC8;border-radius:10px;
   padding:8px 9px;display:flex;flex-direction:column}
 .o .top{display:flex;align-items:flex-start;gap:5px;flex-wrap:wrap}
 .o .nm{font-size:12px;font-weight:750;line-height:1.3;flex:1;min-width:0}
@@ -81,9 +81,9 @@
 .o .ft{display:flex;align-items:center;margin-top:auto;padding-top:5px;font-size:9px;color:var(--ink3)}
 .o .ft .late{color:var(--red);font-weight:700}
 .obtn{display:flex;gap:4px;margin-top:6px}
-.obtn button{flex:1;border:1px solid #d5deea;background:#fff;border-radius:6px;padding:4px 2px;
+.obtn button{flex:1;border:1px solid #DBDAF0;background:#fff;border-radius:6px;padding:4px 2px;
   font-size:10px;font-weight:750;color:#3d4a5c;line-height:1.4}
-.obtn .ed{border-color:#cfd9ea;background:#f4f7fc;color:#1D6FD0}
+.obtn .ed{border-color:#D9D8EF;background:#f4f7fc;color:#1D6FD0}
 .obtn .dl{border-color:#f0cdd2;color:#b02a37}
 .olist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 @media (min-width:860px){
@@ -111,7 +111,7 @@
 /* 详情框：两个小按钮放在框里 */
 .dbox{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 8px 8px}
 .dbar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:5px}
-.chipbtn{display:inline-block;flex:0 0 auto;border:1px solid #cfd9ea;background:#f4f7fc;color:#1D6FD0;border-radius:14px;
+.chipbtn{display:inline-block;flex:0 0 auto;border:1px solid #D9D8EF;background:#f4f7fc;color:#1D6FD0;border-radius:14px;
   padding:3px 9px;font-size:10.5px;font-weight:750;line-height:1.4}
 .chipbtn.rec{background:var(--red);border-color:var(--red);color:#fff}
 .dbox textarea{width:100%;border:none!important;padding:0!important;font-size:12.5px;line-height:1.55;
@@ -140,7 +140,7 @@
 .kwsum{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-top:8px;
   display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .kwsum .t{font-size:9.5px;color:var(--ink3)}
-.kwsum .kw{border:1px solid #cfd9ea;background:#f4f7fc;color:#1D6FD0;border-radius:10px;
+.kwsum .kw{border:1px solid #D9D8EF;background:#f4f7fc;color:#1D6FD0;border-radius:10px;
   padding:1px 7px;font-size:9.5px;font-weight:700}
 </style>
 </head>
@@ -365,7 +365,7 @@ function card(o){
   const bottom = o.stage==='CLOSE'
     ? `<b>${t('opp_close_reason')}</b> ${esc(closeText(o.close_reason) || t('opp_unset'))}`
     : `<b>${o.stage==='CLOSE'?'':stageCn(o.stage)}</b> ${esc((o.next_action||'').trim() || (o.detail||'').slice(0,40) || '—')}`;
-  return `<div class="o" style="border-left-color:${SC[o.stage]||'#94A3B8'}" data-id="${o.id}">
+  return `<div class="o" style="border-left-color:${SC[o.stage]||'#A9ADC8'}" data-id="${o.id}">
     <div class="top">
       <div class="nm">${esc(o.name)}</div>
       <div class="amt">${o.amount?'¥'+wan(Number(o.amount)*(FX[o.currency||'CNY']||1)):'—'}<i>${t('opp_cny')}</i></div>
@@ -373,7 +373,7 @@ function card(o){
     <div class="ac">${esc(line)}</div>
     ${o.detail?`<div class="det">${esc(o.detail.length>70?o.detail.slice(0,70)+'…':o.detail)}</div>`:''}
     <div class="meta">
-      <span class="sb" style="background:${SC[o.stage]||'#94A3B8'}">${esc(o.stage==='START'?'S':o.stage)}</span>
+      <span class="sb" style="background:${SC[o.stage]||'#A9ADC8'}">${esc(o.stage==='START'?'S':o.stage)}</span>
       ${exp?`<span class="mt">${esc(exp)}</span>`:''}
       <span class="mt">${esc(o.country||'—')}</span>
       <span class="bu">${o.business_unit==='UV_SYSTEM'?'UV':'LABEL'}</span>

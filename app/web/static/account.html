@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/static/common.css">
 <style>
 :root{--brand:#083090;--blue:#0B47A8;--lblue:#1D6FD0;--green:#237A35;--red:#DC2626;
-  --line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink2:#3d4a5a;--ink3:#7B8794}
+  --line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink2:#3d4a5a;--ink3:#8C93AA}
 *{box-sizing:border-box}
 body{background:var(--bg)}
 .wrap{max-width:760px;margin:0 auto;padding:0 12px 84px}
@@ -45,7 +45,7 @@ header{padding-bottom:12px}
 .blk .c{font-size:12px;line-height:1.55;margin-top:2px;white-space:pre-wrap;word-break:break-word}
 .blk .c.emp{color:#9AA7B4}
 .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.chips b{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:#F1F4F8;color:#5A6472}
+.chips b{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:#F1F0F8;color:#5A6472}
 .chips b.on{background:#eef8e7;color:#2e6a0e}
 
 /* 评级占位 */
@@ -82,7 +82,7 @@ header{padding-bottom:12px}
 .contact .nm{font-size:12.5px;font-weight:750}
 .contact .ro{font-size:10px;color:var(--ink3);margin-top:1px}
 .contact .rt{margin-left:auto;display:flex;gap:4px}
-.contact .rt button{border:1px solid #d5deea;background:#fff;border-radius:6px;padding:3px 7px;
+.contact .rt button{border:1px solid #DBDAF0;background:#fff;border-radius:6px;padding:3px 7px;
   font-size:9.5px;font-weight:700;color:var(--ink2);font-family:inherit;cursor:pointer}
 .contact .rt .dl{color:#b02a37;border-color:#f0cdd2}
 .contact .dt{font-size:10.5px;color:var(--ink2);margin-top:6px;line-height:1.5;white-space:pre-wrap}
@@ -94,7 +94,7 @@ header{padding-bottom:12px}
 
 .empty{padding:16px 8px;text-align:center;color:var(--ink3);font-size:10.5px}
 .btnrow{display:flex;gap:6px;margin-top:9px}
-.btnrow a,.btnrow button{flex:1;text-align:center;text-decoration:none;border:1px solid #d5deea;background:#fff;
+.btnrow a,.btnrow button{flex:1;text-align:center;text-decoration:none;border:1px solid #DBDAF0;background:#fff;
   border-radius:8px;padding:7px;font-size:11px;font-weight:750;color:var(--ink2);font-family:inherit;cursor:pointer}
 
 /* 抽屉（人员 / 编辑跳回列表页共用样式） */
@@ -114,13 +114,13 @@ header{padding-bottom:12px}
 .fld input::placeholder,.fld textarea::placeholder{color:#A9B5C4}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .pick{display:flex;gap:5px;flex-wrap:wrap}
-.pick b{font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:7px;border:1px solid #d5deea;
+.pick b{font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:7px;border:1px solid #DBDAF0;
   background:#fff;color:var(--ink2);cursor:pointer}
 .pick b.on{border-color:var(--brand);background:#eaf1fb;color:var(--brand)}
 .sbtns{display:flex;gap:7px;margin-top:14px}
 .sbtns button{flex:1;border:none;border-radius:9px;padding:11px;font:750 13px/1 inherit;font-family:inherit}
 .sbtns .ok{background:var(--brand);color:#fff}
-.sbtns .no{background:#eef1f5;color:var(--ink2)}
+.sbtns .no{background:#F1F0F8;color:var(--ink2)}
 #toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,10px);background:#0d1b2e;color:#fff;
   font-size:12px;padding:8px 14px;border-radius:9px;opacity:0;transition:.2s;z-index:70;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -439,9 +439,9 @@ async function load(){
 
   // 9 其他动态
   $('#tl').innerHTML = (D.timeline || []).slice(0, 12).map(x => {
-    if(x.kind === 'stage') return `<div class="vw" style="font-size:10px;color:#7B8794;margin-top:6px">
+    if(x.kind === 'stage') return `<div class="vw" style="font-size:10px;color:#8C93AA;margin-top:6px">
       ${(x.at||'').slice(0,10)} · 阶段 <b>${esc(x.text)}</b></div>`;
-    return `<div class="vw" style="font-size:10px;color:#7B8794;margin-top:6px">
+    return `<div class="vw" style="font-size:10px;color:#8C93AA;margin-top:6px">
       ${(x.at||'').slice(0,10)} · ${esc((x.text||'').slice(0, 80))}</div>`;
   }).join('') || '<div class="empty">没有其它动态</div>';
 }

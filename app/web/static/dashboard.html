@@ -45,7 +45,7 @@
 .k .f b{color:var(--brand2);font-weight:700}
 .k .f b.r{color:var(--red)}
 .k .f b.w{color:var(--warn)}
-.mini{height:4px;border-radius:2px;background:#eef1f5;margin-top:5px;overflow:hidden}
+.mini{height:4px;border-radius:2px;background:#F1F0F8;margin-top:5px;overflow:hidden}
 .mini i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--brand),#1D6FD0)}
 .mini i.g{background:linear-gradient(90deg,var(--brand2),#8CD456)}
 .mini i.w{background:linear-gradient(90deg,#D97706,#F0B45E)}
@@ -63,7 +63,7 @@
 .rr .am{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:10.5px}
 .rr .am.z{color:#b8c2ce;font-weight:600}
 .rr2{display:flex;align-items:center;gap:5px;margin:2px 0 4px 13px}
-.rr2 .bar{flex:1;height:5px;border-radius:3px;background:#eef1f5;overflow:hidden}
+.rr2 .bar{flex:1;height:5px;border-radius:3px;background:#F1F0F8;overflow:hidden}
 .rr2 .bar i{display:block;height:100%;border-radius:3px}
 .rr2 .pc{width:30px;text-align:right;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
 
@@ -75,14 +75,14 @@
 .cu .dt{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:2px}
 .cu .vl{font-size:14px;font-weight:800;line-height:1.2}
 .cu .vl span{font-size:9.5px;font-weight:600;color:var(--ink3)}
-.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:7px;background:#eef1f5}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:7px;background:#F1F0F8}
 .stack i{display:block;height:100%}
 .cnote{font-size:9.5px;color:var(--ink3);margin-top:5px;line-height:1.5}
 
 .frow{display:flex;align-items:center;gap:6px;padding:4px 0;cursor:pointer;border-radius:6px}
 .frow.on{background:var(--brand-blue-soft)}
 .fst{width:34px;flex:0 0 34px;font-size:9.5px;font-weight:800;color:#fff;text-align:center;border-radius:4px;padding:2px 0}
-.fbar{flex:1;min-width:0;height:6px;border-radius:3px;background:#eef1f5;overflow:hidden}
+.fbar{flex:1;min-width:0;height:6px;border-radius:3px;background:#F1F0F8;overflow:hidden}
 .fbar i{display:block;height:100%}
 .fnum{width:54px;flex:0 0 54px;text-align:right;font-size:9.5px;color:var(--ink3);line-height:1.35}
 .fnum b{display:block;color:var(--ink);font-size:10.5px}
@@ -100,7 +100,7 @@
 .v .d i{font-size:10px;font-style:normal;color:var(--ink3);font-weight:600}
 .v .d.miss{color:#b8c2ce;font-size:14px}
 .vrow{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:10.5px;color:var(--ink3)}
-.vrow .bar{flex:1;height:5px;border-radius:3px;background:#eef1f5;overflow:hidden}
+.vrow .bar{flex:1;height:5px;border-radius:3px;background:#F1F0F8;overflow:hidden}
 .vrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),#8CD456)}
 .vrow em{font-style:normal;font-weight:700;color:var(--ink);font-size:10px}
 .todo{margin-top:7px;border-top:1px dashed var(--line);padding-top:6px}
@@ -199,7 +199,7 @@ let last = null;
 
 /* 达成色：<50 红 / <70 橘 / <85 黄 / <100 绿 / ≥100 紫 */
 function pcColor(p) {
-  if (p == null) return '#7b8794';
+  if (p == null) return '#8C93AA';
   const v = p * 100;
   if (v < 50) return '#b42318';
   if (v < 70) return '#d97706';
@@ -273,7 +273,7 @@ function render(d) {
       <div class="lb">业绩 · 销售额</div>
       <div class="kv${cn(sale) ? ' miss' : ''}">${cn(sale) ? '—' : w(sale) + '<i>万</i>'}</div>
       <div class="f">${cn(tgt) ? '目标 <b class="w">未设置</b>' : `目标 <b>${w(tgt)}</b> 万 · 达成 <b>${pc(rate)}</b>`}</div>
-      <div class="f">${cn(k.sale.gap) ? 'GAP <em style="font-style:normal;color:#7b8794">—</em>' : (k.sale.gap > 0 ? `<b class="r">GAP ${w(k.sale.gap)} 万</b>` : '<b>已达成</b>')}</div>
+      <div class="f">${cn(k.sale.gap) ? 'GAP <em style="font-style:normal;color:#8C93AA">—</em>' : (k.sale.gap > 0 ? `<b class="r">GAP ${w(k.sale.gap)} 万</b>` : '<b>已达成</b>')}</div>
       <div class="mini"><i style="width:${rate == null ? 0 : Math.min(100, rate * 100)}%"></i></div>
     </div>
     <div class="k">
@@ -338,7 +338,7 @@ function render(d) {
     + (lostReasons ? `<br>流失原因 ${esc(lostReasons)}` : '');
 
   /* 漏斗 */
-  const SC = {START: '#94A3B8', '30': '#0E7490', '60': '#1D6FD0', '90': '#083090', '100': '#237A35'};
+  const SC = {START: '#A9ADC8', '30': '#0E7490', '60': '#1D6FD0', '90': '#083090', '100': '#237A35'};
   const maxAmt = Math.max(...d.funnel.map(f => f.cny || 0), 1);
   $('#funnel').innerHTML = d.funnel.map(f => `
     <div class="frow${openSt === f.stage ? ' on' : ''}" data-st="${f.stage}">

@@ -6,7 +6,7 @@
 <title>LABEL 竞品对位 · ETIA</title>
 <link rel="stylesheet" href="/static/common.css">
 <style>
-:root{--brand:#083090;--blue:#0B47A8;--green:#237A35;--line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink3:#7B8794}
+:root{--brand:#083090;--blue:#0B47A8;--green:#237A35;--line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink3:#8C93AA}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:18px;overflow-x:hidden}
 .wrap{max-width:560px;margin:0 auto}
@@ -46,8 +46,8 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .bh{display:flex;align-items:center;gap:7px;padding:9px 11px 6px}
 .bh b{font-size:12.5px;font-weight:800;color:#083090}
 .bh .sc{font-size:9.5px;padding:2px 7px;border-radius:999px;background:#eef8e7;color:#237A35;font-weight:800}
-.bh .sc.low{background:#f1f4f8;color:#7B8794}
-.bh .tg{margin-left:auto;font-size:9.5px;color:#7B8794}
+.bh .sc.low{background:#F1F0F8;color:#8C93AA}
+.bh .tg{margin-left:auto;font-size:9.5px;color:#8C93AA}
 .brow .sel{padding:0 11px 6px}
 .brow select{width:100%;font-size:11.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;color:#17222D}
 .brow .mlist{padding:0 11px 7px;display:flex;flex-wrap:wrap;gap:5px}
@@ -55,8 +55,8 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .brow .mrow.top{border-color:#237A35;background:#f2faec}
 .brow .mrow .mm{color:#17222D;font-weight:600}
 .brow .mrow .mp{font-size:9.5px;padding:1px 5px;border-radius:999px;background:#eef8e7;color:#237A35;font-weight:800}
-.brow .mrow .mp.low{background:#f1f4f8;color:#7B8794}
-.brow .nm{padding:0 11px 4px;font-size:10px;color:#7B8794;line-height:1.45}
+.brow .mrow .mp.low{background:#F1F0F8;color:#8C93AA}
+.brow .nm{padding:0 11px 4px;font-size:10px;color:#8C93AA;line-height:1.45}
 .brow .kv{padding:0 11px 9px;font-size:9.5px;color:#3d4a5a;line-height:1.55}
 .brow .det{display:none;border-top:1px solid #eff2f6}
 .brow .det.on{display:block}
@@ -66,7 +66,7 @@ body{background:var(--bg);color:var(--ink);font:400 12px/1.5 -apple-system,"Ping
 .prow .v{flex:1;word-break:break-word}
 .prow .v a{color:#0B47A8}
 .empty{padding:22px;text-align:center;color:var(--ink3)}
-.hint{font-size:9px;color:#7B8794;line-height:1.6;padding:4px 2px 8px}
+.hint{font-size:9px;color:#8C93AA;line-height:1.6;padding:4px 2px 8px}
 </style>
 </head>
 <body>
@@ -247,7 +247,7 @@ function suggest(kw){
   if(!k){ $('#sug').classList.remove('on'); return; }
   const hits = DATA.map((it,i)=>({it,i})).filter(o=>hay(o.it).includes(k)).slice(0,8);
   if(!hits.length){ $('#sug').classList.remove('on'); return; }
-  $('#sug').innerHTML = hits.map(o=>`<div data-i="${o.i}"><b>${esc(o.it.bcn||'')}</b> ${esc(o.it.m||'')} <span style="color:#7B8794">${esc((o.it.fc||'').split('(')[0])}</span></div>`).join('');
+  $('#sug').innerHTML = hits.map(o=>`<div data-i="${o.i}"><b>${esc(o.it.bcn||'')}</b> ${esc(o.it.m||'')} <span style="color:#8C93AA">${esc((o.it.fc||'').split('(')[0])}</span></div>`).join('');
   $('#sug').classList.add('on');
 }
 

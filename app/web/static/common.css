@@ -1,14 +1,14 @@
 /* ETIA CRM 公共样式 · 品牌色取自 LOGO
    TECH 深蓝 #083090（结构） + ETIA 绿 #48A820（行动） */
 :root{
-  --ink:#12161c; --ink2:#4a5568; --ink3:#7b8794;
-  --line:#e3e7ed; --bg:#f4f6f8; --panel:#fff;
+  --ink:#12161c; --ink2:#4a5568; --ink3:#8C93AA;
+  --line:#ECEAF7; --bg:#F7F8FC; --panel:#fff;
   --brand:#083090;        /* 结构色：顶栏/标题/容器 */
   --brand-grad:#0b3fa8;   /* 渐变终点 */
   --brand2:#48a820;       /* 行动色：图形/进度/强调 */
   --brand-deep:#3d8a18;   /* 绿底白字按钮（对比度 ≥4.3:1） */
-  --brand-soft:#edf6e4;   /* 浅绿底 */
-  --brand-blue-soft:#e8eefb;
+  --brand-soft:#EDF7F0;   /* 浅绿底 */
+  --brand-blue-soft:#EEEFFB;
   --accent:#c2410c; --warn:#a16207; --red:#b42318;
   --gold:#b58900;
   --mono:ui-monospace,Menlo,Consolas,monospace;
@@ -51,7 +51,7 @@ header .right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none
 .sec h2 .more{font-size:11.5px;color:var(--ink3);font-weight:500}
 
 /* 分段控件 */
-.seg{display:flex;background:#eef1f5;border-radius:9px;padding:3px;gap:2px}
+.seg{display:flex;background:#F1F0F8;border-radius:9px;padding:3px;gap:2px}
 .seg button{flex:1;border:none;background:none;padding:6px 4px;font-size:12.5px;
   color:var(--ink2);border-radius:7px;cursor:pointer;white-space:nowrap}
 .seg button.on{background:#fff;color:var(--brand);font-weight:750;
@@ -74,7 +74,7 @@ header .right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none
 .t-blue{background:var(--brand-blue-soft);color:#083090}
 .t-red{background:#fdeceb;color:var(--red)}
 .t-warn{background:#fef8e7;color:var(--warn)}
-.t-gray{background:#eef1f5;color:var(--ink3)}
+.t-gray{background:#F1F0F8;color:var(--ink3)}
 
 /* 底部导航 */
 .tabbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);
@@ -93,7 +93,7 @@ header .right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none
 .mono{font-family:var(--mono)}
 .hint{font-size:11px;color:var(--ink3);margin-top:6px;line-height:1.5}
 .empty{color:var(--ink3);font-size:13px;text-align:center;padding:26px 0}
-.skeleton{background:linear-gradient(90deg,#eef1f5 25%,#f7f9fa 50%,#eef1f5 75%);
+.skeleton{background:linear-gradient(90deg,#F1F0F8 25%,#f7f9fa 50%,#F1F0F8 75%);
   background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
@@ -102,3 +102,16 @@ header .right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none
 :root{ --brand-grad:#0b3fa8; --brand-deep:#3d8a18; }
 header{background:linear-gradient(135deg,var(--brand),var(--brand-grad))}
 .btn.primary{background:linear-gradient(180deg,var(--brand2),var(--brand-deep))}
+
+/* 浅色低饱和体系：只改表面颜色，尺寸/布局/圆角一律不动 */
+body{background:#F7F8FC}
+body .card,body .sec,body .kpi,body div.k{
+  background-image:linear-gradient(180deg,#FCFBFF 0%,#FFFFFF 70%) !important;
+  border-color:#ECEAF7 !important;
+}
+body .card .card,body .sec .sec{background-image:none !important}
+
+
+/* 统计块统一浅底（不区分序号，避免出现「只有一格变色」的误读） */
+body .kpi>*,body div.k{background-image:linear-gradient(180deg,#FAF9FE 0%,#FFFFFF 62%) !important}
+body .kpi>*,body div.k{border-color:#ECEAF7 !important}

@@ -51,7 +51,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .lr .rt{font-weight:800;font-variant-numeric:tabular-nums;font-size:10px}
 .lr .rt.g{color:var(--ok)} .lr .rt.w{color:var(--warn)} .lr .rt.r{color:var(--bad)} .lr .rt.z{color:#b8c2ce}
 .lr .sub{grid-column:2 / 4;display:flex;gap:4px;font-size:8px;color:var(--ink3);margin-top:-1px}
-.lrb{grid-column:2 / 4;height:4px;border-radius:2px;background:#eef1f5;overflow:hidden;margin:1px 0 2px}
+.lrb{grid-column:2 / 4;height:4px;border-radius:2px;background:#F1F0F8;overflow:hidden;margin:1px 0 2px}
 .lrb i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--c2),var(--c3))}
 .lrb i.g{background:linear-gradient(90deg,#237A35,#8CD456)}
 .lrb i.w{background:linear-gradient(90deg,#B45309,#F0B45E)}
@@ -77,7 +77,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .bl b{font-size:10.5px;color:var(--ink);font-variant-numeric:tabular-nums}
 .bl em{margin-left:auto;font-style:normal;font-weight:800;font-size:10.5px}
 .bl em.g{color:var(--ok)} .bl em.w{color:var(--warn)} .bl em.r{color:var(--bad)}
-.bar{flex:1;height:5px;border-radius:3px;background:#eef1f5;overflow:hidden}
+.bar{flex:1;height:5px;border-radius:3px;background:#F1F0F8;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--c2),var(--c3))}
 .bar i.g{background:linear-gradient(90deg,#237A35,#8CD456)}
 .bar i.w{background:linear-gradient(90deg,#B45309,#F0B45E)}
@@ -108,12 +108,12 @@ html,body{max-width:100%;overflow-x:hidden}
 .fn{margin-top:5px}
 .fr{display:flex;align-items:center;gap:4px;font-size:9.5px;margin-top:3px;color:var(--ink2)}
 .fn .fr span{width:52px;flex:0 0 auto;white-space:nowrap}
-.fn .fr .bar{flex:1;height:7px;border-radius:4px;background:#eef1f5;overflow:hidden}
+.fn .fr .bar{flex:1;height:7px;border-radius:4px;background:#F1F0F8;overflow:hidden}
 .fn .fr .bar i{display:block;height:100%;border-radius:4px}
 .fn .fr b{width:16px;text-align:right;white-space:nowrap}
 .fn .fr u{text-decoration:none;width:36px;text-align:right;color:var(--ink3);font-size:8.5px;white-space:nowrap}
 .fn .fr.lost .bar i{border:1px dashed #E4B4B4}
-.stbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:7px;background:#eef1f5}
+.stbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:7px;background:#F1F0F8}
 .stbar em{display:block;height:100%}
 .srw{display:flex;align-items:center;gap:5px;font-size:9px;margin-top:3px;color:var(--ink2)}
 .srw i{width:6px;height:6px;border-radius:2px;flex:0 0 auto}
@@ -133,7 +133,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .indl i{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
 .indl span{color:var(--ink2)}
 .indl b{margin-left:auto;font-variant-numeric:tabular-nums}
-.stack{display:flex;height:7px;border-radius:4px;overflow:hidden;background:#eef1f5;margin-top:6px}
+.stack{display:flex;height:7px;border-radius:4px;overflow:hidden;background:#F1F0F8;margin-top:6px}
 .stack i{display:block;height:100%}
 .lr .sb{font-style:normal;font-weight:500;font-size:7.5px;color:var(--ink3)}
 .pie{width:74px;height:74px;border-radius:50%;flex:0 0 74px;box-shadow:inset 0 0 0 1px rgba(8,48,144,.08)}
@@ -147,7 +147,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .bars .bi{width:66%;border-radius:3px 3px 0 0;min-height:2px;margin:1px 0}
 .bars .bm{font-size:6.4px;color:var(--ink3);white-space:nowrap;overflow:hidden}
 .crone{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:8.8px;color:var(--ink3);
-  background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:5px 7px}
+  background:#FAFAFE;border:1px solid var(--line);border-radius:8px;padding:5px 7px}
 .crone b{font-size:10px;color:var(--ink);font-variant-numeric:tabular-nums;margin:0 1px}
 .crone em{font-style:normal;font-size:8px;color:var(--ink3)}
 .crone b.bad{color:var(--bad)} .crone b.warn{color:var(--warn)}
@@ -419,8 +419,8 @@ const L = {
 };
 const LANGS = [['zh', '中文'], ['en', 'EN'], ['th', 'ไทย'], ['vi', 'VI']];
 const BU = {LABEL: 'LABEL', UV_SYSTEM: 'UV'};
-const SCOL = {START: '#94A3B8', '30': '#237A35', '60': '#DC2626', '90': '#EA7C1F', '100': '#6D28D9', CLOSE: '#64748B'};
-const ICOL = ['#0B47A8', '#1D6FD0', '#237A35', '#8CD456', '#EA7C1F', '#6D28D9', '#94A3B8'];
+const SCOL = {START: '#A9ADC8', '30': '#237A35', '60': '#DC2626', '90': '#EA7C1F', '100': '#6D28D9', CLOSE: '#64748B'};
+const ICOL = ['#0B47A8', '#1D6FD0', '#237A35', '#8CD456', '#EA7C1F', '#6D28D9', '#A9ADC8'];
 
 let LANG = localStorage.getItem('etia.lang') || 'zh';
 const urlLang = new URLSearchParams(location.search).get('lang');
@@ -548,7 +548,7 @@ function renderCustomer() {
       <div class="bt"><span class="dot" style="background:${(bu === 'UV_SYSTEM' ? '#237A35' : '#0B47A8')}"></span>${BU[bu]}
         <span class="cnt">${custN(b.customers)}</span><span class="ytd">YTD <b>${wan(b.ytd)}</b></span></div>
       <div class="fn">${stt}</div>
-      <div class="ind"><div class="pie" style="background:conic-gradient(${segs || '#eef1f5 0deg 360deg'})"></div>
+      <div class="ind"><div class="pie" style="background:conic-gradient(${segs || '#F1F0F8 0deg 360deg'})"></div>
         <div class="leg"><div class="lt">${t('ind')}</div>${list}</div></div>
     </div>`;
   }).join('');
