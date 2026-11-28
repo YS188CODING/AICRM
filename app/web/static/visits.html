@@ -46,9 +46,10 @@
 .tools{margin-top:9px}
 .tools .th{display:flex;align-items:center;font-size:10.5px;color:var(--ink3);margin:0 1px 5px}
 .tools .th b{color:var(--ink2);font-weight:700}
-.tgline{margin-bottom:6px}
+.tgwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.tgline{margin-bottom:0}
 .tgl{display:block;font-size:9.5px;color:var(--ink3);margin:0 0 3px 1px;letter-spacing:.3px}
-.tg1{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:5px}
+.tg1{display:block}
 .tool.soon{opacity:.6}
 .tgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .tool{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px}
@@ -382,31 +383,23 @@ const esc = ETIA.esc;
 const I18 = ETIA.T, TR = k => I18.t(k), Tf = (k, v) => I18.fmt(k, v);
 const TOOLS = {
   LABEL: [
-    {k:'comp', n:'vst_comp',      s:'vst_comp_label_sub', go:'/library'},
-    {k:'prod', n:'vst_tool_prod', s:'vst_tool_prod_l',    go:'/product-architecture'},
-    {k:'ppt',  n:'vst_tool_ppt',  s:'vst_tool_ppt_l'},
-    {k:'qt',   n:'vst_tool_qt',   s:'vst_tool_qt_l',      go:'/quote'},
-    {k:'case', n:'vst_tool_case', s:'vst_tool_case_l'},
+    {k:'comp', n:'vst_comp', s:'vst_comp_label_sub', go:'/library'},
   ],
   UV: [
-    {k:'comp', n:'vst_comp',      s:'vst_comp_uv_sub',    go:'/uv-competitors'},
-    {k:'prod', n:'vst_tool_prod', s:'vst_tool_prod_u',    go:'/product-architecture'},
-    {k:'ppt',  n:'vst_tool_ppt',  s:'vst_tool_ppt_u'},
-    {k:'qt',   n:'vst_tool_qt',   s:'vst_tool_qt_u',      go:'/quote'},
-    {k:'case', n:'vst_tool_case', s:'vst_tool_case_u'},
+    {k:'comp', n:'vst_comp', s:'vst_comp_uv_sub', go:'/uv-competitors'},
   ],
 };
 function renderTools(){
   const bu = $('#f-bu').value;
   const lines = bu ? [bu] : ['LABEL', 'UV_SYSTEM'];
   const sc = $('#toolScope');
-  if(sc) sc.textContent = ' · ' + (bu ? TR(bu === 'UV_SYSTEM' ? 'buUv' : 'buLabel') : TR('vst_tools_hint'));
-  $('#toolRow').innerHTML = lines.map(b => {
+  if(sc) sc.textContent = ' · ' + (bu ? TR(bu === 'UV_SYSTEM' ? 'buUv' : 'buLabel') : 'LABEL / UV');
+  $('#toolRow').innerHTML = '<div class="tgwrap">' + lines.map(b => {
     const key = b === 'UV_SYSTEM' ? 'UV' : 'LABEL';
     return `<div class="tgline"><span class="tgl">${TR(key === 'LABEL' ? 'buLabel' : 'buUv')}</span>
       <div class="tg1">${TOOLS[key].map(x => `<div class="tool${x.go ? '' : ' soon'}" data-go="${x.go || ''}">
         <b>${TR(x.n)}</b><span>${TR(x.s)}</span></div>`).join('')}</div></div>`;
-  }).join('');
+  }).join('') + '</div>';
   $('#toolRow').querySelectorAll('.tool').forEach(el => el.onclick = () => {
     const go = el.dataset.go;
     if(go) location = go; else toast(TR('vst_soon'));
