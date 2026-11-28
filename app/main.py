@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlmodel import Session, SQLModel, create_engine, select
@@ -1722,6 +1722,241 @@ def pricing_quote(body: QuoteBody, actor_id: str = Depends(require_login_read)) 
 def meta_teams() -> dict:
     with Session(engine) as s:
         return {"teams": [u.team for u in s.exec(select(User)).all() if u.team]}
+
+
+# =====================================================================
+# 市场部潜在客户录入（TASK v28-09）
+# 市场部只填四件事：业务线、国家、客户需求、对应销售。
+# 落库即 POTENTIAL，挂在指定销售名下，销售在「客户 → 潜在」里直接看到。
+# 单条与 Excel 批量共用同一套校验，避免两条路写出两种数据。
+# =====================================================================
+_MKT_BU = {
+    "label": "LABEL", "标签": "LABEL", "标签线": "LABEL",
+    "uv": "UV_SYSTEM", "uv_system": "UV_SYSTEM", "固化": "UV_SYSTEM", "紫外线": "UV_SYSTEM",
+}
+_MKT_CUR = {"CN": "CNY", "VN": "VND", "TH": "THB", "US": "USD", "SG": "SGD",
+            "MY": "MYR", "ID": "IDR", "PH": "PHP", "DE": "EUR", "GB": "GBP",
+            "JP": "JPY", "KR": "KRW", "IN": "INR", "TW": "TWD", "HK": "HKD",
+            "AU": "AUD", "CA": "CAD", "MX": "MXN", "BR": "BRL"}
+_MKT_ROLES = ("SALES", "SALES_MANAGER", "ADMIN", "BOSS", "MARKETING")
+_MKT_HEAD = ["客户名称*", "英文名", "业务线", "国家", "行业", "客户需求", "对应销售"]
+
+
+@app.get("/mkt-lead", include_in_schema=False)
+def page_mkt_lead():
+    """市场部潜在客户录入：单条 + Excel 批量。"""
+    return FileResponse("app/web/static/mkt_lead.html", headers=NO_CACHE)
+
+
+@app.get("/api/mkt/sales")
+def mkt_sales(actor_id: str = Depends(require_login_read)) -> dict:
+    with Session(engine) as s:
+        us = s.exec(select(User)).all()
+    rows = [{"id": u.id, "name": u.name, "team": u.team or "",
+             "role": (u.role or "SALES").upper()} for u in us
+            if (u.role or "SALES").upper() in _MKT_ROLES]
+    rows.sort(key=lambda r: (r["team"] or "~", r["name"] or ""))
+    return {"sales": rows, "teams": sorted({r["team"] for r in rows if r["team"]})}
+
+
+def _mkt_owner(s: Session, owner_id: int | None, owner_text: str | None) -> User:
+    """按 ID 或姓名/企微账号找销售，必须唯一命中，模糊歧义直接报错。"""
+    us = s.exec(select(User)).all()
+    if owner_id:
+        for u in us:
+            if u.id == int(owner_id):
+                return u
+        raise HTTPException(400, f"没有这个销售 ID：{owner_id}")
+    t = (owner_text or "").strip()
+    if not t:
+        raise HTTPException(400, "请指定对应销售")
+    tl = t.lower()
+    hit = [u for u in us if (u.name or "").strip() == t
+           or (u.wecom_userid or "").lower() == tl
+           or (u.email or "").lower().split("@")[0] == tl]
+    if len(hit) == 1:
+        return hit[0]
+    if len(hit) > 1:
+        raise HTTPException(400, f"销售「{t}」匹配到 {len(hit)} 人，请写全名或登录账号")
+    near = [u for u in us if t in (u.name or "")]
+    if len(near) == 1:
+        return near[0]
+    if len(near) > 1:
+        raise HTTPException(400, f"销售「{t}」匹配到 {len(near)} 人，请写全名")
+    raise HTTPException(400, f"找不到销售：{t}")
+
+
+def _mkt_create(s: Session, *, name, name_en, business_unit, country, industry,
+                requirement, owner_id, owner_text, actor) -> dict:
+    nm = (name or "").strip()
+    if not nm:
+        raise HTTPException(400, "客户名称必填")
+    norm = _norm_name(nm)
+    exist = s.exec(select(Account).where(Account.name_norm == norm)).first()
+    if exist:
+        raise HTTPException(409, f"客户已存在：{exist.name}（{exist.code or exist.id}）")
+    owner = _mkt_owner(s, owner_id, owner_text)
+    bu = _MKT_BU.get((business_unit or "").strip().lower())
+    if not bu:
+        bu = "UV_SYSTEM" if "UV" in (owner.team or "").upper() else "LABEL"
+    cc = (country or "CN").strip().upper()[:3]
+    note = (requirement or "").strip()
+    acc = Account(
+        name=nm, name_norm=norm,
+        name_en=(name_en or "").strip() or None,
+        country=cc, currency=_MKT_CUR.get(cc, "CNY"),
+        business_unit=bu, industry=(industry or "").strip() or None,
+        team=owner.team, owner_id=owner.id, lifecycle="POTENTIAL",
+        notes=(f"市场部录入（{actor or 'market'}）：{note}" if note
+               else f"市场部录入（{actor or 'market'}）"),
+    )
+    acc.code = _issue_account_code(s)
+    s.add(acc)
+    s.flush()
+    return {"ok": True, "id": acc.id, "code": acc.code, "name": acc.name,
+            "owner": owner.name, "owner_id": owner.id, "team": owner.team,
+            "business_unit": bu, "country": cc}
+
+
+class MktLeadIn(BaseModel):
+    name: str
+    name_en: str | None = None
+    business_unit: str | None = None
+    country: str | None = None
+    industry: str | None = None
+    requirement: str | None = None
+    owner_id: int | None = None
+    owner: str | None = None
+
+
+@app.post("/api/mkt/lead")
+def mkt_lead_create(body: MktLeadIn, actor: str = Depends(require_login_write)) -> dict:
+    with Session(engine) as s:
+        out = _mkt_create(s, name=body.name, name_en=body.name_en,
+                          business_unit=body.business_unit, country=body.country,
+                          industry=body.industry, requirement=body.requirement,
+                          owner_id=body.owner_id, owner_text=body.owner, actor=actor)
+        s.commit()
+    return out
+
+
+@app.get("/api/mkt/template")
+def mkt_template():
+    import io as _io
+    import openpyxl
+    from openpyxl.utils import get_column_letter
+    from urllib.parse import quote
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "潜在客户"
+    ws.append(_MKT_HEAD)
+    ws.append(["Bangkok Pack Co.", "Bangkok Pack", "LABEL", "TH", "OUTDOOR",
+               "食品标改柔版，年用量 30 万 m²", "林伟"])
+    ws.append(["河内光源", "Hanoi Light Source", "UV", "VN", "ELEC_MFG",
+               "印刷线灯头改造，要 8 支点光源", "黄凯"])
+    for i, w in enumerate([26, 22, 12, 10, 14, 42, 14], start=1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+    ws2 = wb.create_sheet("填写说明")
+    for a, b in [
+        ("怎么填", ""),
+        ("客户名称*", "必填；重名的会被跳过，不会覆盖已有档案"),
+        ("业务线", "填 LABEL 或 UV；空着按对应销售所在团队推断"),
+        ("国家", "两位代码：CN / VN / TH / US / DE / SG / MY …"),
+        ("行业", "PCB / STEEL_CERAMIC / OUTDOOR / MEDICAL / AUTO / OPT_MODULE / ELEC_MFG / RESEARCH / DAILY"),
+        ("客户需求", "一句话写清要什么、量大概多少，会写进客户档案备注"),
+        ("对应销售", "写销售姓名（或企业微信账号），必须唯一匹配到人"),
+        ("录入结果", "自动成为「潜在」客户，挂在对应销售名下，销售在客户页「潜在」里看到"),
+    ]:
+        ws2.append([a, b])
+    ws2.column_dimensions["A"].width = 14
+    ws2.column_dimensions["B"].width = 86
+    buf = _io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    fn = quote("市场部潜在客户导入模板.xlsx")
+    return StreamingResponse(
+        buf,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{fn}"})
+
+
+@app.post("/api/mkt/lead-import")
+async def mkt_lead_import(file: UploadFile = File(...), dry_run: bool = Query(True),
+                          actor: str = Depends(require_login_write)) -> dict:
+    """Excel/CSV 批量录入。默认 dry_run=true 只预演，前端确认后再 dry_run=false 落库。"""
+    import csv as _csv
+    import io as _io
+
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(400, "文件是空的")
+    if (file.filename or "").lower().endswith((".xlsx", ".xlsm")):
+        import openpyxl
+        wb = openpyxl.load_workbook(_io.BytesIO(raw), data_only=True)
+        rows = [list(r) for r in wb.active.iter_rows(values_only=True)]
+    else:
+        rows = list(_csv.reader(_io.StringIO(raw.decode("utf-8-sig", errors="replace"))))
+    if not rows:
+        raise HTTPException(400, "文件是空的")
+    head = [str(x or "").strip().lower().replace(" ", "") for x in rows[0]]
+
+    def col(*names):
+        for n in names:
+            for i, h in enumerate(head):
+                if n in h:
+                    return i
+        return None
+
+    ci = col("客户名称", "客户名", "name")
+    oi = col("对应销售", "销售", "owner", "sales")
+    if ci is None or oi is None:
+        raise HTTPException(400, "表里至少要有「客户名称」「对应销售」两列")
+    ei = col("英文名", "english", "name_en")
+    bi = col("业务线", "business")
+    coi = col("国家", "country")
+    ii = col("行业", "industry")
+    ri = col("客户需求", "需求", "requirement", "note")
+
+    results, created, dup, bad = [], 0, 0, 0
+    seen: set[str] = set()
+    with Session(engine) as s:
+        accs = {a.name_norm for a in s.exec(select(Account)).all()}
+        for idx, r in enumerate(rows[1:], start=2):
+            def cell(i: int | None) -> str:
+                if i is None or i >= len(r) or r[i] is None:
+                    return ""
+                return str(r[i]).strip()
+            nm = cell(ci)
+            if not nm:
+                continue
+            norm = _norm_name(nm)
+            if norm in seen or norm in accs:
+                dup += 1
+                results.append({"row": idx, "name": nm, "status": "跳过",
+                                "msg": "重名：已有档案或表内重复", "owner": cell(oi)})
+                continue
+            try:
+                out = _mkt_create(s, name=nm, name_en=cell(ei), business_unit=cell(bi),
+                                  country=cell(coi), industry=cell(ii),
+                                  requirement=cell(ri), owner_id=None,
+                                  owner_text=cell(oi), actor=actor)
+            except HTTPException as e:
+                bad += 1
+                results.append({"row": idx, "name": nm, "status": "错误",
+                                "msg": str(e.detail), "owner": cell(oi)})
+                continue
+            seen.add(norm)
+            created += 1
+            results.append({"row": idx, "name": out["name"], "status": "新增",
+                            "msg": f"{out['business_unit']} · {out['country']}",
+                            "owner": out["owner"]})
+        if dry_run:
+            s.rollback()
+        else:
+            s.commit()
+    return {"ok": True, "dry_run": dry_run, "created": created, "dup": dup, "bad": bad,
+            "rows": results[:200], "rows_n": len(results)}
 
 
 # =====================================================================

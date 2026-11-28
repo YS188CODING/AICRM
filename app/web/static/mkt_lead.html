@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>市场部潜在客户录入 · ETIA CRM</title>
+<link rel="stylesheet" href="/static/common.css">
+<style>
+:root{--c1:#083090;--c2:#0B47A8;--ok:#237A35;--warn:#B8770C;--bad:#B42318;
+  --ink:#1A2233;--ink2:#4A5568;--ink3:#8C93AA;--line:#E7EBF3;--bg:#F7F8FC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding-bottom:30px}
+.top{background:linear-gradient(120deg,#083090 0%,#0B47A8 62%,#1D6FD0 100%);color:#fff;padding:12px 14px 11px}
+.trow{display:flex;align-items:center;gap:9px}
+.back{color:#fff;text-decoration:none;font-size:15px;line-height:1;opacity:.9}
+h1{font-size:15px;margin:0;font-weight:800;letter-spacing:.4px}
+.sub{font-size:10px;opacity:.82;margin-top:5px;line-height:1.5}
+.wrap{padding:10px 10px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;
+  box-shadow:0 3px 14px rgba(60,70,120,.05)}
+.hd{display:flex;align-items:baseline;gap:7px;margin-bottom:3px}
+.hd h2{font-size:13px;margin:0;font-weight:800;color:#2A2F55}
+.hd .n{font-size:10px;color:var(--ink3);margin-left:auto}
+.hint{font-size:10px;color:var(--ink3);line-height:1.6;margin:0 0 9px}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+.f{display:flex;flex-direction:column;gap:4px}
+.f.wide{grid-column:1/-1}
+label{font-size:10px;color:var(--ink3);font-weight:700}
+input,select,textarea{width:100%;font-family:inherit;font-size:12px;color:var(--ink);
+  border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#9DB6E8;box-shadow:0 0 0 2px rgba(11,71,168,.08)}
+textarea{min-height:62px;resize:vertical;line-height:1.5}
+.btn{margin-top:11px;width:100%;border:0;border-radius:11px;padding:11px;font-size:13px;font-weight:800;color:#fff;
+  background:linear-gradient(120deg,#0B47A8,#1D6FD0);letter-spacing:.4px}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:#fff;color:var(--c2);border:1px solid #C9D8F2}
+.btn.small{margin-top:0;width:auto;padding:8px 12px;font-size:11.5px;border-radius:9px}
+.row2{display:flex;gap:8px;align-items:center;margin-top:8px}
+.row2>*{flex:0 0 auto}
+.filebox{border:1px dashed #C9D8F2;border-radius:11px;padding:12px;text-align:center;font-size:11px;color:var(--ink2);
+  background:#FBFCFE;cursor:pointer}
+.filebox b{color:var(--c2)}
+.filebox input{display:none}
+.msg{font-size:11px;padding:9px 10px;border-radius:10px;margin-top:9px;line-height:1.6;display:none}
+.msg.ok{display:block;background:#F1FAF3;border:1px solid #CBE7D2;color:#1E6B31}
+.msg.err{display:block;background:#FFF4F3;border:1px solid #F5D2D0;color:var(--bad)}
+.msg.info{display:block;background:#F5F8FF;border:1px solid #D6E2F8;color:#274E9C}
+.res{margin-top:10px;border-top:1px dashed #EFEDF9;padding-top:9px;display:none}
+.res.on{display:block}
+.res .who{font-size:12px;font-weight:800;color:#2A2F55}
+.res .kv{font-size:10.5px;color:var(--ink3);margin-top:3px;line-height:1.7}
+.res .kv b{color:var(--ink2);font-weight:700}
+.res a{color:var(--c2);text-decoration:none;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:9px;font-size:10.5px}
+th,td{padding:5px 4px;text-align:left;border-bottom:1px solid #F1F2F8;vertical-align:top}
+th{color:var(--ink3);font-weight:700;font-size:10px}
+td.st-新增{color:var(--ok);font-weight:800}
+td.st-跳过{color:var(--warn);font-weight:800}
+td.st-错误{color:var(--bad);font-weight:800}
+.sum{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;margin-top:8px}
+.sum b{font-variant-numeric:tabular-nums}
+.sum .g{color:var(--ok)} .sum .w{color:var(--warn)} .sum .r{color:var(--bad)}
+.foot{text-align:center;font-size:9px;color:#9AA2B8;padding:6px 0 18px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="trow"><a class="back" href="/accounts" title="返回客户">‹</a><h1>市场部潜在客户录入</h1></div>
+  <div class="sub">市场部只填业务线、国家、客户需求、对应销售；发出后自动成为「潜在」，挂在对应销售名下。</div>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="hd"><h2>单条录入</h2><span class="n">一条一条录</span></div>
+    <div class="hint">客户名称必填。重名的会提示已存在，不会覆盖老档案。</div>
+    <div class="grid">
+      <div class="f"><label>客户名称 *</label><input id="f-name" placeholder="如 Bangkok Pack Co."></div>
+      <div class="f"><label>英文名（可选）</label><input id="f-name-en" placeholder="拉丁字母写法，给英/泰/越界面用"></div>
+      <div class="f"><label>业务线 *</label>
+        <select id="f-bu"><option value="LABEL">LABEL · 标签</option><option value="UV">UV · 固化</option></select></div>
+      <div class="f"><label>国家 *</label><select id="f-country"></select></div>
+      <div class="f"><label>行业（可选）</label><select id="f-industry"></select></div>
+      <div class="f"><label>对应销售 *</label><select id="f-owner"></select></div>
+      <div class="f wide"><label>客户需求 *</label>
+        <textarea id="f-req" placeholder="一句话写清要什么、量大概多少，例：食品标改柔版，年用量约 30 万 m²，想先试一批"></textarea></div>
+    </div>
+    <button class="btn" id="btnOne">发出 · 进入该销售的潜在</button>
+    <div class="msg" id="msgOne"></div>
+    <div class="res" id="resOne"></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>Excel 批量录入</h2><span class="n">十条以上用这个</span></div>
+    <div class="hint">先下模板按列填，上传后先预演（不入库），看清新增/跳过/错误的行，再点确认入库。</div>
+    <div class="row2">
+      <a class="btn small ghost" href="/api/mkt/template" style="text-decoration:none;display:inline-block">⬇ 下载模板</a>
+      <label class="filebox" style="flex:1 1 auto;margin:0"><input type="file" id="fXlsx" accept=".xlsx,.xlsm,.csv"><b>选择文件</b> · 或点这里上传 xlsx / csv</label>
+    </div>
+    <div class="msg" id="msgBat"></div>
+    <div class="res" id="resBat">
+      <div class="sum" id="sumBat"></div>
+      <table id="tbBat"></table>
+      <button class="btn" id="btnCommit" style="margin-top:10px">确认入库</button>
+    </div>
+  </div>
+
+  <div class="foot">数据落 /api/mkt/lead 与 /api/mkt/lead-import</div>
+</div>
+
+<script>
+const COUNTRIES = [['CN','中国'],['VN','越南'],['TH','泰国'],['SG','新加坡'],['MY','马来西亚'],['ID','印尼'],
+  ['PH','菲律宾'],['IN','印度'],['JP','日本'],['KR','韩国'],['TW','台湾'],['HK','香港'],['US','美国'],
+  ['CA','加拿大'],['MX','墨西哥'],['BR','巴西'],['DE','德国'],['GB','英国'],['FR','法国'],['IT','意大利'],
+  ['ES','西班牙'],['NL','荷兰'],['PL','波兰'],['TR','土耳其'],['RU','俄罗斯'],['AE','阿联酋'],['SA','沙特'],['AU','澳大利亚']];
+const INDUSTRIES = [['','— 不填 —'],['PCB','PCB 电路板'],['STEEL_CERAMIC','钢铁 / 陶瓷'],['OUTDOOR','户外'],
+  ['MEDICAL','医疗'],['AUTO','汽车'],['OPT_MODULE','光模块'],['ELEC_MFG','电子制造'],
+  ['RESEARCH','科研'],['DAILY','日化'],['FOOD','食品']];
+const $ = s => document.querySelector(s);
+
+function fill(el, list){ el.innerHTML = list.map(([v,t]) => `<option value="${v}">${t}${v && v!==t ? ' · '+v : ''}</option>`).join(''); }
+fill($('#f-country'), COUNTRIES);
+fill($('#f-industry'), INDUSTRIES);
+
+let SALES = [];
+async function loadSales(){
+  const r = await fetch('/api/mkt/sales').then(x => x.json()).catch(() => null);
+  SALES = (r && r.sales) || [];
+  const opt = SALES.map(u => `<option value="${u.id}">${u.team ? u.team + ' · ' : ''}${u.name}</option>`).join('');
+  $('#f-owner').innerHTML = opt || '<option value="">（没有可用销售）</option>';
+}
+
+function showMsg(el, cls, text){ el.className = 'msg ' + cls; el.textContent = text; }
+
+$('#btnOne').onclick = async () => {
+  const name = $('#f-name').value.trim();
+  const req = $('#f-req').value.trim();
+  const owner = $('#f-owner').value;
+  if(!name) return showMsg($('#msgOne'), 'err', '客户名称必填');
+  if(!req) return showMsg($('#msgOne'), 'err', '客户需求必填：销售拿到线索第一眼要看这个');
+  if(!owner) return showMsg($('#msgOne'), 'err', '请选择对应销售');
+  const btn = $('#btnOne'); btn.disabled = true;
+  showMsg($('#msgOne'), 'info', '正在提交…');
+  try{
+    const r = await fetch('/api/mkt/lead', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name, name_en: $('#f-name-en').value.trim() || null,
+        business_unit: $('#f-bu').value, country: $('#f-country').value,
+        industry: $('#f-industry').value || null,
+        requirement: req, owner_id: Number(owner)
+      })
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || ('提交失败 ' + r.status));
+    showMsg($('#msgOne'), 'ok', `已录入 · ${d.name}`);
+    $('#resOne').className = 'res on';
+    $('#resOne').innerHTML = `<div class="who">${d.name}（${d.code}）</div>
+      <div class="kv">对应销售：<b>${d.owner}</b>${d.team ? '（' + d.team + '）' : ''} · 业务线 <b>${d.business_unit}</b> · 国家 <b>${d.country}</b><br>
+      状态：<b>潜在</b>，已挂在该销售名下 · <a href="/accounts">去客户页查看</a></div>`;
+    $('#f-name').value = ''; $('#f-name-en').value = ''; $('#f-req').value = '';
+  }catch(e){
+    showMsg($('#msgOne'), 'err', e.message);
+  }finally{ btn.disabled = false; }
+};
+
+let PICKED = null;
+$('#fXlsx').onchange = async ev => {
+  const f = ev.target.files && ev.target.files[0];
+  if(!f) return;
+  PICKED = f;
+  $('#resBat').className = 'res';
+  showMsg($('#msgBat'), 'info', `已读取 ${f.name}，正在预演…`);
+  await upload(true);
+};
+
+async function upload(dry){
+  if(!PICKED) return showMsg($('#msgBat'), 'err', '先选择文件');
+  const fd = new FormData(); fd.append('file', PICKED);
+  const btn = $('#btnCommit'); if(btn) btn.disabled = true;
+  try{
+    const r = await fetch('/api/mkt/lead-import?dry_run=' + (dry ? 'true' : 'false'), {method:'POST', body: fd});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || ('上传失败 ' + r.status));
+    renderBat(d, dry);
+    if(dry){
+      showMsg($('#msgBat'), 'info', `预演完成：将新增 ${d.created} 条，跳过 ${d.dup} 条，错误 ${d.bad} 条。确认无误后点「确认入库」。`);
+    }else{
+      showMsg($('#msgBat'), 'ok', `已入库 ${d.created} 条，跳过 ${d.dup} 条，错误 ${d.bad} 条。`);
+      $('#resBat').className = 'res on';
+    }
+  }catch(e){
+    showMsg($('#msgBat'), 'err', e.message);
+  }finally{ if(btn) btn.disabled = false; }
+}
+
+function renderBat(d, dry){
+  $('#resBat').className = 'res on';
+  $('#sumBat').innerHTML = `<span class="g">新增 <b>${d.created}</b></span><span class="w">跳过 <b>${d.dup}</b></span><span class="r">错误 <b>${d.bad}</b></span>`;
+  const rows = (d.rows || []).map(r => `<tr><td>${r.row}</td><td>${esc(r.name)}</td><td class="st-${r.status}">${r.status}</td><td>${esc(r.owner || '—')}</td><td>${esc(r.msg || '')}</td></tr>`).join('');
+  $('#tbBat').innerHTML = `<tr><th>行</th><th>客户</th><th>结果</th><th>销售</th><th>说明</th></tr>` + rows;
+  const cb = $('#btnCommit');
+  cb.style.display = dry ? 'block' : 'none';
+  if(d.rows_n > (d.rows || []).length){
+    $('#tbBat').insertAdjacentHTML('beforeend', `<tr><td colspan="5" style="color:#8C93AA">仅显示前 ${(d.rows||[]).length} 行，共 ${d.rows_n} 行</td></tr>`);
+  }
+}
+$('#btnCommit').onclick = () => upload(false);
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+loadSales();
+</script>
+</body>
+</html>
