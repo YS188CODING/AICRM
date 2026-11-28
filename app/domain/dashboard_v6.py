@@ -122,14 +122,23 @@ def _target(rows, *, period: str, team: str | None, user_id: int | None,
 def summary(engine, *, view: str = "team", team: str | None = None,
             user_id: int | None = None, today: date | None = None,
             actor_role: str = "ADMIN", actor_team: str | None = None,
-            actor_name: str | None = None, bu: str = "ALL") -> dict:
+            actor_name: str | None = None, bu: str = "ALL",
+            actor_scope: str = "") -> dict:
     """权限：ADMIN/BOSS 看全公司；SALES_MANAGER 只看本团队；
     SALES 只看本团队汇总 + 自己的个人数据（看不到同事的金额）。
 
     演示模式是 ADMIN，四个团队都能看到；真实登录的销售会被收窄到本团队。
+    actor_scope=UV/LABEL 时再按业务线收一层：UV 的人只看 UV，标识线只看三个标识团队。
     """
     today = today or date.today()
     full = actor_role in ("ADMIN", "BOSS")
+    line = (actor_scope or "").upper()
+    if line not in ("UV", "LABEL"):
+        line = ""
+    line_teams = ["UV"] if line == "UV" else (
+        ["CN_LABEL", "ASIA_LABEL", "OVERSEA_LABEL"] if line == "LABEL" else [])
+    if line and not full:
+        bu = line
     if full:
         pass
     elif actor_role == "SALES_MANAGER":
@@ -169,8 +178,11 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     allowed_people = None if full else (
         {u.id for u in users.values() if me and u.team == me.team}
         if actor_role == "SALES_MANAGER" else ({me.id} if me else set()))
-    visible_teams = [code for code, _ in TEAMS] if full else \
-        [code for code, _ in TEAMS if me and code == me.team]
+    if line:
+        visible_teams = list(line_teams)
+    else:
+        visible_teams = [code for code, _ in TEAMS] if full else \
+            [code for code, _ in TEAMS if me and code == me.team]
 
     def won_date(p: Project) -> date | None:
         if p.id in won_at:
@@ -199,6 +211,8 @@ def summary(engine, *, view: str = "team", team: str | None = None,
             credit_scope = [p for p in base_scope
                             if (users.get(p.owner_id).team if users.get(p.owner_id) else None)
                             == me.team]
+    if line_teams:
+        in_scope = [p for p in in_scope if team_of(p) in line_teams]
     if bu != "ALL":
         in_scope = [p for p in in_scope if p.business_unit == bu]
 

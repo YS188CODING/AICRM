@@ -185,6 +185,7 @@ class User(SQLModel, table=True):
     team: str | None = None
     role: str = "SALES"                    # SALES/SALES_MANAGER/MARKETING/ADMIN/BOSS
     title: str | None = None               # 职位（总经理 / 团队主管 / 市场经理…）
+    scope: str | None = None               # 数据权限：ALL 全公司 / UV 只看 UV / LABEL 只看标识线
     wecom_userid: str | None = Field(default=None, index=True)
     ui_lang: str = "zh"                    # 界面语言：zh/en/th/vi
     input_lang: str = "zh"                 # 语音录入默认识别语言

@@ -340,12 +340,40 @@ async def dashboard_v6(request: Request, view: str = "team", team: str | None = 
     return _summary_v6(engine, view=view, team=team,
                        user_id=user_id if view == "person" else None, bu=bu,
                        actor_role=actor.role, actor_team=actor.team,
-                       actor_name=actor.name)
+                       actor_name=actor.name,
+                       actor_scope=(actor.scope or ""))
+
+
+LABEL_TEAMS = ("CN_LABEL", "ASIA_LABEL", "OVERSEA_LABEL")
+UV_TEAMS = ("UV",)
+
+
+def _scope_teams(actor) -> set[str] | None:
+    """按账号的数据权限返回可见团队集合；None = 全公司。
+
+    规则：总经理/管理员/市场部看全部；销售按业务线（UV / LABEL）分开，
+    没显式配 scope 的按所属团队推断，避免老账号跨线看到别人的数。
+    """
+    role = (getattr(actor, "role", "") or "").upper()
+    if role in ("ADMIN", "BOSS", "MARKETING"):
+        return None
+    sc = (getattr(actor, "scope", "") or "").upper()
+    if sc == "ALL":
+        return None
+    if sc in ("UV", "LABEL"):
+        return set(UV_TEAMS if sc == "UV" else LABEL_TEAMS)
+    team = (getattr(actor, "team", "") or "").upper()
+    if team in UV_TEAMS:
+        return set(UV_TEAMS)
+    if team in LABEL_TEAMS:
+        return set(LABEL_TEAMS)
+    return None
 
 
 @app.get("/api/accounts")
 def accounts_board(business_unit: str | None = None, country: str | None = None,
                    team: str | None = None, q: str | None = None,
+                   actor=Depends(current_actor),
                    actor_id: str = Depends(require_login_read)) -> dict:
     """客户状态板：按客户聚合（不是按项目），每个客户带上自己的项目条。
 
@@ -382,8 +410,11 @@ def accounts_board(business_unit: str | None = None, country: str | None = None,
     lead_by_acc: dict[int, MktLead] = {}
     for l in mkt_leads:
         lead_by_acc.setdefault(l.account_id, l)
+    allowed = _scope_teams(actor)
     out = []
     for acc in accs:
+        if allowed and (acc.team or "") not in allowed:
+            continue                                  # 销售按业务线隔离：UV 看不到标识线
         if country and acc.country != country:
             continue
         if team and acc.team != team:
