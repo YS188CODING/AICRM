@@ -202,7 +202,7 @@ function renderList(){
         <span class="ck">${on?'<svg viewBox="0 0 10 10"><path d="M1 5l3 3 5-6" stroke="#fff" stroke-width="1.6" fill="none"/></svg>':''}</span>
         <div class="nm"><div class="bd">${esc(p.brand)}</div><div class="md">${esc(p.model)}</div></div>
       </div>
-      <div class="mt"><b class="${isLed?'led':'hg'}">${isLed?'LED':'汞灯'}</b></div>
+      ${isLed?'<div class="mt"><b class="led">' + esc((p.lamp||'LED').slice(0,20)) + '</b></div>':''}
     </div>`;
   }).join('') : `<div class="empty" style="grid-column:1/-1"><b>没有匹配的型号</b>换个品牌名或型号关键词试试</div>`;
   document.querySelectorAll('.pc').forEach(el=>{ el.onclick = () => toggle(el.dataset.id); });
