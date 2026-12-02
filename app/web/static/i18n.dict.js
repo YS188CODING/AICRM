@@ -581,7 +581,7 @@ window.ETIA_DICT = {
 
 /* __OPP_VST_KEYS__ */
 Object.assign(window.ETIA_DICT.zh, {
-  opp_title: '商机',
+  opp_title: '我的商机', vst_title: '我的拜访',
   opp_cnt: '{n} 个 · {m} 客户',
   opp_new: '＋ 新建商机',
   opp_f_bu: '业务',
@@ -865,7 +865,7 @@ Object.assign(window.ETIA_DICT.zh, {
 });
 
 Object.assign(window.ETIA_DICT.en, {
-  opp_title: 'Opportunities',
+  opp_title: 'My pipeline', vst_title: 'My visits',
   opp_cnt: '{n} deals · {m} accounts',
   opp_new: '+ New opportunity',
   opp_f_bu: 'Business',
@@ -1149,7 +1149,7 @@ Object.assign(window.ETIA_DICT.en, {
 });
 
 Object.assign(window.ETIA_DICT.th, {
-  opp_title: 'ดีล',
+  opp_title: 'ดีลของฉัน', vst_title: 'การเยี่ยมของฉัน',
   opp_cnt: '{n} ดีล · {m} ราย',
   opp_new: '+ สร้างดีล',
   opp_f_bu: 'สายธุรกิจ',
@@ -1433,7 +1433,7 @@ Object.assign(window.ETIA_DICT.th, {
 });
 
 Object.assign(window.ETIA_DICT.vi, {
-  opp_title: 'Cơ hội',
+  opp_title: 'Cơ hội của tôi', vst_title: 'Lịch thăm của tôi',
   opp_cnt: '{n} cơ hội · {m} khách',
   opp_new: '+ Tạo cơ hội',
   opp_f_bu: 'Mảng',

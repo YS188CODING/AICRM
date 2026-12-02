@@ -12,16 +12,18 @@
   --c-next:#fdf1e3;      --c-next-b:#b4530a;
 }
 .wrap{padding:0 0 78px}
-.vhead{background:var(--brand);color:#fff;padding:12px 12px 11px}
-.vhead .t{display:flex;align-items:baseline;gap:6px}
-.vhead b{font-size:15.5px;letter-spacing:.5px}
-.vhead .dot{opacity:.65;font-size:10px}
-.vhead .sub{opacity:.85;font-size:10.5px}
-.vhead .vis{margin-left:auto;font-size:9.5px;opacity:.7;align-self:center}
-.vhead .ls,.vhead .lang-sw{display:flex;gap:3px;margin-left:8px}
-.vhead .ls button,.vhead .lang-sw button{border:0;border-radius:10px;padding:3px 7px;font-size:10px;font-weight:700;
-  background:rgba(255,255,255,.16);color:#fff}
-.vhead .ls button.on,.vhead .lang-sw button.on{background:#fff;color:var(--brand)}
+.vhead{background:linear-gradient(135deg,var(--brand),#0b3fa8);color:#fff;padding:14px 14px 12px;
+  border-radius:0 0 16px 16px}
+.vhead .t{display:flex;align-items:flex-end;gap:10px}
+.vhead .vl{min-width:0}
+.vhead h1{font-size:24px;font-weight:800;letter-spacing:1px;line-height:1.15;margin:0}
+.vhead .dot{opacity:.65;font-size:10px;margin:0 4px}
+.vhead .sub{opacity:.85;font-size:11px;margin-top:3px}
+.vhead .vis{font-size:9.5px;opacity:.7;margin-left:6px}
+.vhead .ls,.vhead .lang-sw{display:flex;gap:3px;margin-left:auto;flex:none}
+.vhead .ls button,.vhead .lang-sw button{border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 6px;
+  font-size:10.5px;line-height:1;min-width:26px;font-weight:700;background:rgba(255,255,255,.14);color:#fff}
+.vhead .ls button.on,.vhead .lang-sw button.on{background:#fff;color:var(--brand);font-weight:800;border-color:#fff}
 .bl{background:#fff;display:flex;gap:6px;padding:7px 12px;border-bottom:1px solid #ECEAF7}
 .bl .lbl{font-size:10.5px;color:var(--ink3);align-self:center}
 .pill{border:1px solid var(--line);border-radius:15px;padding:3px 12px;font-size:11px;font-weight:700;color:var(--ink2);cursor:pointer;background:#fff}
@@ -187,10 +189,13 @@
 <body>
 <div class="wrap">
   <div class="vhead">
-    <div class="t"><b>VISIT</b><span class="dot">·</span>
-      <span class="sub" id="vsub"></span>
-      <span class="vis" id="vtag" data-i18n="vst_demo">演示数据</span>
-      <div class="ls" data-lang-sw></div></div>
+    <div class="t">
+      <div class="vl">
+        <h1 data-i18n="vst_title">我的拜访</h1>
+        <div class="sub"><span id="vsub"></span><span class="vis" id="vtag" data-i18n="vst_demo">演示数据</span></div>
+      </div>
+      <div class="ls" data-lang-sw></div>
+    </div>
   </div>
   <div class="bl">
     <span class="lbl" data-i18n="vst_bu">业务线</span>
