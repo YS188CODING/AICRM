@@ -376,20 +376,26 @@ function paintTable(){
     $('tbl').innerHTML = '<div class="empty">「' + (LC[FILTER] || FILTER) + '」还没有客户</div>';
     return;
   }
-  $('tbl').innerHTML = `<table class="tbl">
-    <thead><tr><th>客户</th><th>状态</th><th>负责人</th><th class="hide-m">团队</th><th class="hide-m">业务线</th><th class="r">YTD</th></tr></thead>
-    <tbody>${rows.map(r => `
-      <tr>
-        <td class="nm">${esc(r.name)}<u>${esc(r.code || ('#' + r.id))}${r.name_en ? ' · ' + esc(r.name_en) : ''}</u></td>
-        <td><span class="badge ${r.bucket}">${LC[r.lifecycle] || r.lifecycle}</span></td>
-        <td>${r.owner ? '<span class="own">' + esc(r.owner) + '</span>'
+  const COLS = {SUSPECT:['c','s','o'], POTENTIAL:['c','s','o','d'], APPROACH:['c','s','o','t','d'],
+    ACTIVE:['c','s','o','t','b','y'], CHURN:['c','s','o','t','y'], ALL:['c','s','o','t','b','y']};
+  const HEAD = {c:'<th>客户</th>', s:'<th>状态</th>', o:'<th>负责人</th>',
+    t:'<th class="hide-m">团队</th>', b:'<th class="hide-m">业务线</th>',
+    d:'<th class="hide-m">需求</th>', y:'<th class="r">YTD</th>'};
+  const CELL = {
+    c: r => `<td class="nm">${esc(r.name)}<u>${esc(r.code || ('#' + r.id))}${r.name_en ? ' · ' + esc(r.name_en) : ''}</u></td>`,
+    s: r => `<td><span class="badge ${r.bucket}">${LC[r.lifecycle] || r.lifecycle}</span></td>`,
+    o: r => `<td>${r.owner ? '<span class="own">' + esc(r.owner) + '</span>'
           : '<button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button> '
-            + '<button class="btn sm ghost" onclick="pick(' + r.id + ')">指派</button>'}</td>
-        <td class="hide-m">${esc(r.team || '—')}</td>
-        <td class="hide-m">${r.business_unit === 'UV_SYSTEM' ? 'UV' : (r.business_unit ? '标识' : '—')}</td>
-        
-        <td class="r">${r.ytd_sales ? money(r.ytd_sales) : '—'}</td>
-      </tr>`).join('')}</tbody></table>`;
+            + '<button class="btn sm ghost" onclick="pick(' + r.id + ')">指派</button>'}</td>`,
+    t: r => `<td class="hide-m">${esc(r.team || '—')}</td>`,
+    b: r => `<td class="hide-m">${r.business_unit === 'UV_SYSTEM' ? 'UV' : (r.business_unit ? '标识' : '—')}</td>`,
+    d: r => `<td class="hide-m">${r.demand ? esc(r.demand) + (r.demand_amount ? ' · ' + money(r.demand_amount) : '') : '—'}</td>`,
+    y: r => `<td class="r">${r.ytd_sales ? money(r.ytd_sales) : '—'}</td>`
+  };
+  const cols = COLS[FILTER] || COLS.ALL;
+  $('tbl').innerHTML = `<table class="tbl">
+    <thead><tr>${cols.map(k => HEAD[k]).join('')}</tr></thead>
+    <tbody>${rows.map(r => '<tr>' + cols.map(k => CELL[k](r)).join('') + '</tr>').join('')}</tbody></table>`;
 }
 
 document.querySelectorAll('.chip').forEach(b => b.onclick = () => {

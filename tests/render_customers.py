@@ -79,9 +79,12 @@ window.fetch = async function(url, opt){
 def main() -> None:
     import sys
     mode = ""
+    filt = ""
     for a in sys.argv[1:]:
         if a.startswith("--open="):
             mode = a.split("=", 1)[1]
+        if a.startswith("--filter="):
+            filt = a.split("=", 1)[1]
     html = SRC.read_text(encoding="utf-8")
     marker = "<script>\nconst $ = id"
     if marker not in html:
@@ -90,6 +93,9 @@ def main() -> None:
     if mode:
         call = "pick(93)" if mode == "pick" else "openNew('%s')" % mode
         stub += "<script>window.addEventListener('load',function(){setTimeout(function(){%s},400)})</script>" % call
+    if filt:
+        stub += ("<script>window.addEventListener('load',function(){setTimeout(function(){"
+                 "document.querySelector(\'.chip[data-f=\"%s\"]\').click()},400)})</script>" % filt)
     html = html.replace(marker, stub + marker, 1)
     OUT.write_text(html, encoding="utf-8")
     print(OUT)
