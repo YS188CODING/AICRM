@@ -986,7 +986,8 @@ def account_create(body: AccountIn, actor_id: str = Depends(require_login_write)
         acc = Account(name=name, name_norm=norm,
                       country=body.country or "CN", currency=body.currency or "CNY",
                       **{k: v for k, v in data.items() if k not in ("name", "country", "currency")})
-        acc.code = body.code or _issue_account_code(s)
+        # 客户 ID 由 ERP 建号后回填；CRM 侧只接受手填或留空，不自动发号
+        acc.code = body.code or None
         s.add(acc); s.commit(); s.refresh(acc)
         return {"ok": True, "id": acc.id, "code": acc.code}
 

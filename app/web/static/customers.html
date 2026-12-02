@@ -389,8 +389,12 @@ function paintTable(){
     d:'<th class="hide-m">需求</th>', n:'<th class="hide-m">订单</th>', cr:'<th class="hide-m">账期 / 授信</th>',
     y:'<th class="r">YTD</th>'};
   const CELL = {
-    c: r => `<td class="nm">${esc(r.name)}${r.bucket === 'SUSPECT' ? ''
-          : '<u>' + esc(r.code || ('#' + r.id)) + (r.name_en ? ' · ' + esc(r.name_en) : '') + '</u>'}</td>`,
+    c: r => {
+      const has = !!r.code;
+      const sub = has ? '<u>' + esc(r.code) + (r.name_en ? ' · ' + esc(r.name_en) : '') + '</u>'
+        : (r.bucket === 'ACTIVE' ? '<u class="wait">待 ERP 建号</u>' : '');
+      return `<td class="nm">${esc(r.name)}${sub}</td>`;
+    },
     s: r => `<td><span class="badge ${r.bucket}">${LC[r.lifecycle] || r.lifecycle}</span></td>`,
     o: r => `<td>${r.bucket === 'SUSPECT' && !r.owner
           ? '<button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button> '
