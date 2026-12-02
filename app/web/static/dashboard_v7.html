@@ -108,6 +108,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .srow .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--green),var(--mint))}
 .srow.warn .fill{background:linear-gradient(90deg,#F0A55C,#F7C98F)}
 .srow.bad .fill{background:linear-gradient(90deg,#F2547D,#F79AAE)}
+.srow.gap{margin-top:4px;padding-top:8px;border-top:1px dashed #EFE6F4}
 .srow .vv{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 
 /* 应收 */
@@ -340,7 +341,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 
 // 关键词一律中英并列：库里存英文枚举，界面给双语，销售和海外同事看同一套词
 const STAGE_CN = {START:'START · 找到商机', '30':'30 · 已送样', '60':'60 · 测试通过',
-                  '90':'90 · 拿到订单', '100':'100 · 稳定复购', LOST:'商机流失', CLOSE:'已结案'};
+                  '90':'90 · 拿到订单', '100':'100 · 稳定复购', LOST:'LOST · 商机流失', CLOSE:'已结案'};
 // 客户四态固定顺序；库里旧值 CLOSE/LOST 只是同类改名，展示时归并
 const CUST_STATES = [
   {code:'POTENTIAL', cn:'潜在客户', en:'POTENTIAL'},
@@ -480,7 +481,12 @@ async function boot(){
 
     // 三、我的客户：固定四态，按家数
     $('cNum').textContent = lab.customers != null ? lab.customers : '—';
-    $('cYtd').textContent = 'YTD ' + money(lab.ytd) + ' 元';
+    // 平均客单 = YTD 销售额 ÷ YTD 客户数；客户数为 0 时不给数，避免除零得到一个假的大数
+    const cN = Number(lab.customers) || 0;
+    $('cYtd').textContent = (cN && lab.ytd)
+      ? '平均客单 ' + money(Number(lab.ytd) / cN) + ' 元'
+      : '平均客单 —';
+    $('cYtd').title = 'YTD 销售额 ' + money(lab.ytd) + ' ÷ 客户 ' + cN + ' 家';
     const st = lab.states || [];
     const by = {};
     st.forEach(x => {
@@ -498,8 +504,9 @@ async function boot(){
     $('stHint').textContent = (by.POTENTIAL ? '' :
       '潜在客户取自公海池（potential 表），池子上线并录入后这里才有数，现在 0 家不代表没有潜在客户。');
 
-    // 我的商机：严格 START / 30 / 60 / 90 / 100，按家数
+    // 我的商机：START / 30 / 60 / 90 / 100 在跑，最后单列 LOST 做对照
     const FUNNEL = ['START', '30', '60', '90', '100'];
+    const LOSS = 'LOST';
     const fmap = {};
     fn.forEach(x => { fmap[x.stage] = x; });
     const accOf = k => {
@@ -508,14 +515,17 @@ async function boot(){
       return (x.accounts != null ? x.accounts : x.count) || 0;
     };
     const fSum = FUNNEL.reduce((s, k) => s + accOf(k), 0);
-    const maxF = Math.max.apply(null, FUNNEL.map(accOf).concat([1]));
+    const maxF = Math.max.apply(null, FUNNEL.concat([LOSS]).map(accOf).concat([1]));
     $('oNum').textContent = fSum;
     $('oWin').textContent = '赢率 ' + (won + lost ? pct(won / (won + lost)) : '—');
-    $('funnel').innerHTML = FUNNEL.map(k => {
+    $('funnel').innerHTML = FUNNEL.concat([LOSS]).map(k => {
       const n = accOf(k);
-      return '<div class="srow"><div class="lb">' + esc(STAGE_CN[k] || k) + '</div>' +
+      const isLoss = k === LOSS;
+      return '<div class="srow' + (isLoss ? ' bad gap' : '') + '"><div class="lb">' +
+        esc(STAGE_CN[k] || k) + '</div>' +
         '<div class="track"><div class="fill" style="width:' + Math.max(1, n / maxF * 100) +
-        '%;background:linear-gradient(90deg,#A855F7,#C9A0F5)"></div></div>' +
+        '%;background:' + (isLoss ? 'linear-gradient(90deg,#F2547D,#F79AAE)'
+                                  : 'linear-gradient(90deg,#A855F7,#C9A0F5)') + '"></div></div>' +
         '<div class="vv">' + n + '<s>家</s></div></div>';
     }).join('');
 
