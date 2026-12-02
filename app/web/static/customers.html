@@ -218,7 +218,7 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
   <div class="card flowCard">
     <div class="flowHead">
       <h3><span class="dot"></span>客户与商机流转</h3>
-      <span class="hint">客户四态｜商机五段｜商机 90 拿到订单即转「交易客户」</span>
+      <span class="hint">商机 90 成交即转交易客户；LOST 只关商机，CHURN 才是客户离场</span>
     </div>
     <div class="flow">
       <div class="fn pool"><div class="lb">公海</div><div class="en">SUSPECT · 客户</div><div class="n" id="c-suspect">—</div></div>
@@ -227,22 +227,22 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
       <div class="arw">›</div>
       <div class="fn"><div class="lb">接触</div><div class="en">APPROACH · 客户</div><div class="n" id="c-approach">—</div></div>
       <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">START 商机</div><div class="en">找到商机</div><div class="n" id="c-start">—</div></div>
+      <div class="fn lead"><div class="lb">START 商机</div><div class="en">找到商机</div></div>
       <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">30</div><div class="en">已送样</div><div class="n" id="c-30">—</div></div>
+      <div class="fn lead"><div class="lb">30</div><div class="en">已送样</div></div>
       <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">60</div><div class="en">测试通过</div><div class="n" id="c-60">—</div></div>
+      <div class="fn lead"><div class="lb">60</div><div class="en">测试通过</div></div>
       <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">90</div><div class="en">拿到订单 = 成交</div><div class="n" id="c-90">—</div></div>
+      <div class="fn lead"><div class="lb">90</div><div class="en">拿到订单 = 成交</div></div>
       <div class="arw">›</div>
       <div class="fn deal"><div class="lb">交易客户</div><div class="en">ACTIVE · 客户</div><div class="n" id="c-active">—</div></div>
       <div class="arw">›</div>
-      <div class="fn deal"><div class="lb">100</div><div class="en">稳定复购</div><div class="n" id="c-100">—</div></div>
+      <div class="fn deal"><div class="lb">100</div><div class="en">稳定复购</div></div>
     </div>
     <div class="scrollhint">左右滑动看完整链路 →</div>
     <div class="branches">
-      <span class="br">⇢ 客户流失 <b id="c-churn">—</b> 家 · CHURN</span>
-      <span class="br">⇢ 商机 LOST <b id="c-lost">—</b> 条 · 不计入在跑</span>
+      <span class="br"><b>① 商机 LOST</b> · 只关商机，客户状态不变，回到接触/潜在继续跟（不计条数）</span>
+      <span class="br"><b>② 客户 CHURN</b> <b id="c-churn">—</b> 家 · LOST 之后客户也不再合作，才进流失</span>
     </div>
   </div>
 
@@ -398,18 +398,13 @@ function paintHead(){
 }
 
 function paintFlow(){
-  const c = DATA.counts || {}, s = DATA.stages || {};
+  // 客户页只显示客户数量：客户四态 + 流失；商机段只画流程，不出数
+  const c = DATA.counts || {};
   $('c-suspect').textContent = c.SUSPECT || 0;
   $('c-potential').textContent = c.POTENTIAL || 0;
   $('c-approach').textContent = c.APPROACH || 0;
-  $('c-start').textContent = s.START || 0;
-  $('c-30').textContent = s['30'] || 0;
-  $('c-60').textContent = s['60'] || 0;
-  $('c-90').textContent = s['90'] || 0;
-  $('c-100').textContent = s['100'] || 0;
   $('c-active').textContent = c.ACTIVE || 0;
   $('c-churn').textContent = c.CHURN || 0;
-  $('c-lost').textContent = s.LOST || 0;
 }
 
 function paintPool(){
@@ -441,7 +436,7 @@ function paintTable(){
     return;
   }
   $('tbl').innerHTML = `<table class="tbl">
-    <thead><tr><th>客户</th><th>状态</th><th>负责人</th><th class="hide-m">团队</th><th class="hide-m">业务线</th><th class="r">商机</th><th class="r">YTD</th></tr></thead>
+    <thead><tr><th>客户</th><th>状态</th><th>负责人</th><th class="hide-m">团队</th><th class="hide-m">业务线</th><th class="r">YTD</th></tr></thead>
     <tbody>${rows.map(r => `
       <tr>
         <td class="nm">${esc(r.name)}<u>${esc(r.code || ('#' + r.id))}${r.name_en ? ' · ' + esc(r.name_en) : ''}</u></td>
@@ -450,7 +445,7 @@ function paintTable(){
           : '<button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button>'}</td>
         <td class="hide-m">${esc(r.team || '—')}</td>
         <td class="hide-m">${r.business_unit === 'UV_SYSTEM' ? 'UV' : (r.business_unit ? '标识' : '—')}</td>
-        <td class="r">${r.projects || 0}</td>
+        
         <td class="r">${r.ytd_sales ? money(r.ytd_sales) : '—'}</td>
       </tr>`).join('')}</tbody></table>`;
 }
