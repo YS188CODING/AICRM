@@ -28,6 +28,7 @@ nav.tabs a.on i{color:#fff}
 .vtitle{font-size:20px;font-weight:700}
 .vtitle b{color:var(--p1);font-size:22px;margin:0 2px}
 .vtitle span{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+.filters .fp{display:flex;align-items:center;gap:6px;margin:0}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .filters label{font-size:11.5px;color:var(--muted)}
 .filters select{font-size:12px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;
@@ -159,6 +160,45 @@ body{padding-bottom:74px}
 .tabbar a span{line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tabbar a.on{color:var(--p1);font-weight:700}
 @media(max-width:860px){
+  /* KPI：一张卡三行 */
+  .kpirow{grid-template-columns:minmax(0,1fr);gap:8px}
+  .kpim{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:9px 11px}
+  .kpim .kh,.kpim .kr{display:grid;grid-template-columns:44px 1fr 1fr 1fr 1fr;align-items:center;gap:4px}
+  .kpim .kh{font-size:9.5px;color:var(--muted);padding-bottom:5px;border-bottom:1px solid var(--line)}
+  .kpim .kh span{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpim .kh i{display:block}
+  .kpim .kr{padding-top:6px}
+  .kpim .kr+.kr{padding-top:5px}
+  .kpim .kr i{font-style:normal;font-size:11px;font-weight:800;color:var(--p1)}
+  .kpim .kr.uv i{color:var(--p2)}
+  .kpim .kr b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+  /* 漏斗：一条堆叠 + 一行行业 */
+  .cols{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}
+  .card{padding:10px 12px}
+  .card h3{margin-bottom:7px;font-size:12.5px}
+  .fstack{display:flex;gap:3px;height:22px;margin-bottom:6px}
+  .fstack i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;
+    color:#fff;border-radius:4px;min-width:34px;overflow:hidden;white-space:nowrap}
+  .indline{margin-top:4px;font-size:10px}
+  .indline span{padding:2px 6px}
+  /* 状态栏：状态 + 五个页签一行，按钮一行 */
+  .statusbar{flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 10px;margin-bottom:10px}
+  .statusbar .st{flex:none;font-size:11.5px}
+  .statusbar .tabs2{flex:1 1 auto;min-width:0;gap:5px;padding-bottom:0}
+  .tab2{font-size:11px;padding:4px 8px}
+  .tab2 em{margin-left:3px}
+  .sacts{flex:0 0 100%;width:100%}
+  .statusbar{flex-wrap:wrap}
+  .sacts .btn{flex:1 1 30%;font-size:11.5px;padding:6px 2px}
+}
+@media(max-width:860px){
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+  .filters .fp{gap:6px;min-width:0}
+  .filters .fp span{flex:0 0 auto;font-size:11.5px}
+  .filters select{flex:1 1 auto;min-width:0;width:auto}
+  .filters .lang{grid-column:1 / -1;justify-self:end}
+}
+@media(max-width:860px){
   .tabbar{padding:0 4px;gap:0}
   .tabbar a{flex:1 1 0;width:auto;padding:0 2px;font-size:9.5px}
   .tabbar a svg{width:18px;height:18px}
@@ -172,17 +212,17 @@ body{padding-bottom:74px}
     <div class="vtitle"><span data-i18n="t_cust">客户</span> <b id="hn">—</b> <span data-i18n="t_unit">家</span>
       <span id="hpool">—</span></div>
     <div class="filters">
-      <label data-i18n="f_bu">业务</label>
-      <select id="fBU"><option value="">全部</option><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select>
-      <label data-i18n="f_region">区域</label>
-      <select id="fRegion">
-        <option value="">全部</option><option value="CN">中国</option><option value="VN">越南</option>
-        <option value="TH">泰国</option><option value="OTHER">其他</option>
-      </select>
-      <label data-i18n="f_team">团队</label>
-      <select id="fTeam"><option value="">全部</option></select>
-      <label data-i18n="f_country">国家</label>
-      <select id="fCountry"><option value="">全部</option></select>
+      <label class="fp"><span data-i18n="f_bu">业务</span>
+        <select id="fBU"><option value="">全部</option><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></label>
+      <label class="fp"><span data-i18n="f_region">区域</span>
+        <select id="fRegion">
+          <option value="">全部</option><option value="CN">中国</option><option value="VN">越南</option>
+          <option value="TH">泰国</option><option value="OTHER">其他</option>
+        </select></label>
+      <label class="fp"><span data-i18n="f_team">团队</span>
+        <select id="fTeam"><option value="">全部</option></select></label>
+      <label class="fp"><span data-i18n="f_country">国家</span>
+        <select id="fCountry"><option value="">全部</option></select></label>
       <div class="lang" id="langBar">
         <button data-lang="zh" class="on">中</button><button data-lang="en">EN</button>
         <button data-lang="th">ไทย</button><button data-lang="vi">VI</button>
@@ -480,14 +520,37 @@ function kpiBox(rows, bu, cls){
     + '<div><em>' + t('k_avg') + '</em><b>' + money(d.avg) + '</b></div>'
     + '</div></div>';
 }
+function shortM(v){
+  const n = Number(v || 0);
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+  if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(0) + 'K';
+  return String(n);
+}
+function kpiMini(blocks){
+  // 手机端：一张卡三行 —— 表头 / LABEL 一行 / UV 一行
+  const head = '<div class="kh"><i></i><span>' + t('k_total') + '</span><span>' + t('k_active')
+    + '</span><span>' + t('k_sales') + '</span><span>' + t('k_avg') + '</span></div>';
+  const rows = blocks.map(([rowsArr, bu, cls]) => {
+    const d = statOf(rowsArr);
+    return '<div class="kr ' + cls + '"><i>' + bu + '</i><b>' + d.n + '</b><b>' + d.active
+      + '</b><b>' + shortM(d.sales) + '</b><b>' + shortM(d.avg) + '</b></div>';
+  }).join('');
+  return '<div class="kpim">' + head + rows + '</div>';
+}
+function isPhone(){ return window.innerWidth <= 860; }
 function paintKpi(){
   const rows = filteredRows();
   const lab = rows.filter(r => BU_OF(r) === 'LABEL');
   const uv = rows.filter(r => BU_OF(r) === 'UV_SYSTEM');
   const only = ($('fBU').value || '');
-  if (only === 'LABEL'){ $('kpirow').innerHTML = kpiBox(lab, 'LABEL', ''); }
-  else if (only === 'UV_SYSTEM'){ $('kpirow').innerHTML = kpiBox(uv, 'UV', 'uv'); }
-  else { $('kpirow').innerHTML = kpiBox(lab, 'LABEL', '') + kpiBox(uv, 'UV', 'uv'); }
+  let blocks = [['LABEL', lab, ''], ['UV', uv, 'uv']];
+  if (only === 'LABEL') blocks = [['LABEL', lab, '']];
+  else if (only === 'UV_SYSTEM') blocks = [['UV', uv, 'uv']];
+  if (isPhone()){
+    $('kpirow').innerHTML = kpiMini(blocks.map(b => [b[1], b[0], b[2]]));
+    return;
+  }
+  $('kpirow').innerHTML = blocks.map(b => kpiBox(b[1], b[0], b[2])).join('');
 }
 
 function funnelCard(rows, bu){
@@ -505,6 +568,18 @@ function funnelCard(rows, bu){
   rows.forEach(r => { const k = r.industry || '未标注'; ind[k] = (ind[k] || 0) + 1; });
   const top = Object.keys(ind).map(k => [k, ind[k]]).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const indHtml = top.length ? top.map(([k, v]) => '<span>' + esc(k) + ' ' + Math.round(v / rows.length * 100) + '%</span>').join('') : '<span>暂无</span>';
+  if (isPhone()){
+    const segs = defs.map(([k, cn]) => {
+      const v = n(k);
+      if (!v) return '';
+      const color = k === 'SUSPECT' ? '#9B93B8' : (bu === 'UV' ? 'var(--p2)' : 'var(--p1)');
+      return '<i style="flex:' + v + ' 0 0;background:' + color + '">' + cn + ' ' + v + '</i>';
+    }).join('');
+    return '<h3><span class="dot" style="background:' + (bu === 'UV' ? 'var(--p2)' : 'var(--p1)') + '"></span>'
+      + bu + '<em>' + rows.length + ' 家</em></h3>'
+      + '<div class="fstack">' + segs + '</div>'
+      + '<div class="indline">' + indHtml + '</div>';
+  }
   return '<h3><span class="dot" style="background:' + (bu === 'UV' ? 'var(--p2)' : 'var(--p1)') + '"></span>'
     + bu + ' 漏斗<em>' + rows.length + ' 家</em></h3>'
     + '<div class="fbar">' + bars + '</div>'
