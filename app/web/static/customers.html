@@ -58,6 +58,14 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .fn.pool{background:#FFF9EF;border-color:#F3E2C6}
 .fn.pool .n{color:#C48127}
 .arw{display:flex;align-items:center;color:#D8C8E6;font-size:16px;flex:0 0 auto}
+.arw.dash{color:#F3B8C8}
+.fn.lostn{background:#FFF7F9;border:1px dashed #F4C6D4}
+.fn.lostn .n{color:var(--rose)}
+.scrollhint{display:none}
+.branches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.br{font-size:11.5px;color:var(--rose);background:#FFF4F7;border:1px dashed #F7CDDA;
+  border-radius:20px;padding:3px 10px}
+.br b{font-weight:700}
 .lost{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:11.5px;color:var(--rose);
   background:#FFF4F7;border:1px dashed #F7CDDA;border-radius:20px;padding:3px 10px}
 .lost b{font-weight:700}
@@ -96,7 +104,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .badge.POTENTIAL{background:#F3EAFB;color:var(--p1)}
 .badge.APPROACH{background:#EAF3FE;color:#3D82C4}
 .badge.ACTIVE{background:#E9F9F2;color:#2A8F6C}
-.badge.CHURNED{background:#FFF1F5;color:var(--rose)}
+.badge.CHURN{background:#FFF1F5;color:var(--rose)}
 .own{font-size:11.5px;color:var(--ink2)}
 .own.none{color:var(--rose)}
 .empty{font-size:12.5px;color:var(--faint);background:#FCFAFD;border:1px dashed #E6DAF0;
@@ -166,6 +174,7 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
   .flowCard{padding:11px 10px 9px}
   .flowHead h3{font-size:12px}
   .flowHead .hint{display:none}
+  .scrollhint{display:block;font-size:9.5px;color:var(--faint);margin-top:6px}
   .flow{gap:4px}
   .fn{min-width:84px;padding:7px 8px;border-radius:10px}
   .fn .lb{font-size:10.5px}
@@ -208,15 +217,15 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
 
   <div class="card flowCard">
     <div class="flowHead">
-      <h3><span class="dot"></span>客户流转</h3>
-      <span class="hint">公海先认领 → 潜在 → 接触谈判 → 商机五段 → 建档 → 交易</span>
+      <h3><span class="dot"></span>客户与商机流转</h3>
+      <span class="hint">客户四态｜商机五段｜商机 90 拿到订单即转「交易客户」</span>
     </div>
-    <div class="flow" id="flow">
-      <div class="fn pool"><div class="lb">公海</div><div class="en">SUSPECT</div><div class="n" id="c-suspect">—</div></div>
+    <div class="flow">
+      <div class="fn pool"><div class="lb">公海</div><div class="en">SUSPECT · 客户</div><div class="n" id="c-suspect">—</div></div>
       <div class="arw">›</div>
-      <div class="fn"><div class="lb">潜在客户</div><div class="en">POTENTIAL</div><div class="n" id="c-potential">—</div></div>
+      <div class="fn"><div class="lb">潜在客户</div><div class="en">POTENTIAL · 客户</div><div class="n" id="c-potential">—</div></div>
       <div class="arw">›</div>
-      <div class="fn"><div class="lb">接触谈判</div><div class="en">APPROACH</div><div class="n" id="c-approach">—</div></div>
+      <div class="fn"><div class="lb">接触</div><div class="en">APPROACH · 客户</div><div class="n" id="c-approach">—</div></div>
       <div class="arw">›</div>
       <div class="fn lead"><div class="lb">START 商机</div><div class="en">找到商机</div><div class="n" id="c-start">—</div></div>
       <div class="arw">›</div>
@@ -224,13 +233,17 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
       <div class="arw">›</div>
       <div class="fn lead"><div class="lb">60</div><div class="en">测试通过</div><div class="n" id="c-60">—</div></div>
       <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">90</div><div class="en">拿到订单</div><div class="n" id="c-90">—</div></div>
+      <div class="fn lead"><div class="lb">90</div><div class="en">拿到订单 = 成交</div><div class="n" id="c-90">—</div></div>
       <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">建立档案</div><div class="en">CUSTOMER</div><div class="n" id="c-100">—</div></div>
+      <div class="fn deal"><div class="lb">交易客户</div><div class="en">ACTIVE · 客户</div><div class="n" id="c-active">—</div></div>
       <div class="arw">›</div>
-      <div class="fn deal"><div class="lb">交易客户</div><div class="en">ACTIVE</div><div class="n" id="c-active">—</div></div>
+      <div class="fn deal"><div class="lb">100</div><div class="en">稳定复购</div><div class="n" id="c-100">—</div></div>
     </div>
-    <div class="lost">流失 <b id="c-churned">—</b> 家 · CHURNED（DORMANT / LOST）</div>
+    <div class="scrollhint">左右滑动看完整链路 →</div>
+    <div class="branches">
+      <span class="br">⇢ 客户流失 <b id="c-churn">—</b> 家 · CHURN</span>
+      <span class="br">⇢ 商机 LOST <b id="c-lost">—</b> 条 · 不计入在跑</span>
+    </div>
   </div>
 
   <div class="cols">
@@ -245,9 +258,9 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
         <button class="chip on" data-f="ALL">全部</button>
         <button class="chip" data-f="SUSPECT">公海</button>
         <button class="chip" data-f="POTENTIAL">潜在</button>
-        <button class="chip" data-f="APPROACH">接触谈判</button>
+        <button class="chip" data-f="APPROACH">接触</button>
         <button class="chip" data-f="ACTIVE">交易</button>
-        <button class="chip" data-f="CHURNED">流失</button>
+        <button class="chip" data-f="CHURN">流失</button>
       </div>
       <div id="tbl"><div class="empty">正在读取…</div></div>
     </div>
@@ -348,7 +361,7 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = v => (v == null ? '—' : Number(v).toLocaleString('zh-CN', {maximumFractionDigits: 1}));
-const LC = {SUSPECT:'公海', POTENTIAL:'潜在', APPROACH:'接触谈判', ACTIVE:'交易', CHURNED:'流失', CLOSE:'交易', DORMANT:'流失', LOST:'流失'};
+const LC = {SUSPECT:'公海', POTENTIAL:'潜在', APPROACH:'接触', ACTIVE:'交易', CHURN:'流失', CLOSE:'交易', DORMANT:'流失', LOST:'流失'};
 
 let DATA = {counts:{}, stages:{}, rows:[], people:[]};
 let FILTER = 'ALL';
@@ -395,11 +408,12 @@ function paintFlow(){
   $('c-90').textContent = s['90'] || 0;
   $('c-100').textContent = s['100'] || 0;
   $('c-active').textContent = c.ACTIVE || 0;
-  $('c-churned').textContent = c.CHURNED || 0;
+  $('c-churn').textContent = c.CHURN || 0;
+  $('c-lost').textContent = s.LOST || 0;
 }
 
 function paintPool(){
-  const rows = DATA.rows.filter(r => r.bucket === 'SUSPECT' || (!r.owner && r.bucket !== 'CHURNED'));
+  const rows = DATA.rows.filter(r => r.bucket === 'SUSPECT' || (!r.owner && r.bucket !== 'CHURN'));
   $('poolHint').textContent = rows.length ? rows.length + ' 家待认领' : '暂无';
   if (!rows.length){
     $('pool').innerHTML = '<div class="empty">公海暂时是空的。<br>点右上「+ 新建公海客户」丢一家进来。</div>';

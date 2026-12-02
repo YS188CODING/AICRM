@@ -1171,8 +1171,8 @@ def customers_board(actor=Depends(current_actor),
                     actor_id: str = Depends(require_login_read)) -> dict:
     """客户页 v29：按生命周期分池 + 商机分段计数 + 人员名单（认领/指派要点人）。
 
-    池子口径与看板一致：SUSPECT 公海 / POTENTIAL 潜在 / APPROACH 接触谈判 /
-    ACTIVE 与 CLOSE 交易 / DORMANT+LOST 流失。商机段按项目 stage 直接数。
+    池子口径：SUSPECT 公海 / POTENTIAL 潜在 / APPROACH 接触 / ACTIVE 交易 / CHURN 流失。
+    商机按项目 stage 直接数：START / 30 / 60 / 90 / 100 / LOST。
     """
     with Session(engine) as s:
         accs = s.exec(select(Account)).all()
@@ -1184,8 +1184,8 @@ def customers_board(actor=Depends(current_actor),
     for p in projs:
         p_by.setdefault(p.account_id, []).append(p)
 
-    counts = {"SUSPECT": 0, "POTENTIAL": 0, "APPROACH": 0, "ACTIVE": 0, "CHURNED": 0}
-    stages = {"START": 0, "30": 0, "60": 0, "90": 0, "100": 0}
+    counts = {"SUSPECT": 0, "POTENTIAL": 0, "APPROACH": 0, "ACTIVE": 0, "CHURN": 0}
+    stages = {"START": 0, "30": 0, "60": 0, "90": 0, "100": 0, "LOST": 0}
     rows = []
     for acc in accs:
         if allowed and (acc.team or "") not in allowed:
@@ -1193,8 +1193,8 @@ def customers_board(actor=Depends(current_actor),
         lc = (acc.lifecycle or "POTENTIAL").upper()
         if lc in ("ACTIVE", "CLOSE"):
             bucket = "ACTIVE"
-        elif lc in ("DORMANT", "LOST", "CHURNED"):
-            bucket = "CHURNED"
+        elif lc in ("DORMANT", "LOST", "CHURNED", "CHURN"):
+            bucket = "CHURN"
         elif lc in counts:
             bucket = lc
         else:

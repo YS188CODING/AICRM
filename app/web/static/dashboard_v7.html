@@ -455,9 +455,9 @@ const CUST_STATES = [
   {code:'POTENTIAL', cn:'潜在客户', en:'POTENTIAL'},
   {code:'APPROACH',  cn:'接触谈判', en:'APPROACH'},
   {code:'ACTIVE',    cn:'交易客户', en:'ACTIVE'},
-  {code:'CHURNED',   cn:'流失客户', en:'CHURNED'},
+  {code:'CHURN',     cn:'流失客户', en:'CHURN'},
 ];
-const STATE_ALIAS = {CLOSE:'ACTIVE', LOST:'CHURNED'};
+const STATE_ALIAS = {CLOSE:'ACTIVE', LOST:'CHURN', CHURNED:'CHURN'};
 const bi = (code, map) => map[code] ? map[code] : code;
 
 async function api(url){
@@ -604,7 +604,7 @@ async function boot(){
     const maxSt = Math.max.apply(null, CUST_STATES.map(c => by[c.code] || 0).concat([1]));
     $('states').innerHTML = CUST_STATES.map(c => {
       const n = by[c.code] || 0;
-      const cls = (c.code === 'CHURNED') ? ' bad' : (c.code === 'POTENTIAL' ? ' warn' : '');
+      const cls = (c.code === 'CHURN') ? ' bad' : (c.code === 'POTENTIAL' ? ' warn' : '');
       return '<div class="srow' + cls + '"><div class="lb">' + c.cn + '<i>' + c.en + '</i></div>' +
         '<div class="track"><div class="fill" style="width:' + Math.max(1, n / maxSt * 100) + '%"></div></div>' +
         '<div class="vv">' + n + '<s>家</s></div></div>';

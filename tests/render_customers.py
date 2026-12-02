@@ -48,14 +48,14 @@ ROWS = [
      "business_unit": "LABEL", "country": "VN", "industry": "食品", "ytd_sales": 640000,
      "projects": 2, "open": 1, "demand": None, "created_at": "2025-03-18T09:00:00"},
     {"id": 16, "code": "C-0016", "name": "无锡老客户纸品", "name_en": None, "lifecycle": "DORMANT",
-     "bucket": "CHURNED", "owner_id": 1, "owner": "孙凯", "team": "CN_LABEL", "business_unit": "LABEL",
+     "bucket": "CHURN", "owner_id": 1, "owner": "孙凯", "team": "CN_LABEL", "business_unit": "LABEL",
      "country": "CN", "industry": "工业", "ytd_sales": 0, "projects": 1, "open": 0,
      "demand": None, "created_at": "2024-11-05T09:00:00"},
 ]
 
 MOCK = {
-    "counts": {"SUSPECT": 3, "POTENTIAL": 7, "APPROACH": 1, "ACTIVE": 4, "CHURNED": 1},
-    "stages": {"START": 6, "30": 4, "60": 3, "90": 2, "100": 1},
+    "counts": {"SUSPECT": 3, "POTENTIAL": 7, "APPROACH": 1, "ACTIVE": 4, "CHURN": 1},
+    "stages": {"START": 6, "30": 4, "60": 3, "90": 2, "100": 1, "LOST": 2},
     "rows": ROWS,
     "people": [
         {"id": 1, "name": "孙凯", "team": "CN_LABEL", "role": "ADMIN"},
