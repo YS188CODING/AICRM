@@ -8,7 +8,7 @@
 业务线、阶段措辞、品牌色、币种、定价算法全部走 `config/tenant.yaml`，
 换一家公司只改配置不改代码（见 [`PRODUCT-ARCHITECTURE.md`](PRODUCT-ARCHITECTURE.md)）。
 
-配套文档：[`OVERVIEW.md`](OVERVIEW.md) 完整说明（推荐先读） · [`DEPLOY.md`](DEPLOY.md) 部署 · [`BRAND.md`](BRAND.md) 视觉规范 · [`PRODUCT-ARCHITECTURE.md`](PRODUCT-ARCHITECTURE.md) 架构论证
+配套文档：[`OVERVIEW.md`](OVERVIEW.md) 完整说明（推荐先读） · [`DEPLOY.md`](DEPLOY.md) 部署 · [`BRAND.md`](BRAND.md) 视觉规范 · [`PRODUCT-ARCHITECTURE.md`](PRODUCT-ARCHITECTURE.md) 架构论证 · [`docs/PROCESS.md`](docs/PROCESS.md) 流程可见性六条（**改页面前必读**）
 
 ## 三分钟跑起来（带演示数据）
 

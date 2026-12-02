@@ -123,13 +123,14 @@ def wecom_verify_file(code: str):
 
 # ---- 页面路由（企微 H5 自建应用的菜单指向这里）----
 V6_HTML = "app/web/static/dashboard_v6.html"
+V7_HTML = "app/web/static/dashboard_v7.html"
 # 企微内置浏览器缓存极顽固：页面本身一律 no-store，避免手机上看到旧版
 NO_CACHE = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"}
 
 @app.get("/")
 def page_index():
-    """首页＝DASHBOARD v6（业绩完成 / 客户漏斗行业 / 商机总结 / CREDIT）。"""
-    return FileResponse(V6_HTML, headers=NO_CACHE)
+    """首页＝我的工作看板 v7（第一人称）。老版留在 /dashboard-v6 供回滚。"""
+    return FileResponse(V7_HTML, headers=NO_CACHE)
 
 @app.get("/visits")
 def page_visits():
@@ -138,14 +139,20 @@ def page_visits():
 
 @app.get("/dashboard")
 def page_dashboard():
-    """DASHBOARD v6，手机竖屏；旧版停在 /dashboard-v5 供回滚比对。"""
+    """同首页 v7；手机竖屏。"""
+    return FileResponse(V7_HTML, headers=NO_CACHE)
+
+
+@app.get("/dashboard-v6")
+def page_dashboard_v6():
+    """回滚用：v6 公司经营看板（业绩完成 / 客户漏斗行业 / 商机总结 / CREDIT）。"""
     return FileResponse(V6_HTML, headers=NO_CACHE)
 
 
 @app.get("/dashboard-v7")
 def page_dashboard_v7():
-    """我的工作看板 v7（预览）：v5 定稿的落地版。验完再把它挂到 /，v6 留作回滚。"""
-    return FileResponse("app/web/static/dashboard_v7.html", headers=NO_CACHE)
+    """v7 直链，和首页同一个文件；保留是为了老链接不至于 404。"""
+    return FileResponse(V7_HTML, headers=NO_CACHE)
 
 
 @app.get("/dashboard-v5")
