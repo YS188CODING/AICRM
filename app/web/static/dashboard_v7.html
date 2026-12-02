@@ -52,40 +52,42 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .card h3 .more{margin-left:auto;font-size:12px;color:var(--p1);font-weight:500;text-decoration:none}
 .hint{font-size:11.5px;color:var(--faint)}
 
-/* 二、我的业绩：双环 + 四队排名 */
-.perf{display:grid;grid-template-columns:300px 1fr;gap:22px;margin-bottom:14px;align-items:center}
-.rings{display:flex;gap:14px;justify-content:center}
+/* 二、我的业绩：MTD / YTD 各一块，一块里一个圈 + 四队该项排名 */
+.perf{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.perf h3 em{font-style:normal;font-size:11.5px;color:var(--faint);font-weight:400;margin-left:auto}
+.pgrid{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
 .ring{text-align:center}
 .ring svg{transform:rotate(-90deg)}
-.ring .num{font-size:21px;font-weight:700;margin-top:-8px;font-variant-numeric:tabular-nums}
-.ring .cap{font-size:12px;color:var(--muted)}
-.rankHead,.rk{display:grid;grid-template-columns:24px 148px 1fr 1fr;gap:16px;align-items:center}
-.rankHead{font-size:11.5px;color:var(--faint);padding:0 8px 7px;border-bottom:1px solid var(--line);margin-bottom:6px}
-.rk{padding:9px 8px;border-radius:11px;font-size:13px}
+.ring .num{font-size:24px;font-weight:700;margin-top:-10px;font-variant-numeric:tabular-nums}
+.ring .cap{font-size:11.5px;color:var(--muted)}
+.ring .amt{font-size:12px;color:var(--ink2);font-weight:600;margin-top:1px}
+.rankHead,.rk{display:grid;grid-template-columns:20px 92px 1fr 44px;gap:10px;align-items:center}
+.rankHead{font-size:11px;color:var(--faint);padding:0 6px 6px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.rankHead span:last-child{text-align:right}
+.rk{padding:6px;border-radius:10px;font-size:12.5px}
 .rk.me{background:linear-gradient(90deg,#FBF3FF,#FFF6FA);border:1px solid #F1E2FA}
-.rk .pos{font-size:12px;font-weight:700;color:var(--faint);text-align:center}
+.rk .pos{font-size:11.5px;font-weight:700;color:var(--faint);text-align:center}
 .rk .pos.p1{color:var(--p1)}
-.rk .nm{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.rk .nm i{font-style:normal;font-size:10.5px;color:#fff;background:linear-gradient(120deg,var(--p1),var(--p2));
-  padding:1px 6px;border-radius:8px;font-weight:600}
-.rk .cell{font-variant-numeric:tabular-nums}
-.rk .cv{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.rk .cv b{font-weight:700;font-size:13.5px}
-.rk .cv u{text-decoration:none;font-size:11.5px;color:var(--faint);font-weight:600}
-.rk .cv u.hit{color:var(--green)}
-.rk .cv u.low{color:var(--rose)}
-.rk .track{height:6px;border-radius:6px;background:#F4EEF8;overflow:hidden;margin-top:5px}
-.rk .track .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--p1),var(--p2))}
-.rk .cell.y .track .fill{background:linear-gradient(90deg,var(--blue),var(--sky))}
-.rk .ms{font-size:11px;color:var(--p1);font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
-.rk .ms u{text-decoration:none;color:var(--faint);font-weight:500}
+.rk .nm{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.rk .nm i{font-style:normal;font-size:10px;color:#fff;background:linear-gradient(120deg,var(--p1),var(--p2));
+  padding:1px 5px;border-radius:7px;font-weight:600}
+.rk .bar{font-variant-numeric:tabular-nums;min-width:0}
+.rk .bar b{font-weight:700;font-size:13px}
+.rk .bar span{font-size:10.5px;color:var(--faint);margin-left:4px}
+.rk .bar .track{height:6px;border-radius:6px;background:#F4EEF8;overflow:hidden;margin-top:4px}
+.rk .bar .track .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--p1),var(--p2))}
+.perf .card.yd .rk .bar .track .fill{background:linear-gradient(90deg,var(--blue),var(--sky))}
+.rk .bar u{display:block;text-decoration:none;font-size:10.5px;color:var(--p1);font-weight:600;margin-top:3px}
+.rk .cell{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700}
+.rk .cell.hit{color:var(--green)}
+.rk .cell.low{color:var(--rose)}
 
 /* 应收：应收 + 逾期并排，逾期字号放大 */
 .sum2{display:flex;gap:22px;align-items:flex-end;margin-bottom:2px}
 .sum2 .blk{display:flex;align-items:baseline;gap:5px}
 .sum2 b{font-size:27px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 .sum2 span{font-size:12.5px;color:var(--muted)}
-.sum2 .od b{font-size:34px;color:var(--rose);letter-spacing:-.5px;line-height:1.1}
+.sum2 .od b{font-size:22px;color:var(--rose);letter-spacing:-.2px;line-height:1.1}
 .sum2 .od span i{font-style:normal;color:var(--faint);font-size:11.5px}
 
 /* 三、四：并排三卡 */
@@ -209,40 +211,56 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
     </div>
   </div>
 
-  <!-- 二、我的业绩：MTD / YTD 两个圈 + 四队排名 -->
-  <div class="card perf">
-    <div class="rings">
-      <div class="ring">
-        <svg width="112" height="112" viewBox="0 0 112 112">
-          <circle cx="56" cy="56" r="47" fill="none" stroke="#F4EEF8" stroke-width="11"/>
-          <circle id="rmtd" cx="56" cy="56" r="47" fill="none" stroke="url(#gm)" stroke-width="11"
-                  stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="295"/>
-          <defs>
-            <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#EC4899"/>
-            </linearGradient>
-            <linearGradient id="gy" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#5FA8E8"/><stop offset="1" stop-color="#8FCBF5"/>
-            </linearGradient>
-          </defs>
-        </svg>
-        <div class="num" id="mtdpct">—</div>
-        <div class="cap">我的 MTD</div>
-      </div>
-      <div class="ring">
-        <svg width="112" height="112" viewBox="0 0 112 112">
-          <circle cx="56" cy="56" r="47" fill="none" stroke="#F4EEF8" stroke-width="11"/>
-          <circle id="rytd" cx="56" cy="56" r="47" fill="none" stroke="url(#gy)" stroke-width="11"
-                  stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="295"/>
-        </svg>
-        <div class="num" id="ytdpct">—</div>
-        <div class="cap">我的 YTD</div>
+  <!-- 二、MTD 一块 / YTD 一块 -->
+  <div class="perf">
+    <div class="card">
+      <h3><span class="dot"></span>MTD · 本月 <em id="mtdHint">—</em></h3>
+      <div class="pgrid">
+        <div class="ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="49" fill="none" stroke="#F4EEF8" stroke-width="11"/>
+            <circle id="rmtd" cx="60" cy="60" r="49" fill="none" stroke="url(#gm)" stroke-width="11"
+                    stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="308"/>
+            <defs>
+              <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#EC4899"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="num" id="mtdpct">—</div>
+          <div class="cap">我 · 达成</div>
+          <div class="amt" id="mtdamt">—</div>
+        </div>
+        <div>
+          <div class="rankHead"><span></span><span>团队</span><span>本月销售额</span><span>达成</span></div>
+          <div id="rankM"></div>
+        </div>
       </div>
     </div>
 
-    <div>
-      <div class="rankHead"><span></span><span>团队</span><span>MTD</span><span>YTD</span></div>
-      <div id="rank"></div>
+    <div class="card yd">
+      <h3><span class="dot"></span>YTD · 本年 <em id="ytdHint">—</em></h3>
+      <div class="pgrid">
+        <div class="ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="49" fill="none" stroke="#F4EEF8" stroke-width="11"/>
+            <circle id="rytd" cx="60" cy="60" r="49" fill="none" stroke="url(#gy)" stroke-width="11"
+                    stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="308"/>
+            <defs>
+              <linearGradient id="gy" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5FA8E8"/><stop offset="1" stop-color="#8FCBF5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="num" id="ytdpct">—</div>
+          <div class="cap">我 · 达成</div>
+          <div class="amt" id="ytdamt">—</div>
+        </div>
+        <div>
+          <div class="rankHead"><span></span><span>团队</span><span>本年销售额</span><span>达成</span></div>
+          <div id="rankY"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -328,8 +346,32 @@ async function api(url){
 }
 
 function ring(id, rate){
-  const c = 295, r = Math.max(0, Math.min(1, Number(rate) || 0));
+  const c = 308, r = Math.max(0, Math.min(1, Number(rate) || 0));
   $(id).setAttribute('stroke-dashoffset', String(c - c * r));
+}
+
+// 一块只排一个指标：MTD 块排本月，YTD 块排本年
+function renderRank(el, list, key, me, myVal){
+  const sorted = (list || []).slice().sort((a, b) =>
+    (((b[key] || {}).sale) || 0) - (((a[key] || {}).sale) || 0));
+  if (!sorted.length){ $(el).innerHTML = '<div class="hint" style="padding:8px">还没有团队数据</div>'; return; }
+  $(el).innerHTML = sorted.map((t, i) => {
+    const d = t[key] || {};
+    const isMe = !!(me && t.code === me.team);
+    const rate = d.rate;
+    const w = rate != null ? rate * 100 : (d.sale ? 100 : 2);
+    return '<div class="rk' + (isMe ? ' me' : '') + '">' +
+      '<div class="pos' + (i === 0 ? ' p1' : '') + '">' + (i + 1) + '</div>' +
+      '<div class="nm">' + esc(t.name || t.code) + (isMe ? ' <i>我</i>' : '') + '</div>' +
+      '<div class="bar"><b>' + money(d.sale) + '</b><span>/ ' + (d.target ? money(d.target) : '—') + '</span>' +
+        '<div class="track"><div class="fill" style="width:' + Math.max(2, Math.min(100, w)) + '%"></div></div>' +
+        (isMe && myVal != null
+          ? '<u>我 ' + money(myVal) + ' · 占 ' + (d.sale ? Math.round(myVal / d.sale * 100) + '%' : '—') + '</u>'
+          : '') +
+      '</div>' +
+      '<div class="cell ' + (rate == null ? '' : (rate >= 0.7 ? 'hit' : 'low')) + '">' + pct(rate) + '</div>' +
+    '</div>';
+  }).join('');
 }
 
 // ---- 拜访（独立接口，挂了不影响主看板）
@@ -409,36 +451,19 @@ async function boot(){
     $('k5').innerHTML = openCnt + '<small>条在跑</small>';
     $('k5s').innerHTML = '赢率 ' + (won + lost ? pct(won / (won + lost)) : '—') + '（90 ÷ (90+LOST)）';
 
-    // 二、双环 + 四队排名
+    // 二、MTD 一块 / YTD 一块
+    const myM = mine.mtd ? mine.mtd.sale : null;
+    const myY = mine.ytd ? mine.ytd.sale : null;
     ring('rmtd', mine.mtd ? mine.mtd.rate : 0);
     ring('rytd', mine.ytd ? mine.ytd.rate : 0);
     $('mtdpct').textContent = pct(mine.mtd ? mine.mtd.rate : null);
     $('ytdpct').textContent = pct(mine.ytd ? mine.ytd.rate : null);
-
-    const teams = (d.teams || []).slice().sort((a, b) => ((b.ytd || {}).sale || 0) - ((a.ytd || {}).sale || 0));
-    const myM = mine.mtd ? mine.mtd.sale : null;
-    const myY = mine.ytd ? mine.ytd.sale : null;
-    const share = (my, tt) => (my != null && tt) ? Math.round(my / tt * 100) + '%' : '—';
-    const myLine = (my, tt, isMe) => (isMe && my != null)
-      ? '<div class="ms">我 ' + money(my) + ' <u>占 ' + share(my, tt) + '</u></div>' : '';
-
-    $('rank').innerHTML = teams.length ? teams.map((t, i) => {
-      const isMe = !!(me && t.code === me.team);
-      const m = t.mtd || {}, y = t.ytd || {};
-      const cls = v => v == null ? '' : (v >= 0.7 ? 'hit' : 'low');
-      return '<div class="rk' + (isMe ? ' me' : '') + '">' +
-        '<div class="pos' + (i === 0 ? ' p1' : '') + '">' + (i + 1) + '</div>' +
-        '<div class="nm">' + esc(t.name || t.code) + (isMe ? ' <i>我</i>' : '') + '</div>' +
-        '<div class="cell"><div class="cv"><b>' + money(m.sale) + '</b><u class="' + cls(m.rate) + '">' +
-          pct(m.rate) + '</u></div><div class="track"><div class="fill" style="width:' +
-          Math.max(2, Math.min(100, (m.rate || 0) * 100)) + '%"></div></div>' +
-          myLine(myM, m.sale, isMe) + '</div>' +
-        '<div class="cell y"><div class="cv"><b>' + money(y.sale) + '</b><u class="' + cls(y.rate) + '">' +
-          pct(y.rate) + '</u></div><div class="track"><div class="fill" style="width:' +
-          Math.max(2, Math.min(100, (y.rate || 0) * 100)) + '%"></div></div>' +
-          myLine(myY, y.sale, isMe) + '</div>' +
-        '</div>';
-    }).join('') : '<div class="hint" style="padding:10px">还没有团队数据</div>';
+    $('mtdamt').textContent = money(myM) + ' 元';
+    $('ytdamt').textContent = money(myY) + ' 元';
+    $('mtdHint').textContent = '我的目标 ' + (mtdT ? money(mtdT) : '—') + ' 元';
+    $('ytdHint').textContent = '我的目标 ' + (ytdT ? money(ytdT) : '—') + ' 元';
+    renderRank('rankM', d.teams, 'mtd', me, myM);
+    renderRank('rankY', d.teams, 'ytd', me, myY);
 
     // 三、我的客户
     $('cNum').textContent = lab.customers != null ? lab.customers : '—';
