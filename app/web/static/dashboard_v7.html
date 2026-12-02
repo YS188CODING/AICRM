@@ -83,8 +83,10 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .rk .cell.low{color:var(--rose)}
 
 /* 应收：应收 + 逾期并排，逾期字号放大 */
-.sum2{display:flex;gap:22px;align-items:flex-end;margin-bottom:2px}
+.sum2{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:2px}
 .sum2 .blk{display:flex;align-items:baseline;gap:5px}
+.sum2 .od{flex-direction:column;align-items:flex-end;gap:0}
+.sum2 .od span{font-size:11.5px;color:var(--muted);line-height:1.4}
 .sum2 b{font-size:27px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 .sum2 span{font-size:12.5px;color:var(--muted)}
 .sum2 .od b{font-size:22px;color:var(--rose);letter-spacing:-.2px;line-height:1.1}
@@ -285,7 +287,7 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
         <a class="more" href="/visits">催收记录 →</a></h3>
       <div class="sum2">
         <div class="blk"><b id="arNum">—</b><span>应收</span></div>
-        <div class="blk od"><b id="arOverNum">—</b><span>逾期 <i id="arOverCnt"></i></span></div>
+        <div class="blk od"><span>逾期 <i id="arOverCnt"></i></span><b id="arOverNum">—</b></div>
       </div>
       <div class="over" id="over"></div>
       <div class="dsochip" id="dsoChip">DSO —</div>
