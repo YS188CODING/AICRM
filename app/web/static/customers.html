@@ -89,6 +89,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 
 /* 列表 */
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip em{font-style:normal;font-weight:700;font-size:11px;opacity:.85;margin:0 1px}
 .chip{font-size:11.5px;padding:4px 11px;border-radius:20px;background:#fff;border:1px solid var(--line);
   color:var(--ink2);cursor:pointer}
 .chip.on{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0;font-weight:600}
@@ -364,6 +365,13 @@ function paintHead(){
   const c = DATA.counts || {};
   const total = DATA.rows.length;
   $('sub').innerHTML = '共 <b>' + total + '</b> 家客户 · 公海 <b>' + (c.SUSPECT||0) + '</b> 家待认领';
+  document.querySelectorAll('.chip').forEach(b => {
+    const n = c[b.dataset.f] || 0;
+    const label = b.dataset.f === 'SUSPECT' ? '公海' : b.dataset.f === 'POTENTIAL' ? '潜在'
+      : b.dataset.f === 'APPROACH' ? '接触' : b.dataset.f === 'ACTIVE' ? '交易' : '流失';
+    const en = b.dataset.f;
+    b.innerHTML = label + ' <em>' + n + '</em> <s>' + en + '</s>';
+  });
 }
 
 
@@ -376,15 +384,9 @@ function paintTable(){
     $('tbl').innerHTML = '<div class="empty">「' + (LC[FILTER] || FILTER) + '」还没有客户</div>';
     return;
   }
-  const COLS = {
-    SUSPECT:  ['c','o'],
-    POTENTIAL:['c','o','d'],
-    APPROACH: ['c','o','b','p','j','v','d'],
-    ACTIVE:   ['c','o','t','i','p','j','n','cr','y'],
-    CHURN:    ['c','o','t','y'],
-    ALL:      ['c','o','t','b','p','j','n','cr','y']};
+  const COLS = ['c','s','o','t','b','p','j','d','n','cr','y'];
   const HEAD = {c:'<th>客户</th>', s:'<th>状态</th>', o:'<th>负责人</th>',
-    t:'<th class="hide-m">团队</th>', b:'<th class="hide-m">基本信息</th>', i:'<th class="hide-m">业务线</th>',
+    t:'<th class="hide-m">团队</th>', b:'<th class="hide-m">业务线</th>',
     p:'<th class="hide-m">联系人</th>', j:'<th class="hide-m">项目</th>', v:'<th class="hide-m">拜访</th>',
     d:'<th class="hide-m">需求</th>', n:'<th class="hide-m">订单</th>', cr:'<th class="hide-m">账期 / 授信</th>',
     y:'<th class="r">YTD</th>'};
@@ -401,8 +403,7 @@ function paintTable(){
             + '<button class="btn sm ghost" onclick="pick(' + r.id + ')">指派</button>'
           : (r.owner ? '<span class="own">' + esc(r.owner) + '</span>' : '—')}</td>`,
     t: r => `<td class="hide-m">${esc(r.team || '—')}</td>`,
-    b: r => `<td class="hide-m">${esc([r.country, r.industry].filter(Boolean).join(' · ') || '—')}</td>`,
-    i: r => `<td class="hide-m">${r.business_unit === 'UV_SYSTEM' ? 'UV' : (r.business_unit ? '标识' : '—')}</td>`,
+    b: r => `<td class="hide-m">${r.business_unit === 'UV_SYSTEM' ? 'UV' : (r.business_unit ? '标识' : '—')}</td>`,
     p: r => `<td class="hide-m">${r.contact ? esc(r.contact) + (r.contact_phone ? ' <u>' + esc(r.contact_phone) + '</u>' : '') : '—'}</td>`,
     j: r => `<td class="hide-m">${r.projects ? r.projects + ' 个' : '—'}</td>`,
     v: r => `<td class="hide-m">${r.visits ? r.visits + ' 次' : '—'}</td>`,
@@ -411,7 +412,7 @@ function paintTable(){
     cr: r => `<td class="hide-m">${(r.terms ? esc(r.terms) : '—') + (r.credit ? ' / ' + money(r.credit) : '')}</td>`,
     y: r => `<td class="r">${r.ytd_sales ? money(r.ytd_sales) : '—'}</td>`
   };
-  const cols = COLS[FILTER] || COLS.ALL;
+  const cols = COLS;
   $('tbl').innerHTML = `<table class="tbl">
     <thead><tr>${cols.map(k => HEAD[k]).join('')}</tr></thead>
     <tbody>${rows.map(r => '<tr>' + cols.map(k => CELL[k](r)).join('') + '</tr>').join('')}</tbody></table>`;
