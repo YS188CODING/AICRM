@@ -77,6 +77,16 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .rk .track{height:6px;border-radius:6px;background:#F4EEF8;overflow:hidden;margin-top:5px}
 .rk .track .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--p1),var(--p2))}
 .rk .cell.y .track .fill{background:linear-gradient(90deg,var(--blue),var(--sky))}
+.rk .ms{font-size:11px;color:var(--p1);font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.rk .ms u{text-decoration:none;color:var(--faint);font-weight:500}
+
+/* 应收：应收 + 逾期并排，逾期字号放大 */
+.sum2{display:flex;gap:22px;align-items:flex-end;margin-bottom:2px}
+.sum2 .blk{display:flex;align-items:baseline;gap:5px}
+.sum2 b{font-size:27px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.sum2 span{font-size:12.5px;color:var(--muted)}
+.sum2 .od b{font-size:34px;color:var(--rose);letter-spacing:-.5px;line-height:1.1}
+.sum2 .od span i{font-style:normal;color:var(--faint);font-size:11.5px}
 
 /* 三、四：并排三卡 */
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;align-items:stretch}
@@ -255,7 +265,10 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
     <div class="card">
       <h3><span class="dot"></span>我的应收款
         <a class="more" href="/visits">催收记录 →</a></h3>
-      <div class="sum"><b id="arNum">—</b><span>应收</span><em id="arOver">—</em></div>
+      <div class="sum2">
+        <div class="blk"><b id="arNum">—</b><span>应收</span></div>
+        <div class="blk od"><b id="arOverNum">—</b><span>逾期 <i id="arOverCnt"></i></span></div>
+      </div>
       <div class="over" id="over"></div>
       <div class="dsochip" id="dsoChip">DSO —</div>
     </div>
@@ -403,8 +416,14 @@ async function boot(){
     $('ytdpct').textContent = pct(mine.ytd ? mine.ytd.rate : null);
 
     const teams = (d.teams || []).slice().sort((a, b) => ((b.ytd || {}).sale || 0) - ((a.ytd || {}).sale || 0));
+    const myM = mine.mtd ? mine.mtd.sale : null;
+    const myY = mine.ytd ? mine.ytd.sale : null;
+    const share = (my, tt) => (my != null && tt) ? Math.round(my / tt * 100) + '%' : '—';
+    const myLine = (my, tt, isMe) => (isMe && my != null)
+      ? '<div class="ms">我 ' + money(my) + ' <u>占 ' + share(my, tt) + '</u></div>' : '';
+
     $('rank').innerHTML = teams.length ? teams.map((t, i) => {
-      const isMe = me && t.code === me.team;
+      const isMe = !!(me && t.code === me.team);
       const m = t.mtd || {}, y = t.ytd || {};
       const cls = v => v == null ? '' : (v >= 0.7 ? 'hit' : 'low');
       return '<div class="rk' + (isMe ? ' me' : '') + '">' +
@@ -412,10 +431,12 @@ async function boot(){
         '<div class="nm">' + esc(t.name || t.code) + (isMe ? ' <i>我</i>' : '') + '</div>' +
         '<div class="cell"><div class="cv"><b>' + money(m.sale) + '</b><u class="' + cls(m.rate) + '">' +
           pct(m.rate) + '</u></div><div class="track"><div class="fill" style="width:' +
-          Math.max(2, Math.min(100, (m.rate || 0) * 100)) + '%"></div></div></div>' +
+          Math.max(2, Math.min(100, (m.rate || 0) * 100)) + '%"></div></div>' +
+          myLine(myM, m.sale, isMe) + '</div>' +
         '<div class="cell y"><div class="cv"><b>' + money(y.sale) + '</b><u class="' + cls(y.rate) + '">' +
           pct(y.rate) + '</u></div><div class="track"><div class="fill" style="width:' +
-          Math.max(2, Math.min(100, (y.rate || 0) * 100)) + '%"></div></div></div>' +
+          Math.max(2, Math.min(100, (y.rate || 0) * 100)) + '%"></div></div>' +
+          myLine(myY, y.sale, isMe) + '</div>' +
         '</div>';
     }).join('') : '<div class="hint" style="padding:10px">还没有团队数据</div>';
 
@@ -445,7 +466,8 @@ async function boot(){
 
     // 我的应收款
     $('arNum').textContent = money(cr.used);
-    $('arOver').textContent = ov.amount ? '逾期 ' + money(ov.amount) : '无逾期';
+    $('arOverNum').textContent = ov.amount ? money(ov.amount) : '0';
+    $('arOverCnt').textContent = ov.customers ? '· ' + ov.customers + ' 家' : '';
     overRows = (ov.rows || []).slice().sort((a, b) => (a.days || 0) - (b.days || 0));
     paintOver();
     if (overRows.length > 2){
