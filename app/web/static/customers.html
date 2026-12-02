@@ -1,401 +1,351 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>客户</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>客户 · ETIA 306090</title>
 <style>
 :root{
-  --ink:#2B2340; --ink2:#4A4160; --muted:#847C99; --faint:#A9A2BC;
-  --bg:#FBF7FC; --card:#FFFFFF; --line:#EFE6F4;
-  --p1:#A855F7; --p2:#EC4899; --blue:#5FA8E8; --sky:#8FCBF5;
-  --green:#3FBE8F; --mint:#8FDCC0; --rose:#F2547D; --amber:#E9A23B;
-  --r:18px; --sh:0 6px 22px rgba(120,80,160,.07);
+  --ink:#232038; --ink2:#4A4560; --muted:#86809A; --faint:#A9A3BC;
+  --bg:#FAFAFD; --card:#FFFFFF; --line:#ECE9F4;
+  --p1:#7C5CD6; --p2:#4A7BD6; --p3:#D96B9E;
+  --deep:#55409E; --soft:#F1EDFB; --line2:#E4DEF5;
+  --r:16px; --sh:0 6px 20px rgba(96,80,150,.07);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:14px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:1440px;margin:0 auto;padding:20px 22px 44px;overflow-x:clip}
+.wrap{max-width:1460px;margin:0 auto;padding:18px 20px 40px;overflow-x:clip}
 
-/* 导航 */
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
-.tabs a{font-size:12.5px;padding:6px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);
-  color:var(--ink2);text-decoration:none;font-weight:500;white-space:nowrap}
-.tabs a.on{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0;font-weight:600}
-.tabs a i{font-style:normal;margin-right:4px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+nav.tabs a{font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--ink2);text-decoration:none;display:flex;align-items:center;gap:5px}
+nav.tabs a i{font-style:normal;font-size:11px;color:var(--muted)}
+nav.tabs a.on{background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;border-color:transparent}
+nav.tabs a.on i{color:#fff}
 
-/* 头部 */
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
-.top h1{margin:0;font-size:23px;letter-spacing:.4px}
-.top h1 b{background:linear-gradient(120deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--muted);font-size:12.5px;margin-top:4px}
-.sub b{color:var(--ink2)}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.btn{font-size:12.5px;padding:7px 14px;border-radius:20px;border:1px solid #E6D6F2;background:#fff;
-  color:var(--p1);font-weight:600;cursor:pointer;white-space:nowrap}
-.btn.primary{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0}
-.btn.ghost{color:var(--ink2);border-color:var(--line)}
-.btn.sm{font-size:11.5px;padding:4px 10px;border-radius:14px}
-.btn:disabled{opacity:.5;cursor:default}
-
-/* 流转图 */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 17px}
-.flowCard{margin-bottom:14px;padding:15px 16px 12px}
-.flowHead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.flowHead h3{margin:0;font-size:14.5px;display:flex;align-items:center;gap:8px}
-.flowHead .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(120deg,var(--p1),var(--p2))}
-.flowHead .hint{font-size:11.5px;color:var(--faint);margin-left:auto}
-.flow{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:2px}
-.fn{flex:1 1 0;min-width:96px;background:#FCFAFD;border:1px solid #F1E7F8;border-radius:13px;
-  padding:9px 10px;position:relative}
-.fn .lb{font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap}
-.fn .en{font-size:9px;color:var(--faint);letter-spacing:.4px;white-space:nowrap}
-.fn .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
-.fn .n s{text-decoration:none;font-size:10.5px;font-weight:500;color:var(--faint);margin-left:2px}
-.fn.lead{background:linear-gradient(160deg,#FBF3FF,#FFF6FA);border-color:#EFD9F7}
-.fn.deal{background:linear-gradient(160deg,#EFFAF5,#F7FEFB);border-color:#CFEDE0}
-.fn.deal .n{color:var(--green)}
-.fn.pool{background:#FFF9EF;border-color:#F3E2C6}
-.fn.pool .n{color:#C48127}
-.arw{display:flex;align-items:center;color:#D8C8E6;font-size:16px;flex:0 0 auto}
-.arw.dash{color:#F3B8C8}
-.fn.lostn{background:#FFF7F9;border:1px dashed #F4C6D4}
-.fn.lostn .n{color:var(--rose)}
-.scrollhint{display:none}
-.branches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.br{font-size:11.5px;color:var(--rose);background:#FFF4F7;border:1px dashed #F7CDDA;
-  border-radius:20px;padding:3px 10px}
-.br b{font-weight:700}
-.lost{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:11.5px;color:var(--rose);
-  background:#FFF4F7;border:1px dashed #F7CDDA;border-radius:20px;padding:3px 10px}
-.lost b{font-weight:700}
-
-/* 两栏 */
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
-.cols.one{grid-template-columns:minmax(0,1fr)}
-.card h3{margin:0 0 11px;font-size:14px;display:flex;align-items:center;gap:8px}
-.card h3 .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(120deg,var(--p1),var(--p2))}
-.card h3 em{font-style:normal;font-size:11.5px;color:var(--faint);font-weight:400;margin-left:auto}
-
-/* 公海 */
-.poolList{display:grid;gap:8px}
-.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;
-  background:#FFFBF3;border:1px solid #F4E6CB;border-radius:12px;padding:9px 11px}
-.prow .nm{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px}
-.prow .nm u{text-decoration:none;font-size:10px;font-weight:600;color:#A9761F;background:#F9EBCF;
-  border-radius:6px;padding:1px 6px}
-.prow .mt{font-size:11px;color:var(--faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prow .bp{display:flex;gap:6px}
-
-/* 列表 */
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.chip em{font-style:normal;font-weight:700;font-size:11px;opacity:.85;margin:0 1px}
-.chip{font-size:11.5px;padding:4px 11px;border-radius:20px;background:#fff;border:1px solid var(--line);
-  color:var(--ink2);cursor:pointer}
-.chip.on{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0;font-weight:600}
-.chip s{text-decoration:none;font-size:8.5px;letter-spacing:.3px;opacity:.6;margin-left:3px}
-.chip.on s{opacity:.85}
-.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-.tbl th{font-size:11px;color:var(--faint);font-weight:500;text-align:left;padding:0 8px 7px;
-  border-bottom:1px solid var(--line);white-space:nowrap}
-.tbl td{padding:8px;border-bottom:1px solid #F7F1FA;vertical-align:middle}
-.tbl tr:last-child td{border-bottom:0}
-.tbl .nm{font-weight:600}
-.tbl .nm u{display:block;text-decoration:none;font-size:10.5px;color:var(--faint);font-weight:400}
-.tbl td.r{text-align:right;font-variant-numeric:tabular-nums}
-.badge{font-size:10.5px;padding:2px 8px;border-radius:14px;white-space:nowrap;font-weight:600}
-.badge.SUSPECT{background:#F9EBCF;color:#A9761F}
-.badge.POTENTIAL{background:#F3EAFB;color:var(--p1)}
-.badge.APPROACH{background:#EAF3FE;color:#3D82C4}
-.badge.ACTIVE{background:#E9F9F2;color:#2A8F6C}
-.badge.CHURN{background:#FFF1F5;color:var(--rose)}
-.own{font-size:11.5px;color:var(--ink2)}
-.own.none{color:var(--rose)}
-.empty{font-size:12.5px;color:var(--faint);background:#FCFAFD;border:1px dashed #E6DAF0;
-  border-radius:12px;padding:16px;text-align:center;line-height:1.8}
-
-/* 弹窗 */
-.mask{position:fixed;inset:0;background:rgba(43,35,64,.38);display:none;align-items:center;
-  justify-content:center;z-index:80;padding:16px;backdrop-filter:blur(2px)}
-.mask.on{display:flex}
-.modal{background:#fff;border-radius:20px;width:min(680px,100%);max-height:88vh;overflow:auto;
-  box-shadow:0 24px 60px rgba(60,30,90,.24)}
-.modal header{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;
-  border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
-.modal header h3{margin:0;font-size:16px}
-.modal header .x{margin-left:auto;border:0;background:#F6F1FB;color:var(--ink2);width:28px;height:28px;
-  border-radius:50%;font-size:15px;cursor:pointer;line-height:1}
-.modal .body{padding:14px 18px 4px}
-.modal footer{padding:12px 18px 16px;display:flex;gap:8px;justify-content:flex-end;position:sticky;
-  bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 30%)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-.fld{display:flex;flex-direction:column;gap:4px}
-.fld.full{grid-column:1 / -1}
-.fld label{font-size:11.5px;color:var(--muted)}
-.fld label b{color:var(--rose);font-weight:600}
-.fld input,.fld select,.fld textarea{font:13px/1.5 inherit;color:var(--ink);background:#FCFAFD;
-  border:1px solid #EDE3F5;border-radius:10px;padding:8px 10px;outline:none;width:100%}
-.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#DCC4F0;background:#fff}
-.fld textarea{min-height:66px;resize:vertical}
-.fld .tip{font-size:10.5px;color:var(--faint)}
-.sect{grid-column:1 / -1;font-size:12px;font-weight:600;color:var(--p1);margin-top:6px;
-  padding-top:10px;border-top:1px dashed #EFE6F4;display:flex;align-items:center;gap:6px}
-.sect:first-child{margin-top:0;padding-top:0;border-top:0}
-.err{display:none;background:#FEF0F4;color:#C7305A;border:1px solid #FBD4DF;border-radius:10px;
-  padding:8px 12px;font-size:12.5px;margin:0 18px 10px}
-.ok{background:#E9F9F2;color:#1F7A5B;border:1px solid #CBEBDD;border-radius:10px;
-  padding:8px 12px;font-size:12.5px;margin:0 18px 10px;display:none}
-
-/* 选人 */
-.plist{display:grid;gap:4px;max-height:52vh;overflow:auto}
-.pteam{font-size:11px;color:var(--faint);margin:8px 0 2px;padding-left:4px}
-.pitem{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;cursor:pointer}
-.pitem:hover{background:#FAF5FE}
-.pitem .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(120deg,#EDE0FA,#FBE6F1);
-  display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--p1);font-weight:700}
-.pitem .nm{font-size:13px}
-.pitem .rl{font-size:10.5px;color:var(--faint);margin-left:auto}
-footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
-
-@media(max-width:1180px){
-  .cols{grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:760px){
-  .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:70;flex-wrap:nowrap;
-    justify-content:space-around;gap:2px;border-top:1px solid var(--line);
-    background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
-    padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
-  .tabs a{flex:1;text-align:center;border:0;background:transparent;padding:7px 2px;font-size:10px;color:var(--muted)}
-  .tabs a i{display:block;margin:0 0 1px;font-size:13px}
-  .tabs a.on{background:#F7EEFD;color:var(--p1);font-weight:600}
-  .wrap{padding:10px 10px 78px}
-  .top{margin-bottom:8px;gap:8px}
-  .top h1{font-size:17px}
-  .sub{font-size:10.5px}
-  .acts{gap:6px;width:100%}
-  .btn{font-size:11px;padding:6px 10px}
-  .card{padding:11px 11px 10px;border-radius:13px}
-  .flowCard{padding:11px 10px 9px}
-  .flowHead h3{font-size:12px}
-  .flowHead .hint{display:none}
-  .scrollhint{display:block;font-size:9.5px;color:var(--faint);margin-top:6px}
-  .flow{gap:4px}
-  .fn{min-width:84px;padding:7px 8px;border-radius:10px}
-  .fn .lb{font-size:10.5px}
-  .fn .en{font-size:8px}
-  .fn .n{font-size:16px}
-  .card h3{font-size:12.5px}
-  .prow{padding:7px 9px}
-  .prow .nm{font-size:12px}
-  .tbl{font-size:11px}
-  .tbl th,.tbl td{padding:6px 4px}
-  .tbl .hide-m{display:none}
-  .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:3px}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto}
-  .grid2{grid-template-columns:1fr}
-  .modal{border-radius:16px}
-  footer{flex-direction:column;gap:3px;font-size:9px}
-}
-
-/* ---- v30 客户页：KPI / 漏斗 / 行业 / 流程条 / 卡片 ---- */
-.vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 14px}
-.vtitle{font-size:20px;font-weight:700;letter-spacing:.5px}
+.vhead{margin:0 0 12px}
+.vtitle{font-size:20px;font-weight:700}
 .vtitle b{color:var(--p1);font-size:22px;margin:0 2px}
-.vsep{color:var(--faint);margin:0 8px;font-weight:400}
-.vline{font-size:12px;color:var(--muted);margin-top:4px}
-.vacts{display:flex;gap:8px;flex-wrap:wrap}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh)}
-.kpi .v{font-size:21px;font-weight:700;letter-spacing:.3px}
-.kpi .k{font-size:11px;color:var(--muted);margin-top:2px}
-.kpi .k i{font-style:normal;color:var(--p1);font-weight:600}
-.funnel{display:flex;flex-direction:column;gap:6px}
-.fmini{background:#FCFAFD;border:1px solid var(--line);border-radius:12px;padding:9px 11px}
-.fmini .ft{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}
- .fmini i{display:block;font-style:normal;font-size:11px;color:#fff;border-radius:6px;padding:3px 8px;margin-bottom:4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fmini i:last-child{margin-bottom:0}
-.fnote{font-size:11px;color:var(--faint);margin-top:8px;line-height:1.7}
-.mix{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.donut{width:104px;height:104px;border-radius:50%;position:relative;flex:0 0 auto}
-.donut:after{content:"";position:absolute;inset:22px;background:var(--card);border-radius:50%}
-.donut b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;z-index:2}
-.legend{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--ink2);min-width:0}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend em{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
-.legend u{text-decoration:none;margin-left:auto;color:var(--faint);font-variant-numeric:tabular-nums}
-.flowbar{display:flex;align-items:center;gap:0;background:linear-gradient(90deg,var(--p1),var(--p2));
-  border-radius:14px;padding:11px 14px;margin:0 0 14px;color:#fff;overflow-x:auto;box-shadow:var(--sh)}
-.flowbar .fs{display:flex;flex-direction:column;line-height:1.25;white-space:nowrap;padding:0 4px}
-.flowbar .fs b{font-size:12.5px;font-weight:700}
-.flowbar .fs span{font-size:10px;opacity:.85}
-.flowbar .fx{opacity:.6;margin:0 8px;font-size:12px}
-.flowbar .fsp{margin-left:auto;font-size:11px;opacity:.9;white-space:nowrap}
-.tabs2{display:flex;gap:6px;margin:2px 0 12px;overflow-x:auto;padding-bottom:2px}
+.vtitle span{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.filters label{font-size:11.5px;color:var(--muted)}
+.filters select{font-size:12px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;
+  background:#fff;color:var(--ink2);max-width:150px}
+.lang{display:flex;gap:4px;margin-left:auto}
+.lang button{font-size:11px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer}
+.lang button.on{background:var(--soft);border-color:var(--line2);color:var(--deep);font-weight:600}
+
+.kpirow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.kpibox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px}
+.kpibox .bt{font-size:12px;font-weight:700;color:var(--deep);display:flex;justify-content:space-between;align-items:center}
+.kpibox .bt span{font-weight:400;font-size:11px;color:var(--faint)}
+.kpibox .k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}
+.kpibox .k4 div{border-left:2px solid var(--line2);padding-left:8px}
+.kpibox .k4 div:first-child{border-left:0;padding-left:0}
+.kpibox .k4 em{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
+.kpibox .k4 b{font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.kpibox.uv .bt{color:var(--p2)}
+.kpibox.uv .k4 div{border-left-color:#DDE7F7}
+
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:13px 15px}
+.card h3{margin:0 0 10px;font-size:13.5px;display:flex;align-items:center;gap:7px}
+.card h3 em{font-style:normal;font-size:10.5px;color:var(--faint);font-weight:400;margin-left:auto}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--p1);display:inline-block}
+.fbar{display:flex;flex-direction:column;gap:5px}
+.fbar i{display:block;font-style:normal;font-size:11px;color:#fff;border-radius:6px;padding:3px 8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbar i.zero{background:#F4F2FA!important;color:var(--faint)}
+.indline{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--ink2)}
+.indline span{background:var(--soft);border-radius:7px;padding:2px 7px}
+
+.statusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:10px 14px}
+.statusbar .st{font-size:12.5px;font-weight:700;color:var(--ink2);margin-right:2px}
+.tabs2{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .tabs2::-webkit-scrollbar{display:none}
 .tab2{flex:0 0 auto;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
   background:#fff;color:var(--ink2);cursor:pointer;white-space:nowrap}
 .tab2 em{font-style:normal;font-weight:700;margin-left:4px;color:var(--p1)}
-.tab2.on{background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;border-color:transparent}
+.tab2.on{background:var(--deep);color:#fff;border-color:transparent}
 .tab2.on em{color:#fff}
-.clist{display:flex;flex-direction:column;gap:10px}
-.crow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;
-  background:#FCFAFD;border:1px solid var(--line);border-left:3px solid var(--p1);
-  border-radius:12px;padding:11px 14px}
-.crow.SUSPECT{border-left-color:var(--amber);background:#FFFCF4}
-.crow.POTENTIAL{border-left-color:var(--p1)}
-.crow.APPROACH{border-left-color:var(--blue)}
-.crow.ACTIVE{border-left-color:var(--green)}
-.crow.CHURN{border-left-color:var(--rose);opacity:.85}
-.crow .cname{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.crow .cname u{text-decoration:none;font-size:10.5px;color:var(--faint);font-weight:400}
-.crow .cmeta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:11.5px;color:var(--muted)}
-.crow .cmeta b{font-weight:600;color:var(--ink2)}
-.crow .crt{text-align:right;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.crow .crt .amt{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.crow .crt .lab{font-size:10.5px;color:var(--faint)}
-.crow .crt .btns{display:flex;gap:6px}
-@media(max-width:760px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .kpi{padding:9px 10px}.kpi .v{font-size:17px}
-  .vhead{flex-direction:column;gap:10px}
-  .vacts{width:100%}.vacts .btn{flex:1 1 46%;font-size:12px}
-  .crow{flex-direction:column;gap:8px}
-  .crow .crt{flex-direction:row;align-items:center;justify-content:space-between;width:100%;text-align:left}
-  .mix{gap:10px}.donut{width:84px;height:84px}.donut:after{inset:18px}
-  .fmini i{font-size:10.5px;padding:3px 6px}
-}
+.sacts{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap}
 
+.btn{font-size:12.5px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;color:var(--ink2);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn.blue{background:var(--p2);border-color:var(--p2);color:#fff}
+.btn.ghost{background:#fff}
+.btn.pink{background:#fff;border-color:#F0D5E2;color:var(--p3)}
+.btn.sm{font-size:11.5px;padding:4px 9px;border-radius:8px}
+
+.clist{display:flex;flex-direction:column;gap:9px}
+.crow{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--p1);
+  border-radius:13px;padding:11px 14px;box-shadow:0 2px 10px rgba(96,80,150,.04)}
+.crow.SUSPECT{border-left-color:#9B93B8}
+.crow.POTENTIAL{border-left-color:var(--p1)}
+.crow.APPROACH{border-left-color:var(--p2)}
+.crow.ACTIVE{border-left-color:var(--deep)}
+.crow.CHURN{border-left-color:var(--p3)}
+.cname{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cname u{text-decoration:none;font-size:10.5px;color:var(--faint);font-weight:400}
+.cmeta{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:5px;font-size:11.5px;color:var(--muted)}
+.cmeta b{font-weight:600;color:var(--ink2)}
+.cmeta .warn{color:var(--p3)}
+.crt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+.crt .amt{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.crt .lab{font-size:10.5px;color:var(--faint)}
+.crt .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{font-size:12.5px;color:var(--faint);background:#FCFBFE;border:1px dashed var(--line2);
+  border-radius:12px;padding:18px;text-align:center}
+footer{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:16px}
+
+.mask{position:fixed;inset:0;background:rgba(35,32,56,.36);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:18px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(50,40,90,.22)}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal header h3{margin:0;font-size:15px}
+.modal header .x{border:0;background:none;font-size:16px;color:var(--muted);cursor:pointer}
+.modal .body{padding:14px 18px;overflow:auto}
+.modal footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.sect{font-size:12px;font-weight:700;color:var(--deep);margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line2)}
+.sect:first-child{margin-top:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.fld label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.fld input,.fld select,.fld textarea{width:100%;font-size:12.5px;padding:7px 9px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;color:var(--ink);font-family:inherit}
+.fld textarea{min-height:56px;resize:vertical}
+.fld.full{grid-column:1/-1}
+.err{display:none;margin:0 0 8px;font-size:12px;color:#C2413C;background:#FDF1F0;border-radius:9px;padding:7px 10px}
+.plist{display:flex;flex-direction:column;gap:6px}
+.plist .p{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;
+  border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer}
+.plist .p:hover{border-color:var(--line2);background:var(--soft)}
+.plist .p b{font-weight:600}
+.plist .p span{color:var(--muted);font-size:11px}
+.reasons{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 10px}
+.reasons button{font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink2)}
+.reasons button.on{background:var(--soft);border-color:var(--p3);color:var(--p3);font-weight:600}
+
+@media(max-width:860px){
+  .kpirow{grid-template-columns:minmax(0,1fr);gap:9px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:9px}
+  .kpibox .k4{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px}
+  .kpibox .k4 b{font-size:16px}
+  .kpibox .k4 div{border-left:0;padding-left:0}
+  .fbar i{min-width:78px}
+  .filters{gap:6px 8px}
+  .filters select{flex:1 1 96px;max-width:none;min-width:88px}
+  .crow{flex-direction:column;gap:8px}
+  .crt{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+  .sacts{width:100%;margin-left:0}
+  .sacts .btn{flex:1 1 30%;font-size:12px;text-align:center}
+  .modal{max-height:92vh}
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <nav class="tabs">
-    <a href="/"><i>▣</i>看板</a>
-    <a href="/accounts" class="on"><i>◫</i>客户</a>
-    <a href="/opportunities"><i>◎</i>商机</a>
-    <a href="/visits"><i>⌖</i>拜访</a>
-    <a href="/me"><i>◉</i>我的</a>
+    <a href="/"><i>▣</i><span data-i18n="nav_dash">看板</span></a>
+    <a href="/accounts" class="on"><i>◫</i><span data-i18n="nav_cust">客户</span></a>
+    <a href="/opportunities"><i>◎</i><span data-i18n="nav_opp">商机</span></a>
+    <a href="/visits"><i>⌖</i><span data-i18n="nav_visit">拜访</span></a>
+    <a href="/me"><i>◉</i><span data-i18n="nav_me">我的</span></a>
   </nav>
 
   <div class="vhead">
-    <div>
-      <div class="vtitle">客户 <b id="hn">—</b> 家<span class="vsep">/</span>公海 <b id="hpool">0</b> 家待认领</div>
-      <div class="vline" id="sub">正在读取…</div>
-    </div>
-    <div class="vacts">
-      <button class="btn primary" onclick="openNew('active')">+ 新建交易客户</button>
-      <button class="btn" onclick="openNew('potential')">+ 新建潜在客户</button>
-      <button class="btn ghost" onclick="openNew('suspect')">+ 新建公海客户</button>
-    </div>
-  </div>
-
-  <div class="kpis" id="kpis"></div>
-
-  <div class="cols">
-    <div class="card">
-      <h3><span class="dot"></span>客户状态<em>按业务线</em></h3>
-      <div class="funnel" id="funnel"></div>
-      <div class="fnote" id="funnelNote"></div>
-    </div>
-    <div class="card">
-      <h3><span class="dot"></span>行业分布<em>按家数</em></h3>
-      <div class="mix" id="mix"></div>
-    </div>
-  </div>
-
-  <div class="flowbar" id="flowbar"></div>
-
-  <div class="card">
-    <h3><span class="dot"></span>客户列表<em id="listHint">—</em></h3>
-    <div class="tabs2" id="ctabs"></div>
-    <div id="list"><div class="empty">正在读取…</div></div>
-  </div>
-
-  <footer><span>客户口径：系统内实时计算；销售额与回款来自 ERP</span><span>PROCESS v1</span></footer>
-</div>
-
-<!-- 新建：公海 / 潜在 / 交易 -->
-<div class="mask" id="mNew">
-  <div class="modal">
-    <header><h3 id="newTitle">新建客户</h3><button class="x" onclick="closeMask('mNew')">✕</button></header>
-    <div class="err" id="newErr"></div>
-    <div class="body">
-      <div class="grid2" id="fNew">
-        <div class="sect">客户基本信息</div>
-        <div class="fld"><label>客户名称 <b>*</b></label><input id="f_name" placeholder="公司全称"></div>
-        <div class="fld"><label>英文名</label><input id="f_name_en" placeholder="Latin letters"></div>
-        <div class="fld"><label>国家</label>
-          <select id="f_country">
-            <option value="CN">中国 CN</option><option value="VN">越南 VN</option>
-            <option value="TH">泰国 TH</option><option value="MY">马来西亚 MY</option>
-            <option value="ID">印尼 ID</option><option value="SG">新加坡 SG</option>
-            <option value="US">美国 US</option><option value="OTHER">其他</option>
-          </select></div>
-        <div class="fld"><label>行业</label>
-          <select id="f_industry">
-            <option value="">未填</option><option>电子</option><option>日化</option><option>食品</option>
-            <option>医药</option><option>工业</option><option>汽车</option>
-          </select></div>
-        <div class="fld"><label>业务线</label>
-          <select id="f_bu">
-            <option value="LABEL">标识 LABEL</option><option value="UV_SYSTEM">UV 系统 UV_SYSTEM</option>
-          </select></div>
-        <div class="fld"><label>团队</label>
-          <select id="f_team">
-            <option value="">跟随负责人</option><option>CN_LABEL</option><option>ASIA_LABEL</option>
-            <option>OVERSEA_LABEL</option><option>UV</option>
-          </select></div>
-        <div class="fld" id="wrap_contact"><label>联系人</label><input id="f_contact" placeholder="对接人姓名"></div>
-        <div class="fld" id="wrap_phone"><label>联系电话</label><input id="f_phone" placeholder="手机 / 座机"></div>
-
-        <div class="sect" id="sectDemand">客户需求</div>
-        <div class="fld full"><label>需求说明</label><textarea id="f_demand" placeholder="要什么产品、什么应用、卡在哪"></textarea></div>
-        <div class="fld"><label>预计金额（元）</label><input id="f_demand_amount" type="number" placeholder="0"></div>
-        <div class="fld"><label>期望成交月</label><input id="f_demand_month" placeholder="2026-12"></div>
-
-        <div class="sect" id="sectDetail" style="display:none">详细档案 · 提交后给财务部</div>
-        <div id="detailFields" style="display:none;grid-column:1 / -1">
-          <div class="grid2">
-            <div class="fld"><label>客户类型</label>
-              <select id="f_ctype">
-                <option value="END_USER">终端 END_USER</option><option value="CONVERTER">加工商 CONVERTER</option>
-                <option value="CHANNEL">渠道 CHANNEL</option><option value="INTEGRATOR">集成商 INTEGRATOR</option>
-              </select></div>
-            <div class="fld"><label>币种</label>
-              <select id="f_currency">
-                <option>CNY</option><option>USD</option><option>VND</option><option>THB</option><option>MYR</option>
-              </select></div>
-            <div class="fld"><label>账期</label><input id="f_terms" placeholder="如 月结 60 天"></div>
-            <div class="fld"><label>授信额度</label><input id="f_limit" type="number" placeholder="0"></div>
-            <div class="fld"><label>统一社会信用代码</label><input id="f_credit_code"></div>
-            <div class="fld"><label>详细地址</label><input id="f_address"></div>
-            <div class="fld full"><label>行业趋势</label><input id="f_trend" placeholder="这条线在往哪走"></div>
-            <div class="fld full"><label>公司发展</label><input id="f_dev" placeholder="这家公司自己在怎么变"></div>
-            <div class="fld"><label>竞品名称</label><input id="f_comp_n"></div>
-            <div class="fld"><label>竞品产品 / 价位</label><input id="f_comp_p"></div>
-            <div class="fld"><label>财务能力</label><input id="f_fin" placeholder="体量、盈利能力"></div>
-            <div class="fld"><label>付款能力</label><input id="f_pay" placeholder="准时率、习惯"></div>
-            <div class="fld full"><label>信贷说明</label><input id="f_credit_note"></div>
-            <div class="fld"><label>订单号（逗号分隔）</label><input id="f_orders"></div>
-            <div class="fld"><label>备注</label><input id="f_notes"></div>
-          </div>
-        </div>
+    <div class="vtitle"><span data-i18n="t_cust">客户</span> <b id="hn">—</b> <span data-i18n="t_unit">家</span>
+      <span id="hpool">—</span></div>
+    <div class="filters">
+      <label data-i18n="f_bu">业务</label>
+      <select id="fBU"><option value="">全部</option><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select>
+      <label data-i18n="f_region">区域</label>
+      <select id="fRegion">
+        <option value="">全部</option><option value="CN">中国</option><option value="VN">越南</option>
+        <option value="TH">泰国</option><option value="OTHER">其他</option>
+      </select>
+      <label data-i18n="f_team">团队</label>
+      <select id="fTeam"><option value="">全部</option></select>
+      <label data-i18n="f_country">国家</label>
+      <select id="fCountry"><option value="">全部</option></select>
+      <div class="lang" id="langBar">
+        <button data-lang="zh" class="on">中</button><button data-lang="en">EN</button>
+        <button data-lang="th">ไทย</button><button data-lang="vi">VI</button>
       </div>
     </div>
-    <div class="ok" id="newOk"></div>
+  </div>
+
+  <div class="kpirow" id="kpirow"></div>
+
+  <div class="cols">
+    <div class="card" id="fnLABEL"></div>
+    <div class="card" id="fnUV"></div>
+  </div>
+
+  <div class="statusbar">
+    <div class="st" data-i18n="t_status">客户状态</div>
+    <div class="tabs2" id="ctabs"></div>
+    <div class="sacts">
+      <button class="btn ghost" onclick="openPool()">+ <span data-i18n="b_pool">新建公海</span></button>
+      <button class="btn blue" onclick="openPotential()">+ <span data-i18n="b_pot">新建潜在</span></button>
+      <button class="btn primary" onclick="openFile()">+ <span data-i18n="b_file">新建客户档案</span></button>
+    </div>
+  </div>
+
+  <div id="list"><div class="empty">正在读取…</div></div>
+
+  <footer><span data-i18n="foot">客户口径：系统内实时计算；销售额与回款来自 ERP</span><span>PROCESS v1</span></footer>
+</div>
+
+<div class="mask" id="mPool">
+  <div class="modal" style="width:min(520px,100%)">
+    <header><h3>新建公海客户</h3><button class="x" onclick="closeMask('mPool')">✕</button></header>
+    <div class="body">
+      <div class="err" id="poolErr"></div>
+      <div class="grid2">
+        <div class="fld full"><label>客户名称 *</label><input id="p_name" placeholder="公司全称"></div>
+        <div class="fld"><label>国家</label>
+          <select id="p_country"><option value="CN">中国 CN</option><option value="VN">越南 VN</option>
+            <option value="TH">泰国 TH</option><option value="OTHER">其他</option></select></div>
+        <div class="fld"><label>行业</label><input id="p_industry" placeholder="电子 / 日化 / 食品…"></div>
+        <div class="fld"><label>业务线</label>
+          <select id="p_bu"><option value="LABEL">LABEL 标识</option><option value="UV_SYSTEM">UV 固化</option></select></div>
+        <div class="fld"><label>来源 / 备注</label><input id="p_notes" placeholder="展会、转介绍、陌生拜访…"></div>
+      </div>
+    </div>
     <footer>
-      <button class="btn ghost" onclick="closeMask('mNew')">取消</button>
-      <button class="btn primary" id="btnSave" onclick="saveNew()">提交</button>
+      <button class="btn ghost" onclick="closeMask('mPool')">取消</button>
+      <button class="btn primary" id="poolSave" onclick="savePool()">提交到公海</button>
     </footer>
   </div>
 </div>
 
-<!-- 认领/指派：选人 -->
+<div class="mask" id="mPot">
+  <div class="modal">
+    <header><h3>新建潜在客户</h3><button class="x" onclick="closeMask('mPot')">✕</button></header>
+    <div class="body">
+      <div class="err" id="potErr"></div>
+      <div class="sect">① 客户信息</div>
+      <div class="grid3">
+        <div class="fld"><label>客户名称 *</label><input id="q_name"></div>
+        <div class="fld"><label>英文名</label><input id="q_name_en"></div>
+        <div class="fld"><label>国家</label>
+          <select id="q_country"><option value="CN">中国</option><option value="VN">越南</option>
+            <option value="TH">泰国</option><option value="OTHER">其他</option></select></div>
+        <div class="fld"><label>行业</label><input id="q_industry"></div>
+        <div class="fld"><label>业务线</label>
+          <select id="q_bu"><option value="LABEL">LABEL 标识</option><option value="UV_SYSTEM">UV 固化</option></select></div>
+        <div class="fld"><label>归属团队</label><input id="q_team" placeholder="CN_LABEL / ASIA_LABEL…"></div>
+      </div>
+      <div class="sect">② 客户需求</div>
+      <div class="grid2">
+        <div class="fld full"><label>需求说明</label><textarea id="q_demand" placeholder="要什么、什么工况、现有供应商痛点"></textarea></div>
+        <div class="fld"><label>预计金额（折 CNY）</label><input id="q_amount" inputmode="decimal"></div>
+        <div class="fld"><label>期望成交月</label><input id="q_month" type="month"></div>
+      </div>
+    </div>
+    <footer>
+      <button class="btn ghost" onclick="closeMask('mPot')">取消</button>
+      <button class="btn blue" id="potSave" onclick="savePotential()">提交为潜在客户</button>
+    </footer>
+  </div>
+</div>
+
+<div class="mask" id="mFile">
+  <div class="modal">
+    <header><h3>新建客户档案</h3><button class="x" onclick="closeMask('mFile')">✕</button></header>
+    <div class="body">
+      <div class="err" id="fileErr"></div>
+
+      <div class="sect">① 客户基本信息</div>
+      <div class="grid3">
+        <div class="fld"><label>客户名称 *</label><input id="d_name"></div>
+        <div class="fld"><label>英文名</label><input id="d_name_en"></div>
+        <div class="fld"><label>客户 ID</label><input id="d_code" placeholder="留空由 ERP 建号"></div>
+        <div class="fld"><label>国家</label>
+          <select id="d_country"><option value="CN">中国</option><option value="VN">越南</option>
+            <option value="TH">泰国</option><option value="OTHER">其他</option></select></div>
+        <div class="fld"><label>行业</label><input id="d_industry"></div>
+        <div class="fld"><label>业务线</label>
+          <select id="d_bu"><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></div>
+        <div class="fld"><label>归属团队</label><input id="d_team"></div>
+        <div class="fld full"><label>地址</label><input id="d_address"></div>
+        <div class="fld full"><label>行业趋势</label><input id="d_trend" placeholder="这条线在往哪走"></div>
+        <div class="fld full"><label>公司发展</label><input id="d_dev" placeholder="这家公司自己在怎么变"></div>
+        <div class="fld full"><label>客户特点</label><input id="d_feature" placeholder="一句话抓关键差异"></div>
+      </div>
+
+      <div class="sect">② 客户项目信息</div>
+      <div class="grid3">
+        <div class="fld"><label>项目名称</label><input id="d_prj_name"></div>
+        <div class="fld"><label>应用 / 工况</label><input id="d_prj_app"></div>
+        <div class="fld"><label>产品</label><input id="d_prj_prod"></div>
+        <div class="fld"><label>预计金额（折 CNY）</label><input id="d_prj_amt" inputmode="decimal"></div>
+        <div class="fld"><label>预计成交月</label><input id="d_prj_month" type="month"></div>
+      </div>
+
+      <div class="sect">③ 客户人员信息</div>
+      <div class="grid3" id="peopleRows">
+        <div class="fld"><label>采购 · 姓名</label><input id="d_p1n" placeholder="姓名"></div>
+        <div class="fld"><label>采购 · 电话</label><input id="d_p1p"></div>
+        <div class="fld"><label>采购 · 角色</label>
+          <select id="d_p1r"><option value="">未定</option><option>影响者</option><option>决策人</option><option>现管者</option><option>反对者</option></select></div>
+        <div class="fld"><label>工程 · 姓名</label><input id="d_p2n"></div>
+        <div class="fld"><label>工程 · 电话</label><input id="d_p2p"></div>
+        <div class="fld"><label>工程 · 角色</label>
+          <select id="d_p2r"><option value="">未定</option><option>影响者</option><option>决策人</option><option>现管者</option><option>反对者</option></select></div>
+        <div class="fld"><label>老板 · 姓名</label><input id="d_p3n"></div>
+        <div class="fld"><label>老板 · 电话</label><input id="d_p3p"></div>
+        <div class="fld"><label>老板 · 角色</label>
+          <select id="d_p3r"><option value="">未定</option><option>影响者</option><option>决策人</option><option>现管者</option><option>反对者</option></select></div>
+      </div>
+
+      <div class="sect">④ 客户财务信息</div>
+      <div class="grid2">
+        <div class="fld"><label>财务能力</label><input id="d_fin" placeholder="体量、盈利能力"></div>
+        <div class="fld"><label>付款能力</label><input id="d_pay" placeholder="准时率、习惯"></div>
+      </div>
+
+      <div class="sect">⑤ 客户信贷信息</div>
+      <div class="grid3">
+        <div class="fld"><label>账期</label><input id="d_terms" placeholder="月结 60 天 / 预付 30%"></div>
+        <div class="fld"><label>授信额度（折 CNY）</label><input id="d_limit" inputmode="decimal"></div>
+        <div class="fld"><label>统一社会信用代码</label><input id="d_credit_code"></div>
+        <div class="fld full"><label>信贷说明</label><input id="d_credit_note"></div>
+      </div>
+    </div>
+    <footer>
+      <button class="btn ghost" onclick="closeMask('mFile')">取消</button>
+      <button class="btn primary" id="fileSave" onclick="saveFile()">建好并提交</button>
+    </footer>
+  </div>
+</div>
+
+<div class="mask" id="mChurn">
+  <div class="modal" style="width:min(520px,100%)">
+    <header><h3>登记流失</h3><button class="x" onclick="closeMask('mChurn')">✕</button></header>
+    <div class="body">
+      <div class="err" id="churnErr"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px" id="churnWho">—</div>
+      <div class="reasons" id="churnReasons"></div>
+      <div class="fld"><label>补充说明</label><input id="churnNote" placeholder="可留空"></div>
+    </div>
+    <footer>
+      <button class="btn ghost" onclick="closeMask('mChurn')">取消</button>
+      <button class="btn primary" onclick="saveChurn()">确认流失</button>
+    </footer>
+  </div>
+</div>
+
 <div class="mask" id="mPick">
   <div class="modal" style="width:min(430px,100%)">
-    <header><h3 id="pickTitle">选择负责人</h3><button class="x" onclick="closeMask('mPick')">✕</button></header>
+    <header><h3>选择负责人</h3><button class="x" onclick="closeMask('mPick')">✕</button></header>
     <div class="body">
       <div class="fld" style="margin-bottom:8px"><input id="pickQ" placeholder="搜姓名或团队" oninput="renderPeople()"></div>
       <div class="plist" id="plist"></div>
@@ -407,308 +357,406 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const money = v => (v == null ? '—' : Number(v).toLocaleString('zh-CN', {maximumFractionDigits: 1}));
-const LC = {SUSPECT:'公海', POTENTIAL:'潜在', APPROACH:'接触', ACTIVE:'交易', CHURN:'流失', CLOSE:'交易', DORMANT:'流失', LOST:'流失'};
+const money = v => (v == null || v === '' ? '—' : Number(v).toLocaleString('zh-CN', {maximumFractionDigits: 0}));
+const LC = {SUSPECT:'公海', POTENTIAL:'潜在', APPROACH:'接触谈判', ACTIVE:'交易', CHURN:'流失',
+  CLOSE:'交易', DORMANT:'流失', LOST:'流失', CHURNED:'流失'};
 
-let DATA = {counts:{}, stages:{}, rows:[], people:[]};
+const I18N = {
+  zh:{nav_dash:'看板',nav_cust:'客户',nav_opp:'商机',nav_visit:'拜访',nav_me:'我的',t_cust:'客户',t_unit:'家',
+      f_bu:'业务',f_region:'区域',f_team:'团队',f_country:'国家',t_status:'客户状态',b_pool:'新建公海',
+      b_pot:'新建潜在',b_file:'新建客户档案',foot:'客户口径：系统内实时计算；销售额与回款来自 ERP',
+      k_total:'客户总数',k_active:'YTD 交易客户',k_sales:'YTD 销售额',k_avg:'单客产值',
+      s_SUSPECT:'公海',s_POTENTIAL:'潜在',s_APPROACH:'接触谈判',s_ACTIVE:'交易',s_CHURN:'流失',
+      a_claim:'认领',a_assign:'指派',a_file:'建档案',a_approach:'转接触',a_visit:'记拜访',a_churn:'登记流失'},
+  en:{nav_dash:'Board',nav_cust:'Customers',nav_opp:'Deals',nav_visit:'Visits',nav_me:'Me',t_cust:'Customers',t_unit:'',
+      f_bu:'BU',f_region:'Region',f_team:'Team',f_country:'Country',t_status:'Status',b_pool:'New pool lead',
+      b_pot:'New potential',b_file:'New customer file',foot:'Customer figures computed live; sales & payments from ERP',
+      k_total:'Total customers',k_active:'YTD buying customers',k_sales:'YTD sales',k_avg:'Sales per customer',
+      s_SUSPECT:'Pool',s_POTENTIAL:'Potential',s_APPROACH:'Approach',s_ACTIVE:'Active',s_CHURN:'Churn',
+      a_claim:'Claim',a_assign:'Assign',a_file:'Create file',a_approach:'To approach',a_visit:'Log visit',a_churn:'Log churn'},
+  th:{nav_dash:'แดชบอร์ด',nav_cust:'ลูกค้า',nav_opp:'ดีล',nav_visit:'เยี่ยม',nav_me:'ของฉัน',t_cust:'ลูกค้า',t_unit:'ราย',
+      f_bu:'สายธุรกิจ',f_region:'ภูมิภาค',f_team:'ทีม',f_country:'ประเทศ',t_status:'สถานะลูกค้า',b_pool:'เพิ่มลูกค้าใหม่',
+      b_pot:'เพิ่มลูกค้าเป้าหมาย',b_file:'สร้างแฟ้มลูกค้า',foot:'ข้อมูลลูกค้าคำนวณสด; ยอดขายและการชำระจาก ERP',
+      k_total:'ลูกค้าทั้งหมด',k_active:'ลูกค้าซื้อ YTD',k_sales:'ยอดขาย YTD',k_avg:'ยอดขายต่อราย',
+      s_SUSPECT:'พูล',s_POTENTIAL:'เป้าหมาย',s_APPROACH:'ติดต่อ',s_ACTIVE:'ซื้อแล้ว',s_CHURN:'หลุด',
+      a_claim:'รับดูแล',a_assign:'มอบหมาย',a_file:'สร้างแฟ้ม',a_approach:'สู่ติดต่อ',a_visit:'บันทึกเยี่ยม',a_churn:'บันทึกหลุด'},
+  vi:{nav_dash:'Bảng',nav_cust:'Khách hàng',nav_opp:'Cơ hội',nav_visit:'Thăm',nav_me:'Tôi',t_cust:'Khách hàng',t_unit:'KH',
+      f_bu:'Mảng',f_region:'Khu vực',f_team:'Nhóm',f_country:'Quốc gia',t_status:'Trạng thái KH',b_pool:'Thêm KH tiềm năng',
+      b_pot:'Thêm KH triển vọng',b_file:'Tạo hồ sơ KH',foot:'Số liệu KH tính trực tiếp; doanh số & thanh toán từ ERP',
+      k_total:'Tổng KH',k_active:'KH mua YTD',k_sales:'Doanh số YTD',k_avg:'Doanh số/KH',
+      s_SUSPECT:'Nguồn',s_POTENTIAL:'Triển vọng',s_APPROACH:'Tiếp cận',s_ACTIVE:'Đang mua',s_CHURN:'Rời bỏ',
+      a_claim:'Nhận',a_assign:'Giao',a_file:'Tạo hồ sơ',a_approach:'Sang tiếp cận',a_visit:'Ghi thăm',a_churn:'Ghi rời bỏ'}
+};
+let LANG = localStorage.getItem('etia_cust_lang') || 'zh';
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.zh[k] || k;
+
+let DATA = {counts:{}, rows:[], people:[]};
 let FILTER = 'POTENTIAL';
-let NEW_MODE = 'suspect';
-let PICK_ACC = null;
+let CHURN_ACC = null, CHURN_REASON = '', FILE_ACC = null, PICK_ACC = null;
+const REASONS = ['价格过高','质量不达标','交期太长','服务响应慢','被竞品替换','项目取消','客户转产','其他'];
 
-async function api(path, opt) {
-  const r = await fetch(path, Object.assign({headers:{'Content-Type':'application/json'}}, opt || {}));
-  const t = await r.text();
-  let j = null;
-  try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+async function api(path, opt){
+  const r = await fetch(path, Object.assign({headers:{'Content-Type':'application/json'}}, opt||{}));
+  const txt = await r.text();
+  let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){ j = null; }
   if (!r.ok) throw new Error((j && (j.detail || j.msg)) || ('接口 ' + r.status));
   return j;
 }
-
-function closeMask(id){ $(id).classList.remove('on'); }
-function openMask(id){ $(id).classList.add('on'); }
+const openMask = id => $(id).classList.add('on');
+const closeMask = id => $(id).classList.remove('on');
 
 async function boot(){
   try{
     DATA = await api('/api/customers');
-    paintHead();
+    buildFilterOptions();
+    paintAll();
   }catch(e){
-    $('sub').textContent = '读取失败：' + e.message;
-        $('list').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
+    $('list').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
   }
+}
+function paintAll(){ paintHead(); paintKpi(); paintFunnel(); paintTabs(); paintCards(); }
+
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('#langBar button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+}
+
+function buildFilterOptions(){
+  const rows = DATA.rows || [];
+  const teams = [...new Set(rows.map(r => r.team).filter(Boolean))].sort();
+  const cs = [...new Set(rows.map(r => r.country).filter(Boolean))].sort();
+  $('fTeam').innerHTML = '<option value="">全部</option>' + teams.map(x => '<option>' + esc(x) + '</option>').join('');
+  $('fCountry').innerHTML = '<option value="">全部</option>' + cs.map(x => '<option>' + esc(x) + '</option>').join('');
+}
+
+const BU_OF = r => (r.business_unit === 'UV_SYSTEM' ? 'UV_SYSTEM' : 'LABEL');
+const REGION_OF = r => (['CN','VN','TH'].includes(r.country) ? r.country : 'OTHER');
+
+function filteredRows(){
+  return (DATA.rows || []).filter(r => {
+    if ($('fBU').value && BU_OF(r) !== $('fBU').value) return false;
+    if ($('fRegion').value && REGION_OF(r) !== $('fRegion').value) return false;
+    if ($('fTeam').value && (r.team || '') !== $('fTeam').value) return false;
+    if ($('fCountry').value && (r.country || '') !== $('fCountry').value) return false;
+    return true;
+  });
 }
 
 function paintHead(){
-  const c = DATA.counts || {};
-  const rows = DATA.rows || [];
+  const rows = filteredRows(), c = DATA.counts || {};
   $('hn').textContent = rows.length;
-  $('hpool').textContent = c.SUSPECT || 0;
-  $('sub').innerHTML = 'LABEL ' + rows.filter(r => r.business_unit === 'LABEL').length + ' 家 · UV '
-    + rows.filter(r => r.business_unit === 'UV_SYSTEM').length + ' 家 · 本页按五态排列';
-  paintKpi(); paintFunnel(); paintMix(); paintFlow(); paintTabs(); paintCards();
+  $('hpool').textContent = '· ' + (c.SUSPECT || 0) + ' 家待认领';
 }
 
+function statOf(rows){
+  const active = rows.filter(r => r.bucket === 'ACTIVE');
+  const sales = rows.reduce((x, r) => x + (Number(r.ytd_sales) || 0), 0);
+  return {n: rows.length, active: active.length, sales: sales, avg: active.length ? sales / active.length : 0};
+}
+function kpiBox(rows, bu, cls){
+  const d = statOf(rows);
+  return '<div class="kpibox ' + cls + '"><div class="bt">' + bu
+    + '<span>' + (bu === 'LABEL' ? '标识' : 'UV 固化') + '</span></div><div class="k4">'
+    + '<div><em>' + t('k_total') + '</em><b>' + d.n + '</b></div>'
+    + '<div><em>' + t('k_active') + '</em><b>' + d.active + '</b></div>'
+    + '<div><em>' + t('k_sales') + '</em><b>' + money(d.sales) + '</b></div>'
+    + '<div><em>' + t('k_avg') + '</em><b>' + money(d.avg) + '</b></div>'
+    + '</div></div>';
+}
 function paintKpi(){
-  const rows = DATA.rows || [], c = DATA.counts || {};
-  const ytd = rows.reduce((x, r) => x + (r.ytd_sales || 0), 0);
-  const pipe = rows.reduce((x, r) => x + (r.demand_amount || 0), 0);
-  const items = [
-    ['客户总数', rows.length, '', '全部五态'],
-    ['交易客户', c.ACTIVE || 0, '', 'ACTIVE'],
-    ['YTD 销售额', money(ytd), '', '来自 ERP'],
-    ['潜在需求', money(pipe), '', '需求预估合计'],
-  ];
-  $('kpis').innerHTML = items.map(([k, v, p, s]) => '<div class="kpi"><div class="v">' + v
-    + '</div><div class="k">' + k + (p ? ' <i>' + p + '</i>' : '') + '</div></div>').join('');
+  const rows = filteredRows();
+  const lab = rows.filter(r => BU_OF(r) === 'LABEL');
+  const uv = rows.filter(r => BU_OF(r) === 'UV_SYSTEM');
+  const only = ($('fBU').value || '');
+  if (only === 'LABEL'){ $('kpirow').innerHTML = kpiBox(lab, 'LABEL', ''); }
+  else if (only === 'UV_SYSTEM'){ $('kpirow').innerHTML = kpiBox(uv, 'UV', 'uv'); }
+  else { $('kpirow').innerHTML = kpiBox(lab, 'LABEL', '') + kpiBox(uv, 'UV', 'uv'); }
 }
 
-const FLOW_COLOR = {SUSPECT:'#E9A23B', POTENTIAL:'#A855F7', APPROACH:'#5FA8E8', ACTIVE:'#3FBE8F', CHURN:'#F2547D'};
-
+function funnelCard(rows, bu){
+  const n = k => rows.filter(r => r.bucket === k).length;
+  const max = Math.max(rows.length, 1);
+  const defs = [['SUSPECT', t('s_SUSPECT')], ['POTENTIAL', t('s_POTENTIAL')],
+    ['APPROACH', t('s_APPROACH')], ['ACTIVE', t('s_ACTIVE')]];
+  const bars = defs.map(([k, cn]) => {
+    const v = n(k), w = v ? Math.max(v / max * 100, 16) : 0;
+    const color = k === 'SUSPECT' ? '#9B93B8' : (bu === 'UV' ? 'var(--p2)' : 'var(--p1)');
+    return '<i class="' + (v ? '' : 'zero') + '" style="' + (v ? 'width:' + w + '%;background:' + color : '') + '">'
+      + cn + ' ' + v + '</i>';
+  }).join('');
+  const ind = {};
+  rows.forEach(r => { const k = r.industry || '未标注'; ind[k] = (ind[k] || 0) + 1; });
+  const top = Object.keys(ind).map(k => [k, ind[k]]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const indHtml = top.length ? top.map(([k, v]) => '<span>' + esc(k) + ' ' + Math.round(v / rows.length * 100) + '%</span>').join('') : '<span>暂无</span>';
+  return '<h3><span class="dot" style="background:' + (bu === 'UV' ? 'var(--p2)' : 'var(--p1)') + '"></span>'
+    + bu + ' 漏斗<em>' + rows.length + ' 家</em></h3>'
+    + '<div class="fbar">' + bars + '</div>'
+    + '<div class="indline">' + indHtml + '</div>';
+}
 function paintFunnel(){
-  const rows = DATA.rows || [], c = DATA.counts || {};
-  const buList = [['LABEL', 'LABEL', '#A855F7'], ['UV_SYSTEM', 'UV', '#5FA8E8']];
-  const block = ([key, label, color]) => {
-    const l = rows.filter(r => (r.business_unit === 'UV_SYSTEM' ? 'UV_SYSTEM' : 'LABEL') === key);
-    const n = k => l.filter(r => r.bucket === k).length;
-    const max = Math.max(l.length, 1);
-    const bars = [['SUSPECT', '公海'], ['POTENTIAL', '潜在'], ['APPROACH', '接触'], ['ACTIVE', '交易']]
-      .map(([k, cn]) => {
-        const v = n(k), w = v ? Math.max(v / max * 100, 14) : 0;
-        return v ? '<i style="width:' + w + '%;background:' + (k === 'SUSPECT' ? '#E9A23B' : color) + '">'
-          + cn + ' ' + v + '</i>' : '';
-      }).join('');
-    return '<div class="fmini"><span class="ft">' + label + ' · ' + l.length + ' 家</span>' + (bars || '<i style="background:#EEE;color:#999">暂无客户</i>') + '</div>';
-  };
-  $('funnel').innerHTML = block(buList[0]) + block(buList[1]);
-  $('funnelNote').innerHTML = '公海 ' + (c.SUSPECT || 0) + ' 家待认领 · 流失 ' + (c.CHURN || 0)
-    + ' 家不计入漏斗。公海 → 潜在 → 接触 → 交易，逐级收窄。';
-}
-
-function paintMix(){
-  const rows = DATA.rows || [];
-  const m = {};
-  rows.forEach(r => { const k = r.industry || '未标注'; m[k] = (m[k] || 0) + 1; });
-  const arr = Object.keys(m).map(k => [k, m[k]]).sort((a, b) => b[1] - a[1]);
-  if (!arr.length){ $('mix').innerHTML = '<div class="empty">还没有客户</div>'; return; }
-  const total = rows.length;
-  const palette = ['#A855F7', '#EC4899', '#5FA8E8', '#3FBE8F', '#E9A23B', '#8FDCC0', '#C7B3E6'];
-  let acc = 0;
-  const stops = arr.slice(0, 7).map(([k, v], i) => {
-    const from = acc / total * 100, to = (acc + v) / total * 100; acc += v;
-    return palette[i % palette.length] + ' ' + from.toFixed(1) + '% ' + to.toFixed(1) + '%';
-  }).join(',');
-  const legend = arr.slice(0, 7).map(([k, v], i) => '<span><em style="background:' + palette[i % palette.length]
-    + '"></em>' + esc(k) + '<u>' + v + '</u></span>').join('');
-  $('mix').innerHTML = '<div class="donut" style="background:conic-gradient(' + stops + ')"><b>' + total + '</b></div>'
-    + '<div class="legend">' + legend + '</div>';
-}
-
-function paintFlow(){
-  const c = DATA.counts || {};
-  const steps = [['公海', 'SUSPECT', c.SUSPECT || 0], ['潜在', 'POTENTIAL', c.POTENTIAL || 0],
-    ['接触', 'APPROACH', c.APPROACH || 0], ['交易', 'ACTIVE', c.ACTIVE || 0]];
-  let html = '<div class="fs"><b>客户流转</b><span>公海 → 潜在 → 接触 → 交易</span></div><span class="fx">›</span>';
-  html += steps.map(([cn, en, n]) => '<div class="fs"><b>' + cn + ' ' + n + '</b><span>' + en + '</span></div>'
-    + '<span class="fx">›</span>').join('');
-  html += '<div class="fs"><b>流失 ' + (c.CHURN || 0) + '</b><span>CHURN</span></div>';
-  html += '<div class="fsp">客户状态只有这五个，商机阶段在商机页</div>';
-  $('flowbar').innerHTML = html;
+  const rows = filteredRows();
+  const lab = rows.filter(r => BU_OF(r) === 'LABEL');
+  const uv = rows.filter(r => BU_OF(r) === 'UV_SYSTEM');
+  const only = ($('fBU').value || '');
+  if (only === 'UV_SYSTEM'){
+    $('fnLABEL').style.display = 'none'; $('fnUV').style.display = '';
+    $('fnUV').innerHTML = funnelCard(uv, 'UV');
+  } else if (only === 'LABEL'){
+    $('fnUV').style.display = 'none'; $('fnLABEL').style.display = '';
+    $('fnLABEL').innerHTML = funnelCard(lab, 'LABEL');
+  } else {
+    $('fnLABEL').style.display = ''; $('fnUV').style.display = '';
+    $('fnLABEL').innerHTML = funnelCard(lab, 'LABEL');
+    $('fnUV').innerHTML = funnelCard(uv, 'UV');
+  }
 }
 
 function paintTabs(){
-  const c = DATA.counts || {};
-  const list = [['SUSPECT', '公海'], ['POTENTIAL', '潜在'], ['APPROACH', '接触'], ['ACTIVE', '交易'], ['CHURN', '流失']];
-  $('ctabs').innerHTML = list.map(([k, cn]) => '<button class="tab2 ' + (FILTER === k ? 'on' : '')
-    + '" data-f="' + k + '" onclick="setFilter(\'' + k + '\')">' + cn + '<em>' + (c[k] || 0) + '</em></button>').join('');
+  const rows = filteredRows();
+  const list = [['SUSPECT','s_SUSPECT'],['POTENTIAL','s_POTENTIAL'],['APPROACH','s_APPROACH'],
+    ['ACTIVE','s_ACTIVE'],['CHURN','s_CHURN']];
+  $('ctabs').innerHTML = list.map(([k, label]) => {
+    const n = rows.filter(r => r.bucket === k).length;
+    return '<button class="tab2 ' + (FILTER === k ? 'on' : '') + '" onclick="setFilter(\'' + k + '\')">'
+      + t(label) + '<em>' + n + '</em></button>';
+  }).join('');
 }
-
 function setFilter(k){ FILTER = k; paintTabs(); paintCards(); }
 
-function maskLine(r){
-  const out = [];
-  const push = (k, v) => { if (v) out.push('<span>' + k + ' <b>' + esc(v) + '</b></span>'); };
-  if (r.bucket === 'SUSPECT'){
-    push('国家·行业', [r.country, r.industry].filter(Boolean).join(' · '));
-    if (r.demand) push('需求', r.demand);
-    return out;
-  }
-  push('归属', r.owner || '未指派');
-  if (r.team) push('团队', r.team);
+const BU_CN = {LABEL:'标识', UV_SYSTEM:'UV'};
+
+function cardOf(r){
+  const code = r.code ? '<u>' + esc(r.code) + '</u>'
+    : (r.bucket === 'ACTIVE' ? '<u>待 ERP 建号</u>' : (r.name_en ? '<u>' + esc(r.name_en) + '</u>' : ''));
+  const meta = [];
+  const put = (k, v, cls) => { if (v) meta.push('<span class="' + (cls || '') + '">' + k + ' <b>' + esc(v) + '</b></span>'); };
+  put('归属', r.owner || '未指派');
+  put('团队', r.team);
+  put('业务线', BU_CN[r.business_unit]);
+  put('国家·行业', [r.country, r.industry].filter(Boolean).join(' · '));
   if (r.bucket === 'POTENTIAL'){
-    if (r.demand) push('需求', r.demand);
-    if (r.demand_month) push('期望成交', r.demand_month);
-    return out;
+    if (r.demand) put('需求', r.demand);
+    if (r.demand_month) put('期望', r.demand_month);
   }
-  if (r.country || r.industry) push('信息', [r.country, r.industry].filter(Boolean).join(' · '));
-  if (r.contact) push('联系人', r.contact + (r.contact_phone ? ' ' + r.contact_phone : ''));
-  if (r.projects) push('项目', r.projects + ' 个');
-  if (r.visits) push('拜访', r.visits + ' 次');
-  if (r.demand) push('需求', r.demand);
+  if (r.bucket === 'APPROACH'){
+    if (r.contact) put('联系人', r.contact + (r.contact_phone ? ' ' + r.contact_phone : ''));
+    if (r.projects) put('项目', r.projects + ' 个');
+    if (r.visits) put('拜访', r.visits + ' 次');
+    if (r.demand) put('需求', r.demand);
+  }
   if (r.bucket === 'ACTIVE' || r.bucket === 'CHURN'){
-    if (r.orders) push('订单', r.orders);
-    if (r.terms) push('账期', r.terms);
-    if (r.credit) push('授信', money(r.credit));
+    if (r.contact) put('联系人', r.contact + (r.contact_phone ? ' ' + r.contact_phone : ''));
+    if (r.orders) put('订单', r.orders);
+    if (r.terms) put('账期', r.terms);
+    if (r.credit) put('授信', money(r.credit));
   }
-  return out;
+  if (r.bucket === 'CHURN' && r.churn_reason) put('流失原因', r.churn_reason, 'warn');
+
+  let right = '';
+  const rid = r.id;
+  if (r.bucket === 'SUSPECT' && !r.owner){
+    right = '<div class="btns"><button class="btn sm ghost" onclick="claim(' + rid + ')">' + t('a_claim') + '</button>'
+      + '<button class="btn sm ghost" onclick="pick(' + rid + ')">' + t('a_assign') + '</button></div>';
+  } else if (r.bucket === 'POTENTIAL'){
+    right = '<div class="btns"><button class="btn sm blue" onclick="toApproach(' + rid + ')">' + t('a_approach') + '</button>'
+      + '<button class="btn sm primary" onclick="openFile(' + rid + ')">' + t('a_file') + '</button></div>';
+  } else if (r.bucket === 'APPROACH'){
+    right = '<div class="btns"><a class="btn sm ghost" href="/opportunities?account=' + rid + '">商机 ›</a>'
+      + '<button class="btn sm primary" onclick="openFile(' + rid + ')">' + t('a_file') + '</button></div>';
+  } else if (r.bucket === 'ACTIVE'){
+    right = '<div class="amt">' + (r.ytd_sales ? money(r.ytd_sales) : '—') + '</div><div class="lab">YTD</div>'
+      + '<div class="btns"><a class="btn sm ghost" href="/visits?account=' + rid + '">' + t('a_visit') + '</a>'
+      + '<button class="btn sm pink" onclick="openChurn(' + rid + ')">' + t('a_churn') + '</button></div>';
+  } else if (r.bucket === 'CHURN'){
+    right = '<div class="amt" style="color:var(--p3)">' + (r.ytd_sales ? money(r.ytd_sales) : '—') + '</div><div class="lab">YTD</div>'
+      + '<div class="btns"><button class="btn sm pink" onclick="openChurn(' + rid + ')">' + t('a_churn') + '</button></div>';
+  }
+  return '<div class="crow ' + r.bucket + '"><div><div class="cname">' + esc(r.name) + code + '</div>'
+    + '<div class="cmeta">' + meta.join('') + '</div></div><div class="crt">' + right + '</div></div>';
 }
 
 function paintCards(){
-  const rows = (DATA.rows || []).filter(r => r.bucket === FILTER);
-  $('listHint').textContent = rows.length + ' 家';
+  const rows = filteredRows().filter(r => r.bucket === FILTER);
   if (!rows.length){
-    $('list').innerHTML = '<div class="empty">「' + (LC[FILTER] || FILTER) + '」还没有客户</div>';
+    $('list').innerHTML = '<div class="empty">「' + t('s_' + FILTER) + '」还没有客户</div>';
     return;
   }
-  $('list').innerHTML = '<div class="clist">' + rows.map(r => {
-    const code = r.code ? '<u>' + esc(r.code) + (r.name_en ? ' · ' + esc(r.name_en) : '') + '</u>'
-      : (r.bucket === 'ACTIVE' ? '<u>待 ERP 建号</u>' : (r.name_en ? '<u>' + esc(r.name_en) + '</u>' : ''));
-    const meta = maskLine(r).map(s => s).join('');
-    let right = '';
-    if (r.bucket === 'SUSPECT' && !r.owner){
-      right = '<div class="btns"><button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button>'
-        + '<button class="btn sm ghost" onclick="pick(' + r.id + ')">指派</button></div>';
-    } else if (r.bucket === 'ACTIVE' || r.bucket === 'CHURN'){
-      right = '<div class="amt">' + (r.ytd_sales ? money(r.ytd_sales) : '—') + '</div><div class="lab">YTD 销售</div>';
-    } else if (r.demand_amount){
-      right = '<div class="amt">' + money(r.demand_amount) + '</div><div class="lab">需求预估</div>';
-    }
-    return '<div class="crow ' + r.bucket + '"><div><div class="cname">' + esc(r.name) + code
-      + '</div><div class="cmeta">' + meta + '</div></div><div class="crt">' + right + '</div></div>';
-  }).join('') + '</div>';
+  $('list').innerHTML = '<div class="clist">' + rows.map(cardOf).join('') + '</div>';
 }
 
-/* ---- 新建 ---- */
-const TITLES = {suspect:'新建公海客户', potential:'新建潜在客户', active:'新建交易客户'};
-function openNew(mode){
-  NEW_MODE = mode;
-  $('newTitle').textContent = TITLES[mode];
-  $('newErr').style.display = 'none';
-  $('newOk').style.display = 'none';
-  ['f_name','f_name_en','f_demand','f_demand_amount','f_demand_month','f_terms','f_limit',
-   'f_credit_code','f_address','f_trend','f_dev','f_comp_n','f_comp_p','f_fin','f_pay',
-   'f_credit_note','f_orders','f_notes'].forEach(k => { if ($(k)) $(k).value = ''; });
-  const showDemand = mode === 'potential';
-  const showDetail = mode === 'active';
-  const showContact = mode !== 'suspect';
-  $('wrap_contact').style.display = showContact ? '' : 'none';
-  $('wrap_phone').style.display = showContact ? '' : 'none';
-  $('f_contact').value = ''; $('f_phone').value = '';
-  $('sectDemand').style.display = showDemand ? '' : 'none';
-  $('f_demand').parentElement.style.display = showDemand ? '' : 'none';
-  $('f_demand_amount').parentElement.style.display = showDemand ? '' : 'none';
-  $('f_demand_month').parentElement.style.display = showDemand ? '' : 'none';
-  $('sectDetail').style.display = showDetail ? '' : 'none';
-  $('detailFields').style.display = showDetail ? '' : 'none';
-  $('btnSave').textContent = showDetail ? '提交并给财务部' : '提交';
-  openMask('mNew');
+async function refresh(){
+  DATA = await api('/api/customers');
+  buildFilterOptions();
+  paintAll();
 }
 
-async function saveNew(){
-  const name = ($('f_name').value || '').trim();
-  const errBox = $('newErr'); errBox.style.display = 'none';
-  if (!name){ errBox.textContent = '客户名称必填'; errBox.style.display = 'block'; return; }
-  const body = {
-    name,
-    name_en: $('f_name_en').value || null,
-    country: $('f_country').value,
-    industry: $('f_industry').value || null,
-    business_unit: $('f_bu').value,
-    team: $('f_team').value || null,
-    lifecycle: NEW_MODE === 'suspect' ? 'SUSPECT' : (NEW_MODE === 'potential' ? 'POTENTIAL' : 'ACTIVE'),
-  };
-  if (NEW_MODE === 'potential'){
-    body.demand = $('f_demand').value || null;
-    body.demand_amount = $('f_demand_amount').value ? Number($('f_demand_amount').value) : null;
-    body.demand_month = $('f_demand_month').value || null;
-  }  if (NEW_MODE === 'active'){
-    Object.assign(body, {
-      customer_type: $('f_ctype').value,
-      currency: $('f_currency').value,
-      payment_terms: $('f_terms').value || null,
-      credit_limit: $('f_limit').value ? Number($('f_limit').value) : null,
-      credit_code: $('f_credit_code').value || null,
-      address: $('f_address').value || null,
-      industry_trend: $('f_trend').value || null,
-      company_dev: $('f_dev').value || null,
-      competitor_names: $('f_comp_n').value || null,
-      competitor_products: $('f_comp_p').value || null,
-      financial_strength: $('f_fin').value || null,
-      payment_ability: $('f_pay').value || null,
-      credit_note: $('f_credit_note').value || null,
-      order_nos: $('f_orders').value || null,
-      notes: '[提交财务部] ' + ($('f_notes').value || '') ,
-    });
-  }
-  $('btnSave').disabled = true;
-  try{
-    const r = await api('/api/accounts', {method:'POST', body: JSON.stringify(body)});
-    const cn = ($('f_contact').value || '').trim();
-    if (cn && r.id){
-      try{
-        await api('/api/accounts/' + r.id + '/contacts', {method:'POST',
-          body: JSON.stringify({name: cn, phone: $('f_phone').value || null, is_primary: true})});
-      }catch(e){ /* 联系人没写进去不影响建档 */ }
-    }
-    $('newOk').textContent = NEW_MODE === 'active'
-      ? '已建档，编号 ' + (r.code || r.id) + '；档案已标记「提交财务部」'
-      : '已保存，编号 ' + (r.code || r.id);
-    $('newOk').style.display = 'block';
-    await boot();
-    setTimeout(() => closeMask('mNew'), 1200);
-  }catch(e){
-    errBox.textContent = e.message; errBox.style.display = 'block';
-  }finally{
-    $('btnSave').disabled = false;
-  }
-}
-
-/* ---- 认领 / 指派 ---- */
 async function claim(id){
-  try{
-    const r = await api('/api/customers/' + id + '/claim', {method:'POST'});
-    await boot();
-    alert('已认领，负责人：' + r.owner);
-  }catch(e){ alert('认领失败：' + e.message); }
+  try{ await api('/api/customers/' + id + '/claim', {method:'POST', body:'{}'}); await refresh(); }
+  catch(e){ alert(e.message); }
 }
-
-function pick(id){
-  PICK_ACC = id;
-  const row = (DATA.rows || []).find(x => x.id === id);
-  $('pickTitle').textContent = '指派 · ' + (row ? row.name : '');
-  $('pickQ').value = '';
-  renderPeople();
-  openMask('mPick');
-}
-
+function pick(id){ PICK_ACC = id; $('pickQ').value = ''; renderPeople(); openMask('mPick'); }
 function renderPeople(){
   const q = ($('pickQ').value || '').trim().toLowerCase();
-  const ppl = (DATA.people || []).filter(p => !q || (p.name||'').toLowerCase().includes(q) || (p.team||'').toLowerCase().includes(q));
-  if (!ppl.length){ $('plist').innerHTML = '<div class="empty">没有匹配的人</div>'; return; }
-  const groups = {};
-  ppl.forEach(p => { const t = p.team || '未分团队'; (groups[t] = groups[t] || []).push(p); });
-  let html = '';
-  Object.keys(groups).sort().forEach(t => {
-    html += '<div class="pteam">' + esc(t) + '</div>';
-    groups[t].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'zh')).forEach(p => {
-      html += `<div class="pitem" onclick="doAssign(${p.id})">
-        <div class="av">${esc((p.name||'?').slice(0,1))}</div>
-        <div class="nm">${esc(p.name)}</div>
-        <div class="rl">${esc(p.role)}</div>
-      </div>`;
-    });
-  });
-  $('plist').innerHTML = html;
+  const ppl = (DATA.people || []).filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.team || '').toLowerCase().includes(q));
+  $('plist').innerHTML = ppl.length ? ppl.map(p => '<div class="p" onclick="doAssign(' + p.id + ')"><b>'
+    + esc(p.name) + '</b><span>' + esc(p.team || '') + '</span></div>').join('')
+    : '<div class="empty">没有匹配的人</div>';
 }
-
 async function doAssign(uid){
-  if (!PICK_ACC) return;
   try{
-    const r = await api('/api/customers/' + PICK_ACC + '/assign', {method:'POST', body: JSON.stringify({owner_id: uid})});
-    closeMask('mPick');
-    await boot();
-    alert('已指派给 ' + r.owner);
-  }catch(e){ alert('指派失败：' + e.message); }
+    await api('/api/customers/' + PICK_ACC + '/assign', {method:'POST', body: JSON.stringify({owner_id: uid})});
+    closeMask('mPick'); await refresh();
+  }catch(e){ alert(e.message); }
 }
 
+async function toApproach(id){
+  try{ await api('/api/accounts/' + id, {method:'PATCH', body: JSON.stringify({lifecycle:'APPROACH'})}); await refresh(); }
+  catch(e){ alert(e.message); }
+}
+
+function openPool(){
+  ['p_name','p_industry','p_notes'].forEach(k => { if ($(k)) $(k).value = ''; });
+  $('poolErr').style.display = 'none';
+  openMask('mPool');
+}
+async function savePool(){
+  const name = ($('p_name').value || '').trim();
+  const err = $('poolErr');
+  if (!name){ err.textContent = '客户名称必填'; err.style.display = 'block'; return; }
+  try{
+    await api('/api/accounts', {method:'POST', body: JSON.stringify({
+      name, country: $('p_country').value, industry: $('p_industry').value || null,
+      business_unit: $('p_bu').value, lifecycle: 'SUSPECT', notes: $('p_notes').value || null
+    })});
+    closeMask('mPool'); await refresh();
+  }catch(e){ err.textContent = e.message; err.style.display = 'block'; }
+}
+
+function openPotential(){
+  ['q_name','q_name_en','q_industry','q_team','q_demand','q_amount','q_month'].forEach(k => { if ($(k)) $(k).value = ''; });
+  $('potErr').style.display = 'none';
+  openMask('mPot');
+}
+async function savePotential(){
+  const name = ($('q_name').value || '').trim();
+  const err = $('potErr');
+  if (!name){ err.textContent = '客户名称必填'; err.style.display = 'block'; return; }
+  try{
+    await api('/api/accounts', {method:'POST', body: JSON.stringify({
+      name, name_en: $('q_name_en').value || null, country: $('q_country').value,
+      industry: $('q_industry').value || null, business_unit: $('q_bu').value,
+      team: $('q_team').value || null, lifecycle: 'POTENTIAL',
+      demand: $('q_demand').value || null,
+      demand_amount: $('q_amount').value ? Number($('q_amount').value) : null,
+      demand_month: $('q_month').value || null
+    })});
+    closeMask('mPot'); await refresh();
+  }catch(e){ err.textContent = e.message; err.style.display = 'block'; }
+}
+
+function openFile(id){
+  ['d_name','d_name_en','d_code','d_industry','d_team','d_address','d_trend','d_dev','d_feature',
+   'd_prj_name','d_prj_app','d_prj_prod','d_prj_amt','d_prj_month',
+   'd_p1n','d_p1p','d_p2n','d_p2p','d_p3n','d_p3p','d_fin','d_pay','d_terms','d_limit',
+   'd_credit_code','d_credit_note'].forEach(k => { if ($(k)) $(k).value = ''; });
+  $('d_p1r').value = ''; $('d_p2r').value = ''; $('d_p3r').value = '';
+  $('fileErr').style.display = 'none';
+  FILE_ACC = id || null;
+  if (id){
+    const r = (DATA.rows || []).find(x => x.id === id);
+    if (r){
+      $('d_name').value = r.name || '';
+      $('d_name_en').value = r.name_en || '';
+      $('d_code').value = r.code || '';
+      $('d_industry').value = r.industry || '';
+      $('d_team').value = r.team || '';
+      if (r.country) $('d_country').value = r.country;
+      if (r.business_unit) $('d_bu').value = r.business_unit;
+      $('d_terms').value = r.terms || '';
+      $('d_limit').value = r.credit || '';
+    }
+  }
+  openMask('mFile');
+}
+async function saveFile(){
+  const name = ($('d_name').value || '').trim();
+  const err = $('fileErr');
+  if (!name){ err.textContent = '客户名称必填'; err.style.display = 'block'; return; }
+  const body = {
+    name, name_en: $('d_name_en').value || null, code: $('d_code').value || null,
+    country: $('d_country').value, industry: $('d_industry').value || null,
+    business_unit: $('d_bu').value, team: $('d_team').value || null,
+    address: $('d_address').value || null, industry_trend: $('d_trend').value || null,
+    company_dev: $('d_dev').value || null, feature: $('d_feature').value || null,
+    financial_strength: $('d_fin').value || null, payment_ability: $('d_pay').value || null,
+    payment_terms: $('d_terms').value || null,
+    credit_limit: $('d_limit').value ? Number($('d_limit').value) : null,
+    credit_code: $('d_credit_code').value || null, credit_note: $('d_credit_note').value || null,
+    lifecycle: 'ACTIVE'
+  };
+  try{
+    let accId = FILE_ACC;
+    if (accId){
+      await api('/api/accounts/' + accId, {method:'PATCH', body: JSON.stringify(body)});
+    } else {
+      const res = await api('/api/accounts', {method:'POST', body: JSON.stringify(body)});
+      accId = res.id;
+    }
+    if (($('d_prj_name').value || '').trim()){
+      const m = ($('d_prj_month').value || '').trim();
+      await api('/api/accounts/' + accId + '/projects', {method:'POST', body: JSON.stringify({
+        name: $('d_prj_name').value.trim(), application_point: $('d_prj_app').value || null,
+        products: $('d_prj_prod').value || null,
+        value_amount: $('d_prj_amt').value ? Number($('d_prj_amt').value) : null,
+        expected_close_date: m ? m + '-01' : null,
+        business_unit: $('d_bu').value
+      })});
+    }
+    const people = [[$('d_p1n'), $('d_p1p'), $('d_p1r'), '采购'], [$('d_p2n'), $('d_p2p'), $('d_p2r'), '工程'],
+      [$('d_p3n'), $('d_p3p'), $('d_p3r'), '老板']];
+    for (let i = 0; i < people.length; i++){
+      const n = people[i][0], ph = people[i][1], role = people[i][2], type = people[i][3];
+      if ((n.value || '').trim()){
+        await api('/api/accounts/' + accId + '/contacts', {method:'POST', body: JSON.stringify({
+          name: n.value.trim(), phone: ph.value || null, role: type,
+          role_type: role.value || null, is_primary: type === '采购'
+        })});
+      }
+    }
+    closeMask('mFile'); await refresh();
+  }catch(e){ err.textContent = e.message; err.style.display = 'block'; }
+}
+
+function openChurn(id){
+  CHURN_ACC = id; CHURN_REASON = '';
+  const r = (DATA.rows || []).find(x => x.id === id);
+  $('churnWho').textContent = r ? (r.name + (r.owner ? ' · 负责人 ' + r.owner : '')) : '';
+  $('churnNote').value = '';
+  $('churnErr').style.display = 'none';
+  $('churnReasons').innerHTML = REASONS.map(x => '<button onclick="setReason(this,\'' + x + '\')">' + x + '</button>').join('');
+  openMask('mChurn');
+}
+function setReason(btn, r){
+  CHURN_REASON = r;
+  document.querySelectorAll('#churnReasons button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+async function saveChurn(){
+  const err = $('churnErr');
+  if (!CHURN_REASON){ err.textContent = '先选一个流失原因'; err.style.display = 'block'; return; }
+  try{
+    await api('/api/customers/' + CHURN_ACC + '/churn', {method:'POST',
+      body: JSON.stringify({reason: CHURN_REASON, note: $('churnNote').value || ''})});
+    closeMask('mChurn'); await refresh();
+  }catch(e){ err.textContent = e.message; err.style.display = 'block'; }
+}
+
+document.querySelectorAll('#langBar button').forEach(b => b.onclick = () => {
+  LANG = b.dataset.lang; localStorage.setItem('etia_cust_lang', LANG);
+  applyI18n(); paintAll();
+});
+['fBU','fRegion','fTeam','fCountry'].forEach(id => { if ($(id)) $(id).onchange = () => paintAll(); });
+applyI18n();
 boot();
 </script>
 </body>

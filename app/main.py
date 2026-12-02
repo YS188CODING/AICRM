@@ -908,6 +908,7 @@ class AccountIn(BaseModel):
     financial_strength: str | None = None
     payment_ability: str | None = None
     credit_note: str | None = None
+    feature: str | None = None
     order_nos: str | None = None
     notes: str | None = None
     credit_code: str | None = None
@@ -939,6 +940,7 @@ class AccountPatch(BaseModel):
     financial_strength: str | None = None
     payment_ability: str | None = None
     credit_note: str | None = None
+    feature: str | None = None
     order_nos: str | None = None
     notes: str | None = None
     rating_sales: str | None = None
@@ -1232,6 +1234,7 @@ def customers_board(actor=Depends(current_actor),
             "contact_phone": (c_by[acc.id].phone if acc.id in c_by else None),
             "visits": v_cnt.get(acc.id, 0),
             "orders": acc.order_nos, "terms": acc.payment_terms,
+            "feature": acc.feature, "churn_reason": acc.churn_reason,
             "credit": float(acc.credit_limit or 0),
             "created_at": acc.created_at.isoformat() if acc.created_at else None,
         })
@@ -1272,6 +1275,42 @@ def customer_claim(account_id: int, actor=Depends(current_actor),
             acc.lifecycle = "POTENTIAL"
         s.add(acc); s.commit()
         return {"ok": True, "owner": me.name, "lifecycle": acc.lifecycle}
+
+
+@app.post("/api/customers/{account_id}/churn")
+def customer_churn(account_id: int, body: dict, actor_id: str = Depends(require_login_write)) -> dict:
+    """登记流失：写原因 + 备注，状态置 CHURN。原因由销售在下拉里选。"""
+    reason = (body.get("reason") or "").strip()
+    if not reason:
+        raise HTTPException(400, "流失原因必选")
+    note = (body.get("note") or "").strip()
+    with Session(engine) as s:
+        acc = s.get(Account, account_id)
+        if not acc:
+            raise HTTPException(404, "客户不存在")
+        acc.churn_reason = reason + ("（" + note + "）" if note else "")
+        acc.lifecycle = "CHURN"
+        s.add(acc); s.commit()
+        return {"ok": True, "id": acc.id, "churn_reason": acc.churn_reason}
+
+
+@app.post("/api/accounts/{account_id}/projects")
+def account_project_create(account_id: int, body: dict, actor_id: str = Depends(require_login_write)) -> dict:
+    """客户档案里的项目信息：建档时一起录，先挂 START。"""
+    with Session(engine) as s:
+        acc = s.get(Account, account_id)
+        if not acc:
+            raise HTTPException(404, "客户不存在")
+        p = Project(account_id=acc.id, customer_id=acc.id, name=(body.get("name") or "").strip() or None,
+                    business_unit=(body.get("business_unit") or acc.business_unit or "LABEL"),
+                    application_point=body.get("application_point") or None,
+                    products=body.get("products") or None,
+                    stage="START", currency=acc.currency or "CNY",
+                    value_amount=body.get("value_amount") or None,
+                    expected_close_date=body.get("expected_close_date") or None,
+                    owner_id=acc.owner_id)
+        s.add(p); s.commit(); s.refresh(p)
+        return {"ok": True, "id": p.id}
 
 
 @app.post("/api/customers/{account_id}/assign")

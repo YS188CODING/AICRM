@@ -86,6 +86,9 @@ class Account(SQLModel, table=True):
     demand: str | None = Field(default=None, description="客户需求描述")
     demand_amount: Decimal | None = Field(default=None, description="客户需求预算（折 CNY）")
     demand_month: str | None = Field(default=None, description="期望成交月，YYYY-MM")
+    # v31：客户档案的「特点」与流失原因
+    feature: str | None = Field(default=None, description="客户特点：一句话抓这家客户的关键差异")
+    churn_reason: str | None = Field(default=None, description="流失原因：价格/质量/交期/服务/竞品/项目取消/客户转产/其他")
     created_at: datetime = Field(default_factory=utcnow)
 
 

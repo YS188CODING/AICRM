@@ -91,11 +91,13 @@ def main() -> None:
         raise SystemExit("找不到注入点，页面结构变了？")
     stub = STUB
     if mode:
-        call = "pick(93)" if mode == "pick" else "openNew('%s')" % mode
+        MODAL = {"pool": "openPool()", "pot": "openPotential()", "file": "openFile()",
+                 "churn": "openChurn(13)", "pick": "pick(93)"}
+        call = MODAL.get(mode, "openPool()")
         stub += "<script>window.addEventListener('load',function(){setTimeout(function(){%s},400)})</script>" % call
     if filt:
         stub += ("<script>window.addEventListener('load',function(){setTimeout(function(){"
-                 "document.querySelector(\'.tab2[data-f=\"%s\"]\').click()},400)})</script>" % filt)
+                 "setFilter(\'%s\')},400)})</script>" % filt)
     html = html.replace(marker, stub + marker, 1)
     OUT.write_text(html, encoding="utf-8")
     print(OUT)
