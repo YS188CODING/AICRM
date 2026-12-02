@@ -146,18 +146,27 @@ footer{display:flex;justify-content:space-between;font-size:11px;color:var(--fai
   .modal{max-height:92vh}
   .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
 }
+
+/* 底部导航（各页统一 56px 固定条） */
+body{padding-bottom:74px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);
+  display:flex;height:56px;z-index:40;box-shadow:0 -6px 18px rgba(85,64,158,.06);
+  justify-content:center;gap:8px;padding:0 max(0px,calc((100vw - 1240px)/2))}
+.tabbar a{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;color:var(--muted);font-size:10px;text-decoration:none;min-width:0;width:96px;padding:0 6px}
+.tabbar a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tabbar a span{line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tabbar a.on{color:var(--p1);font-weight:700}
+@media(max-width:860px){
+  .tabbar{padding:0 4px;gap:0}
+  .tabbar a{flex:1 1 0;width:auto;padding:0 2px;font-size:9.5px}
+  .tabbar a svg{width:18px;height:18px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-  <nav class="tabs">
-    <a href="/"><i>▣</i><span data-i18n="nav_dash">看板</span></a>
-    <a href="/accounts" class="on"><i>◫</i><span data-i18n="nav_cust">客户</span></a>
-    <a href="/opportunities"><i>◎</i><span data-i18n="nav_opp">商机</span></a>
-    <a href="/visits"><i>⌖</i><span data-i18n="nav_visit">拜访</span></a>
-    <a href="/me"><i>◉</i><span data-i18n="nav_me">我的</span></a>
-  </nav>
 
   <div class="vhead">
     <div class="vtitle"><span data-i18n="t_cust">客户</span> <b id="hn">—</b> <span data-i18n="t_unit">家</span>
@@ -353,6 +362,14 @@ footer{display:flex;justify-content:space-between;font-size:11px;color:var(--fai
     <footer><button class="btn ghost" onclick="closeMask('mPick')">取消</button></footer>
   </div>
 </div>
+
+<nav class="tabbar">
+  <a href="/"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span data-i18n="nav_dash">看板</span></a>
+  <a href="/accounts" class="on"><svg viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/><path d="M7 11h2M15 11h2"/></svg><span data-i18n="nav_cust">客户</span></a>
+  <a href="/opportunities"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 7v7l-4-2v-5z"/></svg><span data-i18n="nav_opp">商机</span></a>
+  <a href="/visits"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.4 7-11a7 7 0 10-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="nav_visit">拜访</span></a>
+  <a href="/me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span data-i18n="nav_me">我的</span></a>
+</nav>
 
 <script>
 const $ = id => document.getElementById(id);
