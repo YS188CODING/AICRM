@@ -486,7 +486,25 @@ def summary(engine, *, view: str = "team", team: str | None = None,
         return p.account_id if p else None
 
     over_sorted = sorted(overdue, key=lambda z: (z.due_date or today))
+
+    # ---- v29 DSO：应收 ÷ 日均销售额。日均用 YTD 销售额 ÷ 年初至今天数，
+    # 不用"本月销售额"——月初月末跳变太狠，1 号能算出 200 天，没有指导意义。
+    dso_used = sum((outstanding(x) for x in open_pays), Decimal("0"))
+    ytd_sales_scope = sum(
+        (to_cny(accounts[a].ytd_sales, accounts[a].currency)
+         for a in scoped_accs if accounts.get(a) and accounts[a].ytd_sales),
+        Decimal("0"))
+    day_no = max(today.timetuple().tm_yday, 1)
+    dso_days = (float(dso_used) / (float(ytd_sales_scope) / day_no)
+                if ytd_sales_scope else None)
+
     credit_block = {
+        "dso": {"days": round(dso_days, 1) if dso_days is not None else None,
+                "receivable": _f(dso_used),
+                "daily_sales": _f(float(ytd_sales_scope) / day_no) if ytd_sales_scope else None,
+                "basis": f"YTD 销售额 ÷ {day_no} 天",
+                "target": 60,
+                "has_data": dso_days is not None},
         "limit": _f(limit_total),
         "used": _f(sum((outstanding(x) for x in open_pays), Decimal("0"))),
         "used_rate": _rate(float(sum((outstanding(x) for x in open_pays), Decimal("0"))),

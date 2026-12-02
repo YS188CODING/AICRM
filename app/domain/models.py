@@ -12,6 +12,38 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class Potential(SQLModel, table=True):
+    """潜在客户 POTENTIAL —— 0 阶段，还没有需求，**不算客户数**。
+
+    为什么和 account 分表（v29）：
+        大量展会名片最终是无效的（经验上 80%）。混在客户表里会让客户数虚高，
+        也会让"客户"这个字段的下拉框越用越脏。分表后两张表各自数各自的。
+    """
+    __tablename__ = "potential"
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(index=True, description="公司名，保留本国语言写法")
+    name_norm: str = Field(index=True, description="归一化名，只用于查重提示，不设唯一约束")
+    name_en: str | None = Field(default=None, description="英文名，英/泰/越界面显示")
+    country: str = "CN"
+    region_bucket: str | None = None
+    business_unit: str | None = Field(default=None, description="LABEL / UV_SYSTEM，空=未定")
+    source: str = Field(default="UNKNOWN", description="EXPO 展会 / WEBSITE 官网 / REFERRAL 转介绍 / CANVASS 扫楼 / OLD_CUSTOMER 老客户推荐")
+    contact_name: str | None = None
+    contact_phone: str | None = None
+    owner_id: int | None = Field(default=None, foreign_key="user.id", description="认领人；为空＝还在公海")
+    team: str | None = None
+    status: str = Field(default="POTENTIAL", index=True, description="POTENTIAL / INVALID / CONVERTED")
+    claimed_at: datetime | None = Field(default=None, description="认领时间，15 天无跟进据此回收")
+    last_follow_at: datetime | None = Field(default=None, description="最后一次跟进时间")
+    invalid_reason: str | None = Field(default=None, description="INVALID 原因，固定选项，不许自由填写")
+    invalid_note: str | None = None
+    invalid_at: datetime | None = None
+    invalid_by: int | None = Field(default=None, foreign_key="user.id", description="谁标的无效：软删除留痕，便于查错标")
+    converted_at: datetime | None = None
+    note: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
 class Account(SQLModel, table=True):
     __tablename__ = "account"
     id: int | None = Field(default=None, primary_key=True)
@@ -110,6 +142,11 @@ class Project(SQLModel, table=True):
     is_repurchase: bool | None = Field(default=None, description="复购：是否老客户二次采购")
     consumables_order: str | None = Field(default=None, description="耗材订单：随设备或单独下达的耗材量")
     evidence: str | None = Field(default=None, description="证据分层 JSON：原话/实测/推断/待确认，禁止混写")
+    # ---- v29：90 之前没有客户档案，商机必须先挂在潜在上；拿到订单才回填客户 ----
+    potential_id: int | None = Field(default=None, foreign_key="potential.id", index=True,
+                                     description="v29：来源潜在客户。30/60 阶段客户档案还不存在，商机挂这里")
+    customer_id: int | None = Field(default=None, index=True,
+                                    description="v29：90 建档后回填。过渡期与 account_id 双写，客户表改名后指向 customer")
 
 
 class Interaction(SQLModel, table=True):
