@@ -6,11 +6,11 @@
 <title>我的工作看板</title>
 <style>
 :root{
-  --ink:#2B2340; --ink2:#4A4160; --muted:#847C99; --faint:#A9A2BC;
-  --bg:#FBF7FC; --card:#FFFFFF; --line:#EFE6F4;
-  --p1:#A855F7; --p2:#EC4899; --blue:#5FA8E8; --sky:#8FCBF5;
-  --green:#3FBE8F; --mint:#8FDCC0; --rose:#F2547D;
-  --r:18px; --sh:0 6px 22px rgba(120,80,160,.07);
+  --ink:#12161c; --ink2:#4a5568; --muted:#8C93AA; --faint:#AEB4C4;
+  --bg:#F7F8FC; --card:#FFFFFF; --line:#E6EAF3;
+  --p1:#083090; --p2:#48A820; --blue:#1D5AB0; --sky:#7FB0E0;
+  --green:#48A820; --mint:#9BD37B; --rose:#B42318;
+  --r:16px; --sh:0 6px 18px rgba(8,48,144,.06);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -270,56 +270,107 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
   .btn{font-size:9.5px;padding:5px 11px}
   footer{flex-direction:column;gap:3px;font-size:9px}
 }
+
+.chd{display:flex;align-items:flex-end;gap:10px;
+  background:linear-gradient(135deg,#083090,#0b3fa8);color:#fff;
+  margin:-20px -22px 10px;padding:16px 22px 14px;border-radius:0 0 16px 16px}
+.chd .chl{min-width:0}
+.chd h1{margin:0;font-size:24px;font-weight:800;letter-spacing:1px;line-height:1.15}
+.chd .who{color:rgba(255,255,255,.85);font-size:11.5px;margin-top:4px}
+.chd .who i{color:#fff;font-weight:700;font-style:normal}
+.chd .lang{margin-left:auto;display:flex;gap:3px;flex:none}
+.chd .lang button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);
+  color:#fff;font-size:10.5px;padding:4px 7px;border-radius:6px;cursor:pointer;line-height:1;min-width:26px}
+.chd .lang button.on{background:#fff;color:#083090;font-weight:800;border-color:#fff}
+.asof{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--faint);margin:0 0 12px;justify-content:flex-end}
+.asof em{font-style:normal;background:#EDF7F0;color:#3d8a18;border-radius:20px;padding:2px 10px;font-weight:700}
+
+/* 漏斗 */
+.fnl{display:flex;flex-direction:column;gap:3px;align-items:center;margin-top:8px}
+.fnl .fr{height:24px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;
+  font-size:11px;font-weight:600;white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,96% 100%,4% 100%)}
+.fnl .fr b{font-weight:800}
+.fnl .f1{background:#A9B6CC}
+.fnl .f2{background:#4C86C8}
+.fnl .f3{background:#1D5AB0}
+.fnl .f4{background:#48A820}
+.fnl .f5{background:#6B7688}
+.fnl .fr.void{background:repeating-linear-gradient(45deg,#F1F4FA 0 6px,#E3E9F3 6px 12px);color:#8A97AE}
+.fnl .fr.void b{color:#5C6B85;font-weight:700}
+.lost{margin-top:7px;font-size:11px;color:var(--muted);text-align:center}
+.lost b{color:#B42318}
+body{padding-bottom:74px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);
+  display:flex;height:56px;z-index:40;box-shadow:0 -6px 18px rgba(8,48,144,.06);
+  justify-content:center;gap:8px;padding:0 max(0px,calc((100vw - 1240px)/2))}
+.tabbar a{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--muted);font-size:10px;text-decoration:none;width:96px;padding:0 6px}
+.tabbar a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a.on{color:#083090;font-weight:800}
+@media(max-width:700px){
+  .chd{margin:-20px -22px 8px;padding:13px 14px 11px}
+  .chd h1{font-size:22px}
+  .tabbar{padding:0 4px;gap:0}
+  .tabbar a{flex:1 1 0;width:auto;padding:0 2px;font-size:9.5px}
+  .tabbar a svg{width:18px;height:18px}
+  .chd h1{font-size:21px}
+  .fnl .fr{height:21px;font-size:9.5px}
+  /* 五块一行，只留标签+百分比 */
+  .kpi{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:8px}
+  .k{padding:7px 5px;border-radius:10px}
+  .k .lab{font-size:8px;gap:3px;line-height:1.2}
+  .k .val{font-size:15px;margin:2px 0 0}
+  .k .sub{display:none}
+  .k .tag{display:none}
+  .perf{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .row3 .card:nth-child(3){grid-column:1/-1}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <nav class="tabs">
-    <a href="/" class="on"><i>▣</i>看板</a>
-    <a href="/accounts"><i>◫</i>客户</a>
-    <a href="/opportunities"><i>◎</i>商机</a>
-    <a href="/visits"><i>⌖</i>拜访</a>
-    <a href="/me"><i>◉</i>我的</a>
-  </nav>
+  <header class="chd">
+    <div class="chl">
+      <h1 data-i18n="title">我的工作看板</h1>
+      <div class="who" id="who" data-i18n="reading">正在读取身份…</div>
+    </div>
+    <div class="lang" id="langBar">
+      <button data-lang="zh" class="on">中</button><button data-lang="en">EN</button>
+      <button data-lang="th">ไทย</button><button data-lang="vi">VI</button>
+    </div>
+  </header>
 
-  <div class="top">
-    <div>
-      <h1>我的<b>工作看板</b></h1>
-      <div class="who" id="who">正在读取身份…</div>
-    </div>
-    <div class="asof">
-      <em id="asof">—</em>
-      <div>销售额与回款：<b>ERP</b> ｜ 客户、商机、DSO：<b>系统算</b></div>
-    </div>
-  </div>
+  <div class="asof"><em id="asof">—</em><span data-i18n="asof_note">销售额与回款：ERP ｜ 客户、商机、DSO：系统算</span></div>
 
   <div class="err" id="err"></div>
 
   <!-- 一、业绩方块（不变） -->
   <div class="kpi">
     <div class="k">
-      <div class="lab">YTD 销售额 <span class="tag erp">ERP</span></div>
+      <div class="lab"><span data-i18n="k1">YTD 达成率</span> <span class="tag erp" data-i18n="tag_erp">ERP</span></div>
       <div class="val" id="k1">—</div>
       <div class="sub" id="k1s">&nbsp;</div>
     </div>
     <div class="k b">
-      <div class="lab">MTD 销售额 <span class="tag erp">ERP</span></div>
+      <div class="lab"><span data-i18n="k2">MTD 达成率</span> <span class="tag erp" data-i18n="tag_erp">ERP</span></div>
       <div class="val" id="k2">—</div>
       <div class="sub" id="k2s">&nbsp;</div>
     </div>
     <div class="k g">
-      <div class="lab">YTD 回款额 <span class="tag erp">ERP</span></div>
+      <div class="lab"><span data-i18n="k3">YTD 回款率</span> <span class="tag erp" data-i18n="tag_erp">ERP</span></div>
       <div class="val" id="k3">—</div>
       <div class="sub" id="k3s">&nbsp;</div>
     </div>
     <div class="k">
-      <div class="lab">YTD 交易客户 <span class="tag sys">系统算</span></div>
+      <div class="lab"><span data-i18n="k4">YTD 交易客户</span> <span class="tag sys" data-i18n="tag_sys">系统算</span></div>
       <div class="val" id="k4">—</div>
       <div class="sub" id="k4s">&nbsp;</div>
     </div>
     <div class="k b">
-      <div class="lab">YTD 商机 <span class="tag sys">系统算</span></div>
+      <div class="lab"><span data-i18n="k5">YTD 商机</span> <span class="tag sys" data-i18n="tag_sys">系统算</span></div>
       <div class="val" id="k5">—</div>
       <div class="sub" id="k5s">&nbsp;</div>
     </div>
@@ -328,7 +379,7 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
   <!-- 二、MTD 一块 / YTD 一块 -->
   <div class="perf">
     <div class="card">
-      <h3><span class="dot"></span>MTD · 本月 <em id="mtdHint">—</em></h3>
+      <h3><span class="dot"></span><span data-i18n="sec_mtd">MTD · 本月</span> <em id="mtdHint">—</em></h3>
       <div class="pgrid">
         <div class="ring">
           <svg width="120" height="120" viewBox="0 0 120 120">
@@ -337,23 +388,23 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
                     stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="308"/>
             <defs>
               <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#EC4899"/>
+                <stop offset="0" stop-color="#083090"/><stop offset="1" stop-color="#48A820"/>
               </linearGradient>
             </defs>
           </svg>
           <div class="num" id="mtdpct">—</div>
-          <div class="cap">我 · 达成</div>
-          <div class="amt" id="mtdamt">—</div>
+          <div class="cap" data-i18n="cap_me">我 · 达成</div>
+          
         </div>
         <div>
-          <div class="rankHead"><span></span><span>团队</span><span>本月销售额</span><span>达成</span></div>
+          <div class="rankHead"><span></span><span data-i18n="th_team">团队</span><span></span><span data-i18n="th_rate">达成</span></div>
           <div id="rankM"></div>
         </div>
       </div>
     </div>
 
     <div class="card yd">
-      <h3><span class="dot"></span>YTD · 本年 <em id="ytdHint">—</em></h3>
+      <h3><span class="dot"></span><span data-i18n="sec_ytd">YTD · 本年</span> <em id="ytdHint">—</em></h3>
       <div class="pgrid">
         <div class="ring">
           <svg width="120" height="120" viewBox="0 0 120 120">
@@ -362,16 +413,16 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
                     stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="308"/>
             <defs>
               <linearGradient id="gy" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#5FA8E8"/><stop offset="1" stop-color="#8FCBF5"/>
+                <stop offset="0" stop-color="#1D5AB0"/><stop offset="1" stop-color="#9BD37B"/>
               </linearGradient>
             </defs>
           </svg>
           <div class="num" id="ytdpct">—</div>
-          <div class="cap">我 · 达成</div>
-          <div class="amt" id="ytdamt">—</div>
+          <div class="cap" data-i18n="cap_me">我 · 达成</div>
+          
         </div>
         <div>
-          <div class="rankHead"><span></span><span>团队</span><span>本年销售额</span><span>达成</span></div>
+          <div class="rankHead"><span></span><span data-i18n="th_team">团队</span><span></span><span data-i18n="th_rate">达成</span></div>
           <div id="rankY"></div>
         </div>
       </div>
@@ -381,26 +432,26 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
   <!-- 三、客户 / 商机 / 应收 一行三卡 -->
   <div class="row3">
     <div class="card">
-      <h3><span class="dot"></span>我的客户
-        <a class="more" href="/accounts">客户列表 →</a></h3>
-      <div class="sum"><b id="cNum">—</b><span>家交易客户</span><em id="cYtd">—</em></div>
+      <h3><span class="dot"></span><span data-i18n="sec_cust">我的客户</span>
+        <a class="more" href="/accounts" data-i18n="more_cust">客户列表 →</a></h3>
+      <div class="sum"><b id="cNum">—</b><span data-i18n="unit_cust">家交易客户</span><em id="cYtd">—</em></div>
       <div class="states" id="states"></div>
       <div class="hint" id="stHint" style="margin-top:9px"></div>
     </div>
 
     <div class="card">
-      <h3><span class="dot"></span>我的商机
-        <a class="more" href="/opportunities">商机列表 →</a></h3>
-      <div class="sum"><b id="oNum">—</b><span>家在跑</span><em id="oWin">—</em></div>
+      <h3><span class="dot"></span><span data-i18n="sec_opp">我的商机</span>
+        <a class="more" href="/opportunities" data-i18n="more_opp">商机列表 →</a></h3>
+      <div class="sum"><b id="oNum">—</b><span data-i18n="unit_opp">家在跑</span><em id="oWin">—</em></div>
       <div class="states" id="funnel"></div>
     </div>
 
     <div class="card">
-      <h3><span class="dot"></span>我的应收款
-        <a class="more" href="/visits">催收记录 →</a></h3>
+      <h3><span class="dot"></span><span data-i18n="sec_ar">我的应收款</span>
+        <a class="more" href="/visits" data-i18n="more_ar">催收记录 →</a></h3>
       <div class="sum2">
-        <div class="blk"><b id="arNum">—</b><span>应收</span></div>
-        <div class="blk od"><span>逾期 <i id="arOverCnt"></i></span><b id="arOverNum">—</b></div>
+        <div class="blk"><b id="arNum">—</b><span data-i18n="unit_ar">应收</span></div>
+        <div class="blk od"><span><span data-i18n="overdue">逾期</span> <i id="arOverCnt"></i></span><b id="arOverNum">—</b></div>
       </div>
       <div class="over" id="over"></div>
       <div class="dsochip" id="dsoChip">DSO —</div>
@@ -410,53 +461,94 @@ footer{margin-top:20px;display:flex;justify-content:space-between;font-size:11.5
   <!-- 四、拜访 / 跟进 / AI -->
   <div class="row3 stack">
     <div class="card">
-      <h3><span class="dot"></span>今天的拜访
-        <a class="more" href="/visits">拜访页 →</a></h3>
+      <h3><span class="dot"></span><span data-i18n="sec_visit">今天的拜访</span>
+        <a class="more" href="/visits" data-i18n="more_visit">拜访页 →</a></h3>
       <div class="visit" id="visit"></div>
-      <div class="vfoot"><span>本周拜访 <b id="wkDone">—</b></span><span>今日计划 <b id="wkPlan">—</b> 家</span></div>
+      <div class="vfoot"><span><span data-i18n="wk_visit">本周拜访</span> <b id="wkDone">—</b></span><span><span data-i18n="wk_plan">今日计划</span> <b id="wkPlan">—</b> <span data-i18n="unit_house">家</span></span></div>
     </div>
 
     <div class="card">
-      <h3><span class="dot"></span>今日跟进事项
-        <a class="more" href="/opportunities">全部 →</a></h3>
+      <h3><span class="dot"></span><span data-i18n="sec_todo">今日跟进事项</span>
+        <a class="more" href="/opportunities" data-i18n="more_all">全部 →</a></h3>
       <div class="todo" id="todo"></div>
     </div>
 
-    <div class="card">
-      <h3><span class="dot"></span>上周 AI 总结</h3>
-      <div id="ai"></div>
-    </div>
   </div>
 
   <footer>
-    <span>数据口径：销售额/回款来自 ERP，客户与商机来自系统实时计算</span>
+    <span data-i18n="foot">数据口径：销售额/回款来自 ERP，客户与商机来自系统实时计算</span>
     <span>PROCESS v1</span>
   </footer>
 </div>
 
+<nav class="tabbar">
+  <a href="/" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span data-i18n="tab_board">看板</span></a>
+  <a href="/accounts"><svg viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/><path d="M7 11h2M15 11h2"/></svg><span data-i18n="tab_cust">客户</span></a>
+  <a href="/opportunities"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 7v7l-4-2v-5z"/></svg><span data-i18n="tab_opp">商机</span></a>
+  <a href="/visits"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.4 7-11a7 7 0 10-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="tab_visit">拜访</span></a>
+  <a href="/me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span data-i18n="tab_me">我的</span></a>
+</nav>
+
 <script>
 const $ = id => document.getElementById(id);
+
+const DICT = {"zh": {"title": "我的工作看板", "reading": "正在读取身份…", "asof_note": "销售额与回款：ERP ｜ 客户、商机、DSO：系统算", "asof_prefix": "数据到","day":"天","due_date":"到期日", "k1": "YTD 达成率", "k2": "MTD 达成率", "k3": "YTD 回款率", "k4": "YTD 交易客户", "k5": "YTD 商机", "tag_erp": "ERP", "tag_sys": "系统算", "sec_mtd": "MTD · 本月", "sec_ytd": "YTD · 本年", "sec_cust": "我的客户", "sec_opp": "我的商机", "sec_ar": "我的应收款", "sec_visit": "今天的拜访", "sec_todo": "今日跟进事项", "more_cust": "客户列表 →", "more_opp": "商机列表 →", "more_ar": "催收记录 →", "more_visit": "拜访页 →", "more_all": "全部 →", "th_team": "团队", "th_rate": "达成", "cap_me": "我 · 达成", "unit_cust": "家交易客户", "unit_opp": "家在跑", "unit_ar": "应收", "overdue": "逾期", "wk_visit": "本周拜访", "wk_plan": "今日计划", "unit_house": "家", "goal_year": "年度目标达成", "goal_month": "本月目标达成", "goal_none": "目标未设定", "mtd_set": "本月目标已定", "ytd_set": "年度目标已定", "ar_ratio": "回款 ÷ YTD 销售额", "overdue_n": "逾期 {n} 家", "k4s": "新增转化率 — 待潜在池上线", "win": "赢率 {v}", "avg_deal": "平均客单 {v}", "avg_none": "平均客单 —", "pool_hint": "潜在客户取自公海池（potential 表），池子上线并录入后这里才有数，现在 0 家不代表没有潜在客户。", "lost": "流失", "dso_health": "健康 ≤ {t} 天", "dso_slow": "偏慢，目标 ≤ {t} 天", "dso_none": "应收或销售额还没数", "todo_pay": "催收：", "todo_due": "快到期：", "go": "去处理", "todo_empty": "今天没有硬性待办", "visit_empty": "今天没有排拜访。系统按阶段停留超期、阶段靠后、金额大排出候选。", "visit_err": "拜访数据没取到：", "over_empty": "没有逾期应收", "over_days": "逾期 {d} 天", "no_follow": "还没有催收记录", "who_none": "未登录或接口异常", "err_prefix": "看板数据没取到：", "foot": "数据口径：销售额/回款来自 ERP，客户与商机来自系统实时计算", "tab_board": "看板", "tab_cust": "客户", "tab_opp": "商机", "tab_visit": "拜访", "tab_me": "我的"}, "en": {"title": "My Dashboard", "reading": "Loading identity…", "asof_note": "Sales & collection: ERP ｜ customers, pipeline, DSO: system", "asof_prefix": "Data as of","day":"d","due_date":"Due", "k1": "YTD attainment", "k2": "MTD attainment", "k3": "YTD collection rate", "k4": "YTD active customers", "k5": "YTD pipeline", "tag_erp": "ERP", "tag_sys": "system", "sec_mtd": "MTD · Month", "sec_ytd": "YTD · Year", "sec_cust": "My customers", "sec_opp": "My pipeline", "sec_ar": "My receivables", "sec_visit": "Today's visits", "sec_todo": "Follow-ups today", "more_cust": "Customers →", "more_opp": "Pipeline →", "more_ar": "Collections →", "more_visit": "Visits →", "more_all": "All →", "th_team": "Team", "th_rate": "Rate", "cap_me": "Me · attainment", "unit_cust": "active customers", "unit_opp": "in play", "unit_ar": "receivable", "overdue": "overdue", "wk_visit": "Visits this week", "wk_plan": "Planned today", "unit_house": "accounts", "goal_year": "Year target met", "goal_month": "Month target met", "goal_none": "No target set", "mtd_set": "Month target set", "ytd_set": "Year target set", "ar_ratio": "Collection ÷ YTD sales", "overdue_n": "{n} overdue", "k4s": "New conversion — pending pool", "win": "Win rate {v}", "avg_deal": "Avg per account {v}", "avg_none": "Avg per account —", "pool_hint": "Potential accounts come from the public pool (potential table). Numbers appear once the pool is live.", "lost": "Lost", "dso_health": "healthy ≤ {t} d", "dso_slow": "slow, target ≤ {t} d", "dso_none": "no receivable or sales yet", "todo_pay": "Collect:", "todo_due": "Due soon:", "go": "Handle", "todo_empty": "Nothing due today", "visit_empty": "No visits scheduled. Candidates are ranked by overdue stage, later stage, larger amount.", "visit_err": "Visit data failed:", "over_empty": "No overdue receivable", "over_days": "{d} d overdue", "no_follow": "no collection record", "who_none": "Not signed in or API error", "err_prefix": "Dashboard data failed:", "foot": "Data: sales/collection from ERP; customers & pipeline computed live", "tab_board": "Board", "tab_cust": "Customers", "tab_opp": "Pipeline", "tab_visit": "Visits", "tab_me": "Me"}, "th": {"title": "แดชบอร์ดงานของฉัน", "reading": "กำลังโหลดข้อมูลผู้ใช้…", "asof_note": "ยอดขายและเก็บเงิน: ERP ｜ ลูกค้า, โอกาส, DSO: ระบบคำนวณ", "asof_prefix": "ข้อมูลถึง","day":"วัน","due_date":"ครบกำหนด", "k1": "อัตราบรรลุ YTD", "k2": "อัตราบรรลุ MTD", "k3": "อัตราเก็บเงิน YTD", "k4": "ลูกค้าที่ซื้อ YTD", "k5": "โอกาสขาย YTD", "tag_erp": "ERP", "tag_sys": "ระบบ", "sec_mtd": "MTD · เดือนนี้", "sec_ytd": "YTD · ปีนี้", "sec_cust": "ลูกค้าของฉัน", "sec_opp": "โอกาสขายของฉัน", "sec_ar": "ลูกหนี้ของฉัน", "sec_visit": "การเยี่ยมวันนี้", "sec_todo": "งานติดตามวันนี้", "more_cust": "รายชื่อลูกค้า →", "more_opp": "รายการโอกาส →", "more_ar": "บันทึกเรียกเก็บ →", "more_visit": "หน้าการเยี่ยม →", "more_all": "ทั้งหมด →", "th_team": "ทีม", "th_rate": "บรรลุ", "cap_me": "ฉัน · บรรลุ", "unit_cust": "ลูกค้าที่ซื้อ", "unit_opp": "อยู่ระหว่างดำเนินการ", "unit_ar": "ลูกหนี้", "overdue": "เกินกำหนด", "wk_visit": "เยี่ยมสัปดาห์นี้", "wk_plan": "แผนวันนี้", "unit_house": "ราย", "goal_year": "บรรลุเป้าปี", "goal_month": "บรรลุเป้าเดือน", "goal_none": "ยังไม่ตั้งเป้า", "mtd_set": "ตั้งเป้าเดือนแล้ว", "ytd_set": "ตั้งเป้าปีแล้ว", "ar_ratio": "เก็บเงิน ÷ ยอดขาย YTD", "overdue_n": "เกินกำหนด {n} ราย", "k4s": "อัตราแปลงใหม่ — รอพูล", "win": "อัตราชนะ {v}", "avg_deal": "เฉลี่ยต่อราย {v}", "avg_none": "เฉลี่ยต่อราย —", "pool_hint": "ลูกค้าเป้าหมายมาจากพูลกลาง (ตาราง potential) ตัวเลขจะขึ้นเมื่อพูลเปิดใช้งาน", "lost": "หลุด", "dso_health": "ปกติ ≤ {t} วัน", "dso_slow": "ช้า เป้า ≤ {t} วัน", "dso_none": "ยังไม่มีข้อมูลลูกหนี้หรือยอดขาย", "todo_pay": "เรียกเก็บ:", "todo_due": "ใกล้ครบกำหนด:", "go": "จัดการ", "todo_empty": "วันนี้ไม่มีงานค้าง", "visit_empty": "วันนี้ยังไม่มีการเยี่ยม ระบบจัดลำดับตามระยะที่ค้างนานและมูลค่า", "visit_err": "ดึงข้อมูลการเยี่ยมไม่ได้:", "over_empty": "ไม่มีลูกหนี้เกินกำหนด", "over_days": "เกินกำหนด {d} วัน", "no_follow": "ยังไม่มีบันทึกเรียกเก็บ", "who_none": "ยังไม่ได้เข้าสู่ระบบ", "err_prefix": "ดึงข้อมูลแดชบอร์ดไม่ได้:", "foot": "แหล่งข้อมูล: ยอดขาย/เก็บเงินจาก ERP, ลูกค้าและโอกาสคำนวณสด", "tab_board": "แดชบอร์ด", "tab_cust": "ลูกค้า", "tab_opp": "โอกาส", "tab_visit": "เยี่ยม", "tab_me": "ของฉัน"}, "vi": {"title": "Bảng điều khiển của tôi", "reading": "Đang tải thông tin…", "asof_note": "Doanh số & thu tiền: ERP ｜ khách hàng, cơ hội, DSO: hệ thống tính", "asof_prefix": "Dữ liệu đến","day":"ngày","due_date":"Đến hạn", "k1": "Tỷ lệ đạt YTD", "k2": "Tỷ lệ đạt MTD", "k3": "Tỷ lệ thu hồi YTD", "k4": "KH giao dịch YTD", "k5": "Cơ hội YTD", "tag_erp": "ERP", "tag_sys": "hệ thống", "sec_mtd": "MTD · Tháng", "sec_ytd": "YTD · Năm", "sec_cust": "Khách hàng của tôi", "sec_opp": "Cơ hội của tôi", "sec_ar": "Khoản phải thu", "sec_visit": "Lịch thăm hôm nay", "sec_todo": "Việc cần theo dõi", "more_cust": "Danh sách KH →", "more_opp": "Danh sách cơ hội →", "more_ar": "Lịch sử thu hồi →", "more_visit": "Trang thăm →", "more_all": "Tất cả →", "th_team": "Nhóm", "th_rate": "Đạt", "cap_me": "Tôi · đạt", "unit_cust": "KH giao dịch", "unit_opp": "đang chạy", "unit_ar": "phải thu", "overdue": "quá hạn", "wk_visit": "Thăm tuần này", "wk_plan": "Kế hoạch hôm nay", "unit_house": "KH", "goal_year": "Đạt mục tiêu năm", "goal_month": "Đạt mục tiêu tháng", "goal_none": "Chưa đặt mục tiêu", "mtd_set": "Đã có mục tiêu tháng", "ytd_set": "Đã có mục tiêu năm", "ar_ratio": "Thu hồi ÷ doanh số YTD", "overdue_n": "{n} KH quá hạn", "k4s": "Tỷ lệ chuyển đổi — chờ pool", "win": "Tỷ lệ thắng {v}", "avg_deal": "TB mỗi KH {v}", "avg_none": "TB mỗi KH —", "pool_hint": "KH tiềm năng lấy từ pool chung (bảng potential), có dữ liệu sau khi pool hoạt động.", "lost": "Mất", "dso_health": "tốt ≤ {t} ngày", "dso_slow": "chậm, mục tiêu ≤ {t} ngày", "dso_none": "chưa có dữ liệu", "todo_pay": "Thu hồi:", "todo_due": "Sắp đến hạn:", "go": "Xử lý", "todo_empty": "Hôm nay không có việc", "visit_empty": "Hôm nay chưa có lịch thăm. Hệ thống xếp theo giai đoạn quá hạn và giá trị.", "visit_err": "Không lấy được dữ liệu thăm:", "over_empty": "Không có khoản quá hạn", "over_days": "quá hạn {d} ngày", "no_follow": "chưa có ghi chú thu hồi", "who_none": "Chưa đăng nhập", "err_prefix": "Không lấy được dữ liệu:", "foot": "Nguồn: doanh số/thu tiền từ ERP; KH & cơ hội tính realtime", "tab_board": "Bảng", "tab_cust": "KH", "tab_opp": "Cơ hội", "tab_visit": "Thăm", "tab_me": "Tôi"}};
+let LANG = localStorage.getItem('etia_lang') || 'zh';
+if (!DICT[LANG]) LANG = 'zh';
+function T(k, vars){
+  const cur = DICT[LANG] || DICT.zh;
+  let v = cur[k] != null ? cur[k] : (DICT.zh[k] != null ? DICT.zh[k] : k);
+  Object.keys(vars || {}).forEach(n => { v = v.split('{' + n + '}').join(vars[n]); });
+  return v;
+}
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = T(el.dataset.i18n);
+    if (v) el.textContent = v;
+  });
+  document.querySelectorAll('#langBar button').forEach(b =>
+    b.classList.toggle('on', b.dataset.lang === LANG));
+}
 const money = v => {
   if (v === null || v === undefined) return '—';
   const n = Number(v);
   if (!isFinite(n)) return '—';
-  if (Math.abs(n) >= 1e8) return (n / 1e8).toFixed(2) + ' 亿';
-  if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(1) + ' 万';
+  const a = Math.abs(n);
+  if (LANG === 'zh'){
+    if (a >= 1e8) return (n / 1e8).toFixed(2) + ' 亿';
+    if (a >= 1e4) return (n / 1e4).toFixed(1) + ' 万';
+    return n.toFixed(0);
+  }
+  if (a >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (a >= 1e3) return (n / 1e3).toFixed(1) + 'K';
   return n.toFixed(0);
 };
+const yuan = () => LANG === 'zh' ? ' 元' : '';
 const pct = v => (v === null || v === undefined) ? '—' : (Number(v) * 100).toFixed(0) + '%';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // 关键词一律中英并列：库里存英文枚举，界面给双语，销售和海外同事看同一套词
-const STAGE_CN = {START:'START · 找到商机', '30':'30 · 已送样', '60':'60 · 测试通过',
-                  '90':'90 · 拿到订单', '100':'100 · 稳定复购', LOST:'LOST · 商机流失', CLOSE:'已结案'};
+const STAGE_L = {
+  START:{zh:'START · 找到商机', en:'START · Lead',    th:'START · พบโอกาส', vi:'START · Cơ hội'},
+  '30': {zh:'30 · 已送样',      en:'30 · Sample',     th:'30 · ส่งตัวอย่าง', vi:'30 · Gửi mẫu'},
+  '60': {zh:'60 · 测试通过',    en:'60 · Tested',     th:'60 · ทดสอบผ่าน',   vi:'60 · Test xong'},
+  '90': {zh:'90 · 拿到订单',    en:'90 · Order won',  th:'90 · ได้ออเดอร์',  vi:'90 · Có đơn'},
+  '100':{zh:'100 · 稳定复购',   en:'100 · Repeat',    th:'100 · ซื้อซ้ำ',    vi:'100 · Mua lại'},
+  LOST: {zh:'LOST · 商机流失',  en:'LOST · Lost',     th:'LOST · หลุด',      vi:'LOST · Mất'},
+  CLOSE:{zh:'已结案',           en:'Closed',          th:'ปิดงาน',           vi:'Đã đóng'}
+};
+const stageLabel = k => (STAGE_L[k] ? (STAGE_L[k][LANG] || STAGE_L[k].zh) : k);
 // 客户四态固定顺序；库里旧值 CLOSE/LOST 只是同类改名，展示时归并
 const CUST_STATES = [
-  {code:'POTENTIAL', cn:'潜在客户', en:'POTENTIAL'},
-  {code:'APPROACH',  cn:'接触谈判', en:'APPROACH'},
-  {code:'ACTIVE',    cn:'交易客户', en:'ACTIVE'},
-  {code:'CHURN',     cn:'流失客户', en:'CHURN'},
+  {code:'SUSPECT',   zh:'公海',     en:'POOL',      th:'พูล',    vi:'Chờ chia'},
+  {code:'POTENTIAL', zh:'潜在',     en:'POTENTIAL', th:'ศักยภาพ', vi:'Tiềm năng'},
+  {code:'APPROACH',  zh:'接触谈判', en:'APPROACH',  th:'เจรจา',   vi:'Tiếp cận'},
+  {code:'ACTIVE',    zh:'交易',     en:'ACTIVE',    th:'ซื้อขาย', vi:'Giao dịch'},
+  {code:'CHURN',     zh:'流失',     en:'CHURN',     th:'หลุด',    vi:'Mất'},
 ];
+const stateName = c => c[LANG] || c.zh;
+const FCLS = ['f1','f2','f3','f4','f5'];
 const STATE_ALIAS = {CLOSE:'ACTIVE', LOST:'CHURN', CHURNED:'CHURN'};
 const bi = (code, map) => map[code] ? map[code] : code;
 
@@ -475,7 +567,7 @@ function ring(id, rate){
 function renderRank(el, list, key, me, myVal){
   const sorted = (list || []).slice().sort((a, b) =>
     (((b[key] || {}).sale) || 0) - (((a[key] || {}).sale) || 0));
-  if (!sorted.length){ $(el).innerHTML = '<div class="hint" style="padding:8px">还没有团队数据</div>'; return; }
+  if (!sorted.length){ $(el).innerHTML = '<div class="hint" style="padding:8px">' + T('goal_none') + '</div>'; return; }
   $(el).innerHTML = sorted.map((t, i) => {
     const d = t[key] || {};
     const isMe = !!(me && t.code === me.team);
@@ -484,12 +576,8 @@ function renderRank(el, list, key, me, myVal){
     return '<div class="rk' + (isMe ? ' me' : '') + '">' +
       '<div class="pos' + (i === 0 ? ' p1' : '') + '">' + (i + 1) + '</div>' +
       '<div class="nm">' + esc(t.name || t.code) + (isMe ? ' <i>我</i>' : '') + '</div>' +
-      '<div class="bar"><b>' + money(d.sale) + '</b><span>/ ' + (d.target ? money(d.target) : '—') + '</span>' +
-        '<div class="track"><div class="fill" style="width:' + Math.max(2, Math.min(100, w)) + '%"></div></div>' +
-        (isMe && myVal != null
-          ? '<u>我 ' + money(myVal) + ' · 占 ' + (d.sale ? Math.round(myVal / d.sale * 100) + '%' : '—') + '</u>'
-          : '') +
-      '</div>' +
+      '<div class="bar"><div class="track"><div class="fill" style="width:' +
+        Math.max(2, Math.min(100, w)) + '%"></div></div></div>' +
       '<div class="cell ' + (rate == null ? '' : (rate >= 0.7 ? 'hit' : 'low')) + '">' + pct(rate) + '</div>' +
     '</div>';
   }).join('');
@@ -501,26 +589,26 @@ async function renderVisits(){
     const v = await api('/api/visits/plan?week_size=3');
     const list = (v.recommended || []).slice(0, 3);
     if (!list.length){
-      $('visit').innerHTML = '<div class="empty">今天没有排拜访。<br>系统按“阶段停留超期 → 阶段靠后 → 金额大”排出候选池。</div>';
+      $('visit').innerHTML = '<div class="empty">' + T('visit_empty') + '</div>';
     } else {
       $('visit').innerHTML = list.map((x, i) =>
         '<div class="vrow"><div class="n">' + (i + 1) + '</div>' +
         '<div><div class="acc">' + esc(x.account) + '</div>' +
         '<div class="why">' + esc(x.next_action || x.reason || '') + '</div></div>' +
-        '<div class="st">' + esc(bi(x.stage, STAGE_CN)) + '</div></div>').join('');
+        '<div class="st">' + esc(stageLabel(x.stage)) + '</div></div>').join('');
     }
     $('wkPlan').textContent = list.length ? list.length : '0';
     $('wkDone').textContent = '—';
   }catch(e){
-    $('visit').innerHTML = '<div class="empty">拜访数据没取到：' + esc(e.message) + '</div>';
+    $('visit').innerHTML = '<div class="empty">' + T('visit_err') + ' ' + esc(e.message) + '</div>';
   }
 }
 
 // ---- 逾期客户滚动：一次只露两家，按逾期天数从久到近轮播
-let overRows = [], overIdx = 0;
+let overRows = [], overIdx = 0, overTimer = null;
 function paintOver(){
   if (!overRows.length){
-    $('over').innerHTML = '<div class="empty" style="padding:12px">没有逾期应收</div>';
+    $('over').innerHTML = '<div class="empty" style="padding:12px">' + T('over_empty') + '</div>';
     return;
   }
   const two = [];
@@ -530,8 +618,8 @@ function paintOver(){
   $('over').innerHTML = two.map(r => {
     const days = r.days != null ? Math.abs(r.days) : '?';
     return '<div class="oc"><div class="n">' + esc(r.account) +
-      '<u>逾期 ' + days + ' 天 · ' + esc(r.owner || '') + '</u></div>' +
-      '<div class="amt">' + money(r.amount) + '<u>' + esc(r.follow_note || '还没有催收记录') + '</u></div></div>';
+      '<u>' + T('over_days', {d: days}) + ' · ' + esc(r.owner || '') + '</u></div>' +
+      '<div class="amt">' + money(r.amount) + '<u>' + esc(r.follow_note || T('no_follow')) + '</u></div></div>';
   }).join('');
 }
 
@@ -544,25 +632,25 @@ async function boot(){
 
     $('who').innerHTML = '<i>' + esc(d.user && d.user.name || '—') + '</i>' +
       (me ? '　' + esc(me.team || '') + ' · ' + esc(me.role || '') : '');
-    $('asof').textContent = '数据到 ' + (d.as_of || '—');
+    $('asof').textContent = T('asof_prefix') + ' ' + (d.as_of || '—');
 
     // 一、五张卡
     const ytdT = mine.ytd ? mine.ytd.target : null;
     const mtdT = mine.mtd ? mine.mtd.target : null;
-    $('k1').innerHTML = money(mine.ytd ? mine.ytd.sale : null) + '<small>元</small>';
-    $('k1s').innerHTML = ytdT ? ('目标 ' + money(ytdT) + ' · 达成 <s>' + pct(mine.ytd.rate) + '</s>') : '目标未设定';
-    $('k2').innerHTML = money(mine.mtd ? mine.mtd.sale : null) + '<small>元</small>';
-    $('k2s').innerHTML = mtdT ? ('目标 ' + money(mtdT) + ' · 达成 <s>' + pct(mine.mtd.rate) + '</s>') : '目标未设定';
+    $('k1').innerHTML = pct(mine.ytd ? mine.ytd.rate : null);
+    $('k1s').innerHTML = T(ytdT ? 'goal_year' : 'goal_none');
+    $('k2').innerHTML = pct(mine.mtd ? mine.mtd.rate : null);
+    $('k2s').innerHTML = T(mtdT ? 'goal_month' : 'goal_none');
 
     const cr = d.credit || {};
     const paid = cr.paid || {}, ov = cr.overdue || {};
-    $('k3').innerHTML = money(paid.ytd) + '<small>元</small>';
-    $('k3s').innerHTML = '应收 ' + money(cr.used) + ' · 逾期 <b>' + money(ov.amount) + '</b>' +
-      (ov.customers ? '（' + ov.customers + ' 家）' : '');
+    const repayRate = (mine.ytd && mine.ytd.sale) ? paid.ytd / mine.ytd.sale : null;
+    $('k3').innerHTML = pct(repayRate);
+    $('k3s').innerHTML = T('ar_ratio') + (ov.customers ? ' · ' + T('overdue_n', {n: '<b>' + ov.customers + '</b>'}) : '');
 
     const lab = (d.customer || {}).label || {};
-    $('k4').innerHTML = (lab.customers != null ? lab.customers : '—') + '<small>家</small>';
-    $('k4s').innerHTML = '新增转化率 <span title="新增 CUSTOMER ÷ 同期新增 POTENTIAL">—</span> 待潜在池上线';
+    $('k4').innerHTML = (lab.customers != null ? lab.customers : '—') + '<small>' + T('unit_house') + '</small>';
+    $('k4s').innerHTML = T('k4s');
 
     const fn = lab.funnel || [];
     const openStages = ['START', '30', '60', '90', '100'];
@@ -570,8 +658,8 @@ async function boot(){
     const openCnt = fn.filter(x => openStages.indexOf(x.stage) >= 0).reduce((s, x) => s + cntOf(x), 0);
     const won = (fn.find(x => x.stage === '90') || {}).count || 0;
     const lost = (fn.find(x => x.stage === 'LOST') || {}).count || 0;
-    $('k5').innerHTML = openCnt + '<small>家在跑</small>';
-    $('k5s').innerHTML = '赢率 ' + (won + lost ? pct(won / (won + lost)) : '—') + '（90 ÷ (90+LOST)）';
+    $('k5').innerHTML = openCnt + '<small>' + T('unit_opp') + '</small>';
+    $('k5s').innerHTML = T('win', {v: (won + lost ? pct(won / (won + lost)) : '—')}) + '（90 ÷ (90+LOST)）';
 
     // 二、MTD 一块 / YTD 一块
     const myM = mine.mtd ? mine.mtd.sale : null;
@@ -580,10 +668,8 @@ async function boot(){
     ring('rytd', mine.ytd ? mine.ytd.rate : 0);
     $('mtdpct').textContent = pct(mine.mtd ? mine.mtd.rate : null);
     $('ytdpct').textContent = pct(mine.ytd ? mine.ytd.rate : null);
-    $('mtdamt').textContent = money(myM) + ' 元';
-    $('ytdamt').textContent = money(myY) + ' 元';
-    $('mtdHint').textContent = '我的目标 ' + (mtdT ? money(mtdT) : '—') + ' 元';
-    $('ytdHint').textContent = '我的目标 ' + (ytdT ? money(ytdT) : '—') + ' 元';
+    $('mtdHint').textContent = T(mtdT ? 'mtd_set' : 'goal_none');
+    $('ytdHint').textContent = T(ytdT ? 'ytd_set' : 'goal_none');
     renderRank('rankM', d.teams, 'mtd', me, myM);
     renderRank('rankY', d.teams, 'ytd', me, myY);
 
@@ -592,25 +678,23 @@ async function boot(){
     // 平均客单 = YTD 销售额 ÷ YTD 客户数；客户数为 0 时不给数，避免除零得到一个假的大数
     const cN = Number(lab.customers) || 0;
     $('cYtd').textContent = (cN && lab.ytd)
-      ? '平均客单 ' + money(Number(lab.ytd) / cN) + ' 元'
-      : '平均客单 —';
-    $('cYtd').title = 'YTD 销售额 ' + money(lab.ytd) + ' ÷ 客户 ' + cN + ' 家';
+      ? T('avg_deal', {v: money(Number(lab.ytd) / cN) + yuan()})
+      : T('avg_none');
+    $('cYtd').title = 'YTD ' + money(lab.ytd) + ' ÷ ' + cN + ' ' + T('unit_house');
     const st = lab.states || [];
     const by = {};
     st.forEach(x => {
       const code = STATE_ALIAS[x.state] || x.state;
       by[code] = (by[code] || 0) + (x.count || 0);
     });
-    const maxSt = Math.max.apply(null, CUST_STATES.map(c => by[c.code] || 0).concat([1]));
-    $('states').innerHTML = CUST_STATES.map(c => {
+    const W5 = [100, 92, 84, 76, 68];
+    $('states').innerHTML = '<div class="fnl">' + CUST_STATES.map((c, i) => {
       const n = by[c.code] || 0;
-      const cls = (c.code === 'CHURN') ? ' bad' : (c.code === 'POTENTIAL' ? ' warn' : '');
-      return '<div class="srow' + cls + '"><div class="lb">' + c.cn + '<i>' + c.en + '</i></div>' +
-        '<div class="track"><div class="fill" style="width:' + Math.max(1, n / maxSt * 100) + '%"></div></div>' +
-        '<div class="vv">' + n + '<s>家</s></div></div>';
-    }).join('');
-    $('stHint').textContent = (by.POTENTIAL ? '' :
-      '潜在客户取自公海池（potential 表），池子上线并录入后这里才有数，现在 0 家不代表没有潜在客户。');
+      const voided = !n;
+      return '<div class="fr ' + FCLS[i] + (voided ? ' void' : '') + '" style="width:' + W5[i] + '%">' +
+        '<span>' + esc(stateName(c)) + '</span><b>' + (voided ? '—' : n) + '</b></div>';
+    }).join('') + '</div>';
+    $('stHint').textContent = (by.POTENTIAL ? '' : T('pool_hint'));
 
     // 我的商机：START / 30 / 60 / 90 / 100 在跑，最后单列 LOST 做对照
     const FUNNEL = ['START', '30', '60', '90', '100'];
@@ -623,69 +707,70 @@ async function boot(){
       return (x.accounts != null ? x.accounts : x.count) || 0;
     };
     const fSum = FUNNEL.reduce((s, k) => s + accOf(k), 0);
-    const maxF = Math.max.apply(null, FUNNEL.concat([LOSS]).map(accOf).concat([1]));
     $('oNum').textContent = fSum;
-    $('oWin').textContent = '赢率 ' + (won + lost ? pct(won / (won + lost)) : '—');
-    $('funnel').innerHTML = FUNNEL.concat([LOSS]).map(k => {
+    $('oWin').textContent = T('win', {v: (won + lost ? pct(won / (won + lost)) : '—')});
+    const W5B = [100, 92, 84, 76, 68];
+    $('funnel').innerHTML = '<div class="fnl">' + FUNNEL.map((k, i) => {
       const n = accOf(k);
-      const isLoss = k === LOSS;
-      return '<div class="srow' + (isLoss ? ' bad gap' : '') + '"><div class="lb">' +
-        esc(STAGE_CN[k] || k) + '</div>' +
-        '<div class="track"><div class="fill" style="width:' + Math.max(1, n / maxF * 100) +
-        '%;background:' + (isLoss ? 'linear-gradient(90deg,#F2547D,#F79AAE)'
-                                  : 'linear-gradient(90deg,#A855F7,#C9A0F5)') + '"></div></div>' +
-        '<div class="vv">' + n + '<s>家</s></div></div>';
-    }).join('');
+      const voided = !n;
+      return '<div class="fr ' + FCLS[i] + (voided ? ' void' : '') + '" style="width:' + W5B[i] + '%">' +
+        '<span>' + esc(stageLabel(k).replace(' · ', ' ')) + '</span><b>' + (voided ? '—' : n) + '</b></div>';
+    }).join('') + '</div>' + (accOf(LOSS) ? '<div class="lost">' + (LANG === 'zh' ? 'LOST ' + T('lost') : T('lost')) + ' <b>' + accOf(LOSS) + '</b></div>' : '');
 
     // 我的应收款
     $('arNum').textContent = money(cr.used);
     $('arOverNum').textContent = ov.amount ? money(ov.amount) : '0';
-    $('arOverCnt').textContent = ov.customers ? '· ' + ov.customers + ' 家' : '';
+    $('arOverCnt').textContent = ov.customers ? '· ' + ov.customers + ' ' + T('unit_house') : '';
     overRows = (ov.rows || []).slice().sort((a, b) => (a.days || 0) - (b.days || 0));
     paintOver();
     if (overRows.length > 2){
-      setInterval(() => { overIdx = (overIdx + 2) % overRows.length; paintOver(); }, 5500);
+      if (overTimer) clearInterval(overTimer);
+      overTimer = setInterval(() => { overIdx = (overIdx + 2) % overRows.length; paintOver(); }, 5500);
     }
     const dso = cr.dso || {};
     if (dso.has_data){
       const ok = Number(dso.days) <= (dso.target || 60);
-      $('dsoChip').innerHTML = 'DSO <b>' + dso.days + ' 天</b> · ' +
-        (ok ? '健康 ≤ ' + (dso.target || 60) + ' 天' : '偏慢，目标 ≤ ' + (dso.target || 60) + ' 天');
+      $('dsoChip').innerHTML = 'DSO <b>' + dso.days + ' ' + T('day') + '</b> · ' +
+        T(ok ? 'dso_health' : 'dso_slow', {t: dso.target || 60});
       $('dsoChip').style.background = ok ? '#E9F9F2' : '#FEF0F4';
     } else {
-      $('dsoChip').innerHTML = 'DSO <b>—</b> · 应收或销售额还没数';
+      $('dsoChip').innerHTML = 'DSO <b>—</b> · ' + T('dso_none');
     }
 
     // 四、今日跟进事项：只上两条硬规则
     const todos = [];
     (ov.rows || []).slice(0, 3).forEach(r => {
       const days = r.days != null ? Math.abs(r.days) : '?';
-      todos.push({c:'', t:'催收：' + (r.account || '—') + ' 逾期 ' + days + ' 天，' + money(r.amount) + ' 元',
-                  s:(r.follow_note || '还没有催收记录'), a:'/account?id=' + (r.account_id || '')});
+      todos.push({c:'', t:T('todo_pay') + ' ' + (r.account || '—') + ' ' + T('over_days', {d: days}) + '，' + money(r.amount) + yuan(),
+                  s:(r.follow_note || T('no_follow')), a:'/account?id=' + (r.account_id || '')});
     });
     ((cr.upcoming || {}).rows || []).slice(0, 1).forEach(r => {
-      todos.push({c:'b', t:'快到期：' + (r.account || '—') + ' ' + money(r.amount) + ' 元',
-                  s:('到期日 ' + (r.due || '—')), a:'/account?id=' + (r.account_id || '')});
+      todos.push({c:'b', t:T('todo_due') + ' ' + (r.account || '—') + ' ' + money(r.amount) + yuan(),
+                  s:(T('due_date') + ' ' + (r.due || '—')), a:'/account?id=' + (r.account_id || '')});
     });
     $('todo').innerHTML = todos.length ? todos.map(t =>
       '<div class="t ' + t.c + '"><div class="tt"><i>' + esc(t.t) + '</i><u>' + esc(t.s) + '</u></div>' +
-      '<a class="go" href="' + t.a + '">去处理</a></div>').join('')
-      : '<div class="empty" style="padding:12px">今天没有硬性待办</div>';
-
-    // 上周 AI 总结：没生成任务就不编内容
-    $('ai').innerHTML = '<div class="empty">还没有生成上周总结。<br>' +
-      '<span style="font-size:11.5px">生成后写三段：做成了什么 / 卡在哪 / 下周先做哪件事。</span></div>' +
-      '<div class="btnrow"><button class="btn primary" disabled title="生成任务还没接上">生成总结</button>' +
-      '<button class="btn" disabled>看上周数据</button></div>' +
-      '<div class="hint" style="text-align:center;margin-top:6px">生成任务还没接，接上就能点</div>';
+      '<a class="go" href="' + t.a + '">' + T('go') + '</a></div>').join('')
+      : '<div class="empty" style="padding:12px">' + T('todo_empty') + '</div>';
 
     renderVisits();
   }catch(e){
     $('err').style.display = 'block';
-    $('err').textContent = '看板数据没取到：' + e.message + '（多数是登录过期，刷新或重新登录企微）';
-    $('who').textContent = '未登录或接口异常';
+    $('err').textContent = T('err_prefix') + ' ' + e.message;
+    $('who').textContent = T('who_none');
   }
 }
+applyLang();
+document.querySelectorAll('#langBar button').forEach(b => b.onclick = () => {
+  LANG = b.dataset.lang;
+  if (!DICT[LANG]) LANG = 'zh';
+  localStorage.setItem('etia_lang', LANG);
+  applyLang();
+  boot();
+});
+window.addEventListener('etia:lang', e => {
+  if (e.detail && DICT[e.detail] && e.detail !== LANG){ LANG = e.detail; applyLang(); boot(); }
+});
 boot();
 </script>
 </body>
