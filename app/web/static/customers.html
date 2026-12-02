@@ -91,6 +91,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .chip{font-size:11.5px;padding:4px 11px;border-radius:20px;background:#fff;border:1px solid var(--line);
   color:var(--ink2);cursor:pointer}
 .chip.on{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0;font-weight:600}
+.chip s{text-decoration:none;font-size:8.5px;letter-spacing:.3px;opacity:.6;margin-left:3px}
+.chip.on s{opacity:.85}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .tbl th{font-size:11px;color:var(--faint);font-weight:500;text-align:left;padding:0 8px 7px;
   border-bottom:1px solid var(--line);white-space:nowrap}
@@ -186,6 +188,9 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
   .tbl{font-size:11px}
   .tbl th,.tbl td{padding:6px 4px}
   .tbl .hide-m{display:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:3px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto}
   .grid2{grid-template-columns:1fr}
   .modal{border-radius:16px}
   footer{flex-direction:column;gap:3px;font-size:9px}
@@ -255,12 +260,11 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
     <div class="card">
       <h3><span class="dot"></span>客户列表 <em id="listHint">—</em></h3>
       <div class="chips" id="chips">
-        <button class="chip on" data-f="ALL">全部</button>
-        <button class="chip" data-f="SUSPECT">公海</button>
-        <button class="chip" data-f="POTENTIAL">潜在</button>
-        <button class="chip" data-f="APPROACH">接触</button>
-        <button class="chip" data-f="ACTIVE">交易</button>
-        <button class="chip" data-f="CHURN">流失</button>
+        <button class="chip" data-f="SUSPECT">公海 <s>SUSPECT</s></button>
+        <button class="chip on" data-f="POTENTIAL">潜在 <s>POTENTIAL</s></button>
+        <button class="chip" data-f="APPROACH">接触 <s>APPROACH</s></button>
+        <button class="chip" data-f="ACTIVE">交易 <s>ACTIVE</s></button>
+        <button class="chip" data-f="CHURN">流失 <s>CHURN</s></button>
       </div>
       <div id="tbl"><div class="empty">正在读取…</div></div>
     </div>
@@ -364,7 +368,7 @@ const money = v => (v == null ? '—' : Number(v).toLocaleString('zh-CN', {maxim
 const LC = {SUSPECT:'公海', POTENTIAL:'潜在', APPROACH:'接触', ACTIVE:'交易', CHURN:'流失', CLOSE:'交易', DORMANT:'流失', LOST:'流失'};
 
 let DATA = {counts:{}, stages:{}, rows:[], people:[]};
-let FILTER = 'ALL';
+let FILTER = 'POTENTIAL';
 let NEW_MODE = 'suspect';
 let PICK_ACC = null;
 
@@ -432,7 +436,7 @@ function paintTable(){
   if (FILTER !== 'ALL') rows = rows.filter(r => r.bucket === FILTER);
   $('listHint').textContent = rows.length + ' 家';
   if (!rows.length){
-    $('tbl').innerHTML = '<div class="empty">这个状态还没有客户</div>';
+    $('tbl').innerHTML = '<div class="empty">「' + (LC[FILTER] || FILTER) + '」还没有客户</div>';
     return;
   }
   $('tbl').innerHTML = `<table class="tbl">
