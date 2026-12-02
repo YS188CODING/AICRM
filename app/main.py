@@ -1178,11 +1178,22 @@ def customers_board(actor=Depends(current_actor),
         accs = s.exec(select(Account)).all()
         users = {u.id: u for u in s.exec(select(User)).all()}
         projs = s.exec(select(Project)).all()
+        contacts = s.exec(select(Contact)).all()
+        visits = s.exec(select(VisitRecord)).all()
 
     allowed = _scope_teams(actor)
     p_by: dict[int, list[Project]] = {}
     for p in projs:
         p_by.setdefault(p.account_id, []).append(p)
+    c_by: dict[int, Contact] = {}
+    for c in contacts:
+        cur = c_by.get(c.account_id)
+        if cur is None or (c.is_primary and not cur.is_primary):
+            c_by[c.account_id] = c
+    v_cnt: dict[int, int] = {}
+    for v in visits:
+        if v.account_id:
+            v_cnt[v.account_id] = v_cnt.get(v.account_id, 0) + 1
 
     counts = {"SUSPECT": 0, "POTENTIAL": 0, "APPROACH": 0, "ACTIVE": 0, "CHURN": 0}
     stages = {"START": 0, "30": 0, "60": 0, "90": 0, "100": 0, "LOST": 0}
@@ -1214,7 +1225,14 @@ def customers_board(actor=Depends(current_actor),
             "team": acc.team, "business_unit": acc.business_unit, "country": acc.country,
             "industry": acc.industry, "ytd_sales": float(acc.ytd_sales or 0),
             "projects": len(plist), "open": len([p for p in plist if p.stage != "CLOSE"]),
-            "demand": acc.demand, "created_at": acc.created_at.isoformat() if acc.created_at else None,
+            "demand": acc.demand, "demand_amount": float(acc.demand_amount or 0),
+            "demand_month": acc.demand_month,
+            "contact": (c_by[acc.id].name if acc.id in c_by else None),
+            "contact_phone": (c_by[acc.id].phone if acc.id in c_by else None),
+            "visits": v_cnt.get(acc.id, 0),
+            "orders": acc.order_nos, "terms": acc.payment_terms,
+            "credit": float(acc.credit_limit or 0),
+            "created_at": acc.created_at.isoformat() if acc.created_at else None,
         })
     rows.sort(key=lambda r: (r["bucket"], -(r["ytd_sales"] or 0), r["name"] or ""))
 
