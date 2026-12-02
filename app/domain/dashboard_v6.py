@@ -320,10 +320,13 @@ def summary(engine, *, view: str = "team", team: str | None = None,
         for st in STAGES:
             rows = [p for p in bps if p.stage == st]
             out.append({"stage": st, "count": len(rows),
+                        # 家数：一个客户可能同时开两条商机，看板按「家」数才不虚高
+                        "accounts": len({p.account_id for p in rows if p.account_id}),
                         "cny": _f(sum((to_cny(p.value_amount, p.currency) for p in rows),
                                       Decimal("0")))})
         closed = [p for p in bps if p.stage == "CLOSE"]
         out.append({"stage": "CLOSE", "count": len(closed),
+                    "accounts": len({p.account_id for p in closed if p.account_id}),
                     "cny": _f(sum((to_cny(p.value_amount, p.currency) for p in closed),
                                   Decimal("0")))})
         return out
