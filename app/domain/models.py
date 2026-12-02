@@ -82,6 +82,10 @@ class Account(SQLModel, table=True):
     rating_sales: str | None = Field(default=None, description="销售评级，v17 先占位，后续自动化打分")
     rating_finance: str | None = Field(default=None, description="财务评级，v17 先占位")
     notes: str | None = Field(default=None, description="详细资料：其它要记住的事")
+    # v29：潜在客户的需求（建潜在时填，转商机时带过去；不建商机也能先记下来）
+    demand: str | None = Field(default=None, description="客户需求描述")
+    demand_amount: Decimal | None = Field(default=None, description="客户需求预算（折 CNY）")
+    demand_month: str | None = Field(default=None, description="期望成交月，YYYY-MM")
     created_at: datetime = Field(default_factory=utcnow)
 
 

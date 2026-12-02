@@ -124,6 +124,7 @@ def wecom_verify_file(code: str):
 # ---- 页面路由（企微 H5 自建应用的菜单指向这里）----
 V6_HTML = "app/web/static/dashboard_v6.html"
 V7_HTML = "app/web/static/dashboard_v7.html"
+CUSTOMERS_HTML = "app/web/static/customers.html"
 # 企微内置浏览器缓存极顽固：页面本身一律 no-store，避免手机上看到旧版
 NO_CACHE = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"}
 
@@ -196,8 +197,16 @@ def page_quote():
 
 
 @app.get("/accounts")
-def page_accounts():
-    return FileResponse("app/web/static/accounts.html")
+@app.get("/customers")
+def page_customers():
+    """客户页 v29：公海 SUSPECT → 潜在 → 接触谈判 → 商机 → 建档 → 交易。老页面留 /accounts-old。"""
+    return FileResponse(CUSTOMERS_HTML, headers=NO_CACHE)
+
+
+@app.get("/accounts-old")
+def page_accounts_old():
+    """回滚用：v28 客户状态板。"""
+    return FileResponse("app/web/static/accounts.html", headers=NO_CACHE)
 
 
 @app.get("/opportunities")
@@ -901,6 +910,10 @@ class AccountIn(BaseModel):
     credit_note: str | None = None
     order_nos: str | None = None
     notes: str | None = None
+    credit_code: str | None = None
+    demand: str | None = None
+    demand_amount: Decimal | None = None
+    demand_month: str | None = None
 
 
 class AccountPatch(BaseModel):
@@ -930,6 +943,10 @@ class AccountPatch(BaseModel):
     notes: str | None = None
     rating_sales: str | None = None
     rating_finance: str | None = None
+    credit_code: str | None = None
+    demand: str | None = None
+    demand_amount: Decimal | None = None
+    demand_month: str | None = None
 
 
 class ContactIn(BaseModel):
@@ -1143,6 +1160,119 @@ def account_patch(account_id: int, body: AccountPatch,
             setattr(acc, k, v)
         s.add(acc); s.commit()
         return {"ok": True}
+
+
+class CustomerAssign(BaseModel):
+    owner_id: int
+
+
+@app.get("/api/customers")
+def customers_board(actor=Depends(current_actor),
+                    actor_id: str = Depends(require_login_read)) -> dict:
+    """客户页 v29：按生命周期分池 + 商机分段计数 + 人员名单（认领/指派要点人）。
+
+    池子口径与看板一致：SUSPECT 公海 / POTENTIAL 潜在 / APPROACH 接触谈判 /
+    ACTIVE 与 CLOSE 交易 / DORMANT+LOST 流失。商机段按项目 stage 直接数。
+    """
+    with Session(engine) as s:
+        accs = s.exec(select(Account)).all()
+        users = {u.id: u for u in s.exec(select(User)).all()}
+        projs = s.exec(select(Project)).all()
+
+    allowed = _scope_teams(actor)
+    p_by: dict[int, list[Project]] = {}
+    for p in projs:
+        p_by.setdefault(p.account_id, []).append(p)
+
+    counts = {"SUSPECT": 0, "POTENTIAL": 0, "APPROACH": 0, "ACTIVE": 0, "CHURNED": 0}
+    stages = {"START": 0, "30": 0, "60": 0, "90": 0, "100": 0}
+    rows = []
+    for acc in accs:
+        if allowed and (acc.team or "") not in allowed:
+            continue
+        lc = (acc.lifecycle or "POTENTIAL").upper()
+        if lc in ("ACTIVE", "CLOSE"):
+            bucket = "ACTIVE"
+        elif lc in ("DORMANT", "LOST", "CHURNED"):
+            bucket = "CHURNED"
+        elif lc in counts:
+            bucket = lc
+        else:
+            bucket = "POTENTIAL"
+        counts[bucket] += 1
+
+        plist = p_by.get(acc.id) or []
+        for p in plist:
+            if p.stage in stages:
+                stages[p.stage] += 1
+
+        owner = users.get(acc.owner_id or 0)
+        rows.append({
+            "id": acc.id, "code": acc.code, "name": acc.name, "name_en": acc.name_en,
+            "lifecycle": lc, "bucket": bucket,
+            "owner_id": acc.owner_id, "owner": owner.name if owner else None,
+            "team": acc.team, "business_unit": acc.business_unit, "country": acc.country,
+            "industry": acc.industry, "ytd_sales": float(acc.ytd_sales or 0),
+            "projects": len(plist), "open": len([p for p in plist if p.stage != "CLOSE"]),
+            "demand": acc.demand, "created_at": acc.created_at.isoformat() if acc.created_at else None,
+        })
+    rows.sort(key=lambda r: (r["bucket"], -(r["ytd_sales"] or 0), r["name"] or ""))
+
+    people = [{"id": u.id, "name": u.name, "team": u.team or "", "role": (u.role or "SALES").upper()}
+              for u in users.values() if bool(u.active)]
+    people.sort(key=lambda p: (p["team"] or "~", p["name"] or ""))
+    return {"counts": counts, "stages": stages, "rows": rows, "people": people}
+
+
+def _actor_user(s: Session, actor) -> User:
+    """把登录上下文映射到 user 表：先认企微 userid，再认姓名。"""
+    u = None
+    if getattr(actor, "userid", None):
+        u = s.exec(select(User).where(User.wecom_userid == actor.userid)).first()
+    if not u and getattr(actor, "name", None):
+        u = s.exec(select(User).where(User.name == actor.name)).first()
+    if not u:
+        raise HTTPException(400, "当前账号还没在用户表里建档，无法认领/指派；先让管理员建档")
+    return u
+
+
+@app.post("/api/customers/{account_id}/claim")
+def customer_claim(account_id: int, actor=Depends(current_actor),
+                   actor_id: str = Depends(require_login_write)) -> dict:
+    """认领：公海/无主客户挂到自己名下，同时从 SUSPECT 进到 POTENTIAL。"""
+    with Session(engine) as s:
+        acc = s.get(Account, account_id)
+        if not acc:
+            raise HTTPException(404, "客户不存在")
+        if acc.owner_id:
+            raise HTTPException(409, "这家客户已有负责人，要换人请用指派")
+        me = _actor_user(s, actor)
+        acc.owner_id = me.id
+        acc.team = acc.team or me.team
+        if (acc.lifecycle or "").upper() in ("", "SUSPECT"):
+            acc.lifecycle = "POTENTIAL"
+        s.add(acc); s.commit()
+        return {"ok": True, "owner": me.name, "lifecycle": acc.lifecycle}
+
+
+@app.post("/api/customers/{account_id}/assign")
+def customer_assign(account_id: int, body: CustomerAssign, actor=Depends(current_actor),
+                    actor_id: str = Depends(require_login_write)) -> dict:
+    """指派：把客户挂到指定销售名下（通讯录选人），SUSPECT 一并转 POTENTIAL。"""
+    with Session(engine) as s:
+        acc = s.get(Account, account_id)
+        if not acc:
+            raise HTTPException(404, "客户不存在")
+        target = s.get(User, body.owner_id)
+        if not target:
+            raise HTTPException(400, "没有这个销售")
+        acc.owner_id = target.id
+        if target.team:
+            acc.team = target.team
+        if (acc.lifecycle or "").upper() in ("", "SUSPECT"):
+            acc.lifecycle = "POTENTIAL"
+        s.add(acc); s.commit()
+        return {"ok": True, "owner": target.name, "lifecycle": acc.lifecycle}
 
 
 @app.delete("/api/accounts/{account_id}")

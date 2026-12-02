@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>客户</title>
+<style>
+:root{
+  --ink:#2B2340; --ink2:#4A4160; --muted:#847C99; --faint:#A9A2BC;
+  --bg:#FBF7FC; --card:#FFFFFF; --line:#EFE6F4;
+  --p1:#A855F7; --p2:#EC4899; --blue:#5FA8E8; --sky:#8FCBF5;
+  --green:#3FBE8F; --mint:#8FDCC0; --rose:#F2547D; --amber:#E9A23B;
+  --r:18px; --sh:0 6px 22px rgba(120,80,160,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 22px 44px;overflow-x:clip}
+
+/* 导航 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.tabs a{font-size:12.5px;padding:6px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);
+  color:var(--ink2);text-decoration:none;font-weight:500;white-space:nowrap}
+.tabs a.on{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0;font-weight:600}
+.tabs a i{font-style:normal;margin-right:4px}
+
+/* 头部 */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.top h1{margin:0;font-size:23px;letter-spacing:.4px}
+.top h1 b{background:linear-gradient(120deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+.sub b{color:var(--ink2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-size:12.5px;padding:7px 14px;border-radius:20px;border:1px solid #E6D6F2;background:#fff;
+  color:var(--p1);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.primary{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0}
+.btn.ghost{color:var(--ink2);border-color:var(--line)}
+.btn.sm{font-size:11.5px;padding:4px 10px;border-radius:14px}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* 流转图 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 17px}
+.flowCard{margin-bottom:14px;padding:15px 16px 12px}
+.flowHead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.flowHead h3{margin:0;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.flowHead .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(120deg,var(--p1),var(--p2))}
+.flowHead .hint{font-size:11.5px;color:var(--faint);margin-left:auto}
+.flow{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:2px}
+.fn{flex:1 1 0;min-width:96px;background:#FCFAFD;border:1px solid #F1E7F8;border-radius:13px;
+  padding:9px 10px;position:relative}
+.fn .lb{font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.fn .en{font-size:9px;color:var(--faint);letter-spacing:.4px;white-space:nowrap}
+.fn .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.fn .n s{text-decoration:none;font-size:10.5px;font-weight:500;color:var(--faint);margin-left:2px}
+.fn.lead{background:linear-gradient(160deg,#FBF3FF,#FFF6FA);border-color:#EFD9F7}
+.fn.deal{background:linear-gradient(160deg,#EFFAF5,#F7FEFB);border-color:#CFEDE0}
+.fn.deal .n{color:var(--green)}
+.fn.pool{background:#FFF9EF;border-color:#F3E2C6}
+.fn.pool .n{color:#C48127}
+.arw{display:flex;align-items:center;color:#D8C8E6;font-size:16px;flex:0 0 auto}
+.lost{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:11.5px;color:var(--rose);
+  background:#FFF4F7;border:1px dashed #F7CDDA;border-radius:20px;padding:3px 10px}
+.lost b{font-weight:700}
+
+/* 两栏 */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.card h3{margin:0 0 11px;font-size:14px;display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(120deg,var(--p1),var(--p2))}
+.card h3 em{font-style:normal;font-size:11.5px;color:var(--faint);font-weight:400;margin-left:auto}
+
+/* 公海 */
+.poolList{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;
+  background:#FFFBF3;border:1px solid #F4E6CB;border-radius:12px;padding:9px 11px}
+.prow .nm{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.prow .nm u{text-decoration:none;font-size:10px;font-weight:600;color:#A9761F;background:#F9EBCF;
+  border-radius:6px;padding:1px 6px}
+.prow .mt{font-size:11px;color:var(--faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .bp{display:flex;gap:6px}
+
+/* 列表 */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:11.5px;padding:4px 11px;border-radius:20px;background:#fff;border:1px solid var(--line);
+  color:var(--ink2);cursor:pointer}
+.chip.on{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font-size:11px;color:var(--faint);font-weight:500;text-align:left;padding:0 8px 7px;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid #F7F1FA;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .nm{font-weight:600}
+.tbl .nm u{display:block;text-decoration:none;font-size:10.5px;color:var(--faint);font-weight:400}
+.tbl td.r{text-align:right;font-variant-numeric:tabular-nums}
+.badge{font-size:10.5px;padding:2px 8px;border-radius:14px;white-space:nowrap;font-weight:600}
+.badge.SUSPECT{background:#F9EBCF;color:#A9761F}
+.badge.POTENTIAL{background:#F3EAFB;color:var(--p1)}
+.badge.APPROACH{background:#EAF3FE;color:#3D82C4}
+.badge.ACTIVE{background:#E9F9F2;color:#2A8F6C}
+.badge.CHURNED{background:#FFF1F5;color:var(--rose)}
+.own{font-size:11.5px;color:var(--ink2)}
+.own.none{color:var(--rose)}
+.empty{font-size:12.5px;color:var(--faint);background:#FCFAFD;border:1px dashed #E6DAF0;
+  border-radius:12px;padding:16px;text-align:center;line-height:1.8}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(43,35,64,.38);display:none;align-items:center;
+  justify-content:center;z-index:80;padding:16px;backdrop-filter:blur(2px)}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:20px;width:min(680px,100%);max-height:88vh;overflow:auto;
+  box-shadow:0 24px 60px rgba(60,30,90,.24)}
+.modal header{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;
+  border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.modal header h3{margin:0;font-size:16px}
+.modal header .x{margin-left:auto;border:0;background:#F6F1FB;color:var(--ink2);width:28px;height:28px;
+  border-radius:50%;font-size:15px;cursor:pointer;line-height:1}
+.modal .body{padding:14px 18px 4px}
+.modal footer{padding:12px 18px 16px;display:flex;gap:8px;justify-content:flex-end;position:sticky;
+  bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 30%)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld.full{grid-column:1 / -1}
+.fld label{font-size:11.5px;color:var(--muted)}
+.fld label b{color:var(--rose);font-weight:600}
+.fld input,.fld select,.fld textarea{font:13px/1.5 inherit;color:var(--ink);background:#FCFAFD;
+  border:1px solid #EDE3F5;border-radius:10px;padding:8px 10px;outline:none;width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#DCC4F0;background:#fff}
+.fld textarea{min-height:66px;resize:vertical}
+.fld .tip{font-size:10.5px;color:var(--faint)}
+.sect{grid-column:1 / -1;font-size:12px;font-weight:600;color:var(--p1);margin-top:6px;
+  padding-top:10px;border-top:1px dashed #EFE6F4;display:flex;align-items:center;gap:6px}
+.sect:first-child{margin-top:0;padding-top:0;border-top:0}
+.err{display:none;background:#FEF0F4;color:#C7305A;border:1px solid #FBD4DF;border-radius:10px;
+  padding:8px 12px;font-size:12.5px;margin:0 18px 10px}
+.ok{background:#E9F9F2;color:#1F7A5B;border:1px solid #CBEBDD;border-radius:10px;
+  padding:8px 12px;font-size:12.5px;margin:0 18px 10px;display:none}
+
+/* 选人 */
+.plist{display:grid;gap:4px;max-height:52vh;overflow:auto}
+.pteam{font-size:11px;color:var(--faint);margin:8px 0 2px;padding-left:4px}
+.pitem{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.pitem:hover{background:#FAF5FE}
+.pitem .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(120deg,#EDE0FA,#FBE6F1);
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--p1);font-weight:700}
+.pitem .nm{font-size:13px}
+.pitem .rl{font-size:10.5px;color:var(--faint);margin-left:auto}
+footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
+
+@media(max-width:1180px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:70;flex-wrap:nowrap;
+    justify-content:space-around;gap:2px;border-top:1px solid var(--line);
+    background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+    padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
+  .tabs a{flex:1;text-align:center;border:0;background:transparent;padding:7px 2px;font-size:10px;color:var(--muted)}
+  .tabs a i{display:block;margin:0 0 1px;font-size:13px}
+  .tabs a.on{background:#F7EEFD;color:var(--p1);font-weight:600}
+  .wrap{padding:10px 10px 78px}
+  .top{margin-bottom:8px;gap:8px}
+  .top h1{font-size:17px}
+  .sub{font-size:10.5px}
+  .acts{gap:6px;width:100%}
+  .btn{font-size:11px;padding:6px 10px}
+  .card{padding:11px 11px 10px;border-radius:13px}
+  .flowCard{padding:11px 10px 9px}
+  .flowHead h3{font-size:12px}
+  .flowHead .hint{display:none}
+  .flow{gap:4px}
+  .fn{min-width:84px;padding:7px 8px;border-radius:10px}
+  .fn .lb{font-size:10.5px}
+  .fn .en{font-size:8px}
+  .fn .n{font-size:16px}
+  .card h3{font-size:12.5px}
+  .prow{padding:7px 9px}
+  .prow .nm{font-size:12px}
+  .tbl{font-size:11px}
+  .tbl th,.tbl td{padding:6px 4px}
+  .tbl .hide-m{display:none}
+  .grid2{grid-template-columns:1fr}
+  .modal{border-radius:16px}
+  footer{flex-direction:column;gap:3px;font-size:9px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="tabs">
+    <a href="/"><i>▣</i>看板</a>
+    <a href="/accounts" class="on"><i>◫</i>客户</a>
+    <a href="/opportunities"><i>◎</i>商机</a>
+    <a href="/visits"><i>⌖</i>拜访</a>
+    <a href="/me"><i>◉</i>我的</a>
+  </nav>
+
+  <div class="top">
+    <div>
+      <h1>我的<b>客户</b></h1>
+      <div class="sub" id="sub">正在读取…</div>
+    </div>
+    <div class="acts">
+      <button class="btn primary" onclick="openNew('active')">+ 新建交易客户</button>
+      <button class="btn" onclick="openNew('potential')">+ 新建潜在客户</button>
+      <button class="btn ghost" onclick="openNew('suspect')">+ 新建公海客户</button>
+    </div>
+  </div>
+
+  <div class="card flowCard">
+    <div class="flowHead">
+      <h3><span class="dot"></span>客户流转</h3>
+      <span class="hint">公海先认领 → 潜在 → 接触谈判 → 商机五段 → 建档 → 交易</span>
+    </div>
+    <div class="flow" id="flow">
+      <div class="fn pool"><div class="lb">公海</div><div class="en">SUSPECT</div><div class="n" id="c-suspect">—</div></div>
+      <div class="arw">›</div>
+      <div class="fn"><div class="lb">潜在客户</div><div class="en">POTENTIAL</div><div class="n" id="c-potential">—</div></div>
+      <div class="arw">›</div>
+      <div class="fn"><div class="lb">接触谈判</div><div class="en">APPROACH</div><div class="n" id="c-approach">—</div></div>
+      <div class="arw">›</div>
+      <div class="fn lead"><div class="lb">START 商机</div><div class="en">找到商机</div><div class="n" id="c-start">—</div></div>
+      <div class="arw">›</div>
+      <div class="fn lead"><div class="lb">30</div><div class="en">已送样</div><div class="n" id="c-30">—</div></div>
+      <div class="arw">›</div>
+      <div class="fn lead"><div class="lb">60</div><div class="en">测试通过</div><div class="n" id="c-60">—</div></div>
+      <div class="arw">›</div>
+      <div class="fn lead"><div class="lb">90</div><div class="en">拿到订单</div><div class="n" id="c-90">—</div></div>
+      <div class="arw">›</div>
+      <div class="fn lead"><div class="lb">建立档案</div><div class="en">CUSTOMER</div><div class="n" id="c-100">—</div></div>
+      <div class="arw">›</div>
+      <div class="fn deal"><div class="lb">交易客户</div><div class="en">ACTIVE</div><div class="n" id="c-active">—</div></div>
+    </div>
+    <div class="lost">流失 <b id="c-churned">—</b> 家 · CHURNED（DORMANT / LOST）</div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h3><span class="dot"></span>公海客户 <em id="poolHint">—</em></h3>
+      <div class="poolList" id="pool"><div class="empty">正在读取…</div></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot"></span>客户列表 <em id="listHint">—</em></h3>
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="ALL">全部</button>
+        <button class="chip" data-f="SUSPECT">公海</button>
+        <button class="chip" data-f="POTENTIAL">潜在</button>
+        <button class="chip" data-f="APPROACH">接触谈判</button>
+        <button class="chip" data-f="ACTIVE">交易</button>
+        <button class="chip" data-f="CHURNED">流失</button>
+      </div>
+      <div id="tbl"><div class="empty">正在读取…</div></div>
+    </div>
+  </div>
+
+  <footer><span>客户与商机口径：系统内实时计算；销售额与回款来自 ERP</span><span>PROCESS v1</span></footer>
+</div>
+
+<!-- 新建：公海 / 潜在 / 交易 -->
+<div class="mask" id="mNew">
+  <div class="modal">
+    <header><h3 id="newTitle">新建客户</h3><button class="x" onclick="closeMask('mNew')">✕</button></header>
+    <div class="err" id="newErr"></div>
+    <div class="body">
+      <div class="grid2" id="fNew">
+        <div class="sect">客户基本信息</div>
+        <div class="fld"><label>客户名称 <b>*</b></label><input id="f_name" placeholder="公司全称"></div>
+        <div class="fld"><label>英文名</label><input id="f_name_en" placeholder="Latin letters"></div>
+        <div class="fld"><label>国家</label>
+          <select id="f_country">
+            <option value="CN">中国 CN</option><option value="VN">越南 VN</option>
+            <option value="TH">泰国 TH</option><option value="MY">马来西亚 MY</option>
+            <option value="ID">印尼 ID</option><option value="SG">新加坡 SG</option>
+            <option value="US">美国 US</option><option value="OTHER">其他</option>
+          </select></div>
+        <div class="fld"><label>行业</label>
+          <select id="f_industry">
+            <option value="">未填</option><option>电子</option><option>日化</option><option>食品</option>
+            <option>医药</option><option>工业</option><option>汽车</option>
+          </select></div>
+        <div class="fld"><label>业务线</label>
+          <select id="f_bu">
+            <option value="LABEL">标识 LABEL</option><option value="UV_SYSTEM">UV 系统 UV_SYSTEM</option>
+          </select></div>
+        <div class="fld"><label>团队</label>
+          <select id="f_team">
+            <option value="">跟随负责人</option><option>CN_LABEL</option><option>ASIA_LABEL</option>
+            <option>OVERSEA_LABEL</option><option>UV</option>
+          </select></div>
+        <div class="fld" id="wrap_contact"><label>联系人</label><input id="f_contact" placeholder="对接人姓名"></div>
+        <div class="fld" id="wrap_phone"><label>联系电话</label><input id="f_phone" placeholder="手机 / 座机"></div>
+
+        <div class="sect" id="sectDemand">客户需求</div>
+        <div class="fld full"><label>需求说明</label><textarea id="f_demand" placeholder="要什么产品、什么应用、卡在哪"></textarea></div>
+        <div class="fld"><label>预计金额（元）</label><input id="f_demand_amount" type="number" placeholder="0"></div>
+        <div class="fld"><label>期望成交月</label><input id="f_demand_month" placeholder="2026-12"></div>
+
+        <div class="sect" id="sectDetail" style="display:none">详细档案 · 提交后给财务部</div>
+        <div id="detailFields" style="display:none;grid-column:1 / -1">
+          <div class="grid2">
+            <div class="fld"><label>客户类型</label>
+              <select id="f_ctype">
+                <option value="END_USER">终端 END_USER</option><option value="CONVERTER">加工商 CONVERTER</option>
+                <option value="CHANNEL">渠道 CHANNEL</option><option value="INTEGRATOR">集成商 INTEGRATOR</option>
+              </select></div>
+            <div class="fld"><label>币种</label>
+              <select id="f_currency">
+                <option>CNY</option><option>USD</option><option>VND</option><option>THB</option><option>MYR</option>
+              </select></div>
+            <div class="fld"><label>账期</label><input id="f_terms" placeholder="如 月结 60 天"></div>
+            <div class="fld"><label>授信额度</label><input id="f_limit" type="number" placeholder="0"></div>
+            <div class="fld"><label>统一社会信用代码</label><input id="f_credit_code"></div>
+            <div class="fld"><label>详细地址</label><input id="f_address"></div>
+            <div class="fld full"><label>行业趋势</label><input id="f_trend" placeholder="这条线在往哪走"></div>
+            <div class="fld full"><label>公司发展</label><input id="f_dev" placeholder="这家公司自己在怎么变"></div>
+            <div class="fld"><label>竞品名称</label><input id="f_comp_n"></div>
+            <div class="fld"><label>竞品产品 / 价位</label><input id="f_comp_p"></div>
+            <div class="fld"><label>财务能力</label><input id="f_fin" placeholder="体量、盈利能力"></div>
+            <div class="fld"><label>付款能力</label><input id="f_pay" placeholder="准时率、习惯"></div>
+            <div class="fld full"><label>信贷说明</label><input id="f_credit_note"></div>
+            <div class="fld"><label>订单号（逗号分隔）</label><input id="f_orders"></div>
+            <div class="fld"><label>备注</label><input id="f_notes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ok" id="newOk"></div>
+    <footer>
+      <button class="btn ghost" onclick="closeMask('mNew')">取消</button>
+      <button class="btn primary" id="btnSave" onclick="saveNew()">提交</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 认领/指派：选人 -->
+<div class="mask" id="mPick">
+  <div class="modal" style="width:min(430px,100%)">
+    <header><h3 id="pickTitle">选择负责人</h3><button class="x" onclick="closeMask('mPick')">✕</button></header>
+    <div class="body">
+      <div class="fld" style="margin-bottom:8px"><input id="pickQ" placeholder="搜姓名或团队" oninput="renderPeople()"></div>
+      <div class="plist" id="plist"></div>
+    </div>
+    <footer><button class="btn ghost" onclick="closeMask('mPick')">取消</button></footer>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = v => (v == null ? '—' : Number(v).toLocaleString('zh-CN', {maximumFractionDigits: 1}));
+const LC = {SUSPECT:'公海', POTENTIAL:'潜在', APPROACH:'接触谈判', ACTIVE:'交易', CHURNED:'流失', CLOSE:'交易', DORMANT:'流失', LOST:'流失'};
+
+let DATA = {counts:{}, stages:{}, rows:[], people:[]};
+let FILTER = 'ALL';
+let NEW_MODE = 'suspect';
+let PICK_ACC = null;
+
+async function api(path, opt) {
+  const r = await fetch(path, Object.assign({headers:{'Content-Type':'application/json'}}, opt || {}));
+  const t = await r.text();
+  let j = null;
+  try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+  if (!r.ok) throw new Error((j && (j.detail || j.msg)) || ('接口 ' + r.status));
+  return j;
+}
+
+function closeMask(id){ $(id).classList.remove('on'); }
+function openMask(id){ $(id).classList.add('on'); }
+
+async function boot(){
+  try{
+    DATA = await api('/api/customers');
+    paintHead(); paintFlow(); paintPool(); paintTable();
+  }catch(e){
+    $('sub').textContent = '读取失败：' + e.message;
+    $('pool').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
+    $('tbl').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
+  }
+}
+
+function paintHead(){
+  const c = DATA.counts || {};
+  const total = DATA.rows.length;
+  $('sub').innerHTML = '共 <b>' + total + '</b> 家客户 · 公海 <b>' + (c.SUSPECT||0) + '</b> 家待认领';
+}
+
+function paintFlow(){
+  const c = DATA.counts || {}, s = DATA.stages || {};
+  $('c-suspect').textContent = c.SUSPECT || 0;
+  $('c-potential').textContent = c.POTENTIAL || 0;
+  $('c-approach').textContent = c.APPROACH || 0;
+  $('c-start').textContent = s.START || 0;
+  $('c-30').textContent = s['30'] || 0;
+  $('c-60').textContent = s['60'] || 0;
+  $('c-90').textContent = s['90'] || 0;
+  $('c-100').textContent = s['100'] || 0;
+  $('c-active').textContent = c.ACTIVE || 0;
+  $('c-churned').textContent = c.CHURNED || 0;
+}
+
+function paintPool(){
+  const rows = DATA.rows.filter(r => r.bucket === 'SUSPECT' || (!r.owner && r.bucket !== 'CHURNED'));
+  $('poolHint').textContent = rows.length ? rows.length + ' 家待认领' : '暂无';
+  if (!rows.length){
+    $('pool').innerHTML = '<div class="empty">公海暂时是空的。<br>点右上「+ 新建公海客户」丢一家进来。</div>';
+    return;
+  }
+  $('pool').innerHTML = rows.map(r => `
+    <div class="prow">
+      <div>
+        <div class="nm">${esc(r.name)}${r.name_en ? ' <u>EN</u>' : ''}</div>
+        <div class="mt">${esc([r.country, r.industry, r.business_unit === 'UV_SYSTEM' ? 'UV' : '标识'].filter(Boolean).join(' · ') || '—')}${r.demand ? ' ｜ ' + esc(r.demand) : ''}</div>
+      </div>
+      <div class="bp">
+        <button class="btn sm primary" onclick="claim(${r.id})">认领</button>
+        <button class="btn sm" onclick="pick(${r.id})">指派</button>
+      </div>
+    </div>`).join('');
+}
+
+function paintTable(){
+  let rows = DATA.rows;
+  if (FILTER !== 'ALL') rows = rows.filter(r => r.bucket === FILTER);
+  $('listHint').textContent = rows.length + ' 家';
+  if (!rows.length){
+    $('tbl').innerHTML = '<div class="empty">这个状态还没有客户</div>';
+    return;
+  }
+  $('tbl').innerHTML = `<table class="tbl">
+    <thead><tr><th>客户</th><th>状态</th><th>负责人</th><th class="hide-m">团队</th><th class="hide-m">业务线</th><th class="r">商机</th><th class="r">YTD</th></tr></thead>
+    <tbody>${rows.map(r => `
+      <tr>
+        <td class="nm">${esc(r.name)}<u>${esc(r.code || ('#' + r.id))}${r.name_en ? ' · ' + esc(r.name_en) : ''}</u></td>
+        <td><span class="badge ${r.bucket}">${LC[r.lifecycle] || r.lifecycle}</span></td>
+        <td>${r.owner ? '<span class="own">' + esc(r.owner) + '</span>'
+          : '<button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button>'}</td>
+        <td class="hide-m">${esc(r.team || '—')}</td>
+        <td class="hide-m">${r.business_unit === 'UV_SYSTEM' ? 'UV' : (r.business_unit ? '标识' : '—')}</td>
+        <td class="r">${r.projects || 0}</td>
+        <td class="r">${r.ytd_sales ? money(r.ytd_sales) : '—'}</td>
+      </tr>`).join('')}</tbody></table>`;
+}
+
+document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); FILTER = b.dataset.f; paintTable();
+});
+
+/* ---- 新建 ---- */
+const TITLES = {suspect:'新建公海客户', potential:'新建潜在客户', active:'新建交易客户'};
+function openNew(mode){
+  NEW_MODE = mode;
+  $('newTitle').textContent = TITLES[mode];
+  $('newErr').style.display = 'none';
+  $('newOk').style.display = 'none';
+  ['f_name','f_name_en','f_demand','f_demand_amount','f_demand_month','f_terms','f_limit',
+   'f_credit_code','f_address','f_trend','f_dev','f_comp_n','f_comp_p','f_fin','f_pay',
+   'f_credit_note','f_orders','f_notes'].forEach(k => { if ($(k)) $(k).value = ''; });
+  const showDemand = mode === 'potential';
+  const showDetail = mode === 'active';
+  const showContact = mode !== 'suspect';
+  $('wrap_contact').style.display = showContact ? '' : 'none';
+  $('wrap_phone').style.display = showContact ? '' : 'none';
+  $('f_contact').value = ''; $('f_phone').value = '';
+  $('sectDemand').style.display = showDemand ? '' : 'none';
+  $('f_demand').parentElement.style.display = showDemand ? '' : 'none';
+  $('f_demand_amount').parentElement.style.display = showDemand ? '' : 'none';
+  $('f_demand_month').parentElement.style.display = showDemand ? '' : 'none';
+  $('sectDetail').style.display = showDetail ? '' : 'none';
+  $('detailFields').style.display = showDetail ? '' : 'none';
+  $('btnSave').textContent = showDetail ? '提交并给财务部' : '提交';
+  openMask('mNew');
+}
+
+async function saveNew(){
+  const name = ($('f_name').value || '').trim();
+  const errBox = $('newErr'); errBox.style.display = 'none';
+  if (!name){ errBox.textContent = '客户名称必填'; errBox.style.display = 'block'; return; }
+  const body = {
+    name,
+    name_en: $('f_name_en').value || null,
+    country: $('f_country').value,
+    industry: $('f_industry').value || null,
+    business_unit: $('f_bu').value,
+    team: $('f_team').value || null,
+    lifecycle: NEW_MODE === 'suspect' ? 'SUSPECT' : (NEW_MODE === 'potential' ? 'POTENTIAL' : 'ACTIVE'),
+  };
+  if (NEW_MODE === 'potential'){
+    body.demand = $('f_demand').value || null;
+    body.demand_amount = $('f_demand_amount').value ? Number($('f_demand_amount').value) : null;
+    body.demand_month = $('f_demand_month').value || null;
+  }  if (NEW_MODE === 'active'){
+    Object.assign(body, {
+      customer_type: $('f_ctype').value,
+      currency: $('f_currency').value,
+      payment_terms: $('f_terms').value || null,
+      credit_limit: $('f_limit').value ? Number($('f_limit').value) : null,
+      credit_code: $('f_credit_code').value || null,
+      address: $('f_address').value || null,
+      industry_trend: $('f_trend').value || null,
+      company_dev: $('f_dev').value || null,
+      competitor_names: $('f_comp_n').value || null,
+      competitor_products: $('f_comp_p').value || null,
+      financial_strength: $('f_fin').value || null,
+      payment_ability: $('f_pay').value || null,
+      credit_note: $('f_credit_note').value || null,
+      order_nos: $('f_orders').value || null,
+      notes: '[提交财务部] ' + ($('f_notes').value || '') ,
+    });
+  }
+  $('btnSave').disabled = true;
+  try{
+    const r = await api('/api/accounts', {method:'POST', body: JSON.stringify(body)});
+    const cn = ($('f_contact').value || '').trim();
+    if (cn && r.id){
+      try{
+        await api('/api/accounts/' + r.id + '/contacts', {method:'POST',
+          body: JSON.stringify({name: cn, phone: $('f_phone').value || null, is_primary: true})});
+      }catch(e){ /* 联系人没写进去不影响建档 */ }
+    }
+    $('newOk').textContent = NEW_MODE === 'active'
+      ? '已建档，编号 ' + (r.code || r.id) + '；档案已标记「提交财务部」'
+      : '已保存，编号 ' + (r.code || r.id);
+    $('newOk').style.display = 'block';
+    await boot();
+    setTimeout(() => closeMask('mNew'), 1200);
+  }catch(e){
+    errBox.textContent = e.message; errBox.style.display = 'block';
+  }finally{
+    $('btnSave').disabled = false;
+  }
+}
+
+/* ---- 认领 / 指派 ---- */
+async function claim(id){
+  try{
+    const r = await api('/api/customers/' + id + '/claim', {method:'POST'});
+    await boot();
+    alert('已认领，负责人：' + r.owner);
+  }catch(e){ alert('认领失败：' + e.message); }
+}
+
+function pick(id){
+  PICK_ACC = id;
+  const row = (DATA.rows || []).find(x => x.id === id);
+  $('pickTitle').textContent = '指派 · ' + (row ? row.name : '');
+  $('pickQ').value = '';
+  renderPeople();
+  openMask('mPick');
+}
+
+function renderPeople(){
+  const q = ($('pickQ').value || '').trim().toLowerCase();
+  const ppl = (DATA.people || []).filter(p => !q || (p.name||'').toLowerCase().includes(q) || (p.team||'').toLowerCase().includes(q));
+  if (!ppl.length){ $('plist').innerHTML = '<div class="empty">没有匹配的人</div>'; return; }
+  const groups = {};
+  ppl.forEach(p => { const t = p.team || '未分团队'; (groups[t] = groups[t] || []).push(p); });
+  let html = '';
+  Object.keys(groups).sort().forEach(t => {
+    html += '<div class="pteam">' + esc(t) + '</div>';
+    groups[t].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'zh')).forEach(p => {
+      html += `<div class="pitem" onclick="doAssign(${p.id})">
+        <div class="av">${esc((p.name||'?').slice(0,1))}</div>
+        <div class="nm">${esc(p.name)}</div>
+        <div class="rl">${esc(p.role)}</div>
+      </div>`;
+    });
+  });
+  $('plist').innerHTML = html;
+}
+
+async function doAssign(uid){
+  if (!PICK_ACC) return;
+  try{
+    const r = await api('/api/customers/' + PICK_ACC + '/assign', {method:'POST', body: JSON.stringify({owner_id: uid})});
+    closeMask('mPick');
+    await boot();
+    alert('已指派给 ' + r.owner);
+  }catch(e){ alert('指派失败：' + e.message); }
+}
+
+boot();
+</script>
+</body>
+</html>
