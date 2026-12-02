@@ -220,37 +220,6 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
     </div>
   </div>
 
-  <div class="card flowCard">
-    <div class="flowHead">
-      <h3><span class="dot"></span>客户与商机流转</h3>
-      <span class="hint">商机 90 成交即转交易客户；LOST 只关商机，CHURN 才是客户离场</span>
-    </div>
-    <div class="flow">
-      <div class="fn pool"><div class="lb">公海</div><div class="en">SUSPECT · 客户</div><div class="n" id="c-suspect">—</div></div>
-      <div class="arw">›</div>
-      <div class="fn"><div class="lb">潜在客户</div><div class="en">POTENTIAL · 客户</div><div class="n" id="c-potential">—</div></div>
-      <div class="arw">›</div>
-      <div class="fn"><div class="lb">接触</div><div class="en">APPROACH · 客户</div><div class="n" id="c-approach">—</div></div>
-      <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">START 商机</div><div class="en">找到商机</div></div>
-      <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">30</div><div class="en">已送样</div></div>
-      <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">60</div><div class="en">测试通过</div></div>
-      <div class="arw">›</div>
-      <div class="fn lead"><div class="lb">90</div><div class="en">拿到订单 = 成交</div></div>
-      <div class="arw">›</div>
-      <div class="fn deal"><div class="lb">交易客户</div><div class="en">ACTIVE · 客户</div><div class="n" id="c-active">—</div></div>
-      <div class="arw">›</div>
-      <div class="fn deal"><div class="lb">100</div><div class="en">稳定复购</div></div>
-    </div>
-    <div class="scrollhint">左右滑动看完整链路 →</div>
-    <div class="branches">
-      <span class="br"><b>① 商机 LOST</b> · 只关商机，客户状态不变，回到接触/潜在继续跟（不计条数）</span>
-      <span class="br"><b>② 客户 CHURN</b> <b id="c-churn">—</b> 家 · LOST 之后客户也不再合作，才进流失</span>
-    </div>
-  </div>
-
   <div class="cols">
     <div class="card">
       <h3><span class="dot"></span>公海客户 <em id="poolHint">—</em></h3>
@@ -387,7 +356,7 @@ function openMask(id){ $(id).classList.add('on'); }
 async function boot(){
   try{
     DATA = await api('/api/customers');
-    paintHead(); paintFlow(); paintPool(); paintTable();
+    paintHead(); paintPool(); paintTable();
   }catch(e){
     $('sub').textContent = '读取失败：' + e.message;
     $('pool').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
@@ -401,15 +370,6 @@ function paintHead(){
   $('sub').innerHTML = '共 <b>' + total + '</b> 家客户 · 公海 <b>' + (c.SUSPECT||0) + '</b> 家待认领';
 }
 
-function paintFlow(){
-  // 客户页只显示客户数量：客户四态 + 流失；商机段只画流程，不出数
-  const c = DATA.counts || {};
-  $('c-suspect').textContent = c.SUSPECT || 0;
-  $('c-potential').textContent = c.POTENTIAL || 0;
-  $('c-approach').textContent = c.APPROACH || 0;
-  $('c-active').textContent = c.ACTIVE || 0;
-  $('c-churn').textContent = c.CHURN || 0;
-}
 
 function paintPool(){
   const rows = DATA.rows.filter(r => r.bucket === 'SUSPECT' || (!r.owner && r.bucket !== 'CHURN'));
