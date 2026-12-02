@@ -197,6 +197,75 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
   .modal{border-radius:16px}
   footer{flex-direction:column;gap:3px;font-size:9px}
 }
+
+/* ---- v30 客户页：KPI / 漏斗 / 行业 / 流程条 / 卡片 ---- */
+.vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 14px}
+.vtitle{font-size:20px;font-weight:700;letter-spacing:.5px}
+.vtitle b{color:var(--p1);font-size:22px;margin:0 2px}
+.vsep{color:var(--faint);margin:0 8px;font-weight:400}
+.vline{font-size:12px;color:var(--muted);margin-top:4px}
+.vacts{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh)}
+.kpi .v{font-size:21px;font-weight:700;letter-spacing:.3px}
+.kpi .k{font-size:11px;color:var(--muted);margin-top:2px}
+.kpi .k i{font-style:normal;color:var(--p1);font-weight:600}
+.funnel{display:flex;flex-direction:column;gap:6px}
+.fmini{background:#FCFAFD;border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.fmini .ft{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}
+ .fmini i{display:block;font-style:normal;font-size:11px;color:#fff;border-radius:6px;padding:3px 8px;margin-bottom:4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmini i:last-child{margin-bottom:0}
+.fnote{font-size:11px;color:var(--faint);margin-top:8px;line-height:1.7}
+.mix{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.donut{width:104px;height:104px;border-radius:50%;position:relative;flex:0 0 auto}
+.donut:after{content:"";position:absolute;inset:22px;background:var(--card);border-radius:50%}
+.donut b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;z-index:2}
+.legend{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--ink2);min-width:0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend em{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.legend u{text-decoration:none;margin-left:auto;color:var(--faint);font-variant-numeric:tabular-nums}
+.flowbar{display:flex;align-items:center;gap:0;background:linear-gradient(90deg,var(--p1),var(--p2));
+  border-radius:14px;padding:11px 14px;margin:0 0 14px;color:#fff;overflow-x:auto;box-shadow:var(--sh)}
+.flowbar .fs{display:flex;flex-direction:column;line-height:1.25;white-space:nowrap;padding:0 4px}
+.flowbar .fs b{font-size:12.5px;font-weight:700}
+.flowbar .fs span{font-size:10px;opacity:.85}
+.flowbar .fx{opacity:.6;margin:0 8px;font-size:12px}
+.flowbar .fsp{margin-left:auto;font-size:11px;opacity:.9;white-space:nowrap}
+.tabs2{display:flex;gap:6px;margin:2px 0 12px;overflow-x:auto;padding-bottom:2px}
+.tabs2::-webkit-scrollbar{display:none}
+.tab2{flex:0 0 auto;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.tab2 em{font-style:normal;font-weight:700;margin-left:4px;color:var(--p1)}
+.tab2.on{background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;border-color:transparent}
+.tab2.on em{color:#fff}
+.clist{display:flex;flex-direction:column;gap:10px}
+.crow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;
+  background:#FCFAFD;border:1px solid var(--line);border-left:3px solid var(--p1);
+  border-radius:12px;padding:11px 14px}
+.crow.SUSPECT{border-left-color:var(--amber);background:#FFFCF4}
+.crow.POTENTIAL{border-left-color:var(--p1)}
+.crow.APPROACH{border-left-color:var(--blue)}
+.crow.ACTIVE{border-left-color:var(--green)}
+.crow.CHURN{border-left-color:var(--rose);opacity:.85}
+.crow .cname{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.crow .cname u{text-decoration:none;font-size:10.5px;color:var(--faint);font-weight:400}
+.crow .cmeta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:11.5px;color:var(--muted)}
+.crow .cmeta b{font-weight:600;color:var(--ink2)}
+.crow .crt{text-align:right;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.crow .crt .amt{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.crow .crt .lab{font-size:10.5px;color:var(--faint)}
+.crow .crt .btns{display:flex;gap:6px}
+@media(max-width:760px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:9px 10px}.kpi .v{font-size:17px}
+  .vhead{flex-direction:column;gap:10px}
+  .vacts{width:100%}.vacts .btn{flex:1 1 46%;font-size:12px}
+  .crow{flex-direction:column;gap:8px}
+  .crow .crt{flex-direction:row;align-items:center;justify-content:space-between;width:100%;text-align:left}
+  .mix{gap:10px}.donut{width:84px;height:84px}.donut:after{inset:18px}
+  .fmini i{font-size:10.5px;padding:3px 6px}
+}
+
 </style>
 </head>
 <body>
@@ -210,30 +279,38 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
     <a href="/me"><i>◉</i>我的</a>
   </nav>
 
-  <div class="top">
+  <div class="vhead">
     <div>
-      <h1>我的<b>客户</b></h1>
-      <div class="sub" id="sub">正在读取…</div>
+      <div class="vtitle">客户 <b id="hn">—</b> 家<span class="vsep">/</span>公海 <b id="hpool">0</b> 家待认领</div>
+      <div class="vline" id="sub">正在读取…</div>
     </div>
-    <div class="acts">
+    <div class="vacts">
       <button class="btn primary" onclick="openNew('active')">+ 新建交易客户</button>
       <button class="btn" onclick="openNew('potential')">+ 新建潜在客户</button>
       <button class="btn ghost" onclick="openNew('suspect')">+ 新建公海客户</button>
     </div>
   </div>
 
-  <div class="cols one">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="cols">
     <div class="card">
-      <h3><span class="dot"></span>客户列表 <em id="listHint">—</em></h3>
-      <div class="chips" id="chips">
-        <button class="chip" data-f="SUSPECT">公海 <s>SUSPECT</s></button>
-        <button class="chip on" data-f="POTENTIAL">潜在 <s>POTENTIAL</s></button>
-        <button class="chip" data-f="APPROACH">接触 <s>APPROACH</s></button>
-        <button class="chip" data-f="ACTIVE">交易 <s>ACTIVE</s></button>
-        <button class="chip" data-f="CHURN">流失 <s>CHURN</s></button>
-      </div>
-      <div id="tbl"><div class="empty">正在读取…</div></div>
+      <h3><span class="dot"></span>客户状态<em>按业务线</em></h3>
+      <div class="funnel" id="funnel"></div>
+      <div class="fnote" id="funnelNote"></div>
     </div>
+    <div class="card">
+      <h3><span class="dot"></span>行业分布<em>按家数</em></h3>
+      <div class="mix" id="mix"></div>
+    </div>
+  </div>
+
+  <div class="flowbar" id="flowbar"></div>
+
+  <div class="card">
+    <h3><span class="dot"></span>客户列表<em id="listHint">—</em></h3>
+    <div class="tabs2" id="ctabs"></div>
+    <div id="list"><div class="empty">正在读取…</div></div>
   </div>
 
   <footer><span>客户口径：系统内实时计算；销售额与回款来自 ERP</span><span>PROCESS v1</span></footer>
@@ -353,75 +430,151 @@ function openMask(id){ $(id).classList.add('on'); }
 async function boot(){
   try{
     DATA = await api('/api/customers');
-    paintHead(); paintTable();
+    paintHead();
   }catch(e){
     $('sub').textContent = '读取失败：' + e.message;
-    $('pool').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
-    $('tbl').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
+        $('list').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
   }
 }
 
 function paintHead(){
   const c = DATA.counts || {};
-  const total = DATA.rows.length;
-  $('sub').innerHTML = '共 <b>' + total + '</b> 家客户 · 公海 <b>' + (c.SUSPECT||0) + '</b> 家待认领';
-  document.querySelectorAll('.chip').forEach(b => {
-    const n = c[b.dataset.f] || 0;
-    const label = b.dataset.f === 'SUSPECT' ? '公海' : b.dataset.f === 'POTENTIAL' ? '潜在'
-      : b.dataset.f === 'APPROACH' ? '接触' : b.dataset.f === 'ACTIVE' ? '交易' : '流失';
-    const en = b.dataset.f;
-    b.innerHTML = label + ' <em>' + n + '</em> <s>' + en + '</s>';
-  });
+  const rows = DATA.rows || [];
+  $('hn').textContent = rows.length;
+  $('hpool').textContent = c.SUSPECT || 0;
+  $('sub').innerHTML = 'LABEL ' + rows.filter(r => r.business_unit === 'LABEL').length + ' 家 · UV '
+    + rows.filter(r => r.business_unit === 'UV_SYSTEM').length + ' 家 · 本页按五态排列';
+  paintKpi(); paintFunnel(); paintMix(); paintFlow(); paintTabs(); paintCards();
 }
 
+function paintKpi(){
+  const rows = DATA.rows || [], c = DATA.counts || {};
+  const ytd = rows.reduce((x, r) => x + (r.ytd_sales || 0), 0);
+  const pipe = rows.reduce((x, r) => x + (r.demand_amount || 0), 0);
+  const items = [
+    ['客户总数', rows.length, '', '全部五态'],
+    ['交易客户', c.ACTIVE || 0, '', 'ACTIVE'],
+    ['YTD 销售额', money(ytd), '', '来自 ERP'],
+    ['潜在需求', money(pipe), '', '需求预估合计'],
+  ];
+  $('kpis').innerHTML = items.map(([k, v, p, s]) => '<div class="kpi"><div class="v">' + v
+    + '</div><div class="k">' + k + (p ? ' <i>' + p + '</i>' : '') + '</div></div>').join('');
+}
 
+const FLOW_COLOR = {SUSPECT:'#E9A23B', POTENTIAL:'#A855F7', APPROACH:'#5FA8E8', ACTIVE:'#3FBE8F', CHURN:'#F2547D'};
 
-function paintTable(){
-  let rows = DATA.rows;
-  if (FILTER !== 'ALL') rows = rows.filter(r => r.bucket === FILTER);
+function paintFunnel(){
+  const rows = DATA.rows || [], c = DATA.counts || {};
+  const buList = [['LABEL', 'LABEL', '#A855F7'], ['UV_SYSTEM', 'UV', '#5FA8E8']];
+  const block = ([key, label, color]) => {
+    const l = rows.filter(r => (r.business_unit === 'UV_SYSTEM' ? 'UV_SYSTEM' : 'LABEL') === key);
+    const n = k => l.filter(r => r.bucket === k).length;
+    const max = Math.max(l.length, 1);
+    const bars = [['SUSPECT', '公海'], ['POTENTIAL', '潜在'], ['APPROACH', '接触'], ['ACTIVE', '交易']]
+      .map(([k, cn]) => {
+        const v = n(k), w = v ? Math.max(v / max * 100, 14) : 0;
+        return v ? '<i style="width:' + w + '%;background:' + (k === 'SUSPECT' ? '#E9A23B' : color) + '">'
+          + cn + ' ' + v + '</i>' : '';
+      }).join('');
+    return '<div class="fmini"><span class="ft">' + label + ' · ' + l.length + ' 家</span>' + (bars || '<i style="background:#EEE;color:#999">暂无客户</i>') + '</div>';
+  };
+  $('funnel').innerHTML = block(buList[0]) + block(buList[1]);
+  $('funnelNote').innerHTML = '公海 ' + (c.SUSPECT || 0) + ' 家待认领 · 流失 ' + (c.CHURN || 0)
+    + ' 家不计入漏斗。公海 → 潜在 → 接触 → 交易，逐级收窄。';
+}
+
+function paintMix(){
+  const rows = DATA.rows || [];
+  const m = {};
+  rows.forEach(r => { const k = r.industry || '未标注'; m[k] = (m[k] || 0) + 1; });
+  const arr = Object.keys(m).map(k => [k, m[k]]).sort((a, b) => b[1] - a[1]);
+  if (!arr.length){ $('mix').innerHTML = '<div class="empty">还没有客户</div>'; return; }
+  const total = rows.length;
+  const palette = ['#A855F7', '#EC4899', '#5FA8E8', '#3FBE8F', '#E9A23B', '#8FDCC0', '#C7B3E6'];
+  let acc = 0;
+  const stops = arr.slice(0, 7).map(([k, v], i) => {
+    const from = acc / total * 100, to = (acc + v) / total * 100; acc += v;
+    return palette[i % palette.length] + ' ' + from.toFixed(1) + '% ' + to.toFixed(1) + '%';
+  }).join(',');
+  const legend = arr.slice(0, 7).map(([k, v], i) => '<span><em style="background:' + palette[i % palette.length]
+    + '"></em>' + esc(k) + '<u>' + v + '</u></span>').join('');
+  $('mix').innerHTML = '<div class="donut" style="background:conic-gradient(' + stops + ')"><b>' + total + '</b></div>'
+    + '<div class="legend">' + legend + '</div>';
+}
+
+function paintFlow(){
+  const c = DATA.counts || {};
+  const steps = [['公海', 'SUSPECT', c.SUSPECT || 0], ['潜在', 'POTENTIAL', c.POTENTIAL || 0],
+    ['接触', 'APPROACH', c.APPROACH || 0], ['交易', 'ACTIVE', c.ACTIVE || 0]];
+  let html = '<div class="fs"><b>客户流转</b><span>公海 → 潜在 → 接触 → 交易</span></div><span class="fx">›</span>';
+  html += steps.map(([cn, en, n]) => '<div class="fs"><b>' + cn + ' ' + n + '</b><span>' + en + '</span></div>'
+    + '<span class="fx">›</span>').join('');
+  html += '<div class="fs"><b>流失 ' + (c.CHURN || 0) + '</b><span>CHURN</span></div>';
+  html += '<div class="fsp">客户状态只有这五个，商机阶段在商机页</div>';
+  $('flowbar').innerHTML = html;
+}
+
+function paintTabs(){
+  const c = DATA.counts || {};
+  const list = [['SUSPECT', '公海'], ['POTENTIAL', '潜在'], ['APPROACH', '接触'], ['ACTIVE', '交易'], ['CHURN', '流失']];
+  $('ctabs').innerHTML = list.map(([k, cn]) => '<button class="tab2 ' + (FILTER === k ? 'on' : '')
+    + '" data-f="' + k + '" onclick="setFilter(\'' + k + '\')">' + cn + '<em>' + (c[k] || 0) + '</em></button>').join('');
+}
+
+function setFilter(k){ FILTER = k; paintTabs(); paintCards(); }
+
+function maskLine(r){
+  const out = [];
+  const push = (k, v) => { if (v) out.push('<span>' + k + ' <b>' + esc(v) + '</b></span>'); };
+  if (r.bucket === 'SUSPECT'){
+    push('国家·行业', [r.country, r.industry].filter(Boolean).join(' · '));
+    if (r.demand) push('需求', r.demand);
+    return out;
+  }
+  push('归属', r.owner || '未指派');
+  if (r.team) push('团队', r.team);
+  if (r.bucket === 'POTENTIAL'){
+    if (r.demand) push('需求', r.demand);
+    if (r.demand_month) push('期望成交', r.demand_month);
+    return out;
+  }
+  if (r.country || r.industry) push('信息', [r.country, r.industry].filter(Boolean).join(' · '));
+  if (r.contact) push('联系人', r.contact + (r.contact_phone ? ' ' + r.contact_phone : ''));
+  if (r.projects) push('项目', r.projects + ' 个');
+  if (r.visits) push('拜访', r.visits + ' 次');
+  if (r.demand) push('需求', r.demand);
+  if (r.bucket === 'ACTIVE' || r.bucket === 'CHURN'){
+    if (r.orders) push('订单', r.orders);
+    if (r.terms) push('账期', r.terms);
+    if (r.credit) push('授信', money(r.credit));
+  }
+  return out;
+}
+
+function paintCards(){
+  const rows = (DATA.rows || []).filter(r => r.bucket === FILTER);
   $('listHint').textContent = rows.length + ' 家';
   if (!rows.length){
-    $('tbl').innerHTML = '<div class="empty">「' + (LC[FILTER] || FILTER) + '」还没有客户</div>';
+    $('list').innerHTML = '<div class="empty">「' + (LC[FILTER] || FILTER) + '」还没有客户</div>';
     return;
   }
-  const COLS = ['c','s','o','t','b','p','j','d','n','cr','y'];
-  const HEAD = {c:'<th>客户</th>', s:'<th>状态</th>', o:'<th>负责人</th>',
-    t:'<th class="hide-m">团队</th>', b:'<th class="hide-m">业务线</th>',
-    p:'<th class="hide-m">联系人</th>', j:'<th class="hide-m">项目</th>', v:'<th class="hide-m">拜访</th>',
-    d:'<th class="hide-m">需求</th>', n:'<th class="hide-m">订单</th>', cr:'<th class="hide-m">账期 / 授信</th>',
-    y:'<th class="r">YTD</th>'};
-  const CELL = {
-    c: r => {
-      const has = !!r.code;
-      const sub = has ? '<u>' + esc(r.code) + (r.name_en ? ' · ' + esc(r.name_en) : '') + '</u>'
-        : (r.bucket === 'ACTIVE' ? '<u class="wait">待 ERP 建号</u>' : '');
-      return `<td class="nm">${esc(r.name)}${sub}</td>`;
-    },
-    s: r => `<td><span class="badge ${r.bucket}">${LC[r.lifecycle] || r.lifecycle}</span></td>`,
-    o: r => `<td>${r.bucket === 'SUSPECT' && !r.owner
-          ? '<button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button> '
-            + '<button class="btn sm ghost" onclick="pick(' + r.id + ')">指派</button>'
-          : (r.owner ? '<span class="own">' + esc(r.owner) + '</span>' : '—')}</td>`,
-    t: r => `<td class="hide-m">${esc(r.team || '—')}</td>`,
-    b: r => `<td class="hide-m">${r.business_unit === 'UV_SYSTEM' ? 'UV' : (r.business_unit ? '标识' : '—')}</td>`,
-    p: r => `<td class="hide-m">${r.contact ? esc(r.contact) + (r.contact_phone ? ' <u>' + esc(r.contact_phone) + '</u>' : '') : '—'}</td>`,
-    j: r => `<td class="hide-m">${r.projects ? r.projects + ' 个' : '—'}</td>`,
-    v: r => `<td class="hide-m">${r.visits ? r.visits + ' 次' : '—'}</td>`,
-    d: r => `<td class="hide-m">${r.demand ? esc(r.demand) + (r.demand_amount ? ' · ' + money(r.demand_amount) : '') : '—'}</td>`,
-    n: r => `<td class="hide-m">${esc(r.orders || '—')}</td>`,
-    cr: r => `<td class="hide-m">${(r.terms ? esc(r.terms) : '—') + (r.credit ? ' / ' + money(r.credit) : '')}</td>`,
-    y: r => `<td class="r">${r.ytd_sales ? money(r.ytd_sales) : '—'}</td>`
-  };
-  const cols = COLS;
-  $('tbl').innerHTML = `<table class="tbl">
-    <thead><tr>${cols.map(k => HEAD[k]).join('')}</tr></thead>
-    <tbody>${rows.map(r => '<tr>' + cols.map(k => CELL[k](r)).join('') + '</tr>').join('')}</tbody></table>`;
+  $('list').innerHTML = '<div class="clist">' + rows.map(r => {
+    const code = r.code ? '<u>' + esc(r.code) + (r.name_en ? ' · ' + esc(r.name_en) : '') + '</u>'
+      : (r.bucket === 'ACTIVE' ? '<u>待 ERP 建号</u>' : (r.name_en ? '<u>' + esc(r.name_en) + '</u>' : ''));
+    const meta = maskLine(r).map(s => s).join('');
+    let right = '';
+    if (r.bucket === 'SUSPECT' && !r.owner){
+      right = '<div class="btns"><button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button>'
+        + '<button class="btn sm ghost" onclick="pick(' + r.id + ')">指派</button></div>';
+    } else if (r.bucket === 'ACTIVE' || r.bucket === 'CHURN'){
+      right = '<div class="amt">' + (r.ytd_sales ? money(r.ytd_sales) : '—') + '</div><div class="lab">YTD 销售</div>';
+    } else if (r.demand_amount){
+      right = '<div class="amt">' + money(r.demand_amount) + '</div><div class="lab">需求预估</div>';
+    }
+    return '<div class="crow ' + r.bucket + '"><div><div class="cname">' + esc(r.name) + code
+      + '</div><div class="cmeta">' + meta + '</div></div><div class="crt">' + right + '</div></div>';
+  }).join('') + '</div>';
 }
-
-document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
-  b.classList.add('on'); FILTER = b.dataset.f; paintTable();
-});
 
 /* ---- 新建 ---- */
 const TITLES = {suspect:'新建公海客户', potential:'新建潜在客户', active:'新建交易客户'};

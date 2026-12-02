@@ -95,7 +95,7 @@ def main() -> None:
         stub += "<script>window.addEventListener('load',function(){setTimeout(function(){%s},400)})</script>" % call
     if filt:
         stub += ("<script>window.addEventListener('load',function(){setTimeout(function(){"
-                 "document.querySelector(\'.chip[data-f=\"%s\"]\').click()},400)})</script>" % filt)
+                 "document.querySelector(\'.tab2[data-f=\"%s\"]\').click()},400)})</script>" % filt)
     html = html.replace(marker, stub + marker, 1)
     OUT.write_text(html, encoding="utf-8")
     print(OUT)
