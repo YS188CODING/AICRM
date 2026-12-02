@@ -498,7 +498,19 @@ def summary(engine, *, view: str = "team", team: str | None = None,
     dso_days = (float(dso_used) / (float(ytd_sales_scope) / day_no)
                 if ytd_sales_scope else None)
 
+    # ---- v29 回款额：按 paid_at 归期间。不能拿 amount_paid 直接加总，
+    # 那是"累计收到"，混上往年就会让 YTD 回款额虚高。
+    year_start = date(today.year, 1, 1)
+    month_start = date(today.year, today.month, 1)
+
+    def paid_since(since: date) -> Decimal:
+        return sum((to_cny(x.amount_paid, x.currency) for x in pays
+                    if x.paid_at and x.paid_at >= since), Decimal("0"))
+
     credit_block = {
+        "paid": {"ytd": _f(paid_since(year_start)), "mtd": _f(paid_since(month_start)),
+                 "basis": "按 paid_at 归属期间",
+                 "has_data": any(x.paid_at for x in pays)},
         "dso": {"days": round(dso_days, 1) if dso_days is not None else None,
                 "receivable": _f(dso_used),
                 "daily_sales": _f(float(ytd_sales_scope) / day_no) if ytd_sales_scope else None,

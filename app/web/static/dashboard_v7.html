@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>我的工作看板</title>
+<style>
+:root{
+  --ink:#2B2340; --ink2:#4A4160; --muted:#847C99; --faint:#A9A2BC;
+  --bg:#FBF7FC; --card:#FFFFFF; --line:#EFE6F4;
+  --p1:#A855F7; --p2:#EC4899; --blue:#5FA8E8; --sky:#8FCBF5;
+  --green:#3FBE8F; --mint:#8FDCC0; --rose:#F2547D; --amber:#F0A55C;
+  --r:18px; --sh:0 6px 22px rgba(120,80,160,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 22px 48px}
+
+/* ---------- 顶栏 ---------- */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.top h1{margin:0;font-size:23px;letter-spacing:.5px}
+.top h1 b{background:linear-gradient(120deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.who{color:var(--muted);font-size:13px;margin-top:4px}
+.who i{font-style:normal;color:var(--ink2);font-weight:600}
+.asof{font-size:12.5px;color:var(--faint);text-align:right;line-height:1.7}
+.asof em{font-style:normal;display:inline-block;background:#F3EAFB;color:var(--p1);
+  border-radius:20px;padding:2px 10px;font-weight:600}
+
+/* ---------- 五张 KPI ---------- */
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.k{background:var(--card);border-radius:var(--r);padding:14px 15px 13px;box-shadow:var(--sh);
+  border:1px solid var(--line);position:relative;overflow:hidden}
+.k:before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;
+  background:linear-gradient(90deg,var(--p1),var(--p2))}
+.k.b:before{background:linear-gradient(90deg,var(--blue),var(--sky))}
+.k.g:before{background:linear-gradient(90deg,var(--green),var(--mint))}
+.k .lab{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.k .val{font-size:26px;font-weight:700;letter-spacing:.4px;margin:5px 0 2px;font-variant-numeric:tabular-nums}
+.k .val small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+.k .sub{font-size:12px;color:var(--faint);line-height:1.6}
+.k .sub b{color:var(--rose);font-weight:600}
+.k .sub s{text-decoration:none;color:var(--green);font-weight:600}
+.tag{font-size:10px;padding:1px 6px;border-radius:6px;font-weight:600;letter-spacing:.3px}
+.tag.erp{background:#EDF5FE;color:#3D82C4}
+.tag.sys{background:#F3EAFB;color:var(--p1)}
+
+/* ---------- 主栅格 ---------- */
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+.span2{grid-column:1/-1}
+.col{display:grid;gap:14px;align-content:start}
+.col.fill{grid-template-rows:auto auto 1fr}
+.col.fill > .card:last-child{display:flex;flex-direction:column}
+.col.fill > .card:last-child .funnel{flex:1;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--sh);padding:16px 17px}
+.card h3{margin:0 0 12px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(120deg,var(--p1),var(--p2))}
+.card h3 .more{margin-left:auto;font-size:12px;color:var(--p1);font-weight:500;text-decoration:none}
+.hint{font-size:11.5px;color:var(--faint)}
+
+/* 业绩：双环 + 团队条 */
+.perf{display:flex;gap:18px;align-items:center}
+.ring{text-align:center;flex:0 0 118px}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{font-size:22px;font-weight:700;margin-top:-6px;font-variant-numeric:tabular-nums}
+.ring .cap{font-size:12px;color:var(--muted);margin-top:2px}
+.bars{flex:1;display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:96px 1fr 62px;gap:9px;align-items:center;font-size:12.5px}
+.bar .nm{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{height:9px;border-radius:9px;background:#F4EEF8;overflow:hidden}
+.bar .fill{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--p1),var(--p2));
+  width:0;transition:width .7s ease}
+.bar.me .fill{background:linear-gradient(90deg,var(--blue),var(--sky))}
+.bar .vv{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar.me .nm{color:var(--p1);font-weight:700}
+
+/* DSO 小卡 */
+.dso{background:linear-gradient(140deg,#FDF6FF,#F6FBFF);border:1px solid #EFE1F8}
+.dso .big{display:flex;align-items:baseline;gap:7px}
+.dso .big b{font-size:34px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(120deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dso .big span{font-size:13px;color:var(--muted)}
+.dso .eq{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.dso .eq u{text-decoration:none;border-bottom:1px dashed #D9C8E8;color:var(--p1)}
+.dso .flag{display:inline-block;margin-top:9px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px}
+.flag.ok{background:#E9F9F2;color:#2E9E76}
+.flag.warn{background:#FEF0F4;color:#D93A63}
+.flag.na{background:#F4F1F7;color:var(--muted)}
+
+/* 拜访 */
+.visit{display:grid;gap:8px}
+.vrow{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;
+  padding:7px 9px;border-radius:11px;background:#FCFAFD;border:1px solid #F4ECF9}
+.vrow .n{font-size:11px;font-weight:700;color:var(--p1);background:#F3EAFB;border-radius:6px;
+  text-align:center;line-height:18px;height:18px}
+.vrow .acc{font-size:13px;font-weight:600}
+.vrow .why{font-size:11.5px;color:var(--faint);margin-top:1px}
+.vrow .st{font-size:11px;color:#fff;background:linear-gradient(120deg,var(--p1),var(--p2));
+  border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
+.vfoot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:9px}
+.vfoot b{color:var(--ink2)}
+
+/* 待办 */
+.todo{display:grid;gap:8px}
+.t{display:flex;gap:9px;align-items:flex-start;font-size:13px;
+  padding:8px 10px;border-radius:11px;background:#FCFAFD;border-left:3px solid var(--p2)}
+.t.b{border-left-color:var(--blue)}
+.t.g{border-left-color:var(--green)}
+.t .tt{flex:1}
+.t .tt i{font-style:normal;font-weight:600}
+.t .tt u{text-decoration:none;display:block;font-size:11.5px;color:var(--faint);margin-top:1px}
+.t .go{font-size:11.5px;color:var(--p1);font-weight:600;white-space:nowrap;text-decoration:none}
+
+/* 客户状态 / 漏斗 */
+.states{display:grid;gap:7px}
+.srow{display:grid;grid-template-columns:112px 1fr 46px;gap:8px;align-items:center;font-size:12.5px}
+.srow .track{height:8px;border-radius:8px;background:#F4EEF8;overflow:hidden}
+.srow .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--green),var(--mint))}
+.srow.warn .fill{background:linear-gradient(90deg,#F0A55C,#F7C98F)}
+.srow.bad .fill{background:linear-gradient(90deg,#F2547D,#F79AAE)}
+.srow .vv{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.funnel{display:grid;gap:6px}
+.fn{display:grid;grid-template-columns:136px 1fr 40px;gap:8px;align-items:center;font-size:12.5px}
+.fn .track{height:8px;border-radius:8px;background:#F4EEF8;overflow:hidden}
+.fn .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--p1),#C9A0F5)}
+.fn .vv{text-align:right;color:var(--muted)}
+
+/* 空态 / AI 总结 */
+.empty{font-size:12.5px;color:var(--faint);background:#FCFAFD;border:1px dashed #E6DAF0;
+  border-radius:12px;padding:14px;text-align:center;line-height:1.8}
+.ai p{margin:0 0 6px;font-size:13px;color:var(--ink2)}
+.ai .src{font-size:11.5px;color:var(--faint);margin-top:8px;padding-top:8px;border-top:1px dashed #EFE6F4}
+.btnrow{display:flex;gap:8px;margin-top:10px;justify-content:center}
+.btn{font-size:12px;padding:6px 13px;border-radius:20px;border:1px solid #E6D6F2;background:#fff;
+  color:var(--p1);font-weight:600;cursor:pointer}
+.btn.primary{background:linear-gradient(120deg,var(--p1),var(--p2));color:#fff;border:0}
+.btn:disabled{opacity:.5;cursor:default}
+.err{display:none;background:#FEF0F4;color:#C7305A;border:1px solid #FBD4DF;
+  border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+footer{margin-top:22px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
+
+@media(max-width:1180px){
+  .kpi{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .wrap{padding:14px 12px 40px}
+  .kpi{grid-template-columns:repeat(2,1fr)}
+  .k .val{font-size:22px}
+  .perf{flex-direction:column;align-items:stretch}
+  .ring{align-self:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>我的<b>工作看板</b></h1>
+      <div class="who" id="who">正在读取身份…</div>
+    </div>
+    <div class="asof">
+      <em id="asof">—</em>
+      <div>销售额与回款：<b>ERP</b> ｜ 客户、商机、DSO：<b>系统算</b></div>
+    </div>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <!-- 五张 KPI -->
+  <div class="kpi">
+    <div class="k">
+      <div class="lab">YTD 销售额 <span class="tag erp">ERP</span></div>
+      <div class="val" id="k1">—</div>
+      <div class="sub" id="k1s">&nbsp;</div>
+    </div>
+    <div class="k b">
+      <div class="lab">MTD 销售额 <span class="tag erp">ERP</span></div>
+      <div class="val" id="k2">—</div>
+      <div class="sub" id="k2s">&nbsp;</div>
+    </div>
+    <div class="k g">
+      <div class="lab">YTD 回款额 <span class="tag erp">ERP</span></div>
+      <div class="val" id="k3">—</div>
+      <div class="sub" id="k3s">&nbsp;</div>
+    </div>
+    <div class="k">
+      <div class="lab">YTD 交易客户 <span class="tag sys">系统算</span></div>
+      <div class="val" id="k4">—</div>
+      <div class="sub" id="k4s">&nbsp;</div>
+    </div>
+    <div class="k b">
+      <div class="lab">YTD 商机 <span class="tag sys">系统算</span></div>
+      <div class="val" id="k5">—</div>
+      <div class="sub" id="k5s">&nbsp;</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 左列 -->
+    <div class="col">
+      <div class="card">
+        <h3><span class="dot"></span>我的业绩
+          <span class="hint" style="margin-left:auto">MTD 与 YTD 达成率，横条是同队对比</span></h3>
+        <div class="perf">
+          <div class="ring">
+            <svg width="104" height="104" viewBox="0 0 104 104">
+              <circle cx="52" cy="52" r="44" fill="none" stroke="#F4EEF8" stroke-width="10"/>
+              <circle id="rmtd" cx="52" cy="52" r="44" fill="none" stroke="url(#gm)" stroke-width="10"
+                      stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="276"/>
+              <defs>
+                <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#EC4899"/>
+                </linearGradient>
+                <linearGradient id="gy" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#5FA8E8"/><stop offset="1" stop-color="#8FCBF5"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="num" id="mtdpct">—</div>
+            <div class="cap">MTD 达成</div>
+          </div>
+          <div class="ring">
+            <svg width="104" height="104" viewBox="0 0 104 104">
+              <circle cx="52" cy="52" r="44" fill="none" stroke="#F4EEF8" stroke-width="10"/>
+              <circle id="rytd" cx="52" cy="52" r="44" fill="none" stroke="url(#gy)" stroke-width="10"
+                      stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="276"/>
+            </svg>
+            <div class="num" id="ytdpct">—</div>
+            <div class="cap">YTD 达成</div>
+          </div>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>商机卡在哪
+          <a class="more" href="/opportunities">商机列表 →</a></h3>
+        <div class="funnel" id="funnel"></div>
+        <div class="hint" style="margin-top:10px">只数条数，不算金额——商机成交额统计不出来，能算的只有"这个项目有没有拿到订单"。</div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>今日拜访
+          <a class="more" href="/visits">拜访页 →</a></h3>
+        <div class="visit" id="visit"></div>
+        <div class="vfoot"><span>本周拜访 <b id="wkDone">—</b></span><span>今日计划 <b id="wkPlan">—</b> 家</span></div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col">
+      <div class="card dso">
+        <h3><span class="dot"></span>我的回款 · DSO</h3>
+        <div class="big"><b id="dsoDays">—</b><span>天</span></div>
+        <div class="eq" id="dsoEq">应收 <u>—</u> ÷ 日均销售额 <u>—</u></div>
+        <div id="dsoFlag" class="flag na">数据不足</div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>我的客户
+          <a class="more" href="/accounts">客户列表 →</a></h3>
+        <div class="states" id="states"></div>
+        <div class="hint" id="statesHint" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>今天要做的事</h3>
+        <div class="todo" id="todo"></div>
+      </div>
+
+    </div>
+
+    <div class="card ai span2">
+      <h3><span class="dot"></span>上周 AI 总结
+        <span class="hint" style="margin-left:auto">基于上周的拜访记录、商机推进、回款动作生成</span></h3>
+      <div id="ai"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>数据口径：销售额/回款来自 ERP，客户与商机来自系统实时计算</span>
+    <span>PROCESS v1</span>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = v => {
+  if (v === null || v === undefined) return '—';
+  const n = Number(v);
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) >= 1e8) return (n / 1e8).toFixed(2) + ' 亿';
+  if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(1) + ' 万';
+  return n.toFixed(0);
+};
+const pct = v => (v === null || v === undefined) ? '—' : (Number(v) * 100).toFixed(0) + '%';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// 关键词一律中英并列：库里存英文枚举，界面给双语，销售和海外同事看的是同一套词
+const STAGE_CN = {START:'找到商机', '30':'30 已送样', '60':'60 测试通过', '90':'90 拿到订单',
+                  '100':'100 稳定复购', LOST:'商机流失', CLOSE:'已结案'};
+const STATE_CN = {POTENTIAL:'潜在 POTENTIAL', APPROACH:'接触 APPROACH', ACTIVE:'活跃 ACTIVE',
+                  CLOSE:'成交 CLOSE', RISK:'风险 RISK', LOST:'流失 LOST'};
+const bi = (code, map) => map[code] ? map[code] : code;
+
+async function api(url){
+  const r = await fetch(url, {credentials:'same-origin', headers:{'Accept':'application/json'}});
+  if (!r.ok) throw new Error(url + ' → HTTP ' + r.status);
+  return r.json();
+}
+
+function ring(id, rate){
+  const c = 276, r = Math.max(0, Math.min(1, Number(rate) || 0));
+  $(id).setAttribute('stroke-dashoffset', String(c - c * r));
+}
+
+// ---- 拜访（独立接口，挂了不影响主看板）
+async function renderVisits(){
+  try{
+    const v = await api('/api/visits/plan?week_size=3');
+    const list = (v.recommended || []).slice(0, 3);
+    if (!list.length){
+      $('visit').innerHTML = '<div class="empty">今天没有排拜访。<br>系统按"阶段停留超期 → 阶段靠后 → 金额大"排出了候选池，去拜访页挑几家。</div>';
+    } else {
+      $('visit').innerHTML = list.map((x, i) => {
+        const sla = x.sla || {};
+        const why = x.next_action || x.reason || '';
+        return '<div class="vrow"><div class="n">' + (i + 1) + '</div>' +
+          '<div><div class="acc">' + esc(x.account) + '</div>' +
+          '<div class="why">' + esc(why) + '</div></div>' +
+          '<div class="st">' + esc(bi(x.stage, STAGE_CN)) + '</div></div>';
+      }).join('');
+    }
+    $('wkPlan').textContent = list.length ? list.length : '0';
+    $('wkDone').textContent = '—';
+  }catch(e){
+    $('visit').innerHTML = '<div class="empty">拜访数据没取到：' + esc(e.message) + '</div>';
+  }
+}
+
+async function boot(){
+  try{
+    const d = await api('/api/dashboard/v6?view=team&bu=ALL');
+    const sc = d.scope || {};
+    const me = (d.people || []).find(p => p.id === sc.me) || (d.people || [])[0] || null;
+    const mine = me ? (me.all || {}) : {};
+
+    $('who').innerHTML = '<i>' + esc(d.user && d.user.name || '—') + '</i>' +
+      (me ? '　' + esc(me.team || '') + ' · ' + esc(me.role || '') + '　名下客户 ' + (me.label && me.label.customers != null ? me.label.customers : '—') + ' 家' : '');
+    $('asof').textContent = '数据到 ' + (d.as_of || '—');
+
+    // 1/2 销售额
+    const ytdSale = mine.ytd ? mine.ytd.sale : null;
+    const mtdSale = mine.mtd ? mine.mtd.sale : null;
+    const ytdT = mine.ytd ? mine.ytd.target : null;
+    const mtdT = mine.mtd ? mine.mtd.target : null;
+    $('k1').innerHTML = money(ytdSale) + '<small>元</small>';
+    $('k1s').innerHTML = ytdT ? ('目标 ' + money(ytdT) + ' · 达成 <s>' + pct(mine.ytd.rate) + '</s>') : '目标未设定';
+    $('k2').innerHTML = money(mtdSale) + '<small>元</small>';
+    $('k2s').innerHTML = mtdT ? ('目标 ' + money(mtdT) + ' · 达成 <s>' + pct(mine.mtd.rate) + '</s>') : '目标未设定';
+
+    // 3 回款 + 应收 + 逾期应收
+    const cr = d.credit || {};
+    const paid = cr.paid || {};
+    $('k3').innerHTML = money(paid.ytd) + '<small>元</small>';
+    const ov = cr.overdue || {};
+    $('k3s').innerHTML = '应收 ' + money(cr.used) + ' · 逾期 <b>' + money(ov.amount) + '</b>' +
+      (ov.customers ? '（' + ov.customers + ' 家）' : '');
+
+    // 4 交易客户
+    const lab = (d.customer || {}).label || {};
+    $('k4').innerHTML = (lab.customers != null ? lab.customers : '—') + '<small>家</small>';
+    $('k4s').innerHTML = '新增转化率 <span title="新增 CUSTOMER ÷ 同期新增 POTENTIAL">—</span> 待潜在池上线';
+
+    // 5 商机条数
+    const fn = lab.funnel || [];
+    const openStages = ['START', '30', '60', '90'];
+    const openCnt = fn.filter(x => openStages.indexOf(x.stage) >= 0).reduce((s, x) => s + (x.count || 0), 0);
+    const won = (fn.find(x => x.stage === '90') || {}).count || 0;
+    const lost = (fn.find(x => x.stage === 'LOST') || {}).count || 0;
+    $('k5').innerHTML = openCnt + '<small>条在跑</small>';
+    $('k5s').innerHTML = '赢率 ' + (won + lost ? pct(won / (won + lost)) : '—') + '（90 ÷ (90+LOST)）';
+
+    // 业绩双环
+    ring('rmtd', mine.mtd ? mine.mtd.rate : 0);
+    ring('rytd', mine.ytd ? mine.ytd.rate : 0);
+    $('mtdpct').textContent = pct(mine.mtd ? mine.mtd.rate : null);
+    $('ytdpct').textContent = pct(mine.ytd ? mine.ytd.rate : null);
+
+    // 团队横条
+    const teams = (d.teams || []).slice().sort((a, b) => ((b.ytd || {}).sale || 0) - ((a.ytd || {}).sale || 0)).slice(0, 4);
+    const max = Math.max.apply(null, teams.map(t => ((t.ytd || {}).sale || 0)).concat([1]));
+    $('bars').innerHTML = teams.length ? teams.map(t => {
+      const v = (t.ytd || {}).sale || 0;
+      const isMe = me && t.code === me.team;
+      return '<div class="bar' + (isMe ? ' me' : '') + '"><div class="nm">' + esc(t.name || t.code) + '</div>' +
+        '<div class="track"><div class="fill" style="width:' + Math.max(2, v / max * 100) + '%"></div></div>' +
+        '<div class="vv">' + money(v) + '</div></div>';
+    }).join('') : '<div class="hint">还没有团队数据</div>';
+
+    // 客户状态分布
+    const st = lab.states || [];
+    const totalSt = st.reduce((s, x) => s + (x.count || 0), 0) || 1;
+    $('states').innerHTML = st.length ? st.map(x => {
+      const cls = /RISK|风险/.test(x.state) ? ' warn' : (/LOST|CHURN|流失/.test(x.state) ? ' bad' : '');
+      return '<div class="srow' + cls + '"><div>' + esc(bi(x.state, STATE_CN)) + '</div>' +
+        '<div class="track"><div class="fill" style="width:' + Math.max(1, (x.count || 0) / totalSt * 100) + '%"></div></div>' +
+        '<div class="vv">' + (x.count || 0) + '</div></div>';
+    }).join('') : '<div class="empty">还没有客户状态数据</div>';
+    $('statesHint').textContent = '合计 ' + (lab.customers || 0) + ' 家交易客户；YTD 销售额 ' + money(lab.ytd) + ' 元。';
+
+    // 商机漏斗
+    $('funnel').innerHTML = fn.length ? fn.map(x => {
+      const m = Math.max.apply(null, fn.map(y => y.count || 0).concat([1]));
+      return '<div class="fn"><div>' + esc(bi(x.stage, STAGE_CN)) + '</div>' +
+        '<div class="track"><div class="fill" style="width:' + Math.max(2, (x.count || 0) / m * 100) + '%"></div></div>' +
+        '<div class="vv">' + (x.count || 0) + '</div></div>';
+    }).join('') : '<div class="empty">还没有商机</div>';
+
+    // DSO
+    const dso = cr.dso || {};
+    if (dso.has_data){
+      $('dsoDays').textContent = dso.days;
+      $('dsoEq').innerHTML =
+        '<div>应收 <u>' + money(dso.receivable) + '</u> ÷ 日均销售额 <u>' + money(dso.daily_sales) + '</u></div>' +
+        '<div style="margin-top:4px;font-size:11.5px;color:#A9A2BC">日均销售额 = ' + esc(dso.basis) + '</div>';
+      const ok = Number(dso.days) <= (dso.target || 60);
+      $('dsoFlag').className = 'flag ' + (ok ? 'ok' : 'warn');
+      $('dsoFlag').textContent = ok ? ('健康：≤ ' + (dso.target || 60) + ' 天') : ('偏慢：目标 ≤ ' + (dso.target || 60) + ' 天，钱压在客户手里');
+    } else {
+      $('dsoDays').textContent = '—';
+      $('dsoEq').textContent = '应收或销售额还没有数，算不出 DSO';
+      $('dsoFlag').className = 'flag na';
+      $('dsoFlag').textContent = '数据不足';
+    }
+
+    // 今天要做的事：只上两条硬规则
+    const todos = [];
+    (ov.rows || []).slice(0, 3).forEach(r => {
+      const days = r.due ? -r.days : null;
+      todos.push({c:'', t:'催收：' + (r.account || '—') + ' 逾期 ' + (days || '?') + ' 天，' + money(r.amount) + ' 元',
+                  s:(r.follow_note || '还没有催收记录'), a:'/account?id=' + (r.account_id || '')});
+    });
+    (d.credit && d.credit.upcoming && d.credit.upcoming.rows || []).slice(0, 2).forEach(r => {
+      todos.push({c:'b', t:'7 天内到期：' + (r.account || '—') + ' ' + money(r.amount) + ' 元',
+                  s:('到期日 ' + (r.due || '—')), a:'/account?id=' + (r.account_id || '')});
+    });
+    $('todo').innerHTML = todos.length ? todos.map(t =>
+      '<div class="t ' + t.c + '"><div class="tt"><i>' + esc(t.t) + '</i><u>' + esc(t.s) + '</u></div>' +
+      '<a class="go" href="' + t.a + '">去处理</a></div>').join('')
+      : '<div class="empty">今天没有硬性待办。<br>没有逾期、没有 7 天内到期的应收。</div>';
+
+    // 上周 AI 总结：没有生成任务，就不编内容
+    $('ai').innerHTML = '<div class="empty">还没有生成上周总结。<br>' +
+      '<span style="color:#A9A2BC">生成后会基于上周的拜访记录、商机推进、回款动作写三段：做成了什么 / 卡在哪 / 下周先做哪件事。</span></div>' +
+      '<div class="btnrow"><button class="btn primary" disabled title="生成任务还没排上，接上就能点">生成上周总结</button>' +
+      '<button class="btn" disabled>看上周数据</button></div>' +
+      '<div class="hint" style="text-align:center;margin-top:6px">按钮先禁用：生成任务还没接，接上就能点</div>';
+
+    renderVisits();
+  }catch(e){
+    $('err').style.display = 'block';
+    $('err').textContent = '看板数据没取到：' + e.message + '（多数是登录过期，刷新或重新登录企微）';
+    $('who').textContent = '未登录或接口异常';
+  }
+}
+boot();
+</script>
+</body>
+</html>

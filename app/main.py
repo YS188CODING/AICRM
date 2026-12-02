@@ -142,6 +142,12 @@ def page_dashboard():
     return FileResponse(V6_HTML, headers=NO_CACHE)
 
 
+@app.get("/dashboard-v7")
+def page_dashboard_v7():
+    """我的工作看板 v7（预览）：v5 定稿的落地版。验完再把它挂到 /，v6 留作回滚。"""
+    return FileResponse("app/web/static/dashboard_v7.html", headers=NO_CACHE)
+
+
 @app.get("/dashboard-v5")
 def page_dashboard_v5():
     """旧版已下线：任何旧链接/旧书签一律跳回新版，避免再看到没改好的看板。"""
