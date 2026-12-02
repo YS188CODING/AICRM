@@ -72,6 +72,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 
 /* 两栏 */
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.cols.one{grid-template-columns:minmax(0,1fr)}
 .card h3{margin:0 0 11px;font-size:14px;display:flex;align-items:center;gap:8px}
 .card h3 .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(120deg,var(--p1),var(--p2))}
 .card h3 em{font-style:normal;font-size:11.5px;color:var(--faint);font-weight:400;margin-left:auto}
@@ -220,12 +221,7 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
     </div>
   </div>
 
-  <div class="cols">
-    <div class="card">
-      <h3><span class="dot"></span>公海客户 <em id="poolHint">—</em></h3>
-      <div class="poolList" id="pool"><div class="empty">正在读取…</div></div>
-    </div>
-
+  <div class="cols one">
     <div class="card">
       <h3><span class="dot"></span>客户列表 <em id="listHint">—</em></h3>
       <div class="chips" id="chips">
@@ -239,7 +235,7 @@ footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5
     </div>
   </div>
 
-  <footer><span>客户与商机口径：系统内实时计算；销售额与回款来自 ERP</span><span>PROCESS v1</span></footer>
+  <footer><span>客户口径：系统内实时计算；销售额与回款来自 ERP</span><span>PROCESS v1</span></footer>
 </div>
 
 <!-- 新建：公海 / 潜在 / 交易 -->
@@ -356,7 +352,7 @@ function openMask(id){ $(id).classList.add('on'); }
 async function boot(){
   try{
     DATA = await api('/api/customers');
-    paintHead(); paintPool(); paintTable();
+    paintHead(); paintTable();
   }catch(e){
     $('sub').textContent = '读取失败：' + e.message;
     $('pool').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
@@ -371,25 +367,6 @@ function paintHead(){
 }
 
 
-function paintPool(){
-  const rows = DATA.rows.filter(r => r.bucket === 'SUSPECT' || (!r.owner && r.bucket !== 'CHURN'));
-  $('poolHint').textContent = rows.length ? rows.length + ' 家待认领' : '暂无';
-  if (!rows.length){
-    $('pool').innerHTML = '<div class="empty">公海暂时是空的。<br>点右上「+ 新建公海客户」丢一家进来。</div>';
-    return;
-  }
-  $('pool').innerHTML = rows.map(r => `
-    <div class="prow">
-      <div>
-        <div class="nm">${esc(r.name)}${r.name_en ? ' <u>EN</u>' : ''}</div>
-        <div class="mt">${esc([r.country, r.industry, r.business_unit === 'UV_SYSTEM' ? 'UV' : '标识'].filter(Boolean).join(' · ') || '—')}${r.demand ? ' ｜ ' + esc(r.demand) : ''}</div>
-      </div>
-      <div class="bp">
-        <button class="btn sm primary" onclick="claim(${r.id})">认领</button>
-        <button class="btn sm" onclick="pick(${r.id})">指派</button>
-      </div>
-    </div>`).join('');
-}
 
 function paintTable(){
   let rows = DATA.rows;
@@ -406,7 +383,8 @@ function paintTable(){
         <td class="nm">${esc(r.name)}<u>${esc(r.code || ('#' + r.id))}${r.name_en ? ' · ' + esc(r.name_en) : ''}</u></td>
         <td><span class="badge ${r.bucket}">${LC[r.lifecycle] || r.lifecycle}</span></td>
         <td>${r.owner ? '<span class="own">' + esc(r.owner) + '</span>'
-          : '<button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button>'}</td>
+          : '<button class="btn sm ghost" onclick="claim(' + r.id + ')">认领</button> '
+            + '<button class="btn sm ghost" onclick="pick(' + r.id + ')">指派</button>'}</td>
         <td class="hide-m">${esc(r.team || '—')}</td>
         <td class="hide-m">${r.business_unit === 'UV_SYSTEM' ? 'UV' : (r.business_unit ? '标识' : '—')}</td>
         
