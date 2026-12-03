@@ -346,6 +346,50 @@ def _vision_extract(image: bytes, mime: str) -> tuple[dict, bool, list[str]]:
         return {}, True, [f"识别失败（{type(exc).__name__}），先手填：{exc}"[:120]]
 
 
+NOTE_SYSTEM = (
+    "你是拜访笔记转写器。看图（手写笔记、白板、便签、名片背面、展会记录都算），"
+    "把上面的文字按原顺序转成纯文本：保留分点、数字、型号、人名，中英越泰混写照原样，"
+    "不翻译、不总结、不补充、不编造；实在看不清的字写 [?]。"
+    "只输出 JSON：{\"text\": \"转写出来的文字\"}。整张图没有字就给空字符串。"
+)
+
+
+def _vision_text(image: bytes, mime: str, system: str, ask: str) -> tuple[str, bool, list[str]]:
+    """通用视觉调用：图 → 文本。没 key / 失败都返回空串 + degraded，让前端退回手填。"""
+    if not llm.available:
+        return "", True, ["没配 LLM_API_KEY，照片先存着，文字请手填"]
+    import base64
+    import httpx
+    b64 = base64.b64encode(image).decode()
+    try:
+        resp = httpx.post(
+            f"{llm.base_url}/chat/completions",
+            headers={"Authorization": f"Bearer {llm.api_key}", "Content-Type": "application/json"},
+            json={
+                "model": _vision_model(),
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": [
+                        {"type": "text", "text": ask},
+                        {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+                    ]},
+                ],
+                "temperature": 0.1,
+                "response_format": {"type": "json_object"},
+            },
+            timeout=max(llm.timeout, 40),
+        )
+        resp.raise_for_status()
+        from app.ai.gateway import _loads_loose
+        data = _loads_loose(resp.json()["choices"][0]["message"]["content"])
+        text = str(data.get("text") or "").strip()
+        if text:
+            return text, False, []
+        return "", True, ["这张没看到字，换张清楚点的或手填"]
+    except Exception as exc:  # noqa: BLE001
+        return "", True, [f"识别失败（{type(exc).__name__}），先手填：{exc}"[:120]]
+
+
 # ---------------------------------------------------------------- 落库
 class QuickIn(BaseModel):
     text: str | None = None
@@ -617,6 +661,25 @@ def pool_append(account_id: int, body: dict,
         s.add(acc)
         s.commit()
         return {"ok": True, "id": acc.id, "notes_chars": len(acc.notes or "")}
+
+
+@router.post("/note")
+async def pool_note(file: UploadFile = File(...),
+                    actor_id: str = Depends(require_login_write)) -> dict:
+    """拍一张笔记/白板 → 转成文字（不落库）。前端把文字塞进「补充信息」框，销售改完再提交。"""
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(400, "图片是空的")
+    if len(raw) > 12 * 1024 * 1024:
+        raise HTTPException(400, "这张太大了，压一下再传（12MB 以内）")
+    mime = file.content_type or "image/jpeg"
+    if not mime.startswith("image/"):
+        ext = (file.filename or "").lower().rsplit(".", 1)[-1]
+        mime = {"png": "image/png", "webp": "image/webp", "jpg": "image/jpeg",
+                "jpeg": "image/jpeg", "heic": "image/heic"}.get(ext, "image/jpeg")
+    text, degraded, notes = _vision_text(raw, mime, NOTE_SYSTEM, "把这张笔记上的字转成文字")
+    return {"ok": True, "degraded": degraded, "notes": notes, "text": text,
+            "chars": len(text), "filename": file.filename}
 
 
 @router.post("/card")

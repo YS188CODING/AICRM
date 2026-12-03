@@ -917,6 +917,7 @@ class AccountIn(BaseModel):
     demand: str | None = None
     demand_amount: Decimal | None = None
     demand_month: str | None = None
+    source: str | None = None
 
 
 class AccountPatch(BaseModel):
@@ -989,9 +990,11 @@ def account_create(body: AccountIn, actor_id: str = Depends(require_login_write)
         data = body.model_dump(exclude_none=True)
         acc = Account(name=name, name_norm=norm,
                       country=body.country or "CN", currency=body.currency or "CNY",
-                      **{k: v for k, v in data.items() if k not in ("name", "country", "currency")})
+                      **{k: v for k, v in data.items()
+                         if k not in ("name", "country", "currency", "source")})
         # 客户 ID 由 ERP 建号后回填；CRM 侧只接受手填或留空，不自动发号
         acc.code = body.code or None
+        acc.source = (body.source or "MANUAL").upper()[:8]
         s.add(acc); s.commit(); s.refresh(acc)
         return {"ok": True, "id": acc.id, "code": acc.code}
 
