@@ -70,7 +70,8 @@ class Account(SQLModel, table=True):
     lat: Decimal | None = Field(default=None, description="客户坐标纬度")
     lng: Decimal | None = Field(default=None, description="客户坐标经度")
     # v17：客户档案分区。客户 ID 的编码规则还没定，code 先手填，留空由后端发临时号
-    code: str | None = Field(default=None, index=True, description="客户 ID / 客户编号，规则待定，先手填")
+    code: str | None = Field(default=None, index=True, description="CRM 客户编号 C-YY-####，建档即发，永不变")
+    erp_code: str | None = Field(default=None, index=True, description="v34：ERP 客户编码，拿下首个订单/ERP 建档后回填，只用于对账开票")
     industry_trend: str | None = Field(default=None, description="行业趋势（这条线在往哪走）")
     company_dev: str | None = Field(default=None, description="公司发展（这家公司自己在怎么变）")
     competitor_names: str | None = Field(default=None, description="竞品：对手是谁")
@@ -103,6 +104,7 @@ class Contact(SQLModel, table=True):
     role: str | None = None                # 技术/采购/老板/生产
     phone: str | None = None
     email: str | None = None
+    wechat: str | None = Field(default=None, description="v34：微信号或微信绑定的手机号，东南亚客户常只给微信")
     is_primary: bool = False
     # v17：关系建立。一个人在这单里是什么角色，他图什么
     role_type: str | None = Field(default=None, description="DECISION 决策人 / INFLUENCER 影响人 / BLOCKER 反对者 / EXECUTOR 执行人")

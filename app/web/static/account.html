@@ -6,248 +6,300 @@
 <title>客户档案 · ETIA</title>
 <link rel="stylesheet" href="/static/common.css">
 <style>
-:root{--brand:#083090;--blue:#0B47A8;--lblue:#1D6FD0;--green:#237A35;--red:#DC2626;
-  --line:#e3e9f1;--bg:#f2f5f9;--ink:#17222D;--ink2:#3d4a5a;--ink3:#8C93AA}
+:root{--brand:#083090;--blue2:#0b3fa8;--green:#48A820;--green2:#3d8a18;
+  --line:#e5eaf2;--bg:#F7F8FC;--ink:#17222D;--ink2:#3d4a5a;--ink3:#8C93AA;--red:#DC2626}
 *{box-sizing:border-box}
-body{background:var(--bg)}
-.wrap{max-width:760px;margin:0 auto;padding:0 12px 84px}
-header{padding-bottom:12px}
-.acc-head{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
-.avatar{flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#48a820,#6fbf3f);
-  color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
-.acc-name2{font-size:12px;color:#7C8CA0;margin-top:2px;letter-spacing:.2px}
-.acc-name{font-size:17px;font-weight:800;line-height:1.3}
-.acc-code{font-family:ui-monospace,monospace;font-size:10.5px;color:#bfd4f7;margin-top:3px}
-.acc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
-.tag{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.18);color:#fff}
-.tag.green{background:var(--green)}
-.cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.14);
-  border-radius:10px;margin-top:12px;overflow:hidden}
-.cstats div{background:rgba(8,48,144,.28);padding:7px 4px;text-align:center}
-.cstats .v{font-family:ui-monospace,monospace;font-size:14px;font-weight:800}
-.cstats .l{font-size:9.5px;opacity:.82;margin-top:1px}
-.edbtn{margin-left:auto;flex:none;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);
-  border-radius:8px;padding:4px 10px;font-size:10.5px;font-weight:750;font-family:inherit;cursor:pointer}
+body{background:var(--bg);margin:0;color:var(--ink);
+  font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:inherit}
+.wrap{max-width:780px;margin:0 auto;padding:0 12px}
+.wrap.body{padding-bottom:90px}
 
-/* 卡片式分区，跟拜访页/商机页视觉对齐 */
-.sec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px}
-.sec h2{font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;margin:0}
-.sec h2 em{font-style:normal;font-size:9.5px;font-weight:600;color:var(--ink3)}
-.sec h2 .more{margin-left:auto;font-size:9.5px;color:var(--ink3);font-weight:600}
-.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-top:9px}
-@media (min-width:620px){.kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ---------- 顶部标题带 ---------- */
+.band{background:linear-gradient(135deg,var(--brand),var(--blue2));color:#fff;padding:13px 0 15px}
+.band .wrap{position:relative}
+.nm{font-size:24px;font-weight:800;line-height:1.22;letter-spacing:.2px;padding-right:58px}
+.en{font-size:11.5px;opacity:.74;margin-top:2px}
+.ids{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px}
+.ids b{font:800 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.3px;
+  background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.24);border-radius:6px;padding:4px 7px}
+.ids b.void{opacity:.55;border-style:dashed;font-weight:600}
+.ids i{font-style:normal;font-size:9px;opacity:.65;letter-spacing:.6px;margin-right:3px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.tg{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.16);color:#fff}
+.tg.g{background:var(--green)}
+.cstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.16);
+  border-radius:10px;margin-top:11px;overflow:hidden}
+.cstats div{background:rgba(8,48,144,.26);padding:7px 4px;text-align:center}
+.cstats .v{font:800 14px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace}
+.cstats .l{font-size:9.5px;opacity:.8;margin-top:2px}
+
+/* ---------- 卡片分区 ---------- */
+.sec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-top:10px;
+  box-shadow:0 1px 2px rgba(16,40,90,.045)}
+.sh{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sh h2{font-size:13px;font-weight:800;margin:0;letter-spacing:.2px}
+.sh em{font-style:normal;font-size:10px;color:var(--ink3)}
+.sh .act{margin-left:auto;display:flex;gap:6px;align-items:center}
+.auto-tag{font-size:9px;font-weight:800;letter-spacing:.4px;color:#3f66b5;background:#eef3fb;border-radius:5px;padding:2px 6px}
+.mini{font-size:10.5px;font-weight:750;color:var(--ink2);background:#fff;border:1px solid #dbe3ef;
+  border-radius:7px;padding:4px 9px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.mini.b{color:var(--brand);border-color:#c9d8f0}
+.mini.ok{color:#fff;background:var(--brand);border-color:var(--brand)}
+.mini.gr{color:#fff;background:var(--green);border-color:var(--green)}
+.mini.ghost{border-style:dashed}
+
+/* 基本信息：自动生成，只读 */
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px}
+@media(min-width:640px){.kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kv .i{min-width:0}
-.kv dt{font-size:9.5px;color:var(--ink3)}
-.kv dd{font-size:12px;color:var(--ink);margin:1px 0 0;word-break:break-word;line-height:1.4}
-.kv dd.mono{font-family:ui-monospace,monospace;font-size:11.5px}
-.blk{margin-top:9px}
-.blk .t{font-size:9.5px;color:var(--ink3)}
-.blk .c{font-size:12px;line-height:1.55;margin-top:2px;white-space:pre-wrap;word-break:break-word}
-.blk .c.emp{color:#9AA7B4}
-.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.chips b{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:#F1F0F8;color:#5A6472}
+.kv dt{font-size:9.5px;color:var(--ink3);letter-spacing:.2px}
+.kv dd{font-size:12.5px;margin:2px 0 0;line-height:1.4;word-break:break-word;color:var(--ink)}
+.kv dd.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.kv dd.mut{color:#9AA7B4}
+
+/* 可编辑文本块 */
+.blk{margin-top:11px;border-top:1px dashed #edf1f7;padding-top:9px}
+.blk:first-of-type{border-top:0;padding-top:4px}
+.bt{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--ink3);letter-spacing:.2px}
+.bt .pen{margin-left:auto;border:1px solid #dbe3ef;background:#fff;color:var(--brand);font:750 10px/1 inherit;
+  font-family:inherit;border-radius:6px;padding:3px 8px;cursor:pointer}
+.bc{font-size:12.5px;line-height:1.62;margin-top:4px;white-space:pre-wrap;word-break:break-word;color:var(--ink2)}
+.bc.emp{color:#A9B5C4}
+.ta{width:100%;min-height:78px;border:1px solid #cfdaea;border-radius:9px;padding:8px 10px;margin-top:6px;
+  font:400 13px/1.55 inherit;color:var(--ink);background:#fff;resize:vertical}
+.er{display:flex;gap:7px;justify-content:flex-end;margin-top:7px}
+
+/* 业务数字 */
+.b3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.b3 div{background:#f7f9fd;border:1px solid #eaf0f8;border-radius:10px;padding:8px 9px}
+.b3 .k{font-size:9.5px;color:var(--ink3)}
+.b3 .v{font:800 15px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand);margin-top:2px}
+.b3 .v.sm{font-size:13px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chips b{font-size:10px;font-weight:750;padding:3px 7px;border-radius:6px;background:#F1F0F8;color:#5A6472}
 .chips b.on{background:#eef8e7;color:#2e6a0e}
 
-/* 评级占位 */
-.rate{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
-.rate .r{background:#fff;border:1px dashed #d8e0ea;border-radius:11px;padding:9px 11px}
-.rate .r .k{font-size:9.5px;color:var(--ink3)}
-.rate .r .v{font-size:12px;font-weight:750;color:#9AA7B4;margin-top:2px}
-.rate .r .n{font-size:9px;color:#9AA7B4;margin-top:3px;line-height:1.45}
-
-/* 项目 / 拜访 */
-.pj{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;
+/* 商机卡 */
+.pj{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:11px;
   padding:9px 11px;margin-top:8px;background:#fff;position:relative;overflow:hidden}
 .pj::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#8794a3)}
 .pj .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.pj .ap{font-size:12.5px;font-weight:700;line-height:1.4;flex:1}
+.pj .ap{font-size:12.5px;font-weight:750;line-height:1.4;flex:1}
 .pj .st{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;color:#fff;white-space:nowrap}
 .pj .mt{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10px;color:var(--ink3);margin-top:4px}
-.pj .mt b{color:var(--ink2);font-family:ui-monospace,monospace;font-weight:700}
-.od{color:var(--red);font-weight:700}
+.pj .mt b{color:var(--ink2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700}
+.od{color:var(--red);font-weight:750}
 
-.vc{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px}
-.vc .vw{display:flex;gap:6px;align-items:baseline;font-size:9.5px;color:var(--ink3)}
-.vc .vw b{font-size:11px;color:var(--ink2);font-weight:750}
-.vc .abc{margin-top:5px;font-size:11px;line-height:1.5;color:var(--ink2)}
+/* 人员：按角色分组 */
+.grp{margin-top:11px;border-top:1px dashed #edf1f7;padding-top:9px}
+.grp:first-of-type{border-top:0;padding-top:4px}
+.gh{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--ink2)}
+.gh s{width:3px;height:11px;border-radius:2px;background:#cfd8e6;text-decoration:none}
+.gh.DECISION s{background:#083090}.gh.INFLUENCER s{background:#1D6FD0}
+.gh.EXECUTOR s{background:#48A820}.gh.BLOCKER s{background:#DC2626}
+.gh b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--ink3);font-weight:700}
+.gh .addone{margin-left:auto;border:0;background:none;color:var(--brand);font:750 10px/1 inherit;font-family:inherit;cursor:pointer;padding:2px 0}
+.pr{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid #f2f5fa}
+.pr:last-child{border-bottom:0}
+.pr .av{flex:none;width:30px;height:30px;border-radius:50%;background:#eaf1fb;color:var(--brand);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px}
+.pr .pi{flex:1;min-width:0}
+.pr .pn{font-size:12.5px;font-weight:750;line-height:1.35;word-break:break-word}
+.pr .pn i{font-style:normal;font-size:10px;font-weight:600;color:var(--ink3);margin-left:6px}
+.pr .pc{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.pr .pc a,.pr .pc span{font-size:10.5px;color:var(--ink2);background:#f5f8fd;border:1px solid #e8eef8;
+  border-radius:6px;padding:2px 6px;text-decoration:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pr .pc span.cp{cursor:copy;color:#2e6a0e;background:#f2fbf0;border-color:#dcefd5}
+.pr .pc s{font-style:normal;color:#9AA7B4;font-family:inherit}
+.pr .pa{display:flex;gap:4px;flex:none}
+.pr .pa button{border:1px solid #dbe3ef;background:#fff;border-radius:6px;padding:3px 7px;font:700 9.5px/1 inherit;
+  font-family:inherit;color:var(--ink2);cursor:pointer}
+.pr .pa .dl{color:#b02a37;border-color:#f0cdd2}
+.addc{margin-top:10px;width:100%;border:1px dashed #c9d6e6;background:#fafcff;color:var(--brand);
+  border-radius:10px;padding:9px;font:750 11.5px/1 inherit;font-family:inherit;cursor:pointer}
+
+/* 拜访 / 时间线 */
+.vc{border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-top:8px}
+.vc .vw{display:flex;gap:6px;align-items:baseline;font-size:9.5px;color:var(--ink3);flex-wrap:wrap}
+.vc .vw b{font-size:11px;color:var(--ink2);font-weight:750;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.vc .abc{margin-top:5px;font-size:11.5px;line-height:1.55;color:var(--ink2)}
 .vc .abc p{margin:3px 0;display:flex;gap:5px}
 .vc .abc s{flex:none;font-style:normal;font-weight:800;color:var(--brand);text-decoration:none;width:12px}
 .vc .nx{margin-top:5px;font-size:10.5px;color:var(--brand);line-height:1.45}
+.tl{margin-top:9px;position:relative;padding-left:13px}
+.tl::before{content:"";position:absolute;left:3px;top:3px;bottom:3px;width:1px;background:#e7edf6}
+.ti{position:relative;padding:4px 0 6px}
+.ti::before{content:"";position:absolute;left:-13px;top:9px;width:7px;height:7px;border-radius:50%;
+  background:#fff;border:2px solid #cfd8e6}
+.ti.n::before{border-color:var(--green)}
+.ti.s::before{border-color:#1D6FD0}
+.ti .td{font:700 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9AA7B4}
+.ti .tt{font-size:12px;line-height:1.55;color:var(--ink2);margin-top:2px;white-space:pre-wrap;word-break:break-word}
+.empty{padding:14px 8px;text-align:center;color:var(--ink3);font-size:10.5px;border:1px dashed #e4eaf3;border-radius:10px;margin-top:8px}
 
-/* 人员 */
-.contact{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px}
-.contact .hd{display:flex;align-items:center;gap:8px}
-.contact .av{width:28px;height:28px;border-radius:50%;background:#eaf1fb;color:var(--brand);
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
-.contact .nm{font-size:12.5px;font-weight:750}
-.contact .ro{font-size:10px;color:var(--ink3);margin-top:1px}
-.contact .rt{margin-left:auto;display:flex;gap:4px}
-.contact .rt button{border:1px solid #DBDAF0;background:#fff;border-radius:6px;padding:3px 7px;
-  font-size:9.5px;font-weight:700;color:var(--ink2);font-family:inherit;cursor:pointer}
-.contact .rt .dl{color:#b02a37;border-color:#f0cdd2}
-.contact .dt{font-size:10.5px;color:var(--ink2);margin-top:6px;line-height:1.5;white-space:pre-wrap}
-.rb{font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px;color:#fff}
-.rb.DECISION{background:#083090}.rb.INFLUENCER{background:#1D6FD0}
-.rb.BLOCKER{background:#DC2626}.rb.EXECUTOR{background:#237A35}
-.addc{margin-top:9px;width:100%;border:1px dashed #c9d6e6;background:#f8fafd;color:var(--brand);
-  border-radius:9px;padding:8px;font:750 11.5px/1 inherit;font-family:inherit;cursor:pointer}
-
-.empty{padding:16px 8px;text-align:center;color:var(--ink3);font-size:10.5px}
-.btnrow{display:flex;gap:6px;margin-top:9px}
-.btnrow a,.btnrow button{flex:1;text-align:center;text-decoration:none;border:1px solid #DBDAF0;background:#fff;
-  border-radius:8px;padding:7px;font-size:11px;font-weight:750;color:var(--ink2);font-family:inherit;cursor:pointer}
-
-/* 抽屉（人员 / 编辑跳回列表页共用样式） */
+/* 抽屉 */
 #mask{position:fixed;inset:0;background:rgba(15,25,40,.42);opacity:0;pointer-events:none;transition:.18s;z-index:60}
 #mask.on{opacity:1;pointer-events:auto}
-#sheet{position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow-y:auto;background:#fff;
-  border-radius:16px 16px 0 0;padding:14px 14px 22px;transform:translateY(102%);transition:.22s;z-index:61;
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#fff;
+  border-radius:16px 16px 0 0;padding:14px 14px 24px;transform:translateY(103%);transition:.22s;z-index:61;
   max-width:640px;margin:0 auto}
-#sheet.on{transform:none}
-#sheet h3{font-size:15px;font-weight:800}
-#sheet .who{font-size:10px;color:var(--ink3);margin-top:3px;line-height:1.5}
-.fld{margin-top:9px}
+.sheet.on{transform:none}
+.sheet h3{font-size:15px;font-weight:800;margin:0}
+.sheet .who{font-size:10.5px;color:var(--ink3);margin-top:4px;line-height:1.5}
+.fld{margin-top:10px}
 .fld label{display:block;font-size:10px;color:var(--ink3);margin-bottom:3px}
-.fld input,.fld select,.fld textarea{width:100%;border:1px solid #dbe2ec;border-radius:8px;padding:7px 9px;
-  font:400 12px/1.5 inherit;background:#fff;color:var(--ink)}
-.fld textarea{min-height:54px;resize:vertical}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid #dbe2ec;border-radius:9px;padding:8px 10px;
+  font:400 13px/1.5 inherit;background:#fff;color:var(--ink)}
+.fld textarea{min-height:96px;resize:vertical}
 .fld input::placeholder,.fld textarea::placeholder{color:#A9B5C4}
-.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .pick{display:flex;gap:5px;flex-wrap:wrap}
 .pick b{font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:7px;border:1px solid #DBDAF0;
   background:#fff;color:var(--ink2);cursor:pointer}
 .pick b.on{border-color:var(--brand);background:#eaf1fb;color:var(--brand)}
-.sbtns{display:flex;gap:7px;margin-top:14px}
-.sbtns button{flex:1;border:none;border-radius:9px;padding:11px;font:750 13px/1 inherit;font-family:inherit}
-.sbtns .ok{background:var(--brand);color:#fff}
-.sbtns .no{background:#F1F0F8;color:var(--ink2)}
-#toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,10px);background:#0d1b2e;color:#fff;
-  font-size:12px;padding:8px 14px;border-radius:9px;opacity:0;transition:.2s;z-index:70;max-width:86vw;text-align:center}
+.sbtns{display:flex;gap:7px;margin-top:16px}
+.sbtns button{flex:1;border-radius:9px;padding:11px;font:800 12.5px/1 inherit;font-family:inherit;cursor:pointer}
+.sbtns .no{background:#f4f6fa;border:1px solid #e2e8f2;color:var(--ink2)}
+.sbtns .ok{background:var(--brand);border:1px solid var(--brand);color:#fff}
+.nbar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.nbar label,.nbar button{flex:1;text-align:center;border:1px solid #dbe3ef;background:#fff;border-radius:9px;
+  padding:9px;font:750 11.5px/1 inherit;font-family:inherit;color:var(--ink2);cursor:pointer}
+.nbar .rec{color:#b02a37;border-color:#f0cdd2}
+.nbar .rec.on{background:#fdecee}
+.nqueue{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.nch{position:relative;width:56px;height:56px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.nch img{width:100%;height:100%;object-fit:cover}
+.nch s{position:absolute;left:0;right:0;bottom:0;font-size:8px;text-align:center;background:rgba(8,48,144,.78);
+  color:#fff;text-decoration:none;padding:2px 0}
+.nch.ok s{background:rgba(72,168,32,.88)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(17,28,45,.94);color:#fff;
+  font-size:12px;padding:9px 14px;border-radius:9px;opacity:0;transition:.2s;z-index:80;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<header>
-  <div class="ph-top" style="display:flex;align-items:center;gap:8px;justify-content:space-between">
-    <div style="display:flex;align-items:center;gap:8px;min-width:0">
-      <img class="logo" src="/static/logo-mark-dark.svg" alt="ETIA" style="height:20px;width:20px;flex:none;display:block">
-      <a class="back" href="/accounts" style="color:#bfd4f7;font-size:12.5px;text-decoration:none">← 客户</a>
-    </div>
-    <button class="edbtn" id="btnEdit">编辑档案</button>
-  </div>
-  <div class="acc-head">
-    <div class="avatar" id="avatar">—</div>
-    <div style="min-width:0;flex:1">
-      <div class="acc-name" id="aname">加载中…</div>
-        <div class="acc-name2" id="aname-en"></div>
-      <div class="acc-code" id="acode"></div>
-      <div class="acc-tags" id="atags"></div>
-    </div>
-  </div>
-  <div class="cstats" id="cstats"></div>
-</header>
 
-<div class="wrap">
-  <div class="rate">
-    <div class="r"><div class="k">销售评级</div><div class="v" id="rS">待开发</div>
-      <div class="n">自动化评分上线后按商机战绩、回款、拜访频次自动生成</div></div>
-    <div class="r"><div class="k">财务评级</div><div class="v" id="rF">待开发</div>
-      <div class="n">按授信占用、逾期、账期自动生成</div></div>
+<div class="band">
+  <div class="wrap">
+    <div class="nm" id="aname">客户档案</div>
+    <div class="en" id="aen"></div>
+    <div class="ids">
+      <i>CRM</i><b id="crmid">—</b>
+      <i style="margin-left:6px">ERP</i><b id="erpid" class="void">未建档</b>
+    </div>
+    <div class="tags" id="atags"></div>
+    <div class="cstats" id="cstats"></div>
   </div>
+</div>
 
-  <!-- 基本信息 -->
+<div class="wrap body">
+
+  <!-- 1 基本信息：系统自动生成，不手填 -->
   <div class="sec">
-    <h2>基本信息 <em>名称 / 客户 ID / 行业趋势 / 公司发展</em></h2>
+    <div class="sh"><h2>基本信息</h2><span class="auto-tag">自动生成</span>
+      <em>建档 / 导入 / ERP 带过来</em>
+      <span class="act"><button class="mini ghost" id="btnEdit">整档编辑</button></span></div>
     <dl class="kv" id="kv1"></dl>
-    <div class="blk"><div class="t">行业趋势</div><div class="c emp" id="trend">未填写</div></div>
-    <div class="blk"><div class="t">公司发展</div><div class="c emp" id="dev">未填写</div></div>
   </div>
 
-  <!-- 业务信息 -->
+  <!-- 2 销售录入：行业趋势 / 公司未来发展 -->
   <div class="sec">
-    <h2>业务信息 <em>商机 / 产品 / 潜在销售额</em><span class="more" id="pjc"></span></h2>
-    <dl class="kv" id="kv2"></dl>
-    <div class="blk"><div class="t">在跟产品</div><div class="chips" id="prodchips"><b>—</b></div></div>
+    <div class="sh"><h2>行业趋势与公司发展</h2><em>销售自己写，一句话也算</em></div>
+    <div id="blocks_trend"></div>
+  </div>
+
+  <!-- 3 人员信息：按四个角色分组 -->
+  <div class="sec">
+    <div class="sh"><h2>人员信息</h2><em>决策人 / 影响人 / 执行人 / 反对者</em>
+      <span class="act"><span id="roleSum" class="chips" style="margin:0"></span></span></div>
+    <div id="people"></div>
+    <button class="addc" id="btnAddC">＋ 添加人员</button>
+  </div>
+
+  <!-- 4 业务信息 -->
+  <div class="sec">
+    <div class="sh"><h2>业务信息</h2><em>项目 / 产品 / 对手 / 商机</em>
+      <span class="act"><span id="pjc" style="font-size:10px;color:var(--ink3)"></span></span></div>
+    <div class="b3" id="b3"></div>
+    <div class="blk">
+      <div class="bt"><span>在跟产品</span></div>
+      <div class="chips" id="prodchips"></div>
+    </div>
+    <div id="blocks_biz"></div>
     <div id="projects"></div>
   </div>
 
-  <!-- 竞品信息 -->
+  <!-- 5 财务信息 -->
   <div class="sec">
-    <h2>竞品信息 <em>对手几个、卖什么</em></h2>
-    <div class="blk"><div class="t">竞品对手</div><div class="c emp" id="rivals">未填写</div></div>
-    <div class="blk"><div class="t">竞品产品 / 价位</div><div class="c emp" id="rivalprod">未填写</div></div>
+    <div class="sh"><h2>财务信息</h2><em>付不付得动、要不要授信</em></div>
+    <div id="blocks_fin"></div>
+    <dl class="kv" id="kv5"></dl>
+    <div class="blk">
+      <div class="bt"><span>订单与回款</span><span id="ordn" style="margin-left:auto"></span></div>
+      <div class="chips" id="ordchips"></div>
+      <div id="orders"></div>
+    </div>
   </div>
 
-  <!-- 财务信息 -->
+  <!-- 6 时间表 -->
   <div class="sec">
-    <h2>财务信息 <em>有没有钱、付不付得动</em></h2>
-    <div class="blk"><div class="t">财务能力</div><div class="c emp" id="fin">未填写</div></div>
-    <div class="blk"><div class="t">付款能力</div><div class="c emp" id="pay">未填写</div></div>
-    <dl class="kv" id="kv4"></dl>
+    <div class="sh"><h2>时间表</h2><em>补充信息 / 互动 / 阶段变更</em>
+      <span class="act"><button class="mini b" id="btnNote">＋ 补一条</button></span></div>
+    <div class="tl" id="tl"></div>
   </div>
 
-  <!-- 订单信息 -->
+  <!-- 7 拜访记录 -->
   <div class="sec">
-    <h2>订单信息 <em>订单号 / 回款</em><span class="more" id="ordn"></span></h2>
-    <div class="chips" id="ordchips"><b>还没有订单号</b></div>
-    <div id="orders"></div>
-  </div>
-
-  <!-- 信贷信息 -->
-  <div class="sec">
-    <h2>信贷信息 <em>额度与占用</em></h2>
-    <dl class="kv" id="kv6"></dl>
-    <div class="blk"><div class="t">信贷说明</div><div class="c emp" id="credit">未填写</div></div>
-  </div>
-
-  <!-- 人员信息 -->
-  <div class="sec">
-    <h2>人员信息 <em>采购 / 老板 / 工程师 · 影响人·决策人·反对者·执行人</em></h2>
-    <div class="chips" id="roleSum"></div>
-    <div id="contacts"></div>
-    <button class="addc" id="btnAddC">+ 添加人员</button>
-  </div>
-
-  <!-- 拜访记录：每次拜访自动挂在这里 -->
-  <div class="sec">
-    <h2>拜访记录 <em>自动取自拜访页，不用重复录入</em><span class="more" id="vcN"></span></h2>
+    <div class="sh"><h2>拜访记录</h2><em>自动取自拜访页</em>
+      <span class="act"><span id="vcN" style="font-size:10px;color:var(--ink3)"></span></span></div>
     <div id="visits"></div>
-  </div>
-
-  <!-- 其他动态 -->
-  <div class="sec">
-    <h2>其他动态 <em>阶段变更与历史互动</em></h2>
-    <div id="tl"></div>
   </div>
 </div>
 
 <nav data-tabbar="accounts"></nav>
 
 <div id="mask"></div>
-<div id="sheet">
+
+<!-- 人员抽屉 -->
+<div class="sheet" id="shC">
   <h3 id="shTitle">添加人员</h3>
-  <div class="who" id="shWho">一个人一条：他是谁、在哪个位置、他图什么，下次见面就知道怎么开口。</div>
+  <div class="who">一个岗位一行：他在哪个位置、怎么找他、他图什么，下次见面就知道怎么开口。</div>
   <div class="fld"><div class="row2">
-    <div><label>人名 *</label><input id="c-name" placeholder="如 Khun Somchai"></div>
-    <div><label>职务</label><input id="c-role" placeholder="采购经理 / 老板 / 工程师"></div>
-  </div></div>
-  <div class="fld"><div class="row2">
-    <div><label>电话</label><input id="c-phone" inputmode="tel" placeholder="+66…"></div>
-    <div><label>邮箱</label><input id="c-email" placeholder="选填"></div>
+    <div><label>名字 *</label><input id="c-name" placeholder="如 Khun Somchai"></div>
+    <div><label>公司职位</label><input id="c-role" placeholder="采购经理 / 老板 / 工程师"></div>
   </div></div>
   <div class="fld"><label>他在这一单里的角色</label>
     <div class="pick" id="pickRole">
       <b data-v="DECISION">决策人</b><b data-v="INFLUENCER">影响人</b>
-      <b data-v="BLOCKER">反对者</b><b data-v="EXECUTOR">执行人</b>
+      <b data-v="EXECUTOR">执行人</b><b data-v="BLOCKER">反对者</b>
     </div></div>
-  <div class="fld"><label>他在他公司图什么（可多选）</label>
+  <div class="fld"><div class="row2">
+    <div><label>电话</label><input id="c-phone" inputmode="tel" placeholder="+66…"></div>
+    <div><label>微信</label><input id="c-wx" placeholder="微信号或绑定手机"></div>
+  </div></div>
+  <div class="fld"><label>他图什么（可多选）</label>
     <div class="pick" id="pickWhy">
       <b data-v="SAFETY">安全</b><b data-v="ACHIEVE">成就</b>
       <b data-v="MONEY">挣钱</b><b data-v="RESPECT">尊重</b>
     </div></div>
-  <div class="fld"><label>详细资料</label><textarea id="c-detail" placeholder="脾气、忌讳、谁的人、怎么搭上话、家里情况"></textarea></div>
+  <div class="fld"><label>详细资料</label><textarea id="c-detail" placeholder="脾气、忌讳、谁的人、怎么搭上话" style="min-height:64px"></textarea></div>
   <div class="sbtns"><button class="no" id="shCancel">取消</button><button class="ok" id="shSave">保存</button></div>
 </div>
+
+<!-- 补一条抽屉 -->
+<div class="sheet" id="shN">
+  <h3>补一条</h3>
+  <div class="who">拜访回来随手记一句：听到什么、谁说了算、下一步。写完自动按今天日期存档。</div>
+  <div class="fld"><textarea id="n_text" placeholder="例：周三见了采购 Mr. Hùng，明年 Q1 上两条线，先要 3 卷试样"></textarea></div>
+  <div class="nbar">
+    <button class="rec" id="n_voice">🎙 按住说话</button>
+    <label>📷 拍笔记<input type="file" id="n_file" accept="image/*" capture="environment" multiple hidden></label>
+  </div>
+  <div class="nqueue" id="n_queue"></div>
+  <div class="sbtns"><button class="no" id="nCancel">取消</button><button class="ok" id="nSave">存档</button></div>
+</div>
+
 <div id="toast"></div>
 
 <script src="/static/i18n.dict.js"></script>
@@ -255,13 +307,14 @@ header{padding-bottom:12px}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const STAGE_C = {START:'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9',CLOSE:'#64748B'};
-const STAGE_CN = {START:'需求','30':'测试送样','60':'谈判','90':'订单','100':'复购',CLOSE:'已关闭'};
-const CN = {CN:'中国', TH:'泰国', VN:'越南', OTHER:'海外'};
+const CN = {CN:'中国', TH:'泰国', VN:'越南', OTHER:'海外', OVERSEAS:'海外'};
 const CT = {CONVERTER:'加工厂', CHANNEL:'渠道商', END_USER:'终端', INTEGRATOR:'集成商', UNKNOWN:'未判定'};
-const LC = {POTENTIAL:'潜在', APPROACH:'接触谈判', CLOSE:'成交', ACTIVE:'接触谈判', DORMANT:'流失', LOST:'流失'};
-const ROLE_CN = {DECISION:'决策人', INFLUENCER:'影响人', BLOCKER:'反对者', EXECUTOR:'执行人'};
+const LC = {POTENTIAL:'潜在', APPROACH:'接触谈判', CLOSE:'成交', ACTIVE:'交易中', DORMANT:'流失', LOST:'流失', SUSPECT:'公海'};
+const ROLE_CN = {DECISION:'决策人', INFLUENCER:'影响人', EXECUTOR:'执行人', BLOCKER:'反对者'};
 const WHY_CN = {SAFETY:'安全', ACHIEVE:'成就', MONEY:'挣钱', RESPECT:'尊重'};
+const SRC_CN = {TEXT:'一句话', VOICE:'语音', EXCEL:'Excel', CARD:'名片', MANUAL:'手填'};
+const STAGE_C = {START:'#1D6FD0','30':'#237A35','60':'#DC2626','90':'#EA7C1F','100':'#6D28D9',CLOSE:'#64748B',LOST:'#64748B'};
+const STAGE_CN = {START:'需求','30':'测试送样','60':'谈判','90':'订单','100':'复购',CLOSE:'已关闭',LOST:'已失单'};
 const IND = {
   LABEL: [['PCB','PCB 电路板'],['STEEL_CERAMIC','钢铁/陶瓷'],['OUTDOOR','户外'],
           ['MEDICAL','医疗'],['AUTO','汽车']],
@@ -270,7 +323,7 @@ const IND = {
 };
 const IND_OLD = {OUTDOOR_ENERGY:'户外',WIRE_CABLE:'线缆',CABLE_ASSY:'线缆组件',OPTICAL_FIBER:'光纤制造',
   UV_PRINT:'UV 印刷',FUNC_FILM:'功能薄膜',MEDICAL_DEVICES:'医疗器械',ELECTRONICS:'电子制造',
-  电子:'电子',日化:'日化',食品:'食品',医药:'医疗',工业:'工业'};
+  '电子':'电子','日化':'日化','食品':'食品','医药':'医疗','工业':'工业'};
 function indLabel(code){
   if(!code) return '未分类';
   for(const bu in IND){ const f = IND[bu].find(x => x[0] === code); if(f) return f[1]; }
@@ -282,172 +335,274 @@ let D = null, AID = null;
 function money(v, cur){
   if(v === null || v === undefined) return '—';
   const sym = {CNY:'¥',THB:'฿',VND:'₫',MYR:'RM',USD:'$',CAD:'C$'}[cur] || '';
-  if(v >= 1e8) return sym + (v/1e8).toFixed(2) + '亿';
-  if(v >= 1e4) return sym + Math.round(v/1e4) + '万';
-  return sym + Math.round(v).toLocaleString();
+  const n = Number(v);
+  if(n >= 1e8) return sym + (n/1e8).toFixed(2) + '亿';
+  if(n >= 1e4) return sym + Math.round(n/1e4) + '万';
+  return sym + Math.round(n).toLocaleString();
 }
 function toast(m){
   const el = $('#toast'); el.textContent = m; el.classList.add('on');
   clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('on'), 2400);
 }
-function fill(id, text){
-  const el = $(id); if(!el) return;
-  el.textContent = text || '未填写';
-  el.classList.toggle('emp', !text);
-}
 
+/* ---------------- 加载 ---------------- */
 async function load(){
   AID = new URLSearchParams(location.search).get('id');
   if(!AID){ location = '/accounts'; return; }
   D = await fetch('/api/accounts/' + AID).then(r => r.json()).catch(() => null);
   if(!D || !D.account){ $('#aname').textContent = '读取失败，刷新重试'; return; }
+  renderHead(); renderBasics(); renderBlocks(); renderPeople();
+  renderBiz(); renderFin(); renderTime(); renderVisits();
+}
+
+function renderHead(){
   const a = D.account, st = D.stats, cs = a.currency || 'CNY';
-
-  document.title = a.name + ' · 客户档案';
-  $('#avatar').textContent = (a.name || '?').slice(0, 1);
-  $('#aname').textContent = a.name;
-  $('#aname-en').textContent = a.name_en || '';
-  $('#acode').textContent = a.code || '';
-  $('#atags').innerHTML = [
-    a.business_unit === 'UV_SYSTEM' ? 'UV' : (a.business_unit ? 'LABEL' : ''),
-    LC[a.lifecycle] || a.lifecycle, indLabel(a.industry), CN[a.country] || a.country, a.team
-  ].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join('')
-   + (st.won > 0 ? '<span class="tag green">已成交</span>' : '');
-
-  const ov = {CNY:1, THB:0.205, VND:0.00029, USD:7.2, MYR:1.62, CAD:5.25};
-  const openAmt = D.projects.filter(p=>['START','30','60','90'].includes(p.stage))
-    .reduce((x,p)=> x + Number(p.value||0)*(ov[p.currency||cs]||1), 0);
+  const ov = FX;
+  const openList = D.projects.filter(p=>['START','30','60','90'].includes(p.stage));
+  const openAmt = openList.reduce((x,p)=> x + Number(p.value||0)*(ov[p.currency||cs]||1), 0);
   const wonAmt = D.projects.filter(p=>p.stage==='100')
     .reduce((x,p)=> x + Number(p.value||0)*(ov[p.currency||cs]||1), 0);
-  $('#cstats').innerHTML = `
-    <div><div class="v">${st.project_count}</div><div class="l">商机</div></div>
-    <div><div class="v">${money(openAmt, 'CNY')}</div><div class="l">在谈额</div></div>
-    <div><div class="v">${money(wonAmt, 'CNY')}</div><div class="l">已成交</div></div>
-    <div><div class="v">${(D.visits||[]).length}</div><div class="l">拜访</div></div>`;
+  D._openAmt = openAmt; D._wonAmt = wonAmt;
 
-  // 1 基本信息
-  $('#kv1').innerHTML = [
-    ['客户名称', a.name, ''], ['客户 ID', a.code, 'mono'],
-    ['业务线', a.business_unit === 'UV_SYSTEM' ? 'UV 固化' : (a.business_unit === 'LABEL' ? 'LABEL 标签' : '未分线'), ''],
-    ['国家', CN[a.country] || a.country, ''], ['行业', indLabel(a.industry), ''],
+  document.title = a.name + ' · 客户档案';
+  $('#aname').textContent = a.name || '—';
+  $('#aen').textContent = a.name_en || '';
+  $('#crmid').textContent = a.code || ('ID ' + a.id);
+  const e = $('#erpid');
+  if(a.erp_code){ e.textContent = a.erp_code; e.classList.remove('void'); }
+  else { e.textContent = '未建档'; e.classList.add('void'); }
+  $('#atags').innerHTML = [
+    a.business_unit === 'UV_SYSTEM' ? 'UV 固化' : (a.business_unit === 'LABEL' ? 'LABEL 标签' : ''),
+    LC[a.lifecycle] || a.lifecycle, indLabel(a.industry), CN[a.country] || a.country, a.team
+  ].filter(Boolean).map(x => '<span class="tg">' + esc(x) + '</span>').join('')
+   + (st.won > 0 ? '<span class="tg g">已成交</span>' : '');
+  $('#cstats').innerHTML =
+    '<div><div class="v">' + openList.length + '</div><div class="l">在谈商机</div></div>'
+    + '<div><div class="v">' + money(openAmt,'CNY') + '</div><div class="l">潜在销售额</div></div>'
+    + '<div><div class="v">' + money(wonAmt,'CNY') + '</div><div class="l">已成交</div></div>'
+    + '<div><div class="v">' + ((D.visits||[]).length) + '</div><div class="l">拜访</div></div>';
+}
+
+function renderBasics(){
+  const a = D.account;
+  const rows = [
+    ['客户名称', a.name, ''],
+    ['英文名', a.name_en, ''],
     ['客户类型', CT[a.customer_type] || a.customer_type, ''],
-    ['团队', a.team, ''], ['负责人', a.owner, ''], ['生命周期', LC[a.lifecycle] || a.lifecycle, ''],
-    ['建档日期', (a.created_at || '').slice(0, 10), ''],
-    ['地址', a.address, ''],
-  ].map(([k, v, cls]) => `<div class="i"><dt>${k}</dt><dd class="${cls}">${esc(v || '—')}</dd></div>`).join('');
-  fill('#trend', a.industry_trend); fill('#dev', a.company_dev);
+    ['国家', CN[a.country] || a.country, ''],
+    ['行业', indLabel(a.industry), ''],
+    ['业务线', a.business_unit === 'UV_SYSTEM' ? 'UV 固化' : (a.business_unit === 'LABEL' ? 'LABEL 标签' : '未分线'), ''],
+    ['负责人', a.owner, ''],
+    ['团队', a.team, ''],
+    ['来源', a.source ? (SRC_CN[a.source] || a.source) + (a.source_batch ? ' · ' + a.source_batch : '') : '', ''],
+    ['建档日期', (a.created_at || '').slice(0,10), 'mono'],
+    ['统一社会信用代码', a.credit_code, 'mono'],
+    ['地址', a.address, '']
+  ];
+  $('#kv1').innerHTML = rows.map(([k,v,cls]) =>
+    '<div class="i"><dt>' + k + '</dt><dd class="' + (cls||'') + (v?'':' mut') + '">' + esc(v || '—') + '</dd></div>').join('');
+}
 
-  // 2 业务信息
+/* 可编辑文本块：写进去的是销售的话，读出来的是别人的班 */
+const FB = {
+  industry_trend: ['行业趋势', '这条线在往哪走：材料在换什么、客户在往哪迁、谁在被替代'],
+  company_dev: ['公司未来发展', '这家公司自己在怎么变：扩产、上新线、换老板、被收购'],
+  demand: ['需求', '他要解决什么问题、现在用什么、量多大'],
+  competitor_names: ['竞争对手', '对手是谁，本地代理还是原厂'],
+  competitor_products: ['竞品产品 / 价位', '对手卖什么型号、什么价位、交期多长'],
+  payment_ability: ['付款能力', '准时率、习惯、有没有拖过款'],
+  credit_note: ['信贷说明', '要不要账期、额度怎么定、谁担保']
+};
+function blkHtml(f){
+  const a = D.account, v = a[f] || '', meta = FB[f];
+  return '<div class="blk" data-f="' + f + '">'
+    + '<div class="bt"><span>' + meta[0] + '</span>'
+    + '<button class="pen" onclick="editIn(\'' + f + '\')">' + (v ? '改' : '写') + '</button></div>'
+    + '<div class="bc' + (v ? '' : ' emp') + '">' + (v ? esc(v) : meta[1]) + '</div></div>';
+}
+function renderBlocks(){
+  $('#blocks_trend').innerHTML = blkHtml('industry_trend') + blkHtml('company_dev');
+  $('#blocks_biz').innerHTML = blkHtml('demand') + blkHtml('competitor_names') + blkHtml('competitor_products');
+  $('#blocks_fin').innerHTML = blkHtml('payment_ability') + blkHtml('credit_note');
+}
+function editIn(f){
+  const box = document.querySelector('.blk[data-f="' + f + '"]'); if(!box) return;
+  const cur = D.account[f] || '';
+  box.innerHTML = '<div class="bt"><span>' + FB[f][0] + '</span></div>'
+    + '<textarea class="ta" id="ta_' + f + '" placeholder="' + esc(FB[f][1]) + '">' + esc(cur) + '</textarea>'
+    + '<div class="er"><button class="mini" onclick="renderBlocks()">取消</button>'
+    + '<button class="mini ok" onclick="saveField(\'' + f + '\')">保存</button></div>';
+  const t = document.getElementById('ta_' + f); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+}
+async function saveField(f){
+  const v = (document.getElementById('ta_' + f).value || '').trim();
+  const r = await fetch('/api/accounts/' + AID, {method:'PATCH',
+    headers:{'Content-Type':'application/json'}, body: JSON.stringify({[f]: v})});
+  if(!r.ok){ toast('没存上，重试'); return; }
+  D.account[f] = v; renderBlocks(); toast('已保存');
+}
+
+/* 人员：按角色分组 */
+function renderPeople(){
+  const cs = D.contacts || [];
+  const rs = {DECISION:0, INFLUENCER:0, EXECUTOR:0, BLOCKER:0};
+  cs.forEach(c => { if(rs[c.role_type] != null) rs[c.role_type]++; });
+  $('#roleSum').innerHTML = Object.keys(ROLE_CN).map(k =>
+    '<b class="' + (rs[k] ? 'on' : '') + '">' + ROLE_CN[k] + ' ' + (rs[k] || 0) + '</b>').join('');
+
+  const personRow = c => {
+    const why = (c.motivators || '').split(',').filter(Boolean).map(x => WHY_CN[x.trim()] || x.trim());
+    const contact = [];
+    if(c.phone) contact.push('<a href="tel:' + esc(c.phone) + '">📞 ' + esc(c.phone) + '</a>');
+    if(c.wechat) contact.push('<span class="cp" onclick="copyTxt(this)" data-v="' + esc(c.wechat) + '">💬 ' + esc(c.wechat) + '</span>');
+    if(!contact.length) contact.push('<s>没留电话/微信</s>');
+    return '<div class="pr">'
+      + '<div class="av">' + esc((c.name||'?').slice(0,1)) + '</div>'
+      + '<div class="pi"><div class="pn">' + esc(c.name) + (c.is_primary ? ' ★' : '')
+      + (c.role ? '<i>' + esc(c.role) + '</i>' : '') + '</div>'
+      + '<div class="pc">' + contact.join('') + '</div>'
+      + (why.length ? '<div class="chips">' + why.map(w=>'<b class="on">' + esc(w) + '</b>').join('') + '</div>' : '')
+      + (c.detail ? '<div class="bc" style="margin-top:4px;font-size:11px;color:#6b7887">' + esc(c.detail) + '</div>' : '')
+      + '</div>'
+      + '<div class="pa"><button onclick="openContact(' + c.id + ')">改</button>'
+      + '<button class="dl" onclick="delContact(' + c.id + ')">删</button></div></div>';
+  };
+
+  let html = '';
+  ['DECISION','INFLUENCER','EXECUTOR','BLOCKER'].forEach(k => {
+    const list = cs.filter(c => c.role_type === k);
+    html += '<div class="grp"><div class="gh ' + k + '"><s></s>' + ROLE_CN[k]
+      + '<b>' + list.length + '</b>'
+      + '<button class="addone" onclick="quickAdd(\'' + k + '\')">＋ 加</button></div>'
+      + (list.length ? list.map(personRow).join('') : '<div class="bc emp" style="font-size:11px;margin-top:4px">还没有</div>')
+      + '</div>';
+  });
+  const rest = cs.filter(c => !c.role_type || ROLE_CN[c.role_type] == null);
+  if(rest.length){
+    html += '<div class="grp"><div class="gh"><s></s>未分组<b>' + rest.length + '</b></div>'
+      + rest.map(personRow).join('') + '</div>';
+  }
+  $('#people').innerHTML = html || '<div class="empty">还没有记录人员，先把拍板的那个人记下来</div>';
+}
+function copyTxt(el){
+  const v = el.getAttribute('data-v') || '';
+  navigator.clipboard && navigator.clipboard.writeText(v);
+  toast('已复制 ' + v);
+}
+
+/* 业务 */
+function renderBiz(){
+  const a = D.account, st = D.stats;
+  $('#b3').innerHTML =
+    '<div><div class="k">潜在销售额</div><div class="v">' + money(D._openAmt,'CNY') + '</div></div>'
+    + '<div><div class="k">已成交</div><div class="v">' + money(D._wonAmt,'CNY') + '</div></div>'
+    + '<div><div class="k">在谈 / 商机总数</div><div class="v">' + st.active + ' / ' + st.project_count + '</div></div>';
+
   const prods = [...new Set(D.projects.flatMap(p => (p.products ? String(p.products).split(/[,，/]/) : [])
     .map(x => x.trim()).filter(Boolean)))];
-  $('#kv2').innerHTML = [
-    ['在跑商机', `${st.active} 个`, ''], ['商机总数', `${st.project_count} 个`, ''],
-    ['潜在销售额', money(openAmt, 'CNY'), ''], ['已成交额', money(wonAmt, 'CNY'), ''],
-    ['YTD 销售', a.ytd_sales != null ? money(Number(a.ytd_sales), 'CNY') : money(wonAmt, 'CNY'), ''],
-    ['默认币种', cs, 'mono'],
-  ].map(([k, v, cls]) => `<div class="i"><dt>${k}</dt><dd class="${cls}">${esc(v)}</dd></div>`).join('');
   $('#prodchips').innerHTML = prods.length
-    ? prods.slice(0, 12).map(x => `<b class="on">${esc(x)}</b>`).join('')
-    : '<b>还没有挂产品</b>';
-  $('#pjc').textContent = `${st.project_count} 个`;
+    ? prods.slice(0, 14).map(x => '<b class="on">' + esc(x) + '</b>').join('')
+    : '<b style="background:#f6f7fa;color:#9AA7B4">还没有挂产品</b>';
+  $('#pjc').textContent = st.project_count + ' 个商机';
+
   $('#projects').innerHTML = D.projects.map(p => {
     const c = STAGE_C[p.stage] || '#8794a3';
     const od = p.days_in_stage > 45 && p.stage !== '100' && p.stage !== 'CLOSE';
-    return `<a class="pj" href="/opportunity?id=${p.project_id}" style="--c:${c}">
-      <div class="hd"><div class="ap">${esc(p.application_point || p.products || '—')}</div>
-        <span class="st" style="background:${c}">${STAGE_CN[p.stage] || p.stage}</span></div>
-      <div class="mt"><span>停留 <b class="${od?'od':''}">${p.days_in_stage}</b> 天</span>
-        <span>${money(p.value, p.currency)}</span>
-        ${p.competitor ? `<span>对手 ${esc(p.competitor)}</span>` : ''}</div>
-      ${p.next_action ? `<div class="mt"><span>→ ${esc(p.next_action)}</span></div>` : ''}
-    </a>`;
+    return '<a class="pj" href="/opportunity?id=' + p.project_id + '" style="--c:' + c + '">'
+      + '<div class="hd"><div class="ap">' + esc(p.application_point || p.products || '—') + '</div>'
+      + '<span class="st" style="background:' + c + '">' + (STAGE_CN[p.stage] || p.stage) + '</span></div>'
+      + '<div class="mt"><span>停留 <b class="' + (od?'od':'') + '">' + p.days_in_stage + '</b> 天</span>'
+      + '<span>' + money(p.value, p.currency) + '</span>'
+      + (p.competitor ? '<span>对手 ' + esc(p.competitor) + '</span>' : '')
+      + (p.products ? '<span>' + esc(p.products) + '</span>' : '') + '</div>'
+      + (p.next_action ? '<div class="mt"><span>→ ' + esc(p.next_action) + '</span></div>' : '')
+      + '</a>';
   }).join('') || '<div class="empty">还没有商机</div>';
+}
 
-  // 4 财务
-  fill('#fin', a.financial_strength); fill('#pay', a.payment_ability);
-  $('#kv4').innerHTML = [
-    ['付款条件', a.payment_terms || '—'], ['授信额度', a.credit_limit ? money(a.credit_limit, 'CNY') : '未授信'],
-  ].map(([k, v]) => `<div class="i"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+/* 财务 */
+function renderFin(){
+  const a = D.account;
+  const used = (D.orders || []).reduce((x,o)=> x + Math.max(0, Number(o.amount_due||0) - Number(o.amount_paid||0)), 0);
+  const lim = Number(a.credit_limit || 0);
+  $('#kv5').innerHTML = [
+    ['要求的信贷（授信额度）', lim ? money(lim, 'CNY') : '未授信'],
+    ['已占用（未回款）', used ? money(used, 'CNY') : '—'],
+    ['占用率', lim ? Math.round(used / lim * 100) + '%' : '—']
+  ].map(([k,v]) => '<div class="i"><dt>' + k + '</dt><dd class="' + (v==='—'?'mut':'') + '">' + esc(v) + '</dd></div>').join('');
 
-  // 5 订单
   const nos = (a.order_nos ? String(a.order_nos).split(/[,，\s]+/).filter(Boolean) : []);
   const ordFromPay = (D.orders || []).map(o => o.order_code).filter(Boolean);
   const allNos = [...new Set([...nos, ...ordFromPay])];
   $('#ordchips').innerHTML = allNos.length
-    ? allNos.map(x => `<b class="on">${esc(x)}</b>`).join('')
-    : '<b>还没有订单号</b>';
-  $('#ordn').textContent = `${(D.orders || []).length} 条回款`;
+    ? allNos.map(x => '<b class="on">' + esc(x) + '</b>').join('')
+    : '<b style="background:#f6f7fa;color:#9AA7B4">还没有订单号</b>';
+  $('#ordn').textContent = '来自 ERP · ' + (D.orders || []).length + ' 条回款';
   $('#orders').innerHTML = (D.orders || []).length ? (D.orders || []).map(o => {
-    const paid = Number(o.amount_paid || 0), due = Number(o.amount_due || 0);
-    const left = due - paid;
-    return `<div class="vc"><div class="vw"><b>${esc(o.order_code || '未填订单号')}</b>
-      <span>应收 ${money(due, o.currency)}</span><span>已收 ${money(paid, o.currency)}</span>
-      <span style="margin-left:auto;color:${left > 0 ? '#DC2626' : '#237A35'};font-weight:750">
-        ${left > 0 ? '欠 ' + money(left, o.currency) : '已清'}</span></div>
-      <div class="vw"><span>${o.due_date ? '到期 ' + o.due_date : ''}</span><span>${o.paid_at ? '收款 ' + o.paid_at : ''}</span></div></div>`;
+    const paid = Number(o.amount_paid || 0), due = Number(o.amount_due || 0), left = due - paid;
+    return '<div class="vc"><div class="vw"><b>' + esc(o.order_code || '未填订单号') + '</b>'
+      + '<span>应收 ' + money(due, o.currency) + '</span><span>已收 ' + money(paid, o.currency) + '</span>'
+      + '<span style="margin-left:auto;color:' + (left > 0 ? '#DC2626' : '#237A35') + ';font-weight:750">'
+      + (left > 0 ? '欠 ' + money(left, o.currency) : '已清') + '</span></div>'
+      + '<div class="vw" style="margin-top:3px"><span>' + (o.due_date ? '到期 ' + o.due_date : '')
+      + '</span><span>' + (o.paid_at ? '收款 ' + o.paid_at : '') + '</span></div></div>';
   }).join('') : '<div class="empty">还没有回款记录</div>';
-
-  // 6 信贷
-  const used = (D.orders || []).reduce((x,o)=> x + Math.max(0, Number(o.amount_due||0) - Number(o.amount_paid||0)), 0);
-  const lim = Number(a.credit_limit || 0);
-  $('#kv6').innerHTML = [
-    ['授信额度', lim ? money(lim, 'CNY') : '未授信'],
-    ['已占用（未回款）', used ? money(used, 'CNY') : '—'],
-    ['占用率', lim ? Math.round(used / lim * 100) + '%' : '—'],
-  ].map(([k, v]) => `<div class="i"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  fill('#credit', a.credit_note);
-
-  // 7 人员
-  const rs = {DECISION:0, INFLUENCER:0, BLOCKER:0, EXECUTOR:0};
-  (D.contacts || []).forEach(c => { if(rs[c.role_type] != null) rs[c.role_type]++; });
-  $('#roleSum').innerHTML = Object.keys(ROLE_CN).map(k =>
-    `<b class="${rs[k] ? 'on' : ''}">${ROLE_CN[k]} ${rs[k] || 0}</b>`).join('');
-  $('#contacts').innerHTML = (D.contacts || []).map(c => {
-    const why = (c.motivators || '').split(',').filter(Boolean).map(x => WHY_CN[x.trim()] || x.trim());
-    return `<div class="contact" data-cid="${c.id}">
-      <div class="hd"><div class="av">${esc((c.name||'?').slice(0,1))}</div>
-        <div><div class="nm">${esc(c.name)}${c.is_primary ? ' ★' : ''}</div>
-          <div class="ro">${esc(c.role || '')}${c.phone ? ' · ' + esc(c.phone) : ''}</div></div>
-        <div class="rt">
-          ${c.role_type ? `<span class="rb ${c.role_type}">${ROLE_CN[c.role_type] || c.role_type}</span>` : ''}
-          <button data-cact="edit" data-cid="${c.id}">改</button>
-          <button class="dl" data-cact="del" data-cid="${c.id}">删</button>
-        </div></div>
-      ${why.length ? `<div class="chips">${why.map(w=>`<b class="on">${esc(w)}</b>`).join('')}</div>` : ''}
-      ${c.detail ? `<div class="dt">${esc(c.detail)}</div>` : ''}
-      ${c.phone ? `<div class="btnrow"><a href="tel:${esc(c.phone)}">拨电话</a></div>` : ''}
-    </div>`;
-  }).join('') || '<div class="empty">还没有记录人员，先加采购、老板、工程师</div>';
-
-  // 8 拜访
-  $('#vcN').textContent = `${(D.visits || []).length} 次`;
-  $('#visits').innerHTML = (D.visits || []).length ? (D.visits || []).map(v => {
-    const line = (k, val) => val ? `<p><s>${k}</s>${esc(val)}</p>` : '';
-    return `<div class="vc">
-      <div class="vw"><b>${(v.at || '').slice(0, 10)}</b>
-        ${v.product ? `<span>${esc(v.product)}</span>` : ''}
-        ${v.attendees ? `<span>${esc(v.attendees)}</span>` : ''}
-        ${v.author ? `<span style="margin-left:auto">${esc(v.author)}</span>` : ''}</div>
-      <div class="abc">
-        ${line('A', v.company_update)}${line('B', v.people_update)}${line('C', v.price_update)}
-        ${v.cust_commit ? `<p><s>承</s>客户：${esc(v.cust_commit)}</p>` : ''}
-        ${v.our_commit ? `<p><s>诺</s>我们：${esc(v.our_commit)}</p>` : ''}
-      </div>
-      ${v.next_step ? `<div class="nx">→ ${esc(v.next_step)}${v.next_at ? ' · ' + v.next_at : ''}</div>` : ''}
-    </div>`;
-  }).join('') : '<div class="empty">这位客户还没有拜访记录</div>';
-
-  // 9 其他动态
-  $('#tl').innerHTML = (D.timeline || []).slice(0, 12).map(x => {
-    if(x.kind === 'stage') return `<div class="vw" style="font-size:10px;color:#8C93AA;margin-top:6px">
-      ${(x.at||'').slice(0,10)} · 阶段 <b>${esc(x.text)}</b></div>`;
-    return `<div class="vw" style="font-size:10px;color:#8C93AA;margin-top:6px">
-      ${(x.at||'').slice(0,10)} · ${esc((x.text||'').slice(0, 80))}</div>`;
-  }).join('') || '<div class="empty">没有其它动态</div>';
 }
 
-/* ---------- 人员抽屉 ---------- */
+/* 时间表：补充信息 + 互动 + 阶段变更，一条流 */
+function noteLines(txt){
+  return String(txt || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => {
+    const m = s.match(/^\[(\d{4}-\d{2}-\d{2})\]\s*([\s\S]*)$/);
+    return m ? {at: m[1], text: m[2], kind: 'n'} : {at: '', text: s, kind: 'n'};
+  });
+}
+function renderTime(){
+  const items = noteLines(D.account.notes);
+  (D.timeline || []).forEach(x => {
+    if(x.kind === 'stage') items.push({at: (x.at||'').slice(0,10), text: '阶段 ' + (x.text||''), kind: 's'});
+    else items.push({at: (x.at||'').slice(0,10), text: (x.text||''), kind: 'i'});
+  });
+  items.sort((a,b) => String(b.at).localeCompare(String(a.at)));
+  $('#tl').innerHTML = items.length ? items.slice(0, 24).map(x =>
+    '<div class="ti ' + (x.kind === 'n' ? 'n' : (x.kind === 's' ? 's' : '')) + '">'
+    + '<div class="td">' + (x.at || '无日期') + '</div>'
+    + '<div class="tt">' + esc(x.text) + '</div></div>').join('')
+    : '<div class="empty">还没有补充信息，点右上「＋ 补一条」写一句</div>';
+}
+
+function renderVisits(){
+  const vs = D.visits || [];
+  $('#vcN').textContent = vs.length + ' 次';
+  $('#visits').innerHTML = vs.length ? vs.map(v => {
+    const line = (k, val) => val ? '<p><s>' + k + '</s>' + esc(val) + '</p>' : '';
+    return '<div class="vc"><div class="vw"><b>' + (v.at || '').slice(0,10) + '</b>'
+      + (v.product ? '<span>' + esc(v.product) + '</span>' : '')
+      + (v.attendees ? '<span>' + esc(v.attendees) + '</span>' : '')
+      + (v.author ? '<span style="margin-left:auto">' + esc(v.author) + '</span>' : '') + '</div>'
+      + '<div class="abc">' + line('A', v.company_update) + line('B', v.people_update) + line('C', v.price_update)
+      + (v.cust_commit ? '<p><s>承</s>客户：' + esc(v.cust_commit) + '</p>' : '')
+      + (v.our_commit ? '<p><s>诺</s>我们：' + esc(v.our_commit) + '</p>' : '') + '</div>'
+      + (v.next_step ? '<div class="nx">→ ' + esc(v.next_step) + (v.next_at ? ' · ' + v.next_at : '') + '</div>' : '')
+      + '</div>';
+  }).join('') : '<div class="empty">这位客户还没有拜访记录</div>';
+}
+
+/* ---------------- 人员抽屉 ---------------- */
 let EDIT_CID = null, picked = {role:'', why:[]};
+function openSheet(id){
+  $('#mask').classList.add('on');
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on'));
+  $(id).classList.add('on');
+}
+function closeSheets(){
+  $('#mask').classList.remove('on');
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on'));
+  EDIT_CID = null;
+}
+$('#mask').onclick = closeSheets;
+$('#shCancel').onclick = closeSheets;
+$('#nCancel').onclick = closeSheets;
+
 function pickOn(){
   $('#pickRole').querySelectorAll('b').forEach(b => b.classList.toggle('on', b.dataset.v === picked.role));
   $('#pickWhy').querySelectorAll('b').forEach(b => b.classList.toggle('on', picked.why.includes(b.dataset.v)));
@@ -457,47 +612,108 @@ $('#pickRole').onclick = e => { const b = e.target.closest('b'); if(!b) return;
 $('#pickWhy').onclick = e => { const b = e.target.closest('b'); if(!b) return;
   const v = b.dataset.v; picked.why = picked.why.includes(v) ? picked.why.filter(x=>x!==v) : [...picked.why, v]; pickOn(); };
 
-function openContact(c){
+function openContact(cid){
+  const c = cid ? (D.contacts||[]).find(x => String(x.id) === String(cid)) : null;
   EDIT_CID = c ? c.id : null;
   $('#shTitle').textContent = c ? '修改人员' : '添加人员';
   $('#c-name').value = c ? (c.name||'') : '';
   $('#c-role').value = c ? (c.role||'') : '';
   $('#c-phone').value = c ? (c.phone||'') : '';
-  $('#c-email').value = c ? (c.email||'') : '';
+  $('#c-wx').value = c ? (c.wechat||'') : '';
   $('#c-detail').value = c ? (c.detail||'') : '';
   picked.role = c ? (c.role_type||'') : '';
   picked.why = c ? String(c.motivators||'').split(',').filter(Boolean) : [];
-  pickOn(); $('#mask').classList.add('on'); $('#sheet').classList.add('on');
+  pickOn(); openSheet('#shC');
   setTimeout(()=>$('#c-name').focus(), 240);
 }
-function closeSheet(){ $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); EDIT_CID = null; }
-$('#mask').onclick = closeSheet; $('#shCancel').onclick = closeSheet;
-$('#btnAddC').onclick = () => openContact(null);
-$('#contacts').addEventListener('click', async e => {
-  const b = e.target.closest('[data-cact]'); if(!b) return;
-  const cid = b.dataset.cid;
+function quickAdd(role){
+  openContact(null); picked.role = role; pickOn();
+}
+async function delContact(cid){
   const c = (D.contacts||[]).find(x => String(x.id) === String(cid));
-  if(b.dataset.cact === 'edit'){ openContact(c); return; }
-  if(b.dataset.cact === 'del'){
-    if(!confirm(`删除人员「${c ? c.name : ''}」？`)) return;
-    const r = await fetch('/api/contacts/' + cid, {method:'DELETE'});
-    if(!r.ok){ toast('删除失败'); return; }
-    toast('已删除'); await load();
-  }
-});
+  if(!confirm('删除人员「' + (c ? c.name : '') + '」？')) return;
+  const r = await fetch('/api/contacts/' + cid, {method:'DELETE'});
+  if(!r.ok){ toast('删除失败'); return; }
+  toast('已删除'); await load();
+}
+$('#btnAddC').onclick = () => openContact(null);
 $('#shSave').onclick = async () => {
-  const name = $('#c-name').value.trim();
-  if(!name){ toast('人名必填'); $('#c-name').focus(); return; }
-  const body = {name, role: $('#c-role').value.trim() || null,
-                phone: $('#c-phone').value.trim() || null, email: $('#c-email').value.trim() || null,
+  const name = ($('#c-name').value || '').trim();
+  if(!name){ toast('名字必填'); $('#c-name').focus(); return; }
+  const body = {name, role: ($('#c-role').value || '').trim() || null,
+                phone: ($('#c-phone').value || '').trim() || null,
+                wechat: ($('#c-wx').value || '').trim() || null,
                 role_type: picked.role || null,
                 motivators: picked.why.join(',') || null,
-                detail: $('#c-detail').value.trim() || null};
-  const r = await fetch(EDIT_CID ? '/api/contacts/' + EDIT_CID : `/api/accounts/${AID}/contacts`,
+                detail: ($('#c-detail').value || '').trim() || null};
+  const r = await fetch(EDIT_CID ? '/api/contacts/' + EDIT_CID : '/api/accounts/' + AID + '/contacts',
     {method: EDIT_CID ? 'PATCH' : 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
   const d = await r.json().catch(()=>({}));
   if(!r.ok){ toast(d.detail || '保存失败'); return; }
-  closeSheet(); toast('已保存'); await load();
+  closeSheets(); toast('已保存'); await load();
+};
+
+/* ---------------- 补一条 ---------------- */
+$('#btnNote').onclick = () => {
+  $('#n_text').value = ''; $('#n_queue').innerHTML = '';
+  openSheet('#shN'); setTimeout(()=>$('#n_text').focus(), 240);
+};
+$('#nSave').onclick = async () => {
+  const text = ($('#n_text').value || '').trim();
+  if(!text){ toast('先写一句'); return; }
+  const r = await fetch('/api/pool/' + AID + '/append', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
+  if(!r.ok){ toast('没存上，重试'); return; }
+  closeSheets(); toast('已存档'); await load();
+};
+
+/* 语音：浏览器自带识别，没有就提示打字 */
+let recog = null, recOn = false;
+$('#n_voice').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('这个浏览器不支持语音，直接打字吧'); return; }
+  if(recOn){ recog && recog.stop(); return; }
+  recog = new SR(); recog.lang = 'zh-CN'; recog.interimResults = false; recog.continuous = false;
+  recog.onstart = () => { recOn = true; $('#n_voice').classList.add('on'); $('#n_voice').textContent = '● 在听…'; };
+  recog.onresult = e => {
+    const t = e.results[0][0].transcript || '';
+    const cur = ($('#n_text').value || '').trim();
+    $('#n_text').value = cur ? cur + ' ' + t : t;
+  };
+  recog.onerror = () => toast('没听清，再试一次或直接打字');
+  recog.onend = () => { recOn = false; $('#n_voice').classList.remove('on'); $('#n_voice').textContent = '🎙 按住说话'; };
+  try{ recog.start(); }catch(e){ toast('麦克风打不开，检查权限'); }
+};
+
+/* 拍笔记：一张图 → 文字，塞进框里，销售改完再存档 */
+$('#n_file').onchange = async e => {
+  const fs = Array.from(e.target.files || []);
+  e.target.value = '';
+  for(const f of fs){
+    const id = 'q' + Math.random().toString(36).slice(2,8);
+    const url = URL.createObjectURL(f);
+    const d = document.createElement('div');
+    d.className = 'nch'; d.id = id;
+    d.innerHTML = '<img src="' + url + '"><s>识别中</s>';
+    $('#n_queue').appendChild(d);
+    const fd = new FormData(); fd.append('file', f);
+    try{
+      const r = await fetch('/api/pool/note', {method:'POST', body: fd});
+      const j = await r.json().catch(()=>({}));
+      const txt = (j.text || '').trim();
+      if(txt){
+        const cur = ($('#n_text').value || '').trim();
+        $('#n_text').value = cur ? cur + '\n' + txt : txt;
+        d.classList.add('ok'); d.querySelector('s').textContent = '已转文字';
+      } else {
+        d.querySelector('s').textContent = '没转出来';
+        toast((j.notes && j.notes[0]) || '这张没读出字，手填一下');
+      }
+    }catch(err){
+      d.querySelector('s').textContent = '没转出来';
+      toast('上传失败，重试');
+    }
+  }
 };
 
 $('#btnEdit').onclick = () => { location = '/accounts?edit=' + AID; };

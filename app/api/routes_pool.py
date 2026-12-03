@@ -431,6 +431,8 @@ def _create(s: Session, rec: dict, *, lifecycle: str, source: str,
     )
     s.add(acc)
     s.flush()
+    # v34：CRM 建档即发号，ERP 编码等有订单再回填
+    acc.code = f"C-{date.today().year % 100:02d}-{acc.id:04d}"
     if rec.get("contact") or rec.get("phone") or rec.get("email"):
         s.add(Contact(account_id=acc.id, name=(rec.get("contact") or "未留名"),
                       phone=rec.get("phone"), email=rec.get("email"),

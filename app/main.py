@@ -828,6 +828,8 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
             "created_at": acc.created_at.isoformat() if acc.created_at else None,
             # v17 客户档案分区
             "code": acc.code or f"C-{sm.date.today().year % 100:02d}-{acc.id:04d}",
+            "erp_code": acc.erp_code,
+            "source": acc.source, "source_batch": acc.source_batch,
             "business_unit": acc.business_unit,
             "industry": acc.industry, "address": acc.address,
             "industry_trend": acc.industry_trend, "company_dev": acc.company_dev,
@@ -839,7 +841,7 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
             "notes": acc.notes,
         },
         "contacts": [{"id": c.id, "name": c.name, "role": c.role, "phone": c.phone,
-                      "email": c.email, "is_primary": c.is_primary,
+                      "wechat": c.wechat, "email": c.email, "is_primary": c.is_primary,
                       "role_type": c.role_type, "motivators": c.motivators,
                       "detail": c.detail} for c in contacts],
         # 每次拜访自动挂在这个客户下面，不用另开页面去翻
@@ -891,6 +893,7 @@ class AccountIn(BaseModel):
     name: str
     name_en: str | None = None
     code: str | None = None
+    erp_code: str | None = None
     country: str | None = None
     business_unit: str | None = None
     ytd_sales: Decimal | None = None
@@ -924,6 +927,7 @@ class AccountPatch(BaseModel):
     name: str | None = None
     name_en: str | None = None
     code: str | None = None
+    erp_code: str | None = None
     country: str | None = None
     business_unit: str | None = None
     ytd_sales: Decimal | None = None
@@ -958,6 +962,7 @@ class ContactIn(BaseModel):
     name: str
     role: str | None = None
     phone: str | None = None
+    wechat: str | None = None
     email: str | None = None
     is_primary: bool | None = None
     role_type: str | None = None
@@ -992,11 +997,14 @@ def account_create(body: AccountIn, actor_id: str = Depends(require_login_write)
                       country=body.country or "CN", currency=body.currency or "CNY",
                       **{k: v for k, v in data.items()
                          if k not in ("name", "country", "currency", "source")})
-        # 客户 ID 由 ERP 建号后回填；CRM 侧只接受手填或留空，不自动发号
-        acc.code = body.code or None
+        # v34：CRM 建档即发号（C-YY-####），这个号永不变；ERP 编码等拿到订单再回填 erp_code
+        acc.code = (body.code or "").strip() or None
         acc.source = (body.source or "MANUAL").upper()[:8]
         s.add(acc); s.commit(); s.refresh(acc)
-        return {"ok": True, "id": acc.id, "code": acc.code}
+        if not acc.code:
+            acc.code = f"C-{sm.date.today().year % 100:02d}-{acc.id:04d}"
+            s.add(acc); s.commit(); s.refresh(acc)
+        return {"ok": True, "id": acc.id, "code": acc.code, "erp_code": acc.erp_code}
 
 
 def _ytd_apply(raw: bytes, filename: str) -> dict:
@@ -1373,7 +1381,8 @@ def contact_create(account_id: int, body: ContactIn,
         if not s.get(Account, account_id):
             raise HTTPException(404, "account not found")
         c = Contact(account_id=account_id, name=body.name.strip(),
-                    role=body.role, phone=body.phone, email=body.email,
+                    role=body.role, phone=body.phone, wechat=body.wechat,
+                    email=body.email,
                     is_primary=bool(body.is_primary), role_type=body.role_type,
                     motivators=body.motivators, detail=body.detail)
         s.add(c); s.commit(); s.refresh(c)

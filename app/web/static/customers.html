@@ -739,10 +739,10 @@ function cardOf(r){
       + '<button class="btn sm ghost" onclick="pick(' + rid + ')">' + t('a_assign') + '</button></div>';
   } else if (r.bucket === 'POTENTIAL'){
     right = '<div class="btns"><button class="btn sm blue" onclick="toApproach(' + rid + ')">' + t('a_approach') + '</button>'
-      + '<button class="btn sm primary" onclick="openFile(' + rid + ')">' + t('a_file') + '</button></div>';
+      + '<button class="btn sm primary" onclick="goFile(' + rid + ')">' + t('a_file') + '</button></div>';
   } else if (r.bucket === 'APPROACH'){
     right = '<div class="btns"><a class="btn sm ghost" href="/opportunities?account=' + rid + '">商机 ›</a>'
-      + '<button class="btn sm primary" onclick="openFile(' + rid + ')">' + t('a_file') + '</button></div>';
+      + '<button class="btn sm primary" onclick="goFile(' + rid + ')">' + t('a_file') + '</button></div>';
   } else if (r.bucket === 'ACTIVE'){
     right = '<div class="amt">' + (r.ytd_sales ? fmtAmt(r.ytd_sales) : '—') + '<s>YTD</s></div>'
       + '<div class="btns"><a class="btn sm ghost" href="/visits?account=' + rid + '">' + t('a_visit') + '</a>'
@@ -751,9 +751,16 @@ function cardOf(r){
     right = '<div class="amt" style="color:var(--muted)">' + (r.ytd_sales ? fmtAmt(r.ytd_sales) : '—') + '<s>YTD</s></div>'
       + '<div class="btns"><button class="btn sm pink" onclick="openChurn(' + rid + ')">' + t('a_churn') + '</button></div>';
   }
-  return '<div class="crow ' + r.bucket + '"><div class="cname">' + esc(r.name) + src + dot + code + '</div>'
+  return '<div class="crow ' + r.bucket + '" data-go="' + rid + '" style="cursor:pointer"><div class="cname">' + esc(r.name) + src + dot + code + '</div>'
     + '<div class="cmeta">' + meta.join('') + '</div><div class="crt">' + right + '</div></div>';
 }
+/* v34：整张卡片点进客户档案页，按钮自己管自己的事 */
+function goFile(id){ location = '/account?id=' + id; }
+document.addEventListener('click', function(e){
+  if (e.target.closest('button,a,u,input,select,textarea')) return;
+  const row = e.target.closest('[data-go]');
+  if (row) goFile(row.dataset.go);
+});
 
 function paintCards(){
   const rows = filteredRows().filter(r => r.bucket === FILTER);

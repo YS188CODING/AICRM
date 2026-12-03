@@ -74,6 +74,8 @@
 .o .amt{font-size:11.5px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
 .o .amt i{display:block;font-size:8.5px;color:var(--ink3);font-style:normal;font-weight:600;margin-top:1px;text-align:right}
 .o .ac{font-size:9.5px;color:var(--ink3);margin-top:2px;line-height:1.35}
+.o .ac .aclk{color:var(--brand);font-weight:750;text-decoration:none;border-bottom:1px dashed #c3d3ec}
+.o .ac .aclk:active{opacity:.6}
 .o .meta{display:flex;align-items:center;gap:4px;margin-top:5px;flex-wrap:wrap}
 .sb{border-radius:4px;color:#fff;font-size:9px;font-weight:750;padding:1px 5px}
 .mt{font-size:9px;color:var(--ink2)}
@@ -368,6 +370,10 @@ function card(o){
   const late = o.days_in_stage!=null && o.days_in_stage>45 && !['100','CLOSE'].includes(o.stage);
   const prod = (o.items&&o.items.length) ? o.items.map(i=>i.model).filter(Boolean).join(' / ') : '';
   const line = [o.account_name, prod || o.application_point || ETIA.buLabel(o.business_unit || 'LABEL')].join(' · ');
+  // v34：列表里的客户名点得进去（档案页）
+  const acctLink = o.account_id
+    ? `<a class="aclk" href="/account?id=${o.account_id}" onclick="event.stopPropagation()">${esc(o.account_name||'')}</a>`
+    : esc(o.account_name||'');
   const exp = o.expected_month ? tf('opp_eta', {m: Number(o.expected_month.slice(5))}) : '';
   const bottom = o.stage==='CLOSE'
     ? `<b>${t('opp_close_reason')}</b> ${esc(closeText(o.close_reason) || t('opp_unset'))}`
@@ -377,7 +383,7 @@ function card(o){
       <div class="nm">${esc(o.name)}</div>
       <div class="amt">${o.amount?'¥'+wan(Number(o.amount)*(FX[o.currency||'CNY']||1)):'—'}<i>${t('opp_cny')}</i></div>
     </div>
-    <div class="ac">${esc(line)}</div>
+    <div class="ac">${acctLink}${o.account_id ? ' · ' : ''}${esc(prod || o.application_point || ETIA.buLabel(o.business_unit || 'LABEL'))}</div>
     ${o.detail?`<div class="det">${esc(o.detail.length>70?o.detail.slice(0,70)+'…':o.detail)}</div>`:''}
     <div class="meta">
       <span class="sb" style="background:${SC[o.stage]||'#A9ADC8'}">${esc(o.stage==='START'?'S':o.stage)}</span>

@@ -81,6 +81,9 @@
 .stt.d{background:#eef8e7;color:#2e6a0e}
 .acn{display:flex;align-items:center;gap:5px;margin-top:2px}
 .acn b{font-size:12.5px;font-weight:750;line-height:1.25}
+.acn .aclk{font-size:12.5px;font-weight:750;line-height:1.25;color:var(--brand);text-decoration:none;
+  border-bottom:1px dashed #c3d3ec}
+.acn .aclk:active{opacity:.6}
 .stgno{width:18px;height:18px;border-radius:50%;color:#fff;font-size:9.5px;font-weight:750;
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
 .line{font-size:9.5px;color:var(--ink3);margin-top:2px}
@@ -492,7 +495,9 @@ function rowHtml(p){
   return `<div class="split">
     <div class="plan">
       <div class="when">${esc(p.slot||TR('vst_tbd'))} ${shortDate(p.date)} ${stt}</div>
-      <div class="acn"><b>${esc(p.account||'—')}</b>
+      <div class="acn">${p.account_id
+        ? `<a class="aclk" href="/account?id=${p.account_id}" onclick="event.stopPropagation()">${esc(p.account||'—')}</a>`
+        : `<b>${esc(p.account||'—')}</b>`}
         <span class="stgno" style="background:${STAGE_COLOR[p.stage]||'#64748B'}">${esc(p.stage==='START'?'S':(p.stage||''))}</span></div>
       ${contact}
       <div class="line">${esc(p.products || p.application || (p.business_unit==='UV_SYSTEM'?TR('vst_uv_dev'):TR('vst_label_mat')))}</div>
