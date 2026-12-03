@@ -248,12 +248,14 @@ from app.api.routes_ai import router as ai_router      # noqa: E402
 from app.api.routes_admin import router as admin_router   # noqa: E402
 from app.api.routes_files import router as files_router   # noqa: E402
 from app.api.routes_opportunities import router as opp_router   # noqa: E402
+from app.api.routes_pool import router as pool_router   # noqa: E402
 from app.api.routes_visits import geo_router, router as visits_router   # noqa: E402
 from app.services.authz import current_actor, AuthzContext  # noqa: E402
 app.include_router(ai_router)
 app.include_router(admin_router)
 app.include_router(files_router)
 app.include_router(opp_router)
+app.include_router(pool_router)
 app.include_router(visits_router)
 app.include_router(geo_router)
 
@@ -1236,6 +1238,11 @@ def customers_board(actor=Depends(current_actor),
             "orders": acc.order_nos, "terms": acc.payment_terms,
             "feature": acc.feature, "churn_reason": acc.churn_reason,
             "credit": float(acc.credit_limit or 0),
+            "source": acc.source, "source_batch": acc.source_batch,
+            "need_fill": [n for n, ok in (("联系人", acc.id in c_by),
+                                          ("行业", bool(acc.industry)),
+                                          ("需求", bool(acc.demand)),
+                                          ("国家", bool(acc.country))) if not ok],
             "created_at": acc.created_at.isoformat() if acc.created_at else None,
         })
     rows.sort(key=lambda r: (r["bucket"], -(r["ytd_sales"] or 0), r["name"] or ""))

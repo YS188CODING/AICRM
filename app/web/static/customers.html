@@ -211,6 +211,52 @@ footer{display:flex;justify-content:space-between;font-size:10.5px;color:var(--f
   .leg u{width:4px;height:4px}
   .leg b{margin-left:1px}
 }
+
+/* ---- v32 录入三入口：一句话 / Excel / 名片 ---- */
+.etabs{display:flex;gap:6px;margin:0 0 10px;background:#F1F4FA;padding:3px;border-radius:10px}
+.etabs button{flex:1;border:0;background:none;padding:7px 4px;border-radius:8px;font-size:12.5px;color:var(--muted);cursor:pointer;font-family:inherit}
+.etabs button.on{background:#fff;color:var(--blue);font-weight:800;box-shadow:0 1px 4px rgba(8,48,144,.12)}
+.bigbox{width:100%;min-height:132px;border:1px solid #C9D4EA;border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;line-height:1.6;resize:vertical;box-sizing:border-box;background:#FBFCFE}
+.bigbox:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(8,48,144,.08)}
+.erow{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+.erow .hint{font-size:11px;color:var(--muted)}
+.mic{border:1px solid #C9D4EA;border-radius:20px;padding:5px 12px;font-size:12px;background:#fff;cursor:pointer}
+.mic.on{background:var(--green-soft);border-color:var(--green);color:var(--green2);font-weight:800}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed #B9C7E2;border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;background:#FBFCFE}
+.drop b{font-size:13px;color:var(--blue)}
+.drop span{font-size:11px;color:var(--muted);line-height:1.5}
+.drop.over{border-color:var(--green);background:var(--green-soft)}
+.flist{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.flist span{font-size:11px;background:#EEF2FA;border-radius:6px;padding:3px 7px;color:#274}
+.receipt{margin-top:9px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#FCFDFF}
+.receipt .rt{font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.receipt .rn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.receipt .rn div{background:#F4F7FD;border-radius:8px;padding:7px 2px}
+.receipt .rn b{display:block;font-size:16px;color:var(--blue);line-height:1.2}
+.receipt .rn s{font-size:9.5px;color:var(--muted);text-decoration:none}
+.receipt .rn .bad b{color:#C2410C}
+.receipt .cols{font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.6}
+.receipt .pv{margin-top:6px;font-size:11px;color:#334}
+.receipt .pv i{font-style:normal;color:#9AA6BF}
+.cqueue{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;margin-top:8px}
+.citem{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
+.citem img{width:100%;height:64px;object-fit:cover;border-radius:6px;margin-bottom:5px}
+.citem input{width:100%;border:1px solid #D8E0EF;border-radius:6px;padding:4px 6px;font:inherit;font-size:11px;margin-bottom:3px}
+.citem input.miss{border-color:#F0A38A;background:#FFF7F4}
+.citem s{font-size:9.5px;color:#C2410C;text-decoration:none}
+.sumline{background:var(--green-soft);border:1px solid #CDE8D6;border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--green2);margin-bottom:9px;line-height:1.6}
+.missline{background:#FFF4F0;border:1px solid #F6C9B8;border-radius:10px;padding:7px 10px;font-size:11.5px;color:#B4462A;margin-bottom:9px}
+.tag{display:inline-block;font-size:9.5px;border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:1px;font-weight:700}
+.tag.TEXT{background:#EAF1FF;color:#083090}
+.tag.VOICE{background:#EDF7F0;color:#2F7F17}
+.tag.EXCEL{background:#FFF3E4;color:#A85B00}
+.tag.CARD{background:#F3EDFF;color:#5B39A8}
+.tag.MANUAL{background:#EEF1F6;color:#5A6A85}
+.needdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#F07A32;margin-left:5px;vertical-align:1px}
+.toastx{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(8,32,80,.94);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:20px;z-index:120;max-width:82%;text-align:center;line-height:1.5}
+.toastx.bad{background:rgba(150,45,20,.95)}
+.batchchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;background:#FFF3E4;color:#A85B00;border-radius:14px;padding:3px 9px;margin-left:6px;font-weight:700}
+.batchchip u{cursor:pointer;text-decoration:none;font-style:normal;opacity:.7}
 </style>
 </head>
 <body>
@@ -263,125 +309,113 @@ footer{display:flex;justify-content:space-between;font-size:10.5px;color:var(--f
 </div>
 
 <div class="mask" id="mPool">
-  <div class="modal" style="width:min(520px,100%)">
-    <header><h3>新建公海客户</h3><button class="x" onclick="closeMask('mPool')">✕</button></header>
+  <div class="modal" style="width:min(560px,100%)">
+    <header><h3 data-i18n="e_pool_title">新建公海客户</h3><button class="x" onclick="closeMask('mPool')">✕</button></header>
     <div class="body">
+      <div class="etabs" id="poolTabs">
+        <button class="on" data-tab="text" onclick="poolTab('text')" data-i18n="e_tab_text">一句话</button>
+        <button data-tab="excel" onclick="poolTab('excel')" data-i18n="e_tab_excel">Excel 批量</button>
+        <button data-tab="card" onclick="poolTab('card')" data-i18n="e_tab_card">名片拍照</button>
+      </div>
       <div class="err" id="poolErr"></div>
-      <div class="grid2">
-        <div class="fld full"><label>客户名称 *</label><input id="p_name" placeholder="公司全称"></div>
-        <div class="fld"><label>国家</label>
-          <select id="p_country"><option value="CN">中国 CN</option><option value="VN">越南 VN</option>
-            <option value="TH">泰国 TH</option><option value="OTHER">其他</option></select></div>
-        <div class="fld"><label>行业</label><input id="p_industry" placeholder="电子 / 日化 / 食品…"></div>
-        <div class="fld"><label>业务线</label>
-          <select id="p_bu"><option value="LABEL">LABEL 标识</option><option value="UV_SYSTEM">UV 固化</option></select></div>
-        <div class="fld"><label>来源 / 备注</label><input id="p_notes" placeholder="展会、转介绍、陌生拜访…"></div>
+
+      <div class="epane" id="paneText">
+        <textarea id="p_text" class="bigbox" placeholder="客户基本信息，随手写：越南大同包装有限公司，联系人阮文海，+84 908 123 456，做软包装，想上 UV 固化"></textarea>
+        <div class="erow">
+          <button class="btn ghost mic" id="p_mic" onclick="micToggle('p_text', this)">🎙 <span data-i18n="e_voice">按住说话</span></button>
+          <span class="hint" data-i18n="e_hint">认得几个字就够，缺的字段系统先空着，后面再补</span>
+        </div>
+        <div id="p_parsed" class="receipt" style="display:none"></div>
+      </div>
+
+      <div class="epane" id="paneExcel" style="display:none">
+        <label class="drop" id="p_drop">
+          <input type="file" id="p_files" multiple accept=".xlsx,.csv,.xlsm" hidden onchange="pickSheet(this)">
+          <b data-i18n="e_drop">把 Excel / CSV 拖进来，或点这里选</b>
+          <span data-i18n="e_drop_sub">多份一起传；公司名、国家、行业、联系人、电话这几列自动认</span>
+        </label>
+        <div class="erow" style="margin-top:8px">
+          <input id="p_batch" style="flex:1;border:1px solid #D8E0EF;border-radius:8px;padding:7px 9px;font:inherit;font-size:12.5px" placeholder="批次名：2026-12 越南包装展">
+        </div>
+        <div id="p_files_list" class="flist"></div>
+        <div id="p_dry" class="receipt" style="display:none"></div>
+      </div>
+
+      <div class="epane" id="paneCard" style="display:none">
+        <label class="drop" id="c_drop">
+          <input type="file" id="c_files" multiple accept="image/*" capture="environment" hidden onchange="pickCards(this)">
+          <b data-i18n="e_card_add">选名片照片，或直接拍</b>
+          <span data-i18n="e_card_sub">一叠一起传，逐张识别；认不准的标红让你核</span>
+        </label>
+        <div id="c_queue" class="cqueue"></div>
+        <div id="c_receipt" class="receipt" style="display:none"></div>
       </div>
     </div>
     <footer>
-      <button class="btn ghost" onclick="closeMask('mPool')">取消</button>
-      <button class="btn primary" id="poolSave" onclick="savePool()">提交到公海</button>
+      <button class="btn ghost" onclick="closeMask('mPool')" data-i18n="e_cancel">取消</button>
+      <button class="btn primary" id="poolGo" onclick="poolGo()" data-i18n="e_pool_save">提交到公海</button>
     </footer>
   </div>
 </div>
 
 <div class="mask" id="mPot">
-  <div class="modal">
-    <header><h3>新建潜在客户</h3><button class="x" onclick="closeMask('mPot')">✕</button></header>
+  <div class="modal" style="width:min(560px,100%)">
+    <header><h3 data-i18n="e_pot_title">新建潜在客户</h3><button class="x" onclick="closeMask('mPot')">✕</button></header>
     <div class="body">
       <div class="err" id="potErr"></div>
-      <div class="sect">① 客户信息</div>
-      <div class="grid3">
-        <div class="fld"><label>客户名称 *</label><input id="q_name"></div>
-        <div class="fld"><label>英文名</label><input id="q_name_en"></div>
-        <div class="fld"><label>国家</label>
-          <select id="q_country"><option value="CN">中国</option><option value="VN">越南</option>
-            <option value="TH">泰国</option><option value="OTHER">其他</option></select></div>
-        <div class="fld"><label>行业</label><input id="q_industry"></div>
-        <div class="fld"><label>业务线</label>
-          <select id="q_bu"><option value="LABEL">LABEL 标识</option><option value="UV_SYSTEM">UV 固化</option></select></div>
-        <div class="fld"><label>归属团队</label><input id="q_team" placeholder="CN_LABEL / ASIA_LABEL…"></div>
-      </div>
-      <div class="sect">② 客户需求</div>
-      <div class="grid2">
-        <div class="fld full"><label>需求说明</label><textarea id="q_demand" placeholder="要什么、什么工况、现有供应商痛点"></textarea></div>
-        <div class="fld"><label>预计金额（折 CNY）</label><input id="q_amount" inputmode="decimal"></div>
-        <div class="fld"><label>期望成交月</label><input id="q_month" type="month"></div>
-      </div>
+      <div class="sect" data-i18n="e_pot_info">① 客户基本信息</div>
+      <textarea id="q_info" class="bigbox" style="min-height:104px" placeholder="公司名、在哪、做什么、谁对接、电话。想到哪写到哪，比如：泰国 Siam Label，曼谷，做标签印刷，对接 Somchai，+66 81 234 5678"></textarea>
+      <div class="erow"><button class="btn ghost mic" onclick="micToggle('q_info', this)">🎙 <span data-i18n="e_voice">按住说话</span></button></div>
+      <div class="sect" style="margin-top:12px" data-i18n="e_pot_need">② 客户需求（要什么产品）</div>
+      <textarea id="q_need" class="bigbox" style="min-height:88px" placeholder="要什么产品 / 解决什么问题 / 现在用谁的 / 大概多少量"></textarea>
+      <div class="erow"><button class="btn ghost mic" onclick="micToggle('q_need', this)">🎙 <span data-i18n="e_voice">按住说话</span></button>
+        <span class="hint" data-i18n="e_pot_hint">提交后会生成客户信息页，成交之前都可以继续补</span></div>
     </div>
     <footer>
-      <button class="btn ghost" onclick="closeMask('mPot')">取消</button>
-      <button class="btn blue" id="potSave" onclick="savePotential()">提交为潜在客户</button>
+      <button class="btn ghost" onclick="closeMask('mPot')" data-i18n="e_cancel">取消</button>
+      <button class="btn blue" id="potGo" onclick="savePotential()" data-i18n="e_pot_save">提交为潜在客户</button>
     </footer>
   </div>
 </div>
 
 <div class="mask" id="mFile">
   <div class="modal">
-    <header><h3>新建客户档案</h3><button class="x" onclick="closeMask('mFile')">✕</button></header>
+    <header><h3 data-i18n="e_file_title">客户档案</h3><button class="x" onclick="closeMask('mFile')">✕</button></header>
     <div class="body">
       <div class="err" id="fileErr"></div>
+      <div class="sumline" id="d_sum">—</div>
+      <div class="missline" id="d_miss" style="display:none"></div>
 
-      <div class="sect">① 客户基本信息</div>
+      <div class="sect" data-i18n="e_file_base">基本信息</div>
       <div class="grid3">
-        <div class="fld"><label>客户名称 *</label><input id="d_name"></div>
-        <div class="fld"><label>英文名</label><input id="d_name_en"></div>
-        <div class="fld"><label>客户 ID</label><input id="d_code" placeholder="留空由 ERP 建号"></div>
-        <div class="fld"><label>国家</label>
-          <select id="d_country"><option value="CN">中国</option><option value="VN">越南</option>
-            <option value="TH">泰国</option><option value="OTHER">其他</option></select></div>
-        <div class="fld"><label>行业</label><input id="d_industry"></div>
-        <div class="fld"><label>业务线</label>
+        <div class="fld"><label data-i18n="e_f_name">客户名称 *</label><input id="d_name"></div>
+        <div class="fld"><label data-i18n="e_f_name_en">英文名</label><input id="d_name_en"></div>
+        <div class="fld"><label data-i18n="e_f_code">客户 ID</label><input id="d_code" placeholder="留空由 ERP 建号"></div>
+        <div class="fld"><label data-i18n="e_f_country">国家</label>
+          <select id="d_country"><option value="CN">中国 CN</option><option value="VN">越南 VN</option>
+            <option value="TH">泰国 TH</option><option value="ID">印尼 ID</option><option value="MY">马来西亚 MY</option>
+            <option value="IN">印度 IN</option><option value="OTHER">其他</option></select></div>
+        <div class="fld"><label data-i18n="e_f_industry">行业</label><input id="d_industry" placeholder="电子 / 日化 / 印刷…"></div>
+        <div class="fld"><label data-i18n="e_f_bu">业务线</label>
           <select id="d_bu"><option value="LABEL">LABEL</option><option value="UV_SYSTEM">UV</option></select></div>
-        <div class="fld"><label>归属团队</label><input id="d_team"></div>
-        <div class="fld full"><label>地址</label><input id="d_address"></div>
-        <div class="fld full"><label>行业趋势</label><input id="d_trend" placeholder="这条线在往哪走"></div>
-        <div class="fld full"><label>公司发展</label><input id="d_dev" placeholder="这家公司自己在怎么变"></div>
-        <div class="fld full"><label>客户特点</label><input id="d_feature" placeholder="一句话抓关键差异"></div>
+        <div class="fld"><label data-i18n="e_f_team">归属团队</label><input id="d_team"></div>
+        <div class="fld"><label data-i18n="e_f_feature">客户特点</label><input id="d_feature" placeholder="一句话抓关键差异"></div>
+        <div class="fld"><label data-i18n="e_f_terms">账期</label><input id="d_terms" placeholder="月结 60 天 / 预付 30%"></div>
+        <div class="fld full"><label data-i18n="e_f_address">地址</label><input id="d_address"></div>
+        <div class="fld"><label data-i18n="e_f_contact">主要联系人</label><input id="d_cname"></div>
+        <div class="fld"><label data-i18n="e_f_phone">联系人电话</label><input id="d_cphone"></div>
       </div>
 
-      <div class="sect">② 客户项目信息</div>
-      <div class="grid3">
-        <div class="fld"><label>项目名称</label><input id="d_prj_name"></div>
-        <div class="fld"><label>应用 / 工况</label><input id="d_prj_app"></div>
-        <div class="fld"><label>产品</label><input id="d_prj_prod"></div>
-        <div class="fld"><label>预计金额（折 CNY）</label><input id="d_prj_amt" inputmode="decimal"></div>
-        <div class="fld"><label>预计成交月</label><input id="d_prj_month" type="month"></div>
-      </div>
-
-      <div class="sect">③ 客户人员信息</div>
-      <div class="grid3" id="peopleRows">
-        <div class="fld"><label>采购 · 姓名</label><input id="d_p1n" placeholder="姓名"></div>
-        <div class="fld"><label>采购 · 电话</label><input id="d_p1p"></div>
-        <div class="fld"><label>采购 · 角色</label>
-          <select id="d_p1r"><option value="">未定</option><option>影响者</option><option>决策人</option><option>现管者</option><option>反对者</option></select></div>
-        <div class="fld"><label>工程 · 姓名</label><input id="d_p2n"></div>
-        <div class="fld"><label>工程 · 电话</label><input id="d_p2p"></div>
-        <div class="fld"><label>工程 · 角色</label>
-          <select id="d_p2r"><option value="">未定</option><option>影响者</option><option>决策人</option><option>现管者</option><option>反对者</option></select></div>
-        <div class="fld"><label>老板 · 姓名</label><input id="d_p3n"></div>
-        <div class="fld"><label>老板 · 电话</label><input id="d_p3p"></div>
-        <div class="fld"><label>老板 · 角色</label>
-          <select id="d_p3r"><option value="">未定</option><option>影响者</option><option>决策人</option><option>现管者</option><option>反对者</option></select></div>
-      </div>
-
-      <div class="sect">④ 客户财务信息</div>
-      <div class="grid2">
-        <div class="fld"><label>财务能力</label><input id="d_fin" placeholder="体量、盈利能力"></div>
-        <div class="fld"><label>付款能力</label><input id="d_pay" placeholder="准时率、习惯"></div>
-      </div>
-
-      <div class="sect">⑤ 客户信贷信息</div>
-      <div class="grid3">
-        <div class="fld"><label>账期</label><input id="d_terms" placeholder="月结 60 天 / 预付 30%"></div>
-        <div class="fld"><label>授信额度（折 CNY）</label><input id="d_limit" inputmode="decimal"></div>
-        <div class="fld"><label>统一社会信用代码</label><input id="d_credit_code"></div>
-        <div class="fld full"><label>信贷说明</label><input id="d_credit_note"></div>
+      <div class="sect" style="margin-top:12px" data-i18n="e_file_more">补充信息</div>
+      <textarea id="d_extra" class="bigbox" style="min-height:96px" placeholder="这次聊到的都写这儿：需求、竞品、决策人、下一步。写不写都行，系统会并到档案里"></textarea>
+      <div class="erow">
+        <button class="btn ghost mic" onclick="micToggle('d_extra', this)">🎙 <span data-i18n="e_voice">按住说话</span></button>
+        <span class="hint" data-i18n="e_file_hint">档案是活的：每次拜访回来补一句就行，不用一次填完</span>
       </div>
     </div>
     <footer>
-      <button class="btn ghost" onclick="closeMask('mFile')">取消</button>
-      <button class="btn primary" id="fileSave" onclick="saveFile()">建好并提交</button>
+      <button class="btn ghost" onclick="closeMask('mFile')" data-i18n="e_cancel">取消</button>
+      <button class="btn primary" id="fileGo" onclick="saveFile()" data-i18n="e_file_save">建好并提交</button>
     </footer>
   </div>
 </div>
@@ -433,25 +467,29 @@ const I18N = {
       b_pot:'新建潜在',b_file:'新增客户档案',foot:'客户口径：系统内实时计算；销售额与回款来自 ERP',
       k_total:'客户总数',k_active:'YTD 交易客户',k_sales:'YTD 销售额',k_avg:'单客产值',
       s_SUSPECT:'公海',s_POTENTIAL:'潜在',s_APPROACH:'接触谈判',s_ACTIVE:'交易',s_CHURN:'流失',
-      a_claim:'认领',a_assign:'指派',a_file:'建档案',a_approach:'转接触',a_visit:'记拜访',a_churn:'登记流失'},
+      a_claim:'认领',a_assign:'指派',a_file:'建档案',a_approach:'转接触',a_visit:'记拜访',a_churn:'登记流失',
+      e_pool_title:'新建公海客户',e_tab_text:'一句话',e_tab_excel:'Excel 批量',e_tab_card:'名片拍照',e_voice:'按住说话',e_hint:'认得几个字就够，缺的字段先空着，后面再补',e_drop:'把 Excel / CSV 拖进来，或点这里选',e_drop_sub:'多份一起传；公司名、国家、行业、联系人、电话这几列自动认',e_batch:'批次名：2026-12 越南包装展',e_check:'先整理，看一遍',e_card_add:'选名片照片，或直接拍',e_card_sub:'一叠一起传，逐张识别；认不准的标红让你核',e_cancel:'取消',e_pool_save:'提交到公海',e_pot_title:'新建潜在客户',e_pot_info:'① 客户基本信息',e_pot_need:'② 客户需求（要什么产品）',e_pot_hint:'提交后会生成客户信息页，成交之前都可以继续补',e_pot_save:'提交为潜在客户',e_file_title:'客户档案',e_file_base:'基本信息',e_f_name:'客户名称 *',e_f_name_en:'英文名',e_f_code:'客户 ID',e_f_country:'国家',e_f_industry:'行业',e_f_bu:'业务线',e_f_team:'归属团队',e_f_feature:'客户特点',e_f_terms:'账期',e_f_address:'地址',e_f_contact:'主要联系人',e_f_phone:'联系人电话',e_file_more:'补充信息',e_file_hint:'档案是活的：每次拜访回来补一句就行，不用一次填完',e_file_save:'建好并提交',e_file_new:'新建档案：先把知道的填上，缺的以后再补',e_sum:'已汇总 {n} 条历史信息',e_miss:'还缺：',e_h_demand:'需求 ',e_h_contact:'联系人 ',e_h_visit:'拜访 ',e_h_opp:'商机 ',e_name_required:'客户名称必填',e_no_mic:'这个浏览器不支持语音，先用打字',e_mic_fail:'麦克风没打开，检查权限或直接打字',e_listening:'在听…说完再点一下停止',e_write_first:'先写一句，几个字也行',e_dup:'已有同名客户',e_dup_in:' 已经在库里了',e_open:'打开这家',e_saved:'已入库',e_rule_only:'没接大模型，这次按规则整理，核对一下',e_need_name:'这句里没看出公司名，补一下公司叫什么',e_name_ph:'公司全称',e_submit_again:'补上再交',e_pick_file:'先选一个 Excel 或 CSV',e_cols:'认到的列',e_import_n:'导入 {n} 条到公海',e_done:'导入完成',e_r_total:'总行数',e_r_ok:'成功',e_r_dup:'疑似重复',e_r_miss:'待补全',e_r_fail:'识别失败',e_see_batch:'看这批客户',e_recognizing:'识别中…',e_f_company:'公司名',e_card_check:'没认出公司名，补一下',e_card_none:'至少填一家公司名才能提交',e_card_submit:'提交 {n} 张到公海',e_src_TEXT:'一句话',e_src_VOICE:'语音',e_src_EXCEL:'Excel',e_src_CARD:'名片',e_src_MANUAL:'手填',e_text_ph:'客户基本信息，随手写：越南大同包装有限公司，联系人阮文海，+84 908 123 456，做软包装，想上 UV 固化',e_pot_info_ph:'公司名、在哪、做什么、谁对接、电话。想到哪写到哪',e_pot_need_ph:'要什么产品 / 解决什么问题 / 现在用谁的 / 大概多少量',e_file_more_ph:'这次聊到的都写这儿：需求、竞品、决策人、下一步',e_batchchip:'批次：'},
   en:{nav_dash:'Board',nav_cust:'Customers',nav_opp:'Deals',nav_visit:'Visits',nav_me:'Me',t_cust:'Customers',t_mine:'My customers',t_new:'New customer',t_unit:'',
       f_bu:'BU',f_region:'Region',f_team:'Team',f_country:'Country',t_status:'Status',b_pool:'New pool lead',
       b_pot:'New potential',b_file:'New file',foot:'Customer figures computed live; sales & payments from ERP',
       k_total:'Total customers',k_active:'YTD buying customers',k_sales:'YTD sales',k_avg:'Sales per customer',
       s_SUSPECT:'Pool',s_POTENTIAL:'Potential',s_APPROACH:'Approach',s_ACTIVE:'Active',s_CHURN:'Churn',
-      a_claim:'Claim',a_assign:'Assign',a_file:'Create file',a_approach:'To approach',a_visit:'Log visit',a_churn:'Log churn'},
+      a_claim:'Claim',a_assign:'Assign',a_file:'Create file',a_approach:'To approach',a_visit:'Log visit',a_churn:'Log churn',
+      e_pool_title:'New pool lead',e_tab_text:'One line',e_tab_excel:'Excel batch',e_tab_card:'Business card',e_voice:'Hold to talk',e_hint:'A few words is enough; leave gaps for later',e_drop:'Drop an Excel / CSV here, or click to pick',e_drop_sub:'Multiple files OK; company, country, industry, contact, phone are auto-detected',e_batch:'Batch name, e.g. 2026-12 Vietnam expo',e_check:'Sort it out first',e_card_add:'Pick card photos or shoot',e_card_sub:'Send a whole stack; low-confidence fields are flagged',e_cancel:'Cancel',e_pool_save:'Add to pool',e_pot_title:'New potential customer',e_pot_info:'① Basic info',e_pot_need:'② What they need',e_pot_hint:'Creates a customer page you can keep filling until the deal closes',e_pot_save:'Save as potential',e_file_title:'Customer file',e_file_base:'Basic info',e_f_name:'Customer name *',e_f_name_en:'English name',e_f_code:'Customer ID',e_f_country:'Country',e_f_industry:'Industry',e_f_bu:'BU',e_f_team:'Team',e_f_feature:'Key trait',e_f_terms:'Payment terms',e_f_address:'Address',e_f_contact:'Main contact',e_f_phone:'Contact phone',e_file_more:'Add more',e_file_hint:'The file is alive: one line after each visit is enough',e_file_save:'Save',e_file_new:'New file: fill what you know, gaps come later',e_sum:'{n} past records gathered',e_miss:'Still missing: ',e_h_demand:'demand ',e_h_contact:'contact ',e_h_visit:'visits ',e_h_opp:'deals ',e_name_required:'Customer name is required',e_no_mic:'This browser has no speech input; please type',e_mic_fail:'Mic not available; check permission or type',e_listening:'Listening… tap again to stop',e_write_first:'Write one line first',e_dup:'Same-name customer exists',e_dup_in:' is already in the system',e_open:'Open it',e_saved:'Saved',e_rule_only:'No LLM configured; parsed by rules, please check',e_need_name:'No company name found; please add it',e_name_ph:'Full company name',e_submit_again:'Add and submit',e_pick_file:'Pick an Excel or CSV first',e_cols:'Detected columns',e_import_n:'Import {n} to pool',e_done:'Import finished',e_r_total:'Rows',e_r_ok:'Created',e_r_dup:'Suspected dups',e_r_miss:'To complete',e_r_fail:'Failed',e_see_batch:'See this batch',e_recognizing:'Reading…',e_f_company:'Company',e_card_check:'No company name, please fill',e_card_none:'Fill at least one company name',e_card_submit:'Submit {n} cards',e_src_TEXT:'One line',e_src_VOICE:'Voice',e_src_EXCEL:'Excel',e_src_CARD:'Card',e_src_MANUAL:'Manual',e_text_ph:'Anything you know: company, contact, phone, what they do, what they need',e_pot_info_ph:'Company, location, business, contact, phone — in any order',e_pot_need_ph:'Product wanted / problem to solve / current supplier / volume',e_file_more_ph:'What you learned: demand, competitors, decision maker, next step',e_batchchip:'Batch: '},
   th:{nav_dash:'แดชบอร์ด',nav_cust:'ลูกค้า',nav_opp:'ดีล',nav_visit:'เยี่ยม',nav_me:'ของฉัน',t_cust:'ลูกค้า',t_mine:'ลูกค้าของฉัน',t_new:'เพิ่มลูกค้า',t_unit:'ราย',
       f_bu:'สายธุรกิจ',f_region:'ภูมิภาค',f_team:'ทีม',f_country:'ประเทศ',t_status:'สถานะลูกค้า',b_pool:'เพิ่มลูกค้าใหม่',
       b_pot:'เพิ่มลูกค้าเป้าหมาย',b_file:'สร้างแฟ้มลูกค้า',foot:'ข้อมูลลูกค้าคำนวณสด; ยอดขายและการชำระจาก ERP',
       k_total:'ลูกค้าทั้งหมด',k_active:'ลูกค้าซื้อ YTD',k_sales:'ยอดขาย YTD',k_avg:'ยอดขายต่อราย',
       s_SUSPECT:'พูล',s_POTENTIAL:'เป้าหมาย',s_APPROACH:'ติดต่อ',s_ACTIVE:'ซื้อแล้ว',s_CHURN:'หลุด',
-      a_claim:'รับดูแล',a_assign:'มอบหมาย',a_file:'สร้างแฟ้ม',a_approach:'สู่ติดต่อ',a_visit:'บันทึกเยี่ยม',a_churn:'บันทึกหลุด'},
+      a_claim:'รับดูแล',a_assign:'มอบหมาย',a_file:'สร้างแฟ้ม',a_approach:'สู่ติดต่อ',a_visit:'บันทึกเยี่ยม',a_churn:'บันทึกหลุด',
+      e_pool_title:'เพิ่มลูกค้าพูล',e_tab_text:'ประโยคเดียว',e_tab_excel:'Excel ทั้งชุด',e_tab_card:'ถ่ายนามบัตร',e_voice:'กดค้างเพื่อพูด',e_hint:'เขียนไม่กี่คำก็พอ ช่องที่ขาดค่อยเติมทีหลัง',e_drop:'ลาก Excel / CSV มาวาง หรือคลิกเลือก',e_drop_sub:'ส่งหลายไฟล์ได้; ชื่อบริษัท ประเทศ อุตสาหกรรม ผู้ติดต่อ เบอร์โทร ระบบอ่านให้',e_batch:'ชื่อรอบ เช่น 2026-12 งานเวียดนาม',e_check:'จัดให้ก่อน ดูรอบหนึ่ง',e_card_add:'เลือกภาพนามบัตร หรือถ่ายเลย',e_card_sub:'ส่งเป็นชุดได้ ระบบอ่านทีละใบ ช่องที่ไม่ชัดจะขึ้นแดง',e_cancel:'ยกเลิก',e_pool_save:'ส่งเข้าพูล',e_pot_title:'เพิ่มลูกค้าเป้าหมาย',e_pot_info:'① ข้อมูลพื้นฐาน',e_pot_need:'② ความต้องการ (อยากได้สินค้าอะไร)',e_pot_hint:'ส่งแล้วจะสร้างหน้าข้อมูลลูกค้า เติมต่อได้จนปิดการขาย',e_pot_save:'บันทึกเป็นเป้าหมาย',e_file_title:'แฟ้มลูกค้า',e_file_base:'ข้อมูลพื้นฐาน',e_f_name:'ชื่อลูกค้า *',e_f_name_en:'ชื่ออังกฤษ',e_f_code:'รหัสลูกค้า',e_f_country:'ประเทศ',e_f_industry:'อุตสาหกรรม',e_f_bu:'สายธุรกิจ',e_f_team:'ทีม',e_f_feature:'จุดเด่นลูกค้า',e_f_terms:'เครดิตเทอม',e_f_address:'ที่อยู่',e_f_contact:'ผู้ติดต่อหลัก',e_f_phone:'เบอร์ผู้ติดต่อ',e_file_more:'ข้อมูลเพิ่มเติม',e_file_hint:'แฟ้มนี้เติมได้เรื่อย ๆ กลับจากเยี่ยมเขียนเพิ่มหนึ่งบรรทัดก็พอ',e_file_save:'บันทึก',e_file_new:'แฟ้มใหม่: กรอกเท่าที่รู้ ที่เหลือค่อยเติม',e_sum:'รวบรวมข้อมูลเดิม {n} รายการ',e_miss:'ยังขาด: ',e_h_demand:'ความต้องการ ',e_h_contact:'ผู้ติดต่อ ',e_h_visit:'เยี่ยม ',e_h_opp:'ดีล ',e_name_required:'ต้องกรอกชื่อลูกค้า',e_no_mic:'เบราว์เซอร์นี้ไม่รองรับเสียง กรุณาพิมพ์',e_mic_fail:'เปิดไมค์ไม่ได้ ตรวจสิทธิ์หรือพิมพ์แทน',e_listening:'กำลังฟัง… พูดเสร็จกดอีกครั้ง',e_write_first:'เขียนสักประโยคก่อน',e_dup:'มีลูกค้าชื่อเดียวกันแล้ว',e_dup_in:' มีอยู่ในระบบแล้ว',e_open:'เปิดรายนี้',e_saved:'บันทึกแล้ว',e_rule_only:'ยังไม่ต่อ LLM รอบนี้จัดตามกฎ โปรดตรวจ',e_need_name:'ไม่พบชื่อบริษัท กรุณาเติมชื่อ',e_name_ph:'ชื่อบริษัทเต็ม',e_submit_again:'เติมแล้วส่ง',e_pick_file:'เลือก Excel หรือ CSV ก่อน',e_cols:'คอลัมน์ที่อ่านได้',e_import_n:'นำเข้า {n} รายเข้าพูล',e_done:'นำเข้าเสร็จ',e_r_total:'แถวทั้งหมด',e_r_ok:'สำเร็จ',e_r_dup:'อาจซ้ำ',e_r_miss:'รอเติม',e_r_fail:'อ่านไม่สำเร็จ',e_see_batch:'ดูลูกค้ารอบนี้',e_recognizing:'กำลังอ่าน…',e_f_company:'ชื่อบริษัท',e_card_check:'ไม่พบชื่อบริษัท เติมด้วย',e_card_none:'ต้องมีชื่อบริษัทอย่างน้อยหนึ่งราย',e_card_submit:'ส่ง {n} ใบเข้าพูล',e_src_TEXT:'ประโยค',e_src_VOICE:'เสียง',e_src_EXCEL:'Excel',e_src_CARD:'นามบัตร',e_src_MANUAL:'พิมพ์เอง',e_text_ph:'ข้อมูลลูกค้า เขียนตามที่รู้ เช่น ชื่อบริษัท ผู้ติดต่อ เบอร์โทร ธุรกิจ และสิ่งที่ต้องการ',e_pot_info_ph:'ชื่อบริษัท ที่ตั้ง ธุรกิจ ผู้ติดต่อ เบอร์โทร — เขียนตามลำดับไหนก็ได้',e_pot_need_ph:'อยากได้สินค้าอะไร / แก้ปัญหาอะไร / ตอนนี้ใช้ของใคร / ปริมาณเท่าไร',e_file_more_ph:'สิ่งที่คุยได้: ความต้องการ คู่แข่ง ผู้ตัดสินใจ ขั้นต่อไป',e_batchchip:'รอบ: '},
   vi:{nav_dash:'Bảng',nav_cust:'Khách hàng',nav_opp:'Cơ hội',nav_visit:'Thăm',nav_me:'Tôi',t_cust:'Khách hàng',t_mine:'Khách hàng của tôi',t_new:'Thêm KH',t_unit:'KH',
       f_bu:'Mảng',f_region:'Khu vực',f_team:'Nhóm',f_country:'Quốc gia',t_status:'Trạng thái KH',b_pool:'Thêm KH tiềm năng',
       b_pot:'Thêm KH triển vọng',b_file:'Tạo hồ sơ KH',foot:'Số liệu KH tính trực tiếp; doanh số & thanh toán từ ERP',
       k_total:'Tổng KH',k_active:'KH mua YTD',k_sales:'Doanh số YTD',k_avg:'Doanh số/KH',
       s_SUSPECT:'Nguồn',s_POTENTIAL:'Triển vọng',s_APPROACH:'Tiếp cận',s_ACTIVE:'Đang mua',s_CHURN:'Rời bỏ',
-      a_claim:'Nhận',a_assign:'Giao',a_file:'Tạo hồ sơ',a_approach:'Sang tiếp cận',a_visit:'Ghi thăm',a_churn:'Ghi rời bỏ'}
+      a_claim:'Nhận',a_assign:'Giao',a_file:'Tạo hồ sơ',a_approach:'Sang tiếp cận',a_visit:'Ghi thăm',a_churn:'Ghi rời bỏ',
+      e_pool_title:'Thêm KH vào nguồn',e_tab_text:'Một câu',e_tab_excel:'Excel hàng loạt',e_tab_card:'Chụp danh thiếp',e_voice:'Giữ để nói',e_hint:'Vài chữ là đủ, chỗ trống bổ sung sau',e_drop:'Kéo Excel / CSV vào đây, hoặc bấm chọn',e_drop_sub:'Gửi nhiều tệp; tên công ty, quốc gia, ngành, liên hệ, điện thoại tự nhận',e_batch:'Tên đợt, ví dụ 2026-12 hội chợ Việt Nam',e_check:'Sắp xếp trước, xem qua',e_card_add:'Chọn ảnh danh thiếp hoặc chụp',e_card_sub:'Gửi cả xấp, nhận từng tấm; ô không chắc sẽ tô đỏ',e_cancel:'Huỷ',e_pool_save:'Đưa vào nguồn',e_pot_title:'Thêm KH triển vọng',e_pot_info:'① Thông tin cơ bản',e_pot_need:'② Nhu cầu (cần sản phẩm gì)',e_pot_hint:'Gửi xong sẽ tạo trang thông tin KH, bổ sung dần đến khi chốt',e_pot_save:'Lưu là triển vọng',e_file_title:'Hồ sơ KH',e_file_base:'Thông tin cơ bản',e_f_name:'Tên KH *',e_f_name_en:'Tên tiếng Anh',e_f_code:'Mã KH',e_f_country:'Quốc gia',e_f_industry:'Ngành',e_f_bu:'Mảng',e_f_team:'Nhóm',e_f_feature:'Đặc điểm',e_f_terms:'Điều khoản TT',e_f_address:'Địa chỉ',e_f_contact:'Liên hệ chính',e_f_phone:'Điện thoại liên hệ',e_file_more:'Bổ sung',e_file_hint:'Hồ sơ sống: mỗi lần thăm về thêm một dòng là đủ',e_file_save:'Lưu',e_file_new:'Hồ sơ mới: điền những gì đã biết, thiếu bổ sung sau',e_sum:'Đã tổng hợp {n} mục cũ',e_miss:'Còn thiếu: ',e_h_demand:'nhu cầu ',e_h_contact:'liên hệ ',e_h_visit:'lần thăm ',e_h_opp:'cơ hội ',e_name_required:'Bắt buộc nhập tên KH',e_no_mic:'Trình duyệt không hỗ trợ giọng nói, hãy gõ',e_mic_fail:'Không mở được micro, kiểm tra quyền hoặc gõ',e_listening:'Đang nghe… nói xong bấm lại',e_write_first:'Viết một câu trước đã',e_dup:'Đã có KH trùng tên',e_dup_in:' đã có trong hệ thống',e_open:'Mở KH này',e_saved:'Đã lưu',e_rule_only:'Chưa nối LLM, lần này xử lý theo quy tắc, hãy kiểm tra',e_need_name:'Không thấy tên công ty, bổ sung giúp',e_name_ph:'Tên công ty đầy đủ',e_submit_again:'Bổ sung và gửi',e_pick_file:'Chọn một tệp Excel hoặc CSV trước',e_cols:'Cột nhận được',e_import_n:'Nhập {n} vào nguồn',e_done:'Nhập xong',e_r_total:'Tổng dòng',e_r_ok:'Thành công',e_r_dup:'Nghi trùng',e_r_miss:'Chờ bổ sung',e_r_fail:'Lỗi nhận',e_see_batch:'Xem đợt này',e_recognizing:'Đang đọc…',e_f_company:'Tên công ty',e_card_check:'Chưa thấy tên công ty, bổ sung',e_card_none:'Cần ít nhất một tên công ty',e_card_submit:'Gửi {n} tấm vào nguồn',e_src_TEXT:'Một câu',e_src_VOICE:'Giọng nói',e_src_EXCEL:'Excel',e_src_CARD:'Danh thiếp',e_src_MANUAL:'Tự điền',e_text_ph:'Thông tin KH, viết tuỳ ý: tên công ty, người liên hệ, điện thoại, làm gì, cần gì',e_pot_info_ph:'Tên công ty, ở đâu, làm gì, ai liên hệ, điện thoại — viết theo thứ tự nào cũng được',e_pot_need_ph:'Cần sản phẩm gì / giải quyết vấn đề gì / đang dùng của ai / sản lượng',e_file_more_ph:'Những gì vừa trao đổi: nhu cầu, đối thủ, người quyết định, bước tiếp',e_batchchip:'Đợt: '}
 };
 let LANG = localStorage.getItem('etia_cust_lang') || 'zh';
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.zh[k] || k;
@@ -465,7 +503,24 @@ async function api(path, opt){
   const r = await fetch(path, Object.assign({headers:{'Content-Type':'application/json'}}, opt||{}));
   const txt = await r.text();
   let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){ j = null; }
-  if (!r.ok) throw new Error((j && (j.detail || j.msg)) || ('接口 ' + r.status));
+  if (!r.ok){
+    const d = j && j.detail;
+    const e = new Error((d && (d.message || (typeof d === 'string' ? d : ''))) || (j && (j.detail || j.msg)) || ('接口 ' + r.status));
+    e.status = r.status; e.detail = d;
+    throw e;
+  }
+  return j;
+}
+async function postForm(path, fd){
+  const r = await fetch(path, {method:'POST', body: fd});
+  const txt = await r.text();
+  let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(e){ j = null; }
+  if (!r.ok){
+    const d = j && j.detail;
+    const e = new Error((d && (d.message || (typeof d === 'string' ? d : ''))) || ('接口 ' + r.status));
+    e.status = r.status; e.detail = d;
+    throw e;
+  }
   return j;
 }
 const openMask = id => $(id).classList.add('on');
@@ -479,11 +534,20 @@ async function boot(){
   }catch(e){
     $('list').innerHTML = '<div class="empty">没有取到数据：' + esc(e.message) + '</div>';
   }
+  // 出图/自检用：?dlg=pool|pot|file 直接打开对应弹窗，不影响正常使用
+  const d = (new URLSearchParams(location.search)).get('dlg');
+  const tb = (new URLSearchParams(location.search)).get('tab');
+  if (d === 'pool'){ openPool(); if (tb) poolTab(tb); }
+  else if (d === 'pot') openPotential();
+  else if (d === 'file') openFile(Number((new URLSearchParams(location.search)).get('id')) || null);
 }
 function paintAll(){ paintHead(); paintKpi(); paintFunnel(); paintTabs(); paintCards(); }
 
 function applyI18n(){
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  const ph = {p_text: 'e_text_ph', q_info: 'e_pot_info_ph', q_need: 'e_pot_need_ph',
+    d_extra: 'e_file_more_ph', p_batch: 'e_batch'};
+  Object.keys(ph).forEach(id => { if ($(id) && !$(id).value) $(id).placeholder = t(ph[id]); });
   document.querySelectorAll('#langBar button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
 }
 
@@ -500,6 +564,7 @@ const REGION_OF = r => (['CN','VN','TH'].includes(r.country) ? r.country : 'OTHE
 
 function filteredRows(){
   return (DATA.rows || []).filter(r => {
+    if (BATCH_ON && (r.source_batch || '') !== BATCH_ON) return false;
     if ($('fBU').value && BU_OF(r) !== $('fBU').value) return false;
     if ($('fRegion').value && REGION_OF(r) !== $('fRegion').value) return false;
     if ($('fTeam').value && (r.team || '') !== $('fTeam').value) return false;
@@ -609,14 +674,19 @@ function paintTabs(){
     const n = rows.filter(r => r.bucket === k).length;
     return '<button class="tab2 ' + (FILTER === k ? 'on' : '') + '" onclick="setFilter(\'' + k + '\')">'
       + t(label) + '<em>' + n + '</em></button>';
-  }).join('');
+  }).join('') + (BATCH_ON
+    ? '<span class="batchchip">' + t('e_batchchip') + esc(BATCH_ON) + '<u onclick="clearBatch()">✕</u></span>' : '');
 }
+function clearBatch(){ BATCH_ON = ''; paintAll(); }
 function setFilter(k){ FILTER = k; paintTabs(); paintCards(); }
 
 const BU_CN = {LABEL:'标识', UV_SYSTEM:'UV'};
 
+
 function cardOf(r){
   const code = r.code ? '<u>' + esc(r.code) + '</u>' : '';
+  const src = r.source ? '<span class="tag ' + esc(r.source) + '">' + esc(t('e_src_' + r.source)) + '</span>' : '';
+  const dot = (r.need_fill && r.need_fill.length) ? '<span class="needdot" title="' + esc(r.need_fill.join('、')) + '"></span>' : '';
   const meta = [];
   const put = (k, v, cls) => { if (v) meta.push('<span class="' + (cls || '') + '">' + k + ' <b>' + esc(v) + '</b></span>'); };
   put('归属', r.owner || '未指派');
@@ -658,7 +728,7 @@ function cardOf(r){
     right = '<div class="amt" style="color:var(--muted)">' + (r.ytd_sales ? fmtAmt(r.ytd_sales) : '—') + '<s>YTD</s></div>'
       + '<div class="btns"><button class="btn sm pink" onclick="openChurn(' + rid + ')">' + t('a_churn') + '</button></div>';
   }
-  return '<div class="crow ' + r.bucket + '"><div class="cname">' + esc(r.name) + code + '</div>'
+  return '<div class="crow ' + r.bucket + '"><div class="cname">' + esc(r.name) + src + dot + code + '</div>'
     + '<div class="cmeta">' + meta.join('') + '</div><div class="crt">' + right + '</div></div>';
 }
 
@@ -701,53 +771,261 @@ async function toApproach(id){
   catch(e){ alert(e.message); }
 }
 
-function openPool(){
-  ['p_name','p_industry','p_notes'].forEach(k => { if ($(k)) $(k).value = ''; });
+/* ================= v32 三入口录入：一句话 / Excel / 名片 ================= */
+let POOL_TAB = 'text', SHEET_FILES = [], CARD_ITEMS = [], DRY = null, BATCH_ON = '', VOICE_USED = false, REC = null;
+
+function toast(msg, bad){
+  const d = document.createElement('div');
+  d.className = 'toastx' + (bad ? ' bad' : '');
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), bad ? 3600 : 2400);
+}
+function errBox(msg){ const e = $('poolErr'); e.textContent = msg; e.style.display = 'block'; }
+
+function micToggle(id, btn){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ toast(t('e_no_mic'), true); return; }
+  if (REC){ try{ REC.stop(); }catch(e){} REC = null; if (btn) btn.classList.remove('on'); return; }
+  const box = $(id);
+  const r = new SR();
+  r.lang = ({zh:'zh-CN', en:'en-US', th:'th-TH', vi:'vi-VN'})[LANG] || 'zh-CN';
+  r.continuous = true; r.interimResults = false;
+  const base = (box.value || '').replace(/\s*$/, '');
+  let said = '';
+  r.onresult = ev => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++){
+      if (ev.results[i].isFinal) said += ev.results[i][0].transcript;
+    }
+    box.value = base + (base && said ? '，' : '') + said;
+    VOICE_USED = true;
+  };
+  r.onerror = () => toast(t('e_mic_fail'), true);
+  r.onend = () => { REC = null; if (btn) btn.classList.remove('on'); };
+  try{ r.start(); REC = r; if (btn) btn.classList.add('on'); toast(t('e_listening')); }
+  catch(e){ toast(t('e_mic_fail'), true); }
+}
+
+function poolTab(k){
+  POOL_TAB = k;
+  document.querySelectorAll('#poolTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
+  $('paneText').style.display = k === 'text' ? '' : 'none';
+  $('paneExcel').style.display = k === 'excel' ? '' : 'none';
+  $('paneCard').style.display = k === 'card' ? '' : 'none';
   $('poolErr').style.display = 'none';
+  syncGo();
+}
+function syncGo(){
+  const go = $('poolGo');
+  if (POOL_TAB === 'text') go.textContent = t('e_pool_save');
+  else if (POOL_TAB === 'excel') go.textContent = DRY
+    ? t('e_import_n').replace('{n}', DRY.will_create)
+    : t('e_check');
+  else go.textContent = t('e_card_submit').replace('{n}',
+    CARD_ITEMS.filter(x => x.fields && (x.fields.name || '').trim()).length || 0);
+}
+
+function openPool(){
+  $('p_text').value = ''; $('p_batch').value = '';
+  $('p_parsed').style.display = 'none'; $('p_dry').style.display = 'none';
+  $('c_receipt').style.display = 'none'; $('c_queue').innerHTML = '';
+  $('p_files_list').innerHTML = '';
+  SHEET_FILES = []; CARD_ITEMS = []; DRY = null; VOICE_USED = false;
+  $('poolErr').style.display = 'none';
+  $('poolGo').style.display = '';
+  poolTab('text');
   openMask('mPool');
 }
-async function savePool(){
-  const name = ($('p_name').value || '').trim();
-  const err = $('poolErr');
-  if (!name){ err.textContent = '客户名称必填'; err.style.display = 'block'; return; }
+async function poolGo(){
+  if (POOL_TAB === 'text') return submitText();
+  if (POOL_TAB === 'excel') return commitImport();
+  return submitCards();
+}
+
+function dupTip(d){
+  const box = $('p_parsed');
+  box.style.display = '';
+  box.innerHTML = '<div class="rt">' + t('e_dup') + '</div>'
+    + '<div style="font-size:12.5px;color:#B4462A">「' + esc(d.exist_name || '') + '」' + t('e_dup_in') + '</div>'
+    + '<div class="erow" style="margin-top:7px"><button class="btn sm primary" onclick="closeMask(\'mPool\');openFile(' + (d.exist_id || 0) + ')">' + t('e_open') + '</button></div>';
+}
+async function submitText(){
+  const txt = ($('p_text').value || '').trim();
+  if (!txt){ errBox(t('e_write_first')); return; }
+  const go = $('poolGo'); go.disabled = true;
   try{
-    await api('/api/accounts', {method:'POST', body: JSON.stringify({
-      name, country: $('p_country').value, industry: $('p_industry').value || null,
-      business_unit: $('p_bu').value, lifecycle: 'SUSPECT', notes: $('p_notes').value || null
-    })});
-    closeMask('mPool'); await refresh();
-  }catch(e){ err.textContent = e.message; err.style.display = 'block'; }
+    const r = await api('/api/pool/quick', {method:'POST', body: JSON.stringify({
+      text: txt, lifecycle: 'SUSPECT', source: VOICE_USED ? 'VOICE' : 'TEXT'})});
+    closeMask('mPool');
+    toast(t('e_saved') + '：' + r.name);
+    if (r.degraded) toast(t('e_rule_only'));
+    FILTER = 'SUSPECT'; await refresh();
+  }catch(e){
+    if (e.status === 409 && e.detail && e.detail.exist_name){ dupTip(e.detail); }
+    else if (e.status === 400 && e.detail && e.detail.parsed){
+      const p = e.detail.parsed || {};
+      const box = $('p_parsed'); box.style.display = '';
+      box.innerHTML = '<div class="rt">' + t('e_need_name') + '</div>'
+        + '<input id="p_namefix" style="width:100%;border:1px solid #F0A38A;border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;margin-bottom:6px" placeholder="' + t('e_name_ph') + '">'
+        + '<div class="cols">' + Object.keys(p).filter(k => k !== 'name').map(k => esc(k) + '：' + esc(p[k])).join(' ｜ ') + '</div>'
+        + '<div class="erow" style="margin-top:7px"><button class="btn sm primary" onclick="submitNamed()">' + t('e_submit_again') + '</button></div>';
+    } else errBox(e.message);
+  } finally { go.disabled = false; }
+}
+async function submitNamed(){
+  const p = ($('p_namefix') && $('p_namefix').value || '').trim();
+  if (!p){ toast(t('e_name_ph'), true); return; }
+  const rest = {};
+  try{
+    const r = await api('/api/pool/quick', {method:'POST', body: JSON.stringify(
+      Object.assign({name: p, text: ($('p_text').value || '').trim(), lifecycle: 'SUSPECT',
+                     source: VOICE_USED ? 'VOICE' : 'TEXT'}, rest))});
+    closeMask('mPool'); toast(t('e_saved') + '：' + r.name);
+    FILTER = 'SUSPECT'; await refresh();
+  }catch(e){
+    if (e.status === 409 && e.detail) dupTip(e.detail);
+    else errBox(e.message);
+  }
+}
+
+/* ---- Excel 批量 ---- */
+function pickSheet(inp){
+  SHEET_FILES = Array.from(inp.files || []);
+  $('p_files_list').innerHTML = SHEET_FILES.map(f => '<span>' + esc(f.name) + '</span>').join('');
+  DRY = null; $('p_dry').style.display = 'none'; syncGo();
+}
+async function dryImport(){
+  if (!SHEET_FILES.length){ errBox(t('e_pick_file')); return; }
+  const fd = new FormData();
+  SHEET_FILES.forEach(f => fd.append('files', f));
+  const batch = ($('p_batch').value || '').trim();
+  try{
+    DRY = await postForm('/api/pool/import?dry_run=true&batch=' + encodeURIComponent(batch), fd);
+    $('poolErr').style.display = 'none';
+    const box = $('p_dry'); box.style.display = '';
+    box.innerHTML = numRow([['total', DRY.total], ['ok', DRY.will_create], ['dup', DRY.dup], ['miss', DRY.missing]])
+      + '<div class="cols">' + t('e_cols') + '：' + DRY.columns.map(c => COL_CN[c] || c).join(' / ') + '</div>'
+      + '<div class="pv">' + DRY.preview.map(r => esc(r.name) + '<i> · ' + esc(r.country || '') + ' ' + esc(r.industry || '') + '</i>').join('<br>') + '</div>';
+    syncGo();
+  }catch(e){ errBox(e.message); }
+}
+async function commitImport(){
+  if (!DRY) return dryImport();
+  const go = $('poolGo'); go.disabled = true;
+  const fd = new FormData();
+  SHEET_FILES.forEach(f => fd.append('files', f));
+  const batch = ($('p_batch').value || '').trim();
+  try{
+    const r = await postForm('/api/pool/import?dry_run=false&batch=' + encodeURIComponent(batch), fd);
+    $('p_dry').innerHTML = '<div class="rt">' + t('e_done') + '</div>'
+      + numRow([['ok', r.created], ['dup', r.dup], ['miss', r.missing], ['fail', 0]])
+      + '<div class="erow" style="margin-top:8px"><button class="btn sm primary" onclick="seeBatch(\'' + esc(batch).replace(/'/g, '') + '\')">' + t('e_see_batch') + '</button></div>';
+    DRY = null; syncGo(); go.disabled = false; go.style.display = 'none';
+  }catch(e){ errBox(e.message); go.disabled = false; }
+}
+async function seeBatch(batch){
+  BATCH_ON = batch || '';
+  closeMask('mPool');
+  FILTER = 'SUSPECT';
+  await refresh();
+}
+function numRow(arr){
+  const label = {total: 'e_r_total', ok: 'e_r_ok', dup: 'e_r_dup', miss: 'e_r_miss', fail: 'e_r_fail'};
+  return '<div class="rn">' + arr.map(([k, v]) =>
+    '<div class="' + (k === 'dup' ? 'bad' : '') + '"><b>' + v + '</b><s>' + t(label[k]) + '</s></div>').join('') + '</div>';
+}
+const COL_CN = {name:'公司名', name_en:'英文名', country:'国家', industry:'行业', contact:'联系人',
+  phone:'电话', email:'邮箱', address:'地址', business_unit:'业务线', note:'备注', demand:'需求'};
+
+/* ---- 名片 ---- */
+function pickCards(inp){
+  const fs = Array.from(inp.files || []);
+  CARD_ITEMS = CARD_ITEMS.concat(fs.map(f => ({file: f, url: URL.createObjectURL(f), fields: null, busy: true, notes: []})));
+  renderCards();
+  CARD_ITEMS.forEach((it, i) => { if (it.busy && !it.started){ it.started = true; recognizeCard(i); } });
+}
+async function recognizeCard(i){
+  const it = CARD_ITEMS[i];
+  const fd = new FormData(); fd.append('file', it.file);
+  try{
+    const r = await postForm('/api/pool/card', fd);
+    it.fields = r.fields || {}; it.degraded = r.degraded; it.notes = r.notes || [];
+  }catch(e){ it.fields = {}; it.notes = [e.message]; }
+  it.busy = false;
+  renderCards();
+}
+function renderCards(){
+  $('c_queue').innerHTML = CARD_ITEMS.map((it, i) => {
+    const f = it.fields || {};
+    const miss = !it.busy && !(f.name || '').trim();
+    return '<div class="citem"><img src="' + it.url + '">'
+      + (it.busy ? '<s>' + t('e_recognizing') + '</s>' : '')
+      + '<input class="' + (miss ? 'miss' : '') + '" value="' + esc(f.name || '') + '" placeholder="' + t('e_f_company') + '" oninput="cardSet(' + i + ',\'name\',this.value)">'
+      + '<input value="' + esc(f.contact || '') + '" placeholder="' + t('e_f_contact') + '" oninput="cardSet(' + i + ',\'contact\',this.value)">'
+      + '<input value="' + esc(f.phone || '') + '" placeholder="' + t('e_f_phone') + '" oninput="cardSet(' + i + ',\'phone\',this.value)">'
+      + (miss ? '<s>' + t('e_card_check') + '</s>' : '') + '</div>';
+  }).join('');
+  syncGo();
+}
+function cardSet(i, k, v){ if (!CARD_ITEMS[i].fields) CARD_ITEMS[i].fields = {}; CARD_ITEMS[i].fields[k] = v; }
+async function submitCards(){
+  const ready = CARD_ITEMS.filter(it => it.fields && (it.fields.name || '').trim());
+  if (!ready.length){ errBox(t('e_card_none')); return; }
+  const go = $('poolGo'); go.disabled = true;
+  const batch = ($('p_batch').value || '').trim() || null;
+  let ok = 0, dup = 0, fail = 0;
+  for (const it of ready){
+    const f = it.fields;
+    try{
+      await api('/api/pool/quick', {method:'POST', body: JSON.stringify(Object.assign({}, f, {
+        lifecycle: 'SUSPECT', source: 'CARD', batch: batch}))});
+      ok++;
+    }catch(e){ if (e.status === 409) dup++; else fail++; }
+  }
+  $('c_receipt').style.display = '';
+  $('c_receipt').innerHTML = '<div class="rt">' + t('e_done') + '</div>'
+    + numRow([['ok', ok], ['dup', dup], ['miss', 0], ['fail', fail]])
+    + '<div class="erow" style="margin-top:8px"><button class="btn sm primary" onclick="BATCH_ON=\'' + (batch || '').replace(/'/g, '') + '\';closeMask(\'mPool\');FILTER=\'SUSPECT\';refresh()">' + t('e_see_batch') + '</button></div>';
+  go.disabled = false; go.style.display = 'none';
 }
 
 function openPotential(){
-  ['q_name','q_name_en','q_industry','q_team','q_demand','q_amount','q_month'].forEach(k => { if ($(k)) $(k).value = ''; });
+  $('q_info').value = ''; $('q_need').value = '';
   $('potErr').style.display = 'none';
+  VOICE_USED = false;
   openMask('mPot');
 }
 async function savePotential(){
-  const name = ($('q_name').value || '').trim();
+  const info = ($('q_info').value || '').trim();
+  const need = ($('q_need').value || '').trim();
   const err = $('potErr');
-  if (!name){ err.textContent = '客户名称必填'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  if (!info && !need){ err.textContent = t('e_write_first'); err.style.display = 'block'; return; }
+  const go = $('potGo'); go.disabled = true;
   try{
-    await api('/api/accounts', {method:'POST', body: JSON.stringify({
-      name, name_en: $('q_name_en').value || null, country: $('q_country').value,
-      industry: $('q_industry').value || null, business_unit: $('q_bu').value,
-      team: $('q_team').value || null, lifecycle: 'POTENTIAL',
-      demand: $('q_demand').value || null,
-      demand_amount: $('q_amount').value ? Number($('q_amount').value) : null,
-      demand_month: $('q_month').value || null
-    })});
-    closeMask('mPot'); await refresh();
-  }catch(e){ err.textContent = e.message; err.style.display = 'block'; }
+    const r = await api('/api/pool/quick', {method:'POST', body: JSON.stringify({
+      text: info, demand: need || null, lifecycle: 'POTENTIAL', source: VOICE_USED ? 'VOICE' : 'TEXT'})});
+    closeMask('mPot'); toast(t('e_saved') + '：' + r.name);
+    FILTER = 'POTENTIAL'; await refresh();
+  }catch(e){
+    if (e.status === 409 && e.detail && e.detail.exist_name){
+      err.textContent = '「' + e.detail.exist_name + '」' + t('e_dup_in');
+    } else if (e.status === 400 && e.detail && e.detail.parsed){
+      err.textContent = t('e_need_name');
+      const p = e.detail.parsed || {};
+      $('q_info').value = info || '';
+      $('q_need').value = p.demand || need || '';
+    } else err.textContent = e.message;
+    err.style.display = 'block';
+  } finally { go.disabled = false; }
 }
 
 function openFile(id){
-  ['d_name','d_name_en','d_code','d_industry','d_team','d_address','d_trend','d_dev','d_feature',
-   'd_prj_name','d_prj_app','d_prj_prod','d_prj_amt','d_prj_month',
-   'd_p1n','d_p1p','d_p2n','d_p2p','d_p3n','d_p3p','d_fin','d_pay','d_terms','d_limit',
-   'd_credit_code','d_credit_note'].forEach(k => { if ($(k)) $(k).value = ''; });
-  $('d_p1r').value = ''; $('d_p2r').value = ''; $('d_p3r').value = '';
+  ['d_name','d_name_en','d_code','d_industry','d_team','d_address','d_feature',
+   'd_terms','d_cname','d_cphone','d_extra'].forEach(k => { if ($(k)) $(k).value = ''; });
   $('fileErr').style.display = 'none';
+  $('d_sum').textContent = t('e_file_new');
+  $('d_miss').style.display = 'none';
   FILE_ACC = id || null;
   if (id){
     const r = (DATA.rows || []).find(x => x.id === id);
@@ -757,10 +1035,24 @@ function openFile(id){
       $('d_code').value = r.code || '';
       $('d_industry').value = r.industry || '';
       $('d_team').value = r.team || '';
+      $('d_feature').value = r.feature || '';
+      $('d_terms').value = r.terms || '';
+      $('d_cname').value = r.contact || '';
+      $('d_cphone').value = r.contact_phone || '';
       if (r.country) $('d_country').value = r.country;
       if (r.business_unit) $('d_bu').value = r.business_unit;
-      $('d_terms').value = r.terms || '';
-      $('d_limit').value = r.credit || '';
+      const items = [];
+      if (r.demand) items.push(t('e_h_demand') + '1');
+      if (r.contact) items.push(t('e_h_contact') + '1');
+      if (r.visits) items.push(t('e_h_visit') + r.visits);
+      if (r.projects) items.push(t('e_h_opp') + r.projects);
+      const n = items.reduce((a, s) => a + Number((s.match(/(\d+)$/) || [0, 0])[1]), 0);
+      $('d_sum').textContent = t('e_sum').replace('{n}', n) + (items.length ? '（' + items.join(' · ') + '）' : '');
+      const miss = r.need_fill || [];
+      if (miss.length){
+        $('d_miss').style.display = '';
+        $('d_miss').textContent = t('e_miss') + miss.join('、');
+      }
     }
   }
   openMask('mFile');
@@ -768,50 +1060,40 @@ function openFile(id){
 async function saveFile(){
   const name = ($('d_name').value || '').trim();
   const err = $('fileErr');
-  if (!name){ err.textContent = '客户名称必填'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  if (!name){ err.textContent = t('e_name_required'); err.style.display = 'block'; return; }
+  const extra = ($('d_extra').value || '').trim();
   const body = {
     name, name_en: $('d_name_en').value || null, code: $('d_code').value || null,
     country: $('d_country').value, industry: $('d_industry').value || null,
     business_unit: $('d_bu').value, team: $('d_team').value || null,
-    address: $('d_address').value || null, industry_trend: $('d_trend').value || null,
-    company_dev: $('d_dev').value || null, feature: $('d_feature').value || null,
-    financial_strength: $('d_fin').value || null, payment_ability: $('d_pay').value || null,
-    payment_terms: $('d_terms').value || null,
-    credit_limit: $('d_limit').value ? Number($('d_limit').value) : null,
-    credit_code: $('d_credit_code').value || null, credit_note: $('d_credit_note').value || null,
-    lifecycle: 'ACTIVE'
+    address: $('d_address').value || null, feature: $('d_feature').value || null,
+    payment_terms: $('d_terms').value || null
   };
+  const go = $('fileGo'); go.disabled = true;
   try{
     let accId = FILE_ACC;
     if (accId){
       await api('/api/accounts/' + accId, {method:'PATCH', body: JSON.stringify(body)});
     } else {
-      const res = await api('/api/accounts', {method:'POST', body: JSON.stringify(body)});
+      const res = await api('/api/accounts', {method:'POST', body: JSON.stringify(Object.assign({}, body, {lifecycle: 'ACTIVE', source: 'MANUAL'}))});
       accId = res.id;
     }
-    if (($('d_prj_name').value || '').trim()){
-      const m = ($('d_prj_month').value || '').trim();
-      await api('/api/accounts/' + accId + '/projects', {method:'POST', body: JSON.stringify({
-        name: $('d_prj_name').value.trim(), application_point: $('d_prj_app').value || null,
-        products: $('d_prj_prod').value || null,
-        value_amount: $('d_prj_amt').value ? Number($('d_prj_amt').value) : null,
-        expected_close_date: m ? m + '-01' : null,
-        business_unit: $('d_bu').value
-      })});
-    }
-    const people = [[$('d_p1n'), $('d_p1p'), $('d_p1r'), '采购'], [$('d_p2n'), $('d_p2p'), $('d_p2r'), '工程'],
-      [$('d_p3n'), $('d_p3p'), $('d_p3r'), '老板']];
-    for (let i = 0; i < people.length; i++){
-      const n = people[i][0], ph = people[i][1], role = people[i][2], type = people[i][3];
-      if ((n.value || '').trim()){
+    const cn = ($('d_cname').value || '').trim();
+    if (cn){
+      const r0 = (DATA.rows || []).find(x => x.id === accId);
+      if (!r0 || !r0.contact){
         await api('/api/accounts/' + accId + '/contacts', {method:'POST', body: JSON.stringify({
-          name: n.value.trim(), phone: ph.value || null, role: type,
-          role_type: role.value || null, is_primary: type === '采购'
-        })});
+          name: cn, phone: $('d_cphone').value || null, role: '采购', is_primary: true})});
       }
     }
-    closeMask('mFile'); await refresh();
+    if (extra){
+      await api('/api/pool/' + accId + '/append', {method:'POST', body: JSON.stringify({text: extra})});
+    }
+    closeMask('mFile'); toast(t('e_saved') + '：' + name);
+    await refresh();
   }catch(e){ err.textContent = e.message; err.style.display = 'block'; }
+  finally { go.disabled = false; }
 }
 
 function openChurn(id){

@@ -89,6 +89,9 @@ class Account(SQLModel, table=True):
     # v31：客户档案的「特点」与流失原因
     feature: str | None = Field(default=None, description="客户特点：一句话抓这家客户的关键差异")
     churn_reason: str | None = Field(default=None, description="流失原因：价格/质量/交期/服务/竞品/项目取消/客户转产/其他")
+    # v32：三入口录入的来源，客户卡上要显示标签，导入完还要按批次筛
+    source: str | None = Field(default=None, description="来源 TEXT/VOICE/EXCEL/CARD/MANUAL")
+    source_batch: str | None = Field(default=None, description="批次名，如「2026-12 越南展会」")
     created_at: datetime = Field(default_factory=utcnow)
 
 
