@@ -21,7 +21,8 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import (APIRouter, Depends, File, Form, HTTPException, Query,
+                     UploadFile)
 from pydantic import BaseModel
 from sqlmodel import Session, create_engine, select
 
@@ -362,6 +363,7 @@ class QuickIn(BaseModel):
     lifecycle: str = "SUSPECT"
     source: str = "TEXT"
     batch: str | None = None
+    force_new: bool = False
 
 
 def _create(s: Session, rec: dict, *, lifecycle: str, source: str,
@@ -415,12 +417,16 @@ def pool_quick(body: QuickIn, actor_id: str = Depends(require_login_write)) -> d
         lc = "SUSPECT"
     with Session(engine) as s:
         exist = s.exec(select(Account).where(Account.name_norm == _norm_name(name))).first()
-        if exist:
+        if exist and not body.force_new:
             raise HTTPException(409, detail={
                 "message": f"「{exist.name}」已经在库里了",
                 "exist_id": exist.id, "exist_name": exist.name,
                 "lifecycle": exist.lifecycle,
             })
+        if exist and body.force_new:
+            # 销售点了「另存为新客户」：名字自动加（2）（3），别让唯一键把整单挡住
+            name = _free_name(s, name)
+            rec["name"] = name
         acc = _create(s, rec, lifecycle=lc, source=(body.source or "TEXT").upper(), batch=body.batch)
         s.commit()
         s.refresh(acc)
@@ -429,13 +435,64 @@ def pool_quick(body: QuickIn, actor_id: str = Depends(require_login_write)) -> d
             "fields": {k: v for k, v in rec.items() if v}}
 
 
+def _free_name(s: Session, base: str) -> str:
+    """另存为新客户时，给名字找个不撞的后缀：先原名，再（2）（3）…"""
+    cand, i = base, 2
+    while s.exec(select(Account).where(Account.name_norm == _norm_name(cand))).first():
+        cand = f"{base}（{i}）"
+        i += 1
+    return cand
+
+
+MERGE_FIELDS = ("name_en", "industry", "business_unit", "address", "demand")
+
+
+def _merge_into(s: Session, acc: Account, rec: dict, batch: str | None) -> list[str]:
+    """合并补全：只补空，不覆盖销售已经填好的；备注按来源追加一行。返回补了哪些字段。"""
+    filled: list[str] = []
+    for k in MERGE_FIELDS:
+        cur = getattr(acc, k, None)
+        if k == "industry":
+            # 行业表里没有的写法也保留原话，别把销售填的词吞掉
+            new = _norm_industry(rec.get(k)) or _clean(rec.get(k))
+        elif k == "business_unit":
+            new = _norm_bu(rec.get(k)) or _clean(rec.get(k))
+        else:
+            new = _clean(rec.get(k))
+        if (cur is None or str(cur).strip() == "") and new:
+            setattr(acc, k, new)
+            filled.append(k)
+    if (not acc.country or acc.country == "CN") and rec.get("country"):
+        c = _norm_country(rec.get("country"))
+        if c and c != acc.country:
+            acc.country = c
+            filled.append("country")
+    has_contact = s.exec(select(Contact).where(Contact.account_id == acc.id)).first()
+    if not has_contact and (rec.get("contact") or rec.get("phone") or rec.get("email")):
+        s.add(Contact(account_id=acc.id, name=(rec.get("contact") or "未留名"),
+                      phone=rec.get("phone"), email=rec.get("email"), is_primary=True))
+        filled.append("contact")
+    tail = f"[{date.today().isoformat()}] 由{batch or '批量导入'}合并补全" + (
+        "：" + "、".join(rec.get(k) for k in ("contact", "phone") if rec.get(k)) if rec.get("contact") or rec.get("phone") else "")
+    acc.notes = (acc.notes + "\n" + tail) if acc.notes else tail
+    s.add(acc)
+    return filled
+
+
 @router.post("/import")
 async def pool_import(files: list[UploadFile] = File(...),
                       dry_run: bool = Query(True),
                       batch: str | None = Query(None),
                       lifecycle: str = Query("SUSPECT"),
+                      decisions: str = Form("{}"),
                       actor_id: str = Depends(require_login_write)) -> dict:
-    """Excel/CSV → 客户列表。dry_run 先给清单（认了哪些列、几条、哪几条重复），人点头再提交。"""
+    """Excel/CSV → 客户列表。
+
+    dry_run 只给清单，不动库：能建几条、哪几条疑似重复（带 row_key）、缺什么。
+    提交时带 decisions：{row_key: "skip" | "merge" | "new"}，默认 skip。
+    - merge 合并补全到老客户（只补空字段，备注追加来源）
+    - new   另存为新客户，名字自动带批次/国家后缀，避免撞唯一键
+    """
     records: list[dict] = []
     columns: dict[str, int] = {}
     file_names: list[str] = []
@@ -452,24 +509,36 @@ async def pool_import(files: list[UploadFile] = File(...),
     if not records:
         raise HTTPException(400, "这些文件里没读出客户行")
 
+    try:
+        plan = json.loads(decisions or "{}")
+        if not isinstance(plan, dict):
+            plan = {}
+    except json.JSONDecodeError:
+        plan = {}
+
     with Session(engine) as s:
         exist = {a.name_norm: a for a in s.exec(select(Account)).all()}
+        by_id = {a.id: a for a in exist.values()}
         exist_phone = {_norm_phone(c.phone): c.account_id
                        for c in s.exec(select(Contact)).all() if _norm_phone(c.phone)}
 
         ok_rows, dup_rows, seen = [], [], {}
-        for rec in records:
+        for idx, rec in enumerate(records):
             norm = _norm_name(rec["name"])
+            rec["_key"] = f"{norm}#{idx}"
             hit = exist.get(norm)
-            ph = exist_phone.get(rec.get("phone_norm") or "")
             if hit:
-                dup_rows.append({**rec, "exist_id": hit.id, "exist_name": hit.name, "why": "同名客户"})
+                dup_rows.append({**rec, "exist_id": hit.id, "exist_name": hit.name,
+                                 "why": "同名客户", "why_code": "name"})
                 continue
-            if ph and ph in {a.id for a in exist.values()}:
-                dup_rows.append({**rec, "exist_id": ph, "why": "电话已在别的客户上"})
+            ph = exist_phone.get(rec.get("phone_norm") or "")
+            if ph and ph in by_id:
+                dup_rows.append({**rec, "exist_id": ph, "exist_name": by_id[ph].name,
+                                 "why": "电话已在别的客户上", "why_code": "phone"})
                 continue
             if norm in seen:
-                dup_rows.append({**rec, "exist_id": None, "why": f"本批第 {seen[norm]} 行重名"})
+                dup_rows.append({**rec, "exist_id": None, "exist_name": None,
+                                 "why": f"本批第 {seen[norm]} 行重名", "why_code": "batch"})
                 continue
             seen[norm] = len(ok_rows) + 1
             ok_rows.append(rec)
@@ -487,24 +556,48 @@ async def pool_import(files: list[UploadFile] = File(...),
         missing = [{"name": r["name"], "fields": lacks(r)} for r in ok_rows if lacks(r)]
 
         if dry_run:
+            slim = [{k: r.get(k) for k in ("_key", "name", "country", "industry", "contact",
+                                           "phone", "exist_id", "exist_name", "why", "why_code")}
+                    for r in dup_rows[:60]]
             return {"dry_run": True, "files": file_names,
                     "columns": list(columns.keys()), "total": len(records),
                     "will_create": len(ok_rows), "dup": len(dup_rows),
                     "missing": len(missing),
-                    "dup_rows": dup_rows[:50], "missing_rows": missing[:50],
+                    "dup_rows": slim, "missing_rows": missing[:50],
                     "preview": [{k: r.get(k) for k in ("name", "country", "industry",
                                                        "contact", "phone")} for r in ok_rows[:8]]}
 
         lc = (lifecycle or "SUSPECT").upper()
         if lc not in ("SUSPECT", "POTENTIAL"):
             lc = "SUSPECT"
-        created = []
+        created, merged, skipped, failed = [], [], 0, []
         for rec in ok_rows:
             acc = _create(s, rec, lifecycle=lc, source="EXCEL", batch=batch)
             created.append({"id": acc.id, "name": acc.name})
+
+        for rec in dup_rows:
+            act = (plan.get(rec["_key"]) or "skip").lower()
+            if act == "merge":
+                target = by_id.get(rec.get("exist_id") or 0)
+                if not target:
+                    # 本批内重名没有老档可并，退化成跳过，不让整单失败
+                    skipped += 1
+                    continue
+                filled = _merge_into(s, target, rec, batch)
+                merged.append({"id": target.id, "name": target.name, "filled": filled})
+            elif act == "new":
+                suffix = f"（{batch}）" if batch else ""
+                rec2 = dict(rec)
+                rec2["name"] = _free_name(s, (rec["name"] or "").strip() + suffix)
+                acc = _create(s, rec2, lifecycle=lc, source="EXCEL", batch=batch)
+                created.append({"id": acc.id, "name": acc.name})
+            else:
+                skipped += 1
         s.commit()
-    return {"ok": True, "created": len(created), "dup": len(dup_rows),
-            "missing": len(missing), "ids": created,
+    return {"ok": True, "created": len(created), "merged": len(merged),
+            "skipped": skipped, "failed": len(failed),
+            "dup": len(dup_rows), "missing": len(missing),
+            "ids": created, "merged_rows": merged,
             "batch": batch, "lifecycle": lc}
 
 

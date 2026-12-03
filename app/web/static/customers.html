@@ -238,6 +238,19 @@ footer{display:flex;justify-content:space-between;font-size:10.5px;color:var(--f
 .receipt .cols{font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.6}
 .receipt .pv{margin-top:6px;font-size:11px;color:#334}
 .receipt .pv i{font-style:normal;color:#9AA6BF}
+.dupbox{margin-top:9px;border:1px solid #F6C9B8;border-radius:10px;background:#FFFCFA;padding:8px 9px}
+.dupbox .dh{font-size:11.5px;color:#B4462A;margin-bottom:2px}
+.dupbox .dh em{font-style:normal;color:#9AA6BF;margin-left:4px}
+.dupitem{border-top:1px dashed #F2D3C7;padding:7px 0 6px}
+.dupitem:first-of-type{border-top:0}
+.dupitem .dn{font-size:12px;color:#243;line-height:1.4;word-break:break-all}
+.dupitem .dw{font-size:10px;color:#9AA6BF;margin-top:1px}
+.dupsw{display:flex;gap:4px;margin-top:5px}
+.dupsw button{flex:1;font:inherit;font-size:10.5px;padding:5px 2px;border:1px solid #DCE3F0;background:#fff;color:#42506B;border-radius:6px;cursor:pointer;white-space:nowrap}
+.dupsw button.on{border-color:var(--green);background:var(--green-soft);color:var(--green2);font-weight:700}
+.dupsw button.on.mg{border-color:#F0A38A;background:#FFF4F0;color:#B4462A}
+.dupsw button.on.nw{border-color:#9DB7EA;background:#EEF3FE;color:var(--blue)}
+.dupsw button:disabled{opacity:.35;cursor:not-allowed}
 .cqueue{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;margin-top:8px}
 .citem{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
 .citem img{width:100%;height:64px;object-fit:cover;border-radius:6px;margin-bottom:5px}
@@ -468,28 +481,28 @@ const I18N = {
       k_total:'客户总数',k_active:'YTD 交易客户',k_sales:'YTD 销售额',k_avg:'单客产值',
       s_SUSPECT:'公海',s_POTENTIAL:'潜在',s_APPROACH:'接触谈判',s_ACTIVE:'交易',s_CHURN:'流失',
       a_claim:'认领',a_assign:'指派',a_file:'建档案',a_approach:'转接触',a_visit:'记拜访',a_churn:'登记流失',
-      e_pool_title:'新建公海客户',e_tab_text:'一句话',e_tab_excel:'Excel 批量',e_tab_card:'名片拍照',e_voice:'按住说话',e_hint:'认得几个字就够，缺的字段先空着，后面再补',e_drop:'把 Excel / CSV 拖进来，或点这里选',e_drop_sub:'多份一起传；公司名、国家、行业、联系人、电话这几列自动认',e_batch:'批次名：2026-12 越南包装展',e_check:'先整理，看一遍',e_card_add:'选名片照片，或直接拍',e_card_sub:'一叠一起传，逐张识别；认不准的标红让你核',e_cancel:'取消',e_pool_save:'提交到公海',e_pot_title:'新建潜在客户',e_pot_info:'① 客户基本信息',e_pot_need:'② 客户需求（要什么产品）',e_pot_hint:'提交后会生成客户信息页，成交之前都可以继续补',e_pot_save:'提交为潜在客户',e_file_title:'客户档案',e_file_base:'基本信息',e_f_name:'客户名称 *',e_f_name_en:'英文名',e_f_code:'客户 ID',e_f_country:'国家',e_f_industry:'行业',e_f_bu:'业务线',e_f_team:'归属团队',e_f_feature:'客户特点',e_f_terms:'账期',e_f_address:'地址',e_f_contact:'主要联系人',e_f_phone:'联系人电话',e_file_more:'补充信息',e_file_hint:'档案是活的：每次拜访回来补一句就行，不用一次填完',e_file_save:'建好并提交',e_file_new:'新建档案：先把知道的填上，缺的以后再补',e_sum:'已汇总 {n} 条历史信息',e_miss:'还缺：',e_h_demand:'需求 ',e_h_contact:'联系人 ',e_h_visit:'拜访 ',e_h_opp:'商机 ',e_name_required:'客户名称必填',e_no_mic:'这个浏览器不支持语音，先用打字',e_mic_fail:'麦克风没打开，检查权限或直接打字',e_listening:'在听…说完再点一下停止',e_write_first:'先写一句，几个字也行',e_dup:'已有同名客户',e_dup_in:' 已经在库里了',e_open:'打开这家',e_saved:'已入库',e_rule_only:'没接大模型，这次按规则整理，核对一下',e_need_name:'这句里没看出公司名，补一下公司叫什么',e_name_ph:'公司全称',e_submit_again:'补上再交',e_pick_file:'先选一个 Excel 或 CSV',e_cols:'认到的列',e_import_n:'导入 {n} 条到公海',e_done:'导入完成',e_r_total:'总行数',e_r_ok:'成功',e_r_dup:'疑似重复',e_r_miss:'待补全',e_r_fail:'识别失败',e_see_batch:'看这批客户',e_recognizing:'识别中…',e_f_company:'公司名',e_card_check:'没认出公司名，补一下',e_card_none:'至少填一家公司名才能提交',e_card_submit:'提交 {n} 张到公海',e_src_TEXT:'一句话',e_src_VOICE:'语音',e_src_EXCEL:'Excel',e_src_CARD:'名片',e_src_MANUAL:'手填',e_text_ph:'客户基本信息，随手写：越南大同包装有限公司，联系人阮文海，+84 908 123 456，做软包装，想上 UV 固化',e_pot_info_ph:'公司名、在哪、做什么、谁对接、电话。想到哪写到哪',e_pot_need_ph:'要什么产品 / 解决什么问题 / 现在用谁的 / 大概多少量',e_file_more_ph:'这次聊到的都写这儿：需求、竞品、决策人、下一步',e_batchchip:'批次：'},
+      e_pool_title:'新建公海客户',e_tab_text:'一句话',e_tab_excel:'Excel 批量',e_tab_card:'名片拍照',e_voice:'按住说话',e_hint:'认得几个字就够，缺的字段先空着，后面再补',e_drop:'把 Excel / CSV 拖进来，或点这里选',e_drop_sub:'多份一起传；公司名、国家、行业、联系人、电话这几列自动认',e_batch:'批次名：2026-12 越南包装展',e_check:'先整理，看一遍',e_card_add:'选名片照片，或直接拍',e_card_sub:'一叠一起传，逐张识别；认不准的标红让你核',e_cancel:'取消',e_pool_save:'提交到公海',e_pot_title:'新建潜在客户',e_pot_info:'① 客户基本信息',e_pot_need:'② 客户需求（要什么产品）',e_pot_hint:'提交后会生成客户信息页，成交之前都可以继续补',e_pot_save:'提交为潜在客户',e_file_title:'客户档案',e_file_base:'基本信息',e_f_name:'客户名称 *',e_f_name_en:'英文名',e_f_code:'客户 ID',e_f_country:'国家',e_f_industry:'行业',e_f_bu:'业务线',e_f_team:'归属团队',e_f_feature:'客户特点',e_f_terms:'账期',e_f_address:'地址',e_f_contact:'主要联系人',e_f_phone:'联系人电话',e_file_more:'补充信息',e_file_hint:'档案是活的：每次拜访回来补一句就行，不用一次填完',e_file_save:'建好并提交',e_file_new:'新建档案：先把知道的填上，缺的以后再补',e_sum:'已汇总 {n} 条历史信息',e_miss:'还缺：',e_h_demand:'需求 ',e_h_contact:'联系人 ',e_h_visit:'拜访 ',e_h_opp:'商机 ',e_name_required:'客户名称必填',e_no_mic:'这个浏览器不支持语音，先用打字',e_mic_fail:'麦克风没打开，检查权限或直接打字',e_listening:'在听…说完再点一下停止',e_write_first:'先写一句，几个字也行',e_dup:'已有同名客户',e_dup_in:' 已经在库里了',e_open:'打开这家',e_saved:'已入库',e_rule_only:'没接大模型，这次按规则整理，核对一下',e_need_name:'这句里没看出公司名，补一下公司叫什么',e_name_ph:'公司全称',e_submit_again:'补上再交',e_pick_file:'先选一个 Excel 或 CSV',e_cols:'认到的列',e_import_n:'导入 {n} 条到公海',e_done:'导入完成',e_r_total:'总行数',e_r_ok:'成功',e_r_dup:'疑似重复',e_r_miss:'待补全',e_r_fail:'识别失败',e_see_batch:'看这批客户',e_recognizing:'识别中…',e_f_company:'公司名',e_card_check:'没认出公司名，补一下',e_card_none:'至少填一家公司名才能提交',e_card_submit:'提交 {n} 张到公海',e_src_TEXT:'一句话',e_src_VOICE:'语音',e_src_EXCEL:'Excel',e_src_CARD:'名片',e_src_MANUAL:'手填',e_text_ph:'客户基本信息，随手写：越南大同包装有限公司，联系人阮文海，+84 908 123 456，做软包装，想上 UV 固化',e_pot_info_ph:'公司名、在哪、做什么、谁对接、电话。想到哪写到哪',e_pot_need_ph:'要什么产品 / 解决什么问题 / 现在用谁的 / 大概多少量',e_file_more_ph:'这次聊到的都写这儿：需求、竞品、决策人、下一步',e_batchchip:'批次：',e_d_open:'打开',e_d_merge:'合并',e_d_new:'另存',e_d_skip:'跳过',e_d_in:'库里已有一家：',e_dup_n:'疑似重复 {n} 条',e_dup_hint:'默认跳过，逐条定',e_handled:'处置 {n} 条',e_force_new:'另存为新客户',e_force_new_hint:'名字会自动加（2），两条并存，数据不合并',e_r_merged:'已合并',e_r_skip:'已跳过',e_skip_all:'全部跳过，不建新客户',e_go_mix:'建 {n} 条 · 合并 {m} 条',e_w_name:'同名客户',e_w_phone:'电话已在别的客户上',e_w_batch:'本批内重名'},
   en:{nav_dash:'Board',nav_cust:'Customers',nav_opp:'Deals',nav_visit:'Visits',nav_me:'Me',t_cust:'Customers',t_mine:'My customers',t_new:'New customer',t_unit:'',
       f_bu:'BU',f_region:'Region',f_team:'Team',f_country:'Country',t_status:'Status',b_pool:'New pool lead',
       b_pot:'New potential',b_file:'New file',foot:'Customer figures computed live; sales & payments from ERP',
       k_total:'Total customers',k_active:'YTD buying customers',k_sales:'YTD sales',k_avg:'Sales per customer',
       s_SUSPECT:'Pool',s_POTENTIAL:'Potential',s_APPROACH:'Approach',s_ACTIVE:'Active',s_CHURN:'Churn',
       a_claim:'Claim',a_assign:'Assign',a_file:'Create file',a_approach:'To approach',a_visit:'Log visit',a_churn:'Log churn',
-      e_pool_title:'New pool lead',e_tab_text:'One line',e_tab_excel:'Excel batch',e_tab_card:'Business card',e_voice:'Hold to talk',e_hint:'A few words is enough; leave gaps for later',e_drop:'Drop an Excel / CSV here, or click to pick',e_drop_sub:'Multiple files OK; company, country, industry, contact, phone are auto-detected',e_batch:'Batch name, e.g. 2026-12 Vietnam expo',e_check:'Sort it out first',e_card_add:'Pick card photos or shoot',e_card_sub:'Send a whole stack; low-confidence fields are flagged',e_cancel:'Cancel',e_pool_save:'Add to pool',e_pot_title:'New potential customer',e_pot_info:'① Basic info',e_pot_need:'② What they need',e_pot_hint:'Creates a customer page you can keep filling until the deal closes',e_pot_save:'Save as potential',e_file_title:'Customer file',e_file_base:'Basic info',e_f_name:'Customer name *',e_f_name_en:'English name',e_f_code:'Customer ID',e_f_country:'Country',e_f_industry:'Industry',e_f_bu:'BU',e_f_team:'Team',e_f_feature:'Key trait',e_f_terms:'Payment terms',e_f_address:'Address',e_f_contact:'Main contact',e_f_phone:'Contact phone',e_file_more:'Add more',e_file_hint:'The file is alive: one line after each visit is enough',e_file_save:'Save',e_file_new:'New file: fill what you know, gaps come later',e_sum:'{n} past records gathered',e_miss:'Still missing: ',e_h_demand:'demand ',e_h_contact:'contact ',e_h_visit:'visits ',e_h_opp:'deals ',e_name_required:'Customer name is required',e_no_mic:'This browser has no speech input; please type',e_mic_fail:'Mic not available; check permission or type',e_listening:'Listening… tap again to stop',e_write_first:'Write one line first',e_dup:'Same-name customer exists',e_dup_in:' is already in the system',e_open:'Open it',e_saved:'Saved',e_rule_only:'No LLM configured; parsed by rules, please check',e_need_name:'No company name found; please add it',e_name_ph:'Full company name',e_submit_again:'Add and submit',e_pick_file:'Pick an Excel or CSV first',e_cols:'Detected columns',e_import_n:'Import {n} to pool',e_done:'Import finished',e_r_total:'Rows',e_r_ok:'Created',e_r_dup:'Suspected dups',e_r_miss:'To complete',e_r_fail:'Failed',e_see_batch:'See this batch',e_recognizing:'Reading…',e_f_company:'Company',e_card_check:'No company name, please fill',e_card_none:'Fill at least one company name',e_card_submit:'Submit {n} cards',e_src_TEXT:'One line',e_src_VOICE:'Voice',e_src_EXCEL:'Excel',e_src_CARD:'Card',e_src_MANUAL:'Manual',e_text_ph:'Anything you know: company, contact, phone, what they do, what they need',e_pot_info_ph:'Company, location, business, contact, phone — in any order',e_pot_need_ph:'Product wanted / problem to solve / current supplier / volume',e_file_more_ph:'What you learned: demand, competitors, decision maker, next step',e_batchchip:'Batch: '},
+      e_pool_title:'New pool lead',e_tab_text:'One line',e_tab_excel:'Excel batch',e_tab_card:'Business card',e_voice:'Hold to talk',e_hint:'A few words is enough; leave gaps for later',e_drop:'Drop an Excel / CSV here, or click to pick',e_drop_sub:'Multiple files OK; company, country, industry, contact, phone are auto-detected',e_batch:'Batch name, e.g. 2026-12 Vietnam expo',e_check:'Sort it out first',e_card_add:'Pick card photos or shoot',e_card_sub:'Send a whole stack; low-confidence fields are flagged',e_cancel:'Cancel',e_pool_save:'Add to pool',e_pot_title:'New potential customer',e_pot_info:'① Basic info',e_pot_need:'② What they need',e_pot_hint:'Creates a customer page you can keep filling until the deal closes',e_pot_save:'Save as potential',e_file_title:'Customer file',e_file_base:'Basic info',e_f_name:'Customer name *',e_f_name_en:'English name',e_f_code:'Customer ID',e_f_country:'Country',e_f_industry:'Industry',e_f_bu:'BU',e_f_team:'Team',e_f_feature:'Key trait',e_f_terms:'Payment terms',e_f_address:'Address',e_f_contact:'Main contact',e_f_phone:'Contact phone',e_file_more:'Add more',e_file_hint:'The file is alive: one line after each visit is enough',e_file_save:'Save',e_file_new:'New file: fill what you know, gaps come later',e_sum:'{n} past records gathered',e_miss:'Still missing: ',e_h_demand:'demand ',e_h_contact:'contact ',e_h_visit:'visits ',e_h_opp:'deals ',e_name_required:'Customer name is required',e_no_mic:'This browser has no speech input; please type',e_mic_fail:'Mic not available; check permission or type',e_listening:'Listening… tap again to stop',e_write_first:'Write one line first',e_dup:'Same-name customer exists',e_dup_in:' is already in the system',e_open:'Open it',e_saved:'Saved',e_rule_only:'No LLM configured; parsed by rules, please check',e_need_name:'No company name found; please add it',e_name_ph:'Full company name',e_submit_again:'Add and submit',e_pick_file:'Pick an Excel or CSV first',e_cols:'Detected columns',e_import_n:'Import {n} to pool',e_done:'Import finished',e_r_total:'Rows',e_r_ok:'Created',e_r_dup:'Suspected dups',e_r_miss:'To complete',e_r_fail:'Failed',e_see_batch:'See this batch',e_recognizing:'Reading…',e_f_company:'Company',e_card_check:'No company name, please fill',e_card_none:'Fill at least one company name',e_card_submit:'Submit {n} cards',e_src_TEXT:'One line',e_src_VOICE:'Voice',e_src_EXCEL:'Excel',e_src_CARD:'Card',e_src_MANUAL:'Manual',e_text_ph:'Anything you know: company, contact, phone, what they do, what they need',e_pot_info_ph:'Company, location, business, contact, phone — in any order',e_pot_need_ph:'Product wanted / problem to solve / current supplier / volume',e_file_more_ph:'What you learned: demand, competitors, decision maker, next step',e_batchchip:'Batch: ',e_d_open:'Open',e_d_merge:'Merge',e_d_new:'New',e_d_skip:'Skip',e_d_in:'already in system: ',e_dup_n:'{n} suspected duplicates',e_dup_hint:'skipped by default, decide each',e_handled:'{n} handled',e_force_new:'Save as new customer',e_force_new_hint:'Name gets a (2) suffix; two records kept, data not merged',e_r_merged:'Merged',e_r_skip:'Skipped',e_skip_all:'Skip all, create nothing',e_go_mix:'{n} new · {m} merged',e_w_name:'Same name already exists',e_w_phone:'Phone already on another customer',e_w_batch:'Duplicate within this file'},
   th:{nav_dash:'แดชบอร์ด',nav_cust:'ลูกค้า',nav_opp:'ดีล',nav_visit:'เยี่ยม',nav_me:'ของฉัน',t_cust:'ลูกค้า',t_mine:'ลูกค้าของฉัน',t_new:'เพิ่มลูกค้า',t_unit:'ราย',
       f_bu:'สายธุรกิจ',f_region:'ภูมิภาค',f_team:'ทีม',f_country:'ประเทศ',t_status:'สถานะลูกค้า',b_pool:'เพิ่มลูกค้าใหม่',
       b_pot:'เพิ่มลูกค้าเป้าหมาย',b_file:'สร้างแฟ้มลูกค้า',foot:'ข้อมูลลูกค้าคำนวณสด; ยอดขายและการชำระจาก ERP',
       k_total:'ลูกค้าทั้งหมด',k_active:'ลูกค้าซื้อ YTD',k_sales:'ยอดขาย YTD',k_avg:'ยอดขายต่อราย',
       s_SUSPECT:'พูล',s_POTENTIAL:'เป้าหมาย',s_APPROACH:'ติดต่อ',s_ACTIVE:'ซื้อแล้ว',s_CHURN:'หลุด',
       a_claim:'รับดูแล',a_assign:'มอบหมาย',a_file:'สร้างแฟ้ม',a_approach:'สู่ติดต่อ',a_visit:'บันทึกเยี่ยม',a_churn:'บันทึกหลุด',
-      e_pool_title:'เพิ่มลูกค้าพูล',e_tab_text:'ประโยคเดียว',e_tab_excel:'Excel ทั้งชุด',e_tab_card:'ถ่ายนามบัตร',e_voice:'กดค้างเพื่อพูด',e_hint:'เขียนไม่กี่คำก็พอ ช่องที่ขาดค่อยเติมทีหลัง',e_drop:'ลาก Excel / CSV มาวาง หรือคลิกเลือก',e_drop_sub:'ส่งหลายไฟล์ได้; ชื่อบริษัท ประเทศ อุตสาหกรรม ผู้ติดต่อ เบอร์โทร ระบบอ่านให้',e_batch:'ชื่อรอบ เช่น 2026-12 งานเวียดนาม',e_check:'จัดให้ก่อน ดูรอบหนึ่ง',e_card_add:'เลือกภาพนามบัตร หรือถ่ายเลย',e_card_sub:'ส่งเป็นชุดได้ ระบบอ่านทีละใบ ช่องที่ไม่ชัดจะขึ้นแดง',e_cancel:'ยกเลิก',e_pool_save:'ส่งเข้าพูล',e_pot_title:'เพิ่มลูกค้าเป้าหมาย',e_pot_info:'① ข้อมูลพื้นฐาน',e_pot_need:'② ความต้องการ (อยากได้สินค้าอะไร)',e_pot_hint:'ส่งแล้วจะสร้างหน้าข้อมูลลูกค้า เติมต่อได้จนปิดการขาย',e_pot_save:'บันทึกเป็นเป้าหมาย',e_file_title:'แฟ้มลูกค้า',e_file_base:'ข้อมูลพื้นฐาน',e_f_name:'ชื่อลูกค้า *',e_f_name_en:'ชื่ออังกฤษ',e_f_code:'รหัสลูกค้า',e_f_country:'ประเทศ',e_f_industry:'อุตสาหกรรม',e_f_bu:'สายธุรกิจ',e_f_team:'ทีม',e_f_feature:'จุดเด่นลูกค้า',e_f_terms:'เครดิตเทอม',e_f_address:'ที่อยู่',e_f_contact:'ผู้ติดต่อหลัก',e_f_phone:'เบอร์ผู้ติดต่อ',e_file_more:'ข้อมูลเพิ่มเติม',e_file_hint:'แฟ้มนี้เติมได้เรื่อย ๆ กลับจากเยี่ยมเขียนเพิ่มหนึ่งบรรทัดก็พอ',e_file_save:'บันทึก',e_file_new:'แฟ้มใหม่: กรอกเท่าที่รู้ ที่เหลือค่อยเติม',e_sum:'รวบรวมข้อมูลเดิม {n} รายการ',e_miss:'ยังขาด: ',e_h_demand:'ความต้องการ ',e_h_contact:'ผู้ติดต่อ ',e_h_visit:'เยี่ยม ',e_h_opp:'ดีล ',e_name_required:'ต้องกรอกชื่อลูกค้า',e_no_mic:'เบราว์เซอร์นี้ไม่รองรับเสียง กรุณาพิมพ์',e_mic_fail:'เปิดไมค์ไม่ได้ ตรวจสิทธิ์หรือพิมพ์แทน',e_listening:'กำลังฟัง… พูดเสร็จกดอีกครั้ง',e_write_first:'เขียนสักประโยคก่อน',e_dup:'มีลูกค้าชื่อเดียวกันแล้ว',e_dup_in:' มีอยู่ในระบบแล้ว',e_open:'เปิดรายนี้',e_saved:'บันทึกแล้ว',e_rule_only:'ยังไม่ต่อ LLM รอบนี้จัดตามกฎ โปรดตรวจ',e_need_name:'ไม่พบชื่อบริษัท กรุณาเติมชื่อ',e_name_ph:'ชื่อบริษัทเต็ม',e_submit_again:'เติมแล้วส่ง',e_pick_file:'เลือก Excel หรือ CSV ก่อน',e_cols:'คอลัมน์ที่อ่านได้',e_import_n:'นำเข้า {n} รายเข้าพูล',e_done:'นำเข้าเสร็จ',e_r_total:'แถวทั้งหมด',e_r_ok:'สำเร็จ',e_r_dup:'อาจซ้ำ',e_r_miss:'รอเติม',e_r_fail:'อ่านไม่สำเร็จ',e_see_batch:'ดูลูกค้ารอบนี้',e_recognizing:'กำลังอ่าน…',e_f_company:'ชื่อบริษัท',e_card_check:'ไม่พบชื่อบริษัท เติมด้วย',e_card_none:'ต้องมีชื่อบริษัทอย่างน้อยหนึ่งราย',e_card_submit:'ส่ง {n} ใบเข้าพูล',e_src_TEXT:'ประโยค',e_src_VOICE:'เสียง',e_src_EXCEL:'Excel',e_src_CARD:'นามบัตร',e_src_MANUAL:'พิมพ์เอง',e_text_ph:'ข้อมูลลูกค้า เขียนตามที่รู้ เช่น ชื่อบริษัท ผู้ติดต่อ เบอร์โทร ธุรกิจ และสิ่งที่ต้องการ',e_pot_info_ph:'ชื่อบริษัท ที่ตั้ง ธุรกิจ ผู้ติดต่อ เบอร์โทร — เขียนตามลำดับไหนก็ได้',e_pot_need_ph:'อยากได้สินค้าอะไร / แก้ปัญหาอะไร / ตอนนี้ใช้ของใคร / ปริมาณเท่าไร',e_file_more_ph:'สิ่งที่คุยได้: ความต้องการ คู่แข่ง ผู้ตัดสินใจ ขั้นต่อไป',e_batchchip:'รอบ: '},
+      e_pool_title:'เพิ่มลูกค้าพูล',e_tab_text:'ประโยคเดียว',e_tab_excel:'Excel ทั้งชุด',e_tab_card:'ถ่ายนามบัตร',e_voice:'กดค้างเพื่อพูด',e_hint:'เขียนไม่กี่คำก็พอ ช่องที่ขาดค่อยเติมทีหลัง',e_drop:'ลาก Excel / CSV มาวาง หรือคลิกเลือก',e_drop_sub:'ส่งหลายไฟล์ได้; ชื่อบริษัท ประเทศ อุตสาหกรรม ผู้ติดต่อ เบอร์โทร ระบบอ่านให้',e_batch:'ชื่อรอบ เช่น 2026-12 งานเวียดนาม',e_check:'จัดให้ก่อน ดูรอบหนึ่ง',e_card_add:'เลือกภาพนามบัตร หรือถ่ายเลย',e_card_sub:'ส่งเป็นชุดได้ ระบบอ่านทีละใบ ช่องที่ไม่ชัดจะขึ้นแดง',e_cancel:'ยกเลิก',e_pool_save:'ส่งเข้าพูล',e_pot_title:'เพิ่มลูกค้าเป้าหมาย',e_pot_info:'① ข้อมูลพื้นฐาน',e_pot_need:'② ความต้องการ (อยากได้สินค้าอะไร)',e_pot_hint:'ส่งแล้วจะสร้างหน้าข้อมูลลูกค้า เติมต่อได้จนปิดการขาย',e_pot_save:'บันทึกเป็นเป้าหมาย',e_file_title:'แฟ้มลูกค้า',e_file_base:'ข้อมูลพื้นฐาน',e_f_name:'ชื่อลูกค้า *',e_f_name_en:'ชื่ออังกฤษ',e_f_code:'รหัสลูกค้า',e_f_country:'ประเทศ',e_f_industry:'อุตสาหกรรม',e_f_bu:'สายธุรกิจ',e_f_team:'ทีม',e_f_feature:'จุดเด่นลูกค้า',e_f_terms:'เครดิตเทอม',e_f_address:'ที่อยู่',e_f_contact:'ผู้ติดต่อหลัก',e_f_phone:'เบอร์ผู้ติดต่อ',e_file_more:'ข้อมูลเพิ่มเติม',e_file_hint:'แฟ้มนี้เติมได้เรื่อย ๆ กลับจากเยี่ยมเขียนเพิ่มหนึ่งบรรทัดก็พอ',e_file_save:'บันทึก',e_file_new:'แฟ้มใหม่: กรอกเท่าที่รู้ ที่เหลือค่อยเติม',e_sum:'รวบรวมข้อมูลเดิม {n} รายการ',e_miss:'ยังขาด: ',e_h_demand:'ความต้องการ ',e_h_contact:'ผู้ติดต่อ ',e_h_visit:'เยี่ยม ',e_h_opp:'ดีล ',e_name_required:'ต้องกรอกชื่อลูกค้า',e_no_mic:'เบราว์เซอร์นี้ไม่รองรับเสียง กรุณาพิมพ์',e_mic_fail:'เปิดไมค์ไม่ได้ ตรวจสิทธิ์หรือพิมพ์แทน',e_listening:'กำลังฟัง… พูดเสร็จกดอีกครั้ง',e_write_first:'เขียนสักประโยคก่อน',e_dup:'มีลูกค้าชื่อเดียวกันแล้ว',e_dup_in:' มีอยู่ในระบบแล้ว',e_open:'เปิดรายนี้',e_saved:'บันทึกแล้ว',e_rule_only:'ยังไม่ต่อ LLM รอบนี้จัดตามกฎ โปรดตรวจ',e_need_name:'ไม่พบชื่อบริษัท กรุณาเติมชื่อ',e_name_ph:'ชื่อบริษัทเต็ม',e_submit_again:'เติมแล้วส่ง',e_pick_file:'เลือก Excel หรือ CSV ก่อน',e_cols:'คอลัมน์ที่อ่านได้',e_import_n:'นำเข้า {n} รายเข้าพูล',e_done:'นำเข้าเสร็จ',e_r_total:'แถวทั้งหมด',e_r_ok:'สำเร็จ',e_r_dup:'อาจซ้ำ',e_r_miss:'รอเติม',e_r_fail:'อ่านไม่สำเร็จ',e_see_batch:'ดูลูกค้ารอบนี้',e_recognizing:'กำลังอ่าน…',e_f_company:'ชื่อบริษัท',e_card_check:'ไม่พบชื่อบริษัท เติมด้วย',e_card_none:'ต้องมีชื่อบริษัทอย่างน้อยหนึ่งราย',e_card_submit:'ส่ง {n} ใบเข้าพูล',e_src_TEXT:'ประโยค',e_src_VOICE:'เสียง',e_src_EXCEL:'Excel',e_src_CARD:'นามบัตร',e_src_MANUAL:'พิมพ์เอง',e_text_ph:'ข้อมูลลูกค้า เขียนตามที่รู้ เช่น ชื่อบริษัท ผู้ติดต่อ เบอร์โทร ธุรกิจ และสิ่งที่ต้องการ',e_pot_info_ph:'ชื่อบริษัท ที่ตั้ง ธุรกิจ ผู้ติดต่อ เบอร์โทร — เขียนตามลำดับไหนก็ได้',e_pot_need_ph:'อยากได้สินค้าอะไร / แก้ปัญหาอะไร / ตอนนี้ใช้ของใคร / ปริมาณเท่าไร',e_file_more_ph:'สิ่งที่คุยได้: ความต้องการ คู่แข่ง ผู้ตัดสินใจ ขั้นต่อไป',e_batchchip:'รอบ: ',e_d_open:'เปิด',e_d_merge:'รวม',e_d_new:'ใหม่',e_d_skip:'ข้าม',e_d_in:'มีอยู่แล้ว: ',e_dup_n:'อาจซ้ำ {n} รายการ',e_dup_hint:'ค่าเริ่มต้นข้าม ตัดสินทีละราย',e_handled:'จัดการ {n}',e_force_new:'บันทึกเป็นลูกค้าใหม่',e_force_new_hint:'ชื่อจะเติม (2) เก็บสองรายการ ไม่รวมข้อมูล',e_r_merged:'รวมแล้ว',e_r_skip:'ข้ามแล้ว',e_skip_all:'ข้ามทั้งหมด ไม่สร้างใหม่',e_go_mix:'สร้าง {n} · รวม {m}',e_w_name:'มีชื่อนี้แล้ว',e_w_phone:'เบอร์นี้อยู่กับลูกค้ารายอื่น',e_w_batch:'ซ้ำในไฟล์เดียวกัน'},
   vi:{nav_dash:'Bảng',nav_cust:'Khách hàng',nav_opp:'Cơ hội',nav_visit:'Thăm',nav_me:'Tôi',t_cust:'Khách hàng',t_mine:'Khách hàng của tôi',t_new:'Thêm KH',t_unit:'KH',
       f_bu:'Mảng',f_region:'Khu vực',f_team:'Nhóm',f_country:'Quốc gia',t_status:'Trạng thái KH',b_pool:'Thêm KH tiềm năng',
       b_pot:'Thêm KH triển vọng',b_file:'Tạo hồ sơ KH',foot:'Số liệu KH tính trực tiếp; doanh số & thanh toán từ ERP',
       k_total:'Tổng KH',k_active:'KH mua YTD',k_sales:'Doanh số YTD',k_avg:'Doanh số/KH',
       s_SUSPECT:'Nguồn',s_POTENTIAL:'Triển vọng',s_APPROACH:'Tiếp cận',s_ACTIVE:'Đang mua',s_CHURN:'Rời bỏ',
       a_claim:'Nhận',a_assign:'Giao',a_file:'Tạo hồ sơ',a_approach:'Sang tiếp cận',a_visit:'Ghi thăm',a_churn:'Ghi rời bỏ',
-      e_pool_title:'Thêm KH vào nguồn',e_tab_text:'Một câu',e_tab_excel:'Excel hàng loạt',e_tab_card:'Chụp danh thiếp',e_voice:'Giữ để nói',e_hint:'Vài chữ là đủ, chỗ trống bổ sung sau',e_drop:'Kéo Excel / CSV vào đây, hoặc bấm chọn',e_drop_sub:'Gửi nhiều tệp; tên công ty, quốc gia, ngành, liên hệ, điện thoại tự nhận',e_batch:'Tên đợt, ví dụ 2026-12 hội chợ Việt Nam',e_check:'Sắp xếp trước, xem qua',e_card_add:'Chọn ảnh danh thiếp hoặc chụp',e_card_sub:'Gửi cả xấp, nhận từng tấm; ô không chắc sẽ tô đỏ',e_cancel:'Huỷ',e_pool_save:'Đưa vào nguồn',e_pot_title:'Thêm KH triển vọng',e_pot_info:'① Thông tin cơ bản',e_pot_need:'② Nhu cầu (cần sản phẩm gì)',e_pot_hint:'Gửi xong sẽ tạo trang thông tin KH, bổ sung dần đến khi chốt',e_pot_save:'Lưu là triển vọng',e_file_title:'Hồ sơ KH',e_file_base:'Thông tin cơ bản',e_f_name:'Tên KH *',e_f_name_en:'Tên tiếng Anh',e_f_code:'Mã KH',e_f_country:'Quốc gia',e_f_industry:'Ngành',e_f_bu:'Mảng',e_f_team:'Nhóm',e_f_feature:'Đặc điểm',e_f_terms:'Điều khoản TT',e_f_address:'Địa chỉ',e_f_contact:'Liên hệ chính',e_f_phone:'Điện thoại liên hệ',e_file_more:'Bổ sung',e_file_hint:'Hồ sơ sống: mỗi lần thăm về thêm một dòng là đủ',e_file_save:'Lưu',e_file_new:'Hồ sơ mới: điền những gì đã biết, thiếu bổ sung sau',e_sum:'Đã tổng hợp {n} mục cũ',e_miss:'Còn thiếu: ',e_h_demand:'nhu cầu ',e_h_contact:'liên hệ ',e_h_visit:'lần thăm ',e_h_opp:'cơ hội ',e_name_required:'Bắt buộc nhập tên KH',e_no_mic:'Trình duyệt không hỗ trợ giọng nói, hãy gõ',e_mic_fail:'Không mở được micro, kiểm tra quyền hoặc gõ',e_listening:'Đang nghe… nói xong bấm lại',e_write_first:'Viết một câu trước đã',e_dup:'Đã có KH trùng tên',e_dup_in:' đã có trong hệ thống',e_open:'Mở KH này',e_saved:'Đã lưu',e_rule_only:'Chưa nối LLM, lần này xử lý theo quy tắc, hãy kiểm tra',e_need_name:'Không thấy tên công ty, bổ sung giúp',e_name_ph:'Tên công ty đầy đủ',e_submit_again:'Bổ sung và gửi',e_pick_file:'Chọn một tệp Excel hoặc CSV trước',e_cols:'Cột nhận được',e_import_n:'Nhập {n} vào nguồn',e_done:'Nhập xong',e_r_total:'Tổng dòng',e_r_ok:'Thành công',e_r_dup:'Nghi trùng',e_r_miss:'Chờ bổ sung',e_r_fail:'Lỗi nhận',e_see_batch:'Xem đợt này',e_recognizing:'Đang đọc…',e_f_company:'Tên công ty',e_card_check:'Chưa thấy tên công ty, bổ sung',e_card_none:'Cần ít nhất một tên công ty',e_card_submit:'Gửi {n} tấm vào nguồn',e_src_TEXT:'Một câu',e_src_VOICE:'Giọng nói',e_src_EXCEL:'Excel',e_src_CARD:'Danh thiếp',e_src_MANUAL:'Tự điền',e_text_ph:'Thông tin KH, viết tuỳ ý: tên công ty, người liên hệ, điện thoại, làm gì, cần gì',e_pot_info_ph:'Tên công ty, ở đâu, làm gì, ai liên hệ, điện thoại — viết theo thứ tự nào cũng được',e_pot_need_ph:'Cần sản phẩm gì / giải quyết vấn đề gì / đang dùng của ai / sản lượng',e_file_more_ph:'Những gì vừa trao đổi: nhu cầu, đối thủ, người quyết định, bước tiếp',e_batchchip:'Đợt: '}
+      e_pool_title:'Thêm KH vào nguồn',e_tab_text:'Một câu',e_tab_excel:'Excel hàng loạt',e_tab_card:'Chụp danh thiếp',e_voice:'Giữ để nói',e_hint:'Vài chữ là đủ, chỗ trống bổ sung sau',e_drop:'Kéo Excel / CSV vào đây, hoặc bấm chọn',e_drop_sub:'Gửi nhiều tệp; tên công ty, quốc gia, ngành, liên hệ, điện thoại tự nhận',e_batch:'Tên đợt, ví dụ 2026-12 hội chợ Việt Nam',e_check:'Sắp xếp trước, xem qua',e_card_add:'Chọn ảnh danh thiếp hoặc chụp',e_card_sub:'Gửi cả xấp, nhận từng tấm; ô không chắc sẽ tô đỏ',e_cancel:'Huỷ',e_pool_save:'Đưa vào nguồn',e_pot_title:'Thêm KH triển vọng',e_pot_info:'① Thông tin cơ bản',e_pot_need:'② Nhu cầu (cần sản phẩm gì)',e_pot_hint:'Gửi xong sẽ tạo trang thông tin KH, bổ sung dần đến khi chốt',e_pot_save:'Lưu là triển vọng',e_file_title:'Hồ sơ KH',e_file_base:'Thông tin cơ bản',e_f_name:'Tên KH *',e_f_name_en:'Tên tiếng Anh',e_f_code:'Mã KH',e_f_country:'Quốc gia',e_f_industry:'Ngành',e_f_bu:'Mảng',e_f_team:'Nhóm',e_f_feature:'Đặc điểm',e_f_terms:'Điều khoản TT',e_f_address:'Địa chỉ',e_f_contact:'Liên hệ chính',e_f_phone:'Điện thoại liên hệ',e_file_more:'Bổ sung',e_file_hint:'Hồ sơ sống: mỗi lần thăm về thêm một dòng là đủ',e_file_save:'Lưu',e_file_new:'Hồ sơ mới: điền những gì đã biết, thiếu bổ sung sau',e_sum:'Đã tổng hợp {n} mục cũ',e_miss:'Còn thiếu: ',e_h_demand:'nhu cầu ',e_h_contact:'liên hệ ',e_h_visit:'lần thăm ',e_h_opp:'cơ hội ',e_name_required:'Bắt buộc nhập tên KH',e_no_mic:'Trình duyệt không hỗ trợ giọng nói, hãy gõ',e_mic_fail:'Không mở được micro, kiểm tra quyền hoặc gõ',e_listening:'Đang nghe… nói xong bấm lại',e_write_first:'Viết một câu trước đã',e_dup:'Đã có KH trùng tên',e_dup_in:' đã có trong hệ thống',e_open:'Mở KH này',e_saved:'Đã lưu',e_rule_only:'Chưa nối LLM, lần này xử lý theo quy tắc, hãy kiểm tra',e_need_name:'Không thấy tên công ty, bổ sung giúp',e_name_ph:'Tên công ty đầy đủ',e_submit_again:'Bổ sung và gửi',e_pick_file:'Chọn một tệp Excel hoặc CSV trước',e_cols:'Cột nhận được',e_import_n:'Nhập {n} vào nguồn',e_done:'Nhập xong',e_r_total:'Tổng dòng',e_r_ok:'Thành công',e_r_dup:'Nghi trùng',e_r_miss:'Chờ bổ sung',e_r_fail:'Lỗi nhận',e_see_batch:'Xem đợt này',e_recognizing:'Đang đọc…',e_f_company:'Tên công ty',e_card_check:'Chưa thấy tên công ty, bổ sung',e_card_none:'Cần ít nhất một tên công ty',e_card_submit:'Gửi {n} tấm vào nguồn',e_src_TEXT:'Một câu',e_src_VOICE:'Giọng nói',e_src_EXCEL:'Excel',e_src_CARD:'Danh thiếp',e_src_MANUAL:'Tự điền',e_text_ph:'Thông tin KH, viết tuỳ ý: tên công ty, người liên hệ, điện thoại, làm gì, cần gì',e_pot_info_ph:'Tên công ty, ở đâu, làm gì, ai liên hệ, điện thoại — viết theo thứ tự nào cũng được',e_pot_need_ph:'Cần sản phẩm gì / giải quyết vấn đề gì / đang dùng của ai / sản lượng',e_file_more_ph:'Những gì vừa trao đổi: nhu cầu, đối thủ, người quyết định, bước tiếp',e_batchchip:'Đợt: ',e_d_open:'Mở',e_d_merge:'Gộp',e_d_new:'Mới',e_d_skip:'Bỏ',e_d_in:'đã có trong hệ thống: ',e_dup_n:'{n} nghi trùng',e_dup_hint:'mặc định bỏ, quyết từng dòng',e_handled:'xử lý {n}',e_force_new:'Lưu thành KH mới',e_force_new_hint:'Tên tự thêm (2), giữ hai bản, không gộp dữ liệu',e_r_merged:'Đã gộp',e_r_skip:'Đã bỏ',e_skip_all:'Bỏ tất cả, không tạo mới',e_go_mix:'Tạo {n} · gộp {m}',e_w_name:'Đã có tên này',e_w_phone:'SĐT đang thuộc KH khác',e_w_batch:'Trùng trong cùng tệp'}
 };
 let LANG = localStorage.getItem('etia_cust_lang') || 'zh';
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.zh[k] || k;
@@ -818,9 +831,17 @@ function poolTab(k){
 function syncGo(){
   const go = $('poolGo');
   if (POOL_TAB === 'text') go.textContent = t('e_pool_save');
-  else if (POOL_TAB === 'excel') go.textContent = DRY
-    ? t('e_import_n').replace('{n}', DRY.will_create)
-    : t('e_check');
+  else if (POOL_TAB === 'excel'){
+    if (!DRY){ go.textContent = t('e_check'); }
+    else{
+      const nNew = (DRY.will_create || 0) + DUP_LIST.filter((_, i) => DUP_PLAN[i] === 'new').length;
+      const nMerge = DUP_LIST.filter((_, i) => DUP_PLAN[i] === 'merge').length;
+      go.textContent = (nNew || nMerge)
+        ? (nMerge ? t('e_go_mix').replace('{n}', nNew).replace('{m}', nMerge)
+                  : t('e_import_n').replace('{n}', nNew))
+        : t('e_skip_all');
+    }
+  }
   else go.textContent = t('e_card_submit').replace('{n}',
     CARD_ITEMS.filter(x => x.fields && (x.fields.name || '').trim()).length || 0);
 }
@@ -831,6 +852,7 @@ function openPool(){
   $('c_receipt').style.display = 'none'; $('c_queue').innerHTML = '';
   $('p_files_list').innerHTML = '';
   SHEET_FILES = []; CARD_ITEMS = []; DRY = null; VOICE_USED = false;
+  DUP_LIST = []; DUP_PLAN = {}; DRY_HTML = '';
   $('poolErr').style.display = 'none';
   $('poolGo').style.display = '';
   poolTab('text');
@@ -847,7 +869,21 @@ function dupTip(d){
   box.style.display = '';
   box.innerHTML = '<div class="rt">' + t('e_dup') + '</div>'
     + '<div style="font-size:12.5px;color:#B4462A">「' + esc(d.exist_name || '') + '」' + t('e_dup_in') + '</div>'
-    + '<div class="erow" style="margin-top:7px"><button class="btn sm primary" onclick="closeMask(\'mPool\');openFile(' + (d.exist_id || 0) + ')">' + t('e_open') + '</button></div>';
+    + '<div class="erow" style="margin-top:7px">'
+    + '<button class="btn sm primary" onclick="closeMask(\'mPool\');openFile(' + (d.exist_id || 0) + ')">' + t('e_open') + '</button>'
+    + '<button class="btn sm" onclick="forceNew()">' + t('e_force_new') + '</button></div>'
+    + '<div style="font-size:10.5px;color:#9AA6BF;margin-top:4px">' + t('e_force_new_hint') + '</div>';
+}
+async function forceNew(){
+  const txt = ($('p_text').value || '').trim();
+  if (!txt){ errBox(t('e_write_first')); return; }
+  try{
+    const r = await api('/api/pool/quick', {method:'POST', body: JSON.stringify({
+      text: txt, lifecycle: 'SUSPECT', source: VOICE_USED ? 'VOICE' : 'TEXT', force_new: true})});
+    closeMask('mPool');
+    toast(t('e_saved') + '：' + r.name);
+    FILTER = 'SUSPECT'; await refresh();
+  }catch(e){ errBox(e.message); }
 }
 async function submitText(){
   const txt = ($('p_text').value || '').trim();
@@ -901,26 +937,63 @@ async function dryImport(){
   const batch = ($('p_batch').value || '').trim();
   try{
     DRY = await postForm('/api/pool/import?dry_run=true&batch=' + encodeURIComponent(batch), fd);
+    DUP_LIST = DRY.dup_rows || []; DUP_PLAN = {};
     $('poolErr').style.display = 'none';
-    const box = $('p_dry'); box.style.display = '';
-    box.innerHTML = numRow([['total', DRY.total], ['ok', DRY.will_create], ['dup', DRY.dup], ['miss', DRY.missing]])
-      + '<div class="cols">' + t('e_cols') + '：' + DRY.columns.map(c => COL_CN[c] || c).join(' / ') + '</div>'
-      + '<div class="pv">' + DRY.preview.map(r => esc(r.name) + '<i> · ' + esc(r.country || '') + ' ' + esc(r.industry || '') + '</i>').join('<br>') + '</div>';
+    $('p_dry').style.display = '';
+    renderDry();
     syncGo();
   }catch(e){ errBox(e.message); }
 }
+/* ---- 疑似重复：每行由销售定，默认跳过 ---- */
+let DUP_LIST = [], DUP_PLAN = {}, DRY_HTML = '';
+function dupHandled(){ return DUP_LIST.filter((_, i) => (DUP_PLAN[i] || 'skip') !== 'skip').length; }
+function renderDry(){
+  if (!DRY) return;
+  DRY_HTML = numRow([['total', DRY.total], ['ok', DRY.will_create], ['dup', DRY.dup], ['miss', DRY.missing]])
+    + '<div class="cols">' + t('e_cols') + '：' + DRY.columns.map(colName).join(' / ') + '</div>'
+    + '<div class="pv">' + DRY.preview.map(r => esc(r.name) + '<i> · ' + esc(r.country || '') + ' ' + esc(r.industry || '') + '</i>').join('<br>') + '</div>';
+  $('p_dry').innerHTML = DRY_HTML + dupBlock();
+}
+function dupBlock(){
+  if (!DUP_LIST.length) return '';
+  const wmap = {name: 'e_w_name', phone: 'e_w_phone', batch: 'e_w_batch'};
+  const items = DUP_LIST.map((d, i) => {
+    const can = !!d.exist_id;
+    const cur = DUP_PLAN[i] || 'skip';
+    const cls = a => cur === a ? ('on' + (a === 'merge' ? ' mg' : a === 'new' ? ' nw' : '')) : '';
+    const whyTxt = (LANG !== 'zh' && wmap[d.why_code]) ? t(wmap[d.why_code]) : (d.why || '');
+    return '<div class="dupitem">'
+      + '<div class="dn">' + esc(d.name || '') + '</div>'
+      + '<div class="dw">' + esc(whyTxt) + (d.exist_name ? ' · ' + t('e_d_in') + esc(d.exist_name) : '') + '</div>'
+      + '<div class="dupsw">'
+      + '<button class="' + cls('open') + '" style="flex:.8" ' + (can ? '' : 'disabled')
+      + ' onclick="dupOpen(' + i + ')">' + t('e_d_open') + '</button>'
+      + '<button class="' + cls('merge') + '" ' + (can ? '' : 'disabled')
+      + ' onclick="setDup(' + i + ',\'merge\')">' + t('e_d_merge') + '</button>'
+      + '<button class="' + cls('new') + '" onclick="setDup(' + i + ',\'new\')">' + t('e_d_new') + '</button>'
+      + '<button class="' + cls('skip') + '" onclick="setDup(' + i + ',\'skip\')">' + t('e_d_skip') + '</button>'
+      + '</div></div>';
+  }).join('');
+  return '<div class="dupbox"><div class="dh">' + t('e_dup_n').replace('{n}', DUP_LIST.length)
+    + '<em>' + t('e_dup_hint') + '</em></div>' + items + '</div>';
+}
+function setDup(i, a){ DUP_PLAN[i] = a; renderDry(); syncGo(); }
+function dupOpen(i){ const d = DUP_LIST[i]; if (!d || !d.exist_id) return; closeMask('mPool'); openFile(d.exist_id); }
 async function commitImport(){
   if (!DRY) return dryImport();
   const go = $('poolGo'); go.disabled = true;
   const fd = new FormData();
   SHEET_FILES.forEach(f => fd.append('files', f));
   const batch = ($('p_batch').value || '').trim();
+  const plan = {};
+  DUP_LIST.forEach((d, i) => { plan[d._key] = DUP_PLAN[i] || 'skip'; });
+  fd.append('decisions', JSON.stringify(plan));
   try{
     const r = await postForm('/api/pool/import?dry_run=false&batch=' + encodeURIComponent(batch), fd);
     $('p_dry').innerHTML = '<div class="rt">' + t('e_done') + '</div>'
-      + numRow([['ok', r.created], ['dup', r.dup], ['miss', r.missing], ['fail', 0]])
+      + numRow([['ok', r.created], ['merged', r.merged], ['skip', r.skipped], ['miss', r.missing]])
       + '<div class="erow" style="margin-top:8px"><button class="btn sm primary" onclick="seeBatch(\'' + esc(batch).replace(/'/g, '') + '\')">' + t('e_see_batch') + '</button></div>';
-    DRY = null; syncGo(); go.disabled = false; go.style.display = 'none';
+    DRY = null; DUP_LIST = []; DUP_PLAN = {}; syncGo(); go.disabled = false; go.style.display = 'none';
   }catch(e){ errBox(e.message); go.disabled = false; }
 }
 async function seeBatch(batch){
@@ -930,12 +1003,26 @@ async function seeBatch(batch){
   await refresh();
 }
 function numRow(arr){
-  const label = {total: 'e_r_total', ok: 'e_r_ok', dup: 'e_r_dup', miss: 'e_r_miss', fail: 'e_r_fail'};
+  const label = {total: 'e_r_total', ok: 'e_r_ok', dup: 'e_r_dup', miss: 'e_r_miss',
+    fail: 'e_r_fail', merged: 'e_r_merged', skip: 'e_r_skip'};
   return '<div class="rn">' + arr.map(([k, v]) =>
     '<div class="' + (k === 'dup' ? 'bad' : '') + '"><b>' + v + '</b><s>' + t(label[k]) + '</s></div>').join('') + '</div>';
 }
 const COL_CN = {name:'公司名', name_en:'英文名', country:'国家', industry:'行业', contact:'联系人',
   phone:'电话', email:'邮箱', address:'地址', business_unit:'业务线', note:'备注', demand:'需求'};
+const COL_LABEL = {
+  zh: COL_CN,
+  en: {name:'Company', name_en:'English name', country:'Country', industry:'Industry',
+    contact:'Contact', phone:'Phone', email:'Email', address:'Address',
+    business_unit:'BU', note:'Note', demand:'Demand'},
+  th: {name:'ชื่อบริษัท', name_en:'ชื่ออังกฤษ', country:'ประเทศ', industry:'อุตสาหกรรม',
+    contact:'ผู้ติดต่อ', phone:'โทร', email:'อีเมล', address:'ที่อยู่',
+    business_unit:'สายธุรกิจ', note:'หมายเหตุ', demand:'ความต้องการ'},
+  vi: {name:'Tên công ty', name_en:'Tên tiếng Anh', country:'Quốc gia', industry:'Ngành',
+    contact:'Liên hệ', phone:'ĐT', email:'Email', address:'Địa chỉ',
+    business_unit:'Mảng', note:'Ghi chú', demand:'Nhu cầu'},
+};
+const colName = c => (COL_LABEL[LANG] || COL_CN)[c] || COL_CN[c] || c;
 
 /* ---- 名片 ---- */
 function pickCards(inp){
@@ -1123,6 +1210,7 @@ async function saveChurn(){
 document.querySelectorAll('#langBar button').forEach(b => b.onclick = () => {
   LANG = b.dataset.lang; localStorage.setItem('etia_cust_lang', LANG);
   applyI18n(); paintAll();
+  if (DRY) { renderDry(); syncGo(); }
 });
 ['fBU','fRegion','fTeam','fCountry'].forEach(id => { if ($(id)) $(id).onchange = () => paintAll(); });
 applyI18n();
