@@ -63,6 +63,7 @@ class Account(SQLModel, table=True):
     industry: str | None = Field(default=None, description="行业：电子/日化/食品/医药/工业/汽车，客户结构圆环按它分")
     business_unit: str | None = Field(default=None, description="v18：客户属于哪条线 LABEL/UV_SYSTEM。建档先选业务，漏斗和行业环按线切")
     ytd_sales: Decimal | None = Field(default=None, description="v18：YTD 销售额（折 CNY），客户 ID 由导入表带进来；空则按今年成交商机汇总")
+    annual_target: Decimal | None = Field(default=None, description="v35：这家客户今年的销售目标（折 CNY），销售自己定，和 YTD 对比看进度")
     is_ka: bool = Field(default=False, description="KA 客户：经理亲自带的重点客户，团队业绩里单独拆出来看")
     credit_limit: Decimal | None = Field(default=None, description="授信额度（折 CNY），CREDIT 板块算占用率")
     # 打卡校验与客户自动识别要用：地址文本 + 坐标。空着不报错，只是附近校验降级为「未校验」

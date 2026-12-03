@@ -71,11 +71,16 @@ a{color:inherit}
 .er{display:flex;gap:7px;justify-content:flex-end;margin-top:7px}
 
 /* 业务数字 */
-.b3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
-.b3 div{background:#f7f9fd;border:1px solid #eaf0f8;border-radius:10px;padding:8px 9px}
-.b3 .k{font-size:9.5px;color:var(--ink3)}
-.b3 .v{font:800 15px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand);margin-top:2px}
-.b3 .v.sm{font-size:13px}
+.b3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+@media(min-width:640px){.b3{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.b3 div{background:#f7f9fd;border:1px solid #eaf0f8;border-radius:10px;padding:8px 9px;position:relative}
+.b3 .k{font-size:9.5px;color:var(--ink3);display:flex;align-items:center;gap:4px}
+.b3 .k u{text-decoration:none;color:var(--brand);font-weight:800;cursor:pointer;font-size:10px;margin-left:auto}
+.b3 .v{font:800 15px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand);margin-top:2px;white-space:nowrap}
+.b3 .v.mut{color:#9AA7B4;font-weight:700;font-size:12.5px}
+.b3 .sub{font-size:9px;color:var(--ink3);margin-top:2px}
+.b3 .tin{width:100%;border:1px solid #cfdaea;border-radius:7px;padding:4px 6px;margin-top:3px;
+  font:800 13px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
 .chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .chips b{font-size:10px;font-weight:750;padding:3px 7px;border-radius:6px;background:#F1F0F8;color:#5A6472}
 .chips b.on{background:#eef8e7;color:#2e6a0e}
@@ -493,10 +498,22 @@ function copyTxt(el){
 /* 业务 */
 function renderBiz(){
   const a = D.account, st = D.stats;
+  const yr = new Date().getFullYear();
+  const ytd = (a.ytd_sales != null) ? Number(a.ytd_sales) : D._wonAmt;
+  const tgt = (a.annual_target != null) ? Number(a.annual_target) : null;
+  const pct = (tgt && tgt > 0) ? Math.round(ytd / tgt * 100) : null;
   $('#b3').innerHTML =
-    '<div><div class="k">潜在销售额</div><div class="v">' + money(D._openAmt,'CNY') + '</div></div>'
-    + '<div><div class="k">已成交</div><div class="v">' + money(D._wonAmt,'CNY') + '</div></div>'
-    + '<div><div class="k">在谈 / 商机总数</div><div class="v">' + st.active + ' / ' + st.project_count + '</div></div>';
+    '<div><div class="k">潜在年销售额</div><div class="v">' + money(D._openAmt,'CNY') + '</div>'
+      + '<div class="sub">在谈 ' + st.active + ' 个商机</div></div>'
+    + '<div><div class="k">' + yr + ' 目标<u onclick="editTarget(this)">' + (tgt != null ? '改' : '定') + '</u></div>'
+      + (tgt != null
+          ? '<div class="v">' + money(tgt,'CNY') + '</div><div class="sub">已完成 ' + (pct != null ? pct : 0) + '%</div>'
+          : '<div class="v mut">未定</div><div class="sub">点「定」写今年目标</div>')
+      + '</div>'
+    + '<div><div class="k">YTD 销售</div><div class="v">' + money(ytd,'CNY') + '</div>'
+      + '<div class="sub">' + (a.ytd_sales != null ? '按导入口径' : '按已成交商机') + '</div></div>'
+    + '<div><div class="k">商机数</div><div class="v">' + st.project_count + '</div>'
+      + '<div class="sub">在谈 ' + st.active + ' · 成交 ' + st.won + '</div></div>';
 
   const prods = [...new Set(D.projects.flatMap(p => (p.products ? String(p.products).split(/[,，/]/) : [])
     .map(x => x.trim()).filter(Boolean)))];
@@ -518,6 +535,26 @@ function renderBiz(){
       + (p.next_action ? '<div class="mt"><span>→ ' + esc(p.next_action) + '</span></div>' : '')
       + '</a>';
   }).join('') || '<div class="empty">还没有商机</div>';
+}
+
+/* 年度目标：销售自己定，和 YTD 比一比就知道差多少 */
+function editTarget(btn){
+  const cur = D.account.annual_target;
+  const yr = new Date().getFullYear();
+  const box = btn.closest('.b3 > div');
+  box.innerHTML = '<div class="k">' + yr + ' 目标<u onclick="renderBiz()">取消</u></div>'
+    + '<input class="tin" id="tgtIn" inputmode="decimal" placeholder="按 CNY 填" value="' + (cur != null ? cur : '') + '">'
+    + '<div class="er" style="margin-top:5px;justify-content:flex-start"><button class="mini ok" onclick="saveTarget()">存</button></div>';
+  const el = document.getElementById('tgtIn'); el.focus(); el.select();
+  el.onkeydown = e => { if(e.key === 'Enter') saveTarget(); };
+}
+async function saveTarget(){
+  const raw = (document.getElementById('tgtIn').value || '').replace(/[^\d.]/g, '');
+  const val = raw ? Number(raw) : null;
+  const r = await fetch('/api/accounts/' + AID, {method:'PATCH',
+    headers:{'Content-Type':'application/json'}, body: JSON.stringify({annual_target: val})});
+  if(!r.ok){ toast('没存上，重试'); return; }
+  D.account.annual_target = val; renderBiz(); toast('已保存');
 }
 
 /* 财务 */

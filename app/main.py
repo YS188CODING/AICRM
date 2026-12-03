@@ -836,6 +836,8 @@ def account_detail(account_id: int, actor_id: str = Depends(require_login_read))
             "competitor_names": acc.competitor_names, "competitor_products": acc.competitor_products,
             "financial_strength": acc.financial_strength, "payment_ability": acc.payment_ability,
             "credit_limit": float(acc.credit_limit) if acc.credit_limit is not None else None,
+            "ytd_sales": float(acc.ytd_sales) if acc.ytd_sales is not None else None,
+            "annual_target": float(acc.annual_target) if acc.annual_target is not None else None,
             "credit_note": acc.credit_note, "order_nos": acc.order_nos,
             "rating_sales": acc.rating_sales, "rating_finance": acc.rating_finance,
             "notes": acc.notes,
@@ -897,6 +899,7 @@ class AccountIn(BaseModel):
     country: str | None = None
     business_unit: str | None = None
     ytd_sales: Decimal | None = None
+    annual_target: Decimal | None = None
     industry: str | None = None
     customer_type: str | None = None
     team: str | None = None
@@ -931,6 +934,7 @@ class AccountPatch(BaseModel):
     country: str | None = None
     business_unit: str | None = None
     ytd_sales: Decimal | None = None
+    annual_target: Decimal | None = None
     industry: str | None = None
     customer_type: str | None = None
     team: str | None = None
